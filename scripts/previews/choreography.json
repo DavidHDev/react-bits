@@ -9527,5 +9527,31 @@
       { "type": "click", "at": 5.0, "x": 0.42, "y": 0.26 },
       { "type": "leave", "at": 5.5 }
     ]
+  },
+  {
+    "slug": "line-spiral",
+    "duration": 8.4,
+    "warmup": 0,
+    "loop": "replay",
+    "frame": "full",
+    "cursor": "none",
+    "props": {},
+    "lightProps": {},
+    "actions": [
+      {
+        "type": "path",
+        "from": 2.6,
+        "to": 4.6,
+        "points": [
+          [0.72, 0.4],
+          [0.58, 0.34],
+          [0.42, 0.42],
+          [0.32, 0.56]
+        ],
+        "ease": "inOut"
+      },
+      { "type": "click", "at": 5.0, "x": 0.36, "y": 0.52 },
+      { "type": "leave", "at": 5.6 }
+    ]
   }
 ]

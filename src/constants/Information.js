@@ -2467,6 +2467,15 @@ export const componentMetadata = {
       }
     ]
   },
+  'Backgrounds/LineSpiral': {
+    videoUrl: '/assets/video/linespiral.webm',
+    description: 'Glowing lines that spiral down an endless 3D tunnel, brighten around the cursor and send a wave of light on click.',
+    category: 'Backgrounds',
+    name: 'LineSpiral',
+    docsUrl: 'https://reactbits.dev/backgrounds/line-spiral',
+    tags: ['webgl', 'spiral', 'lines', 'tunnel', 'glow', 'interactive'],
+    added: '2026-11-30'
+  },
   'Backgrounds/NeonGlyphs': {
     videoUrl: '/assets/video/neonglyphs.webm',
     description: 'A deep field of glowing neon glyphs floating through a 3D plane, with bloom and a color-split edge fade.',

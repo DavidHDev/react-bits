@@ -41,6 +41,7 @@ export const BACKGROUND_LIGHT_PROPS = {
   'light-tunnel': { lightMode: true },
   lightfall: { lightMode: true, colors: ['#52525b'], backgroundColor: '#ffffff', backgroundGlow: 0 },
   lightning: { lightMode: true },
+  'line-spiral': { lightMode: true },
   'line-waves': { lightMode: true },
   'liquid-chrome': { lightMode: true },
   'liquid-ether': { lightMode: true },

@@ -146,6 +146,7 @@ export const CATEGORIES = [
   {
     name: 'Backgrounds',
     subcategories: [
+      'Line Spiral',
       'Neon Glyphs',
       'Holo Mosaic',
       'Gradient ASCII',

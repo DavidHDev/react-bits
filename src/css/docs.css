@@ -19,7 +19,7 @@
 .docs-title {
   margin: 0;
   font-size: clamp(2.25rem, 1.55rem + 2.6vw, 2.75rem);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.04;
   letter-spacing: -0.025em;
   color: var(--text-primary);

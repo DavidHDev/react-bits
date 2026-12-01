@@ -1949,6 +1949,52 @@ export const BACKGROUNDS = [
     ]
   },
   {
+    id: 'line-spiral',
+    label: 'Line Spiral',
+    component: () => import('../../../content/Backgrounds/LineSpiral/LineSpiral.jsx'),
+    installCommand: 'npx shadcn@latest add "https://reactbits.dev/default/backgrounds/line-spiral"',
+    props: [
+      {
+        name: 'colors',
+        type: 'colorArray',
+        default: ['#f2f5ff', '#7fb2ff', '#2f6bff'],
+        label: 'Colors',
+        minItems: 1,
+        maxItems: 8
+      },
+      {
+        name: 'direction',
+        type: 'select',
+        default: 'clockwise',
+        options: ['clockwise', 'counterclockwise'],
+        label: 'Direction'
+      },
+      { name: 'lines', type: 'number', default: 5, min: 1, max: 12, step: 1, label: 'Lines' },
+      { name: 'layers', type: 'number', default: 3, min: 1, max: 4, step: 1, label: 'Layers' },
+      { name: 'twist', type: 'number', default: 1, min: 0, max: 3, step: 0.05, label: 'Twist' },
+      { name: 'thickness', type: 'number', default: 1, min: 0.2, max: 3, step: 0.05, label: 'Thickness' },
+      { name: 'speed', type: 'number', default: 1, min: -3, max: 3, step: 0.05, label: 'Speed' },
+      { name: 'spin', type: 'number', default: 0.2, min: -1, max: 1, step: 0.01, label: 'Spin' },
+      { name: 'warp', type: 'number', default: 0.5, min: 0, max: 1.5, step: 0.05, label: 'Warp' },
+      { name: 'streaks', type: 'number', default: 0.6, min: 0, max: 1, step: 0.01, label: 'Streaks' },
+      { name: 'depth', type: 'number', default: 1, min: 0.3, max: 3, step: 0.05, label: 'Depth' },
+      { name: 'blur', type: 'number', default: 0.35, min: 0, max: 1.5, step: 0.05, label: 'Blur' },
+      { name: 'glow', type: 'number', default: 0.6, min: 0, max: 2, step: 0.05, label: 'Glow' },
+      { name: 'brightness', type: 'number', default: 1, min: 0.3, max: 3, step: 0.05, label: 'Brightness' },
+      { name: 'colorSpread', type: 'number', default: 1, min: 0, max: 4, step: 0.05, label: 'Color Spread' },
+      { name: 'colorSpeed', type: 'number', default: 0.15, min: -1, max: 1, step: 0.01, label: 'Color Speed' },
+      { name: 'grain', type: 'number', default: 0, min: 0, max: 0.3, step: 0.01, label: 'Grain' },
+      { name: 'fade', type: 'number', default: 0, min: 0, max: 1, step: 0.01, label: 'Fade' },
+      { name: 'variation', type: 'number', default: 0, min: 0, max: 20, step: 1, label: 'Variation' },
+      { name: 'opacity', type: 'number', default: 1, min: 0, max: 1, step: 0.01, label: 'Opacity' },
+      { name: 'mouseStrength', type: 'number', default: 1, min: 0, max: 2, step: 0.05, label: 'Mouse Strength' },
+      { name: 'mouseInteraction', type: 'boolean', default: true, label: 'Mouse Interaction' },
+      { name: 'clickBurst', type: 'boolean', default: true, label: 'Click Burst' },
+      { name: 'intro', type: 'boolean', default: true, label: 'Intro' },
+      { name: 'lightMode', type: 'boolean', default: false, label: 'Light Mode' }
+    ]
+  },
+  {
     id: 'neon-glyphs',
     label: 'Neon Glyphs',
     component: () => import('../../../content/Backgrounds/NeonGlyphs/NeonGlyphs.jsx'),
