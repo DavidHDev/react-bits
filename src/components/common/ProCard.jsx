@@ -9,7 +9,7 @@ import ProCardDither from './ProCardDither';
 
 const PROMO = {
   code: 'JOY40',
-  label: 'Winter Discount (40% off)',
+  label: 'Winter Sale (40% off)',
   dates: 'Dec 1–31',
   start: new Date(2026, 11, 1),
   end: new Date(2027, 0, 1)
