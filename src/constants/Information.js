@@ -2476,6 +2476,15 @@ export const componentMetadata = {
     tags: ['webgl', 'spiral', 'lines', 'tunnel', 'glow', 'interactive'],
     added: '2026-11-30'
   },
+  'Backgrounds/Heatwave': {
+    videoUrl: '/assets/video/heatwave.webm',
+    description: 'Arcs of heat that rise from a single point, warm up around the cursor and send a heat wave out on click.',
+    category: 'Backgrounds',
+    name: 'Heatwave',
+    docsUrl: 'https://reactbits.dev/backgrounds/heatwave',
+    tags: ['webgl', 'heat', 'waves', 'arcs', 'gradient', 'interactive'],
+    added: '2026-12-02'
+  },
   'Backgrounds/NeonGlyphs': {
     videoUrl: '/assets/video/neonglyphs.webm',
     description: 'A deep field of glowing neon glyphs floating through a 3D plane, with bloom and a color-split edge fade.',

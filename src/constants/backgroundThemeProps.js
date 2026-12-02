@@ -42,6 +42,7 @@ export const BACKGROUND_LIGHT_PROPS = {
   lightfall: { lightMode: true, colors: ['#52525b'], backgroundColor: '#ffffff', backgroundGlow: 0 },
   lightning: { lightMode: true },
   'line-spiral': { lightMode: true },
+  heatwave: { colors: ['#dcd7fb', '#a9bdf3', '#6f8fe8', '#5b4bd1', '#f0a13a'], fill: 0.15, haze: 0.15, grain: 0.15 },
   'line-waves': { lightMode: true },
   'liquid-chrome': { lightMode: true },
   'liquid-ether': { lightMode: true },
