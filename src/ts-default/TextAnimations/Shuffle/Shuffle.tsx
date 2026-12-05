@@ -661,7 +661,8 @@ const Shuffle: React.FC<ShuffleProps> = ({
         color,
         accentColor
       ],
-      scope: ref
+      scope: ref,
+      revertOnUpdate: true
     }
   );
 

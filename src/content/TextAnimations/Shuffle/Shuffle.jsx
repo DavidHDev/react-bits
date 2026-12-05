@@ -608,7 +608,8 @@ const Shuffle = ({
         color,
         accentColor
       ],
-      scope: ref
+      scope: ref,
+      revertOnUpdate: true
     }
   );
 
