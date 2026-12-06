@@ -8,7 +8,7 @@ const loadStage = () => import('./stage');
 const AdventCalendar = lazy(loadCalendar);
 
 const LOOP = 8;
-const AVOID = '.sc-card, .ln-sp-card';
+const AVOID = '.sc-card, .ln-sp-card, .nf-categories a';
 const DISABLE_OPENING_KEY = 'rb-advent-disable-opening-animation';
 
 const readTheme = () => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');

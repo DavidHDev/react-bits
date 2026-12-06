@@ -9,6 +9,8 @@ export const DEMO_MODES = [
 
 export const DEMO_NARROW_WIDTH = 640;
 
+export const viewportIsNarrow = () => window.innerWidth < DEMO_NARROW_WIDTH;
+
 export const demoView = (mode, narrow) => (mode === 'landing' && narrow ? 'mobile' : mode);
 
 export const demoModesFor = narrow => (narrow ? DEMO_MODES.filter(item => item.value !== 'landing') : DEMO_MODES);

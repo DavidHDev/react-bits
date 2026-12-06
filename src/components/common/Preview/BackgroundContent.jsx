@@ -5,7 +5,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowRight01Icon, Menu01Icon } from '@hugeicons/core-free-icons';
 
 import PreviewStageContext from './PreviewStageContext';
-import { DEMO_NARROW_WIDTH, demoModesFor, demoView } from './demoModes';
+import { DEMO_NARROW_WIDTH, demoModesFor, demoView, viewportIsNarrow } from './demoModes';
 import logo from '../../../assets/logos/react-bits-logo.svg';
 import mark from '../../../assets/logos/react-bits-logo-small.svg';
 import './BackgroundContent.css';
@@ -137,7 +137,7 @@ const BackgroundContent = ({ headline = 'Build interfaces that feel alive' }) =>
   const rootRef = useRef(null);
   const [localMode, setLocalMode] = useState(rememberedMode);
   const target = demo ? demo.mode : localMode;
-  const [narrow, setNarrow] = useState(false);
+  const [narrow, setNarrow] = useState(viewportIsNarrow);
   const view = demoView(target, narrow);
   const setDemoNarrow = demo?.setNarrow;
   const setDemoPresent = demo?.setPresent;
@@ -167,7 +167,7 @@ const BackgroundContent = ({ headline = 'Build interfaces that feel alive' }) =>
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     setDemoNarrow?.(narrow);
   }, [setDemoNarrow, narrow]);
 

@@ -3,7 +3,6 @@
 
 import { ThemeProvider, useTheme } from 'next-themes';
 import * as React from 'react';
-import { LuMoon, LuSun } from 'react-icons/lu';
 
 function ThemeKeyboardShortcut() {
   const { resolvedTheme, setTheme, forcedTheme } = useTheme();
@@ -68,9 +67,4 @@ export function useColorMode() {
 export function useColorModeValue(light, dark) {
   const { colorMode } = useColorMode();
   return colorMode === 'dark' ? dark : light;
-}
-
-export function ColorModeIcon() {
-  const { colorMode } = useColorMode();
-  return colorMode === 'dark' ? <LuMoon /> : <LuSun />;
 }

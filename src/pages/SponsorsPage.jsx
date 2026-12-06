@@ -2,7 +2,7 @@ import { LuArrowRight, LuCheck } from 'react-icons/lu';
 import useScrollToTop from '../hooks/useScrollToTop';
 import usePageSEO from '../hooks/usePageSEO';
 import { PAGE_METADATA } from '../constants/pageMetadata';
-import { useStars } from '../hooks/useStars';
+import { formatStars, useStars } from '../hooks/useStars';
 import Navbar from '../components/landingnew/Navbar/Navbar';
 import Footer from '../components/landingnew/Footer/Footer';
 import { SponsorGrid } from '../components/landingnew/Sponsors/Sponsors';
@@ -43,8 +43,6 @@ const PLANS = [
     benefits: ['Logo in the README', 'Logo on the docs sidebar', 'Listed on the sponsors page']
   }
 ];
-
-const formatStars = stars => (stars >= 1000 ? `${(stars / 1000).toFixed(1).replace(/\.0$/, '')}K` : String(stars));
 
 const SponsorsPage = () => {
   useScrollToTop();

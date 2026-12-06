@@ -2,14 +2,6 @@
   transition: opacity 300ms var(--ease-out);
 }
 
-.page-transition-fade-out {
-  opacity: 0;
-}
-
-.page-transition-fade-in {
-  opacity: 1;
-}
-
 .sidebar-item.transitioning {
   pointer-events: none;
 }

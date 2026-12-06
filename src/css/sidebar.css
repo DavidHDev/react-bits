@@ -1,7 +1,3 @@
-.sidebar-mobile {
-  background-color: var(--bg-body) !important;
-}
-
 .sidebar::before {
   display: none;
 }
@@ -425,17 +421,6 @@
   text-align: center;
 }
 
-.sidebar-logo {
-  padding: 2em calc(1em + 2px) !important;
-  border-bottom: none;
-  width: 100%;
-}
-
-.sidebar-logo img {
-  position: relative;
-  height: 32px;
-}
-
 .sidebar-item {
   position: relative;
   font-size: 0.85rem;
@@ -579,76 +564,6 @@
   color: var(--text-muted);
   background: var(--surface-ghost);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045);
-}
-
-.github-button {
-  border: 1px solid transparent;
-  transition: var(--transition-slow);
-}
-
-.github-button img {
-  transition: filter 0.3s ease;
-}
-
-.github-button:hover {
-  border-color: #ffffff1c;
-  background-color: var(--bg-body) !important;
-  color: var(--text-primary);
-}
-
-.github-button:hover img {
-  filter: invert(100%);
-}
-
-.cta-button-docs {
-  font-weight: 600;
-  font-size: 12px;
-  padding: 0 0 0 1rem;
-  height: 40px;
-  background: var(--color-primary);
-  background-size: 200% 200%;
-  border: none;
-  color: var(--text-primary);
-  border-radius: var(--radius-full);
-  cursor: pointer;
-
-  display: flex;
-  align-items: center;
-  white-space: nowrap;
-  justify-content: space-between;
-  transition: all var(--transition-base);
-}
-
-.cta-button-docs:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 20px rgba(82, 39, 255, 0.4);
-}
-
-.cta-button-docs:hover span img {
-  transform: scale(1.15);
-}
-
-.cta-button-docs span {
-  background-color: var(--bg-body);
-  margin-left: 1em;
-  margin-right: calc(1em - 6px);
-  padding-top: 0.1em;
-  height: 30px;
-  border-radius: 50px;
-  width: 75px;
-  font-weight: 600;
-  font-size: 12px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.cta-button-docs span img {
-  margin-right: 4px;
-  width: 12px;
-  height: 12px;
-  transition: 0.3s ease;
 }
 
 @media (prefers-reduced-motion: reduce) {

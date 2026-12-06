@@ -264,20 +264,6 @@ export async function renderPNG(doc, { longSide = 2048, background = true, previ
   }
 }
 
-export async function renderSilhouetteBlob(doc, longSide = 1024) {
-  await prepareMasks(doc);
-  const output = outputSize(doc, longSide);
-  const item = acquireRenderer();
-  try {
-    const scene = { a: doc.mark, b: doc.morph.on ? doc.morph.target : null };
-    await item.renderer.prepareScene(scene, SILHOUETTE);
-    drawMark(item.renderer, doc, { width: output.width, height: output.height, style: SILHOUETTE });
-    return await toBlob(item.canvas);
-  } finally {
-    releaseRenderer(item);
-  }
-}
-
 const VIDEO_CODECS = { mp4: ['avc', 'hevc', 'av1', 'vp9'], webm: ['vp9', 'av1', 'vp8'] };
 const FALLBACK_SIDES = [2560, 1920, 1280, 1080, 720];
 const BITS_PER_PIXEL = { standard: 0.08, high: 0.16, max: 0.3 };

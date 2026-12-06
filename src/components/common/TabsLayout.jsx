@@ -24,7 +24,8 @@ import { useComponentPropsContext } from '../../hooks/useComponentPropsContext';
 import { useOptions } from '../context/OptionsContext/useOptions';
 import { colors } from '../../constants/colors';
 import PropTable from './Preview/PropTable';
-import CodeExample, { injectPropsIntoCode } from '../code/CodeExample';
+import CodeExample from '../code/CodeExample';
+import { injectPropsIntoCode } from '../../utils/codeGeneration';
 import OpenInStudioButton from './Preview/OpenInStudioButton';
 import { buildStudioUrl } from './Preview/studio-url';
 import CopyForAIMenu, { AIMenuSections, MenuGroup } from './CopyForAIMenu';
@@ -33,7 +34,7 @@ import { useAIExportActions } from '../../hooks/useAIExportActions';
 import ComponentPager from './ComponentPager';
 import CustomizeActionsContext from './Preview/CustomizeContext';
 import PreviewStageContext from './Preview/PreviewStageContext';
-import { demoModesFor, demoView } from './Preview/demoModes';
+import { demoModesFor, demoView, viewportIsNarrow } from './Preview/demoModes';
 import PreviewResizer, { PreviewStage } from './Preview/PreviewResizer';
 import { usePreviewFrame } from '../../hooks/usePreviewFrame';
 import { RelatedComponents } from './DocsOverview';
@@ -295,7 +296,7 @@ const TabsLayout = ({ children, className }) => {
   const isBackgrounds = category === 'backgrounds';
   const hasStageControls = isBackgrounds && canResize;
   const [demoMode, setDemoModeState] = useState(rememberedDemoMode);
-  const [demoNarrow, setDemoNarrow] = useState(false);
+  const [demoNarrow, setDemoNarrow] = useState(viewportIsNarrow);
   const [demoPresent, setDemoPresent] = useState(false);
   const setDemoMode = useCallback(value => {
     rememberedDemoMode = value;

@@ -46,7 +46,7 @@ const HIDE_CSS = [
   '.demo-container button[aria-label="Refresh animation"], .background-demo-content, .bgc, .demo-scroll-hint { display: none !important; }',
   '.demo-container { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }',
   '.demo-container::after, .demo-container::before { display: none !important; }',
-  '.main-nav, .ln-navbar { visibility: hidden !important; }',
+  '.ln-navbar { visibility: hidden !important; }',
   '.right-panel, .pro-mobile-bar { display: none !important; }',
   '[data-sonner-toaster], .sidebar-hover-preview { display: none !important; }'
 ].join(' ');

@@ -3,10 +3,11 @@ import App from './App.jsx';
 import './styles.css';
 
 import { Provider } from './components/setup/provider';
-import { initInputModeTracking } from './utils/inputMode';
+import { initInputModeTracking, preventFocusZoom } from './utils/inputMode';
 import BootReady from './components/common/BootReady';
 
 initInputModeTracking();
+preventFocusZoom();
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <Provider>

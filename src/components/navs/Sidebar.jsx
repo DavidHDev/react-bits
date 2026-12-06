@@ -1,8 +1,8 @@
 import { useRef, useState, useCallback, useMemo, memo, useEffect, Fragment } from 'react';
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Box, Flex, VStack, Text, Stack, Icon, IconButton, Drawer, Image, Separator } from '@chakra-ui/react';
-import { ArrowRight, LayoutGrid, SearchIcon, XIcon } from 'lucide-react';
+import { Box, VStack, Text, Stack, Icon } from '@chakra-ui/react';
+import { LayoutGrid, SearchIcon } from 'lucide-react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
   DashboardSquare01Icon,
@@ -25,20 +25,8 @@ import { NEW, UPDATED } from '../../constants/Badges';
 import { componentMap } from '../../constants/Components';
 import { componentMetadata } from '../../constants/Information';
 
-import Logo from '../../assets/logos/react-bits-logo.svg';
-import SponsorsCard from '../common/SponsorsCard';
-
 // ─── Constants ───────────────────────────────────────────────────────────────
 const SCROLL_OFFSET = 100;
-
-const ICON_BUTTON_STYLES = {
-  rounded: '10px',
-  border: '1px solid transparent',
-  bg: 'var(--surface-ghost-track)',
-  _hover: { bg: 'var(--surface-ghost-hover)' }
-};
-
-const ARROW_ICON_PROPS = { boxSize: 4, transform: 'rotate(-45deg)' };
 
 const BOTTOM_ENTER_PX = 8;
 const BOTTOM_EXIT_PX = 48;
@@ -207,155 +195,6 @@ const SidebarHoverPreview = ({ preview, x, y, reduceMotion }) => {
   );
 };
 
-// ─── Sub-components ──────────────────────────────────────────────────────────
-// ─── Pro Configuration ───────────────────────────────────────────────────────
-const ProLinks = ({ onClose }) => (
-  <>
-    <Text className="sidebar-pro-name" mb={3}>
-      Explore Pro
-    </Text>
-    <Flex direction="column" gap={2}>
-      <Link to="/pro" onClick={onClose}>
-        <Flex alignItems="center" gap="8px">
-          <span>Overview</span>
-        </Flex>
-      </Link>
-      {PRO_SECTIONS.map(section => {
-        const linkProps = proLinkProps(section.proPath, 'sidebar-mobile', {
-          params: { section: section.slug }
-        });
-        return (
-          <a
-            key={section.slug}
-            {...linkProps}
-            onClick={() => {
-              linkProps.onClick();
-              onClose?.();
-            }}
-            className="sidebar-pro-link"
-          >
-            <Flex alignItems="center" gap="7px">
-              <Icon as={section.icon} boxSize={4} className="sidebar-pro-icon" />
-              <span>{section.sidebarLabel || section.label}</span>
-              {section.freeCount && <span className="sidebar-pro-free-tag">{section.freeCount} Free</span>}
-            </Flex>
-          </a>
-        );
-      })}
-    </Flex>
-    <Separator my={4} />
-  </>
-);
-
-const UsefulLinks = ({ onClose }) => (
-  <>
-    <Separator my={4} />
-    <Text color="#a6a6a6" mb={3}>
-      Useful Links
-    </Text>
-    <Flex direction="column" gap={2}>
-      {[
-        { to: 'https://github.com/DavidHDev/react-bits', label: 'GitHub', external: true },
-        { to: '/showcase', label: 'Showcase' },
-        { to: 'https://x.com/davidhaz', label: 'Who made this?', external: true }
-      ].map(({ to, label, external }) => (
-        <Link key={to} to={to} target={external ? '_blank' : undefined} onClick={onClose} display="block" mb={2}>
-          <Flex alignItems="center" gap="4px">
-            <span>{label}</span>
-            <Icon as={ArrowRight} {...ARROW_ICON_PROPS} />
-          </Flex>
-        </Link>
-      ))}
-    </Flex>
-  </>
-);
-
-const MainDrawer = ({ isOpen, onClose, categories, location, pendingActivePath, onNavigation, isTransitioning }) => (
-  <Drawer.Root open={isOpen} onOpenChange={onClose} placement="left" size="full">
-    <Drawer.Backdrop mt="50px" h="calc(100vh - 50px)" />
-    <Drawer.Positioner
-      w="100vw"
-      maxW="100vw"
-      mt="50px"
-      h="calc(100vh - 50px)"
-      sx={{
-        transition: 'transform 0.3s ease',
-        "&[data-state='closed']": { transform: 'translateX(-100%)' },
-        "&[data-state='open']": { transform: 'translateX(0)' }
-      }}
-    >
-      <Drawer.Content bg={colors.bgBody} h="100%">
-        <Drawer.Header h="72px" py={2} borderBottom="1px solid #ffffff1c" className="sidebar-logo">
-          <Flex align="center" justify="space-between" w="100%">
-            <Link to="/">
-              <Image src={Logo} alt="Logo" h="28px" />
-            </Link>
-            <IconButton {...ICON_BUTTON_STYLES} aria-label="Close" onClick={onClose}>
-              <Icon as={XIcon} color="#fff" />
-            </IconButton>
-          </Flex>
-        </Drawer.Header>
-        <Drawer.Body pb="6em">
-          <VStack align="stretch" spacing={5} mt={8}>
-            {categories.map((cat, i) => (
-              <Box key={cat.name}>
-                <Category
-                  category={cat}
-                  location={location}
-                  pendingActivePath={pendingActivePath}
-                  handleClick={onClose}
-                  handleTransitionNavigation={onNavigation}
-                  itemRefs={{}}
-                  isTransitioning={isTransitioning}
-                  isFirstCategory={i === 0}
-                />
-                {i === 0 && <ProLinks onClose={onClose} />}
-              </Box>
-            ))}
-          </VStack>
-          <UsefulLinks onClose={onClose} />
-        </Drawer.Body>
-      </Drawer.Content>
-    </Drawer.Positioner>
-  </Drawer.Root>
-);
-
-const SponsorsDrawer = ({ isOpen, onClose }) => (
-  <Drawer.Root open={isOpen} onOpenChange={onClose} placement="left" size="full">
-    <Drawer.Backdrop />
-    <Drawer.Positioner
-      w="100vw"
-      maxW="100vw"
-      sx={{
-        transition: 'transform 0.3s ease',
-        "&[data-state='closed']": { transform: 'translateX(-100%)' },
-        "&[data-state='open']": { transform: 'translateX(0)' }
-      }}
-    >
-      <Drawer.Content bg={colors.bgBody}>
-        <Drawer.Body p={0}>
-          <Box position="relative" p="1em" pt="3.5em">
-            <IconButton
-              {...ICON_BUTTON_STYLES}
-              aria-label="Close"
-              onClick={onClose}
-              position="absolute"
-              top="1em"
-              right="1em"
-              zIndex={2}
-            >
-              <Icon as={XIcon} color="#fff" />
-            </IconButton>
-            <Box className="sponsors-overlay">
-              <SponsorsCard />
-            </Box>
-          </Box>
-        </Drawer.Body>
-      </Drawer.Content>
-    </Drawer.Positioner>
-  </Drawer.Root>
-);
-
 const Category = memo(
   ({
     category,
@@ -441,8 +280,6 @@ Category.displayName = 'Category';
 // ─── Main Component ──────────────────────────────────────────────────────────
 const Sidebar = () => {
   // State
-  const [isDrawerOpen, setDrawerOpen] = useState(false);
-  const [isSponsorsOpen, setSponsorsOpen] = useState(false);
   const [pendingActivePath, setPendingActivePath] = useState(null);
   const [sidebarFilter, setSidebarFilter] = useState('');
   const [sidebarPreview, setSidebarPreview] = useState(null);
@@ -553,13 +390,10 @@ const Sidebar = () => {
   }, [findActiveElement]);
 
   // Handlers
-  const closeDrawer = useCallback(() => setDrawerOpen(false), []);
-
-  const createNavigationHandler = useCallback(
-    shouldCloseDrawer => async (path, subcategory) => {
+  const handleTransitionNavigation = useCallback(
+    async (path, subcategory) => {
       if (isTransitioning || location.pathname === path) return;
 
-      if (shouldCloseDrawer) closeDrawer();
       setPendingActivePath(path);
 
       await startTransition(slug(subcategory), componentMap, () => {
@@ -568,12 +402,8 @@ const Sidebar = () => {
         setPendingActivePath(null);
       });
     },
-    [isTransitioning, location.pathname, startTransition, navigate, closeDrawer]
+    [isTransitioning, location.pathname, startTransition, navigate]
   );
-
-  const handleTransitionNavigation = useMemo(() => createNavigationHandler(false), [createNavigationHandler]);
-
-  const handleMobileNavigation = useMemo(() => createNavigationHandler(true), [createNavigationHandler]);
 
   const updatePreviewPosition = useCallback(
     event => {
@@ -684,18 +514,6 @@ const Sidebar = () => {
 
   return (
     <>
-      <MainDrawer
-        isOpen={isDrawerOpen}
-        onClose={closeDrawer}
-        categories={CATEGORIES}
-        location={location}
-        pendingActivePath={pendingActivePath}
-        onNavigation={handleMobileNavigation}
-        isTransitioning={isTransitioning}
-      />
-
-      <SponsorsDrawer isOpen={isSponsorsOpen} onClose={() => setSponsorsOpen(false)} />
-
       <Box
         as="nav"
         position="fixed"

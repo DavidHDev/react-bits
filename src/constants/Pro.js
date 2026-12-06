@@ -7,10 +7,6 @@ export const PRO_TIERS = proSummary.tiers;
 export const PRO_PLAN_ACCESS = proSummary.plans;
 export const PRO_SHOWCASE_ITEMS = proSummary.showcase;
 
-export const PRO_SUMMARY =
-  `${PRO_COUNTS.components} components, ${PRO_COUNTS.blocks} blocks, ${PRO_COUNTS.appUi} app UI blocks, ` +
-  `${PRO_COUNTS.templates} templates and ${PRO_COUNTS.agentKit} agent skills`;
-
 export const PRO_SECTIONS = [
   {
     slug: 'components',
@@ -164,7 +160,7 @@ export const PRO_TESTIMONIALS = [
   },
   {
     handle: '@JuzzBk',
-    avatar: 'https://pbs.twimg.com/profile_images/2067474986286424064/hOqiQRjz_400x400.jpg',
+    avatar: null,
     text: "I don't really invest in so many digital products but this is one of those I won't ever regret.",
     url: 'https://x.com/JuzzBk/status/2076791586374181298'
   },
@@ -188,7 +184,7 @@ export const PRO_TESTIMONIALS = [
   },
   {
     handle: '@NeuralAA',
-    avatar: 'https://pbs.twimg.com/profile_images/1907255350740369408/hs1GAAg2_400x400.jpg',
+    avatar: null,
     text: 'Incredibly creative components, with the hard things made fluid and performant.',
     url: 'https://x.com/NeuralAA/status/2083487874196890071'
   },
@@ -236,7 +232,7 @@ export const PRO_TESTIMONIALS = [
   },
   {
     handle: '@syskey_dmg',
-    avatar: 'https://pbs.twimg.com/profile_images/1918646280223608832/nqBF4zh__400x400.jpg',
+    avatar: null,
     text: 'A sleek, minimal, and super dev-friendly React component library. Clean UI, easy to use, and perfect for modern projects.',
     url: 'https://x.com/syskey_dmg/status/1929762648922398754'
   },

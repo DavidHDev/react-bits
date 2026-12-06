@@ -3,7 +3,6 @@ export const INK = ['#09090b', '#1c1c21', '#2a2a31', '#09090b'];
 export const NIGHT = ['#0d0d10', '#1f1f25', '#000000', '#000000'];
 export const COAL = ['#111114', '#1f1f25', '#000000', '#000000'];
 export const VOID = ['#050506', '#151518', '#000000', '#000000'];
-export const GRAPHITE = ['#1c1c20', '#28282e', '#2a2a31', '#1c1c20'];
 export const DARK_STUDIO = ['#121215', '#18181c', '#ffffff', '#ffffff'];
 
 export const white = (extra = {}) => ({ kind: 'solid', colors: WHITE, ...extra });
@@ -17,9 +16,6 @@ export const spotlight = (colors, extra = {}) => ({
   ...extra
 });
 export const studio = (colors = DARK_STUDIO, extra = {}) => ({ kind: 'studio', colors, light: 0.5, ...extra });
-
-export const DESK_CARD = { type: 'card', finish: 'clean', radius: 0.05, viewport: '16:10' };
-export const APP_CARD = { type: 'card', finish: 'clean', radius: 0.42, viewport: '9:19.5', scale: 0.24 };
 
 const SCROLLS = [0, 0.5, 1, 0.25, 0.75];
 

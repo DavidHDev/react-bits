@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
 import { Logo } from '../../common/SVGComponents';
-import { useStars } from '../../../hooks/useStars';
+import { formatStars, useStars } from '../../../hooks/useStars';
 import { GITHUB_URL } from '../../../constants/Site';
 import { proLinkProps } from '../../../utils/pro';
 import useProImpression from '../../../hooks/useProImpression';
@@ -28,6 +28,12 @@ const NAV_LINKS = [
   { label: 'Tools', to: '/tools', match: '/tools', tag: 'New' },
   { label: 'Pro', to: '/pro', match: '/pro' },
   { label: 'Sponsors', to: '/sponsors', match: '/sponsors' }
+];
+
+const MOBILE_MORE_LINKS = [
+  { label: 'Pro', to: '/pro' },
+  { label: 'Sponsors', to: '/sponsors' },
+  { label: 'Showcase', to: '/showcase' }
 ];
 
 const Navbar = ({ showDocs }) => {
@@ -76,11 +82,19 @@ const Navbar = ({ showDocs }) => {
     () => (mobileFilterQuery ? TOOLS.filter(tool => tool.label.toLowerCase().includes(mobileFilterQuery)) : TOOLS),
     [mobileFilterQuery]
   );
+  const mobileMoreLinks = useMemo(
+    () =>
+      mobileFilterQuery
+        ? MOBILE_MORE_LINKS.filter(link => link.label.toLowerCase().includes(mobileFilterQuery))
+        : MOBILE_MORE_LINKS,
+    [mobileFilterQuery]
+  );
   const showMobileFavorites = !mobileFilterQuery || 'favorites saved'.includes(mobileFilterQuery);
   const mobileHasResults =
     showMobileFavorites ||
     mobileProSections.length > 0 ||
     mobileTools.length > 0 ||
+    mobileMoreLinks.length > 0 ||
     mobileCategories.some(category => category.subcategories.length > 0);
 
   const isActive = useCallback(
@@ -105,6 +119,14 @@ const Navbar = ({ showDocs }) => {
   useEffect(() => {
     if (!menuOpen && mobileFilter) setMobileFilter('');
   }, [menuOpen, mobileFilter]);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const wide = window.matchMedia(`(min-width: ${showDocs ? 968 : 769}px)`);
+    const close = () => wide.matches && setMenuOpen(false);
+    wide.addEventListener('change', close);
+    return () => wide.removeEventListener('change', close);
+  }, [menuOpen, showDocs]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 50);
@@ -155,10 +177,7 @@ const Navbar = ({ showDocs }) => {
     });
   }, [location.pathname, positionHighlight, getActiveEl]);
 
-  const formattedStars = useMemo(
-    () => (stars >= 1000 ? `${(stars / 1000).toFixed(1).replace(/\.0$/, '')}k` : stars),
-    [stars]
-  );
+  const formattedStars = formatStars(stars);
 
   const handlePrefsEnter = useCallback(() => {
     if (prefsTimeoutRef.current) clearTimeout(prefsTimeoutRef.current);
@@ -441,6 +460,24 @@ const Navbar = ({ showDocs }) => {
                                       onClick={() => setMenuOpen(false)}
                                     >
                                       {tool.label}
+                                    </Link>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+
+                            {mobileMoreLinks.length > 0 && (
+                              <div className="ln-navbar-mobile-subsection">
+                                <span className="ln-navbar-mobile-label">More</span>
+                                <div className="ln-navbar-mobile-group">
+                                  {mobileMoreLinks.map(link => (
+                                    <Link
+                                      key={link.to}
+                                      className={`ln-navbar-mobile-link${location.pathname === link.to ? ' ln-navbar-mobile-link-active' : ''}`}
+                                      to={link.to}
+                                      onClick={() => setMenuOpen(false)}
+                                    >
+                                      {link.label}
                                     </Link>
                                   ))}
                                 </div>

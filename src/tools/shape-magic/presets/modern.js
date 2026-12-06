@@ -1031,6 +1031,4 @@ export const MODERN_MARKS = [
   }
 ];
 
-export const MODERN_MARKS_BY_ID = Object.fromEntries(MODERN_MARKS.map(mark => [mark.id, mark]));
-
 export const DEFAULT_MODERN = 'm-bite';

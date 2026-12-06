@@ -34,15 +34,6 @@
   color: var(--text-primary);
 }
 
-.docs-subtitle {
-  margin: var(--docs-gap-sub) 0 0.4rem;
-  font-size: 1.0625rem;
-  font-weight: 600;
-  line-height: 1.35;
-  letter-spacing: -0.01em;
-  color: var(--text-secondary);
-}
-
 .docs-lead {
   max-width: 60ch;
   margin: 1.15rem 0 var(--docs-gap-para);
@@ -907,14 +898,6 @@
   font-size: 12px;
 }
 
-.cli-install.code-section-frame .code-section-body > .cli-install-section {
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
 .cli-install-actions {
   display: inline-flex;
   min-width: 0;
@@ -1048,14 +1031,6 @@
   opacity: 0.3;
 }
 
-.icon-select-icon.icon-select-icon--cli {
-  opacity: 0.3;
-}
-
-:root[data-theme='light'] .icon-select-icon.icon-select-icon--cli {
-  opacity: 0.3;
-}
-
 .cli-install .cli-toggle-button {
   border: 1px solid var(--action-control-border);
   background-color: var(--action-control-bg);
@@ -1076,44 +1051,6 @@
   color: var(--text-primary);
 }
 
-.cli-install .pkg-buttons {
-  font-family: 'Geist', sans-serif;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.cli-install .cli-tool-tab {
-  display: inline-flex;
-  min-width: 58px;
-  height: 32px;
-  align-items: center;
-  justify-content: center;
-  padding: 0 12px;
-  border: 1px solid transparent;
-  border-radius: 7px;
-  background: transparent;
-  cursor: pointer;
-  color: var(--text-muted);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 500;
-  transition:
-    border-color var(--transition-fast),
-    background var(--transition-fast),
-    color var(--transition-fast),
-    transform var(--dur-press) var(--ease-out);
-}
-
-.cli-install .cli-tool-tab:hover {
-  color: var(--text-primary);
-  background: var(--surface-ghost-hover);
-}
-
-.cli-install .cli-tool-tab:active {
-  transform: scale(0.97);
-}
-
 .cli-install .cli-toggle-button[data-active='true'] {
   background-color: var(--action-control-selected);
   border-color: var(--action-control-selected-border);
@@ -1129,69 +1066,6 @@
   color: var(--text-dimmed);
   border-style: dashed;
   border-color: var(--border-secondary);
-}
-
-.cli-install .cli-tool-tab[data-active='true']::before {
-  content: none;
-}
-
-.cli-install .cli-tool-tab[data-active='true'] {
-  color: var(--color-accent);
-  border-color: transparent;
-  background: var(--surface-ghost-hover);
-  box-shadow: none;
-}
-
-.cli-install .cli-install-section {
-  padding: 4px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-lg);
-  background: var(--surface-ghost-track);
-  box-shadow: var(--surface-ghost-highlight);
-  position: relative;
-}
-
-:root[data-theme='light'] .cli-install .cli-install-section {
-  border-color: var(--border-subtle);
-  background: #fafafa;
-  box-shadow: none;
-}
-
-.cli-install .cli-row {
-  background: transparent;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-height: 46px;
-  padding: 5px 7px 9px;
-  border: 0;
-  border-radius: calc(var(--radius-lg) - 5px);
-  flex-wrap: wrap;
-}
-
-:root[data-theme='light'] .cli-install .cli-row {
-  background: transparent;
-}
-
-:root[data-theme='light'] .cli-install .pkg-buttons {
-  background: transparent;
-}
-
-:root[data-theme='light'] .cli-install .cli-tool-tab[data-active='true'] {
-  border-color: var(--border-subtle);
-  background: #fff;
-  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.06);
-}
-
-.cli-install .cli-install-section > .code-wrapper {
-  overflow: hidden;
-  border: 1px solid var(--inset-border);
-  border-radius: calc(var(--radius-lg) - 5px);
-  background: var(--bg-body);
-}
-
-:root[data-theme='light'] .cli-install .cli-install-section > .code-wrapper {
-  background: #fff;
 }
 
 .cli-install .label {
@@ -1272,16 +1146,6 @@
 
 .cli-install code::-webkit-scrollbar-thumb:hover {
   background: #5a4780;
-}
-
-.cli-install .right-group {
-  margin-left: auto;
-  display: flex;
-  gap: 0.75rem;
-}
-
-.cli-install [data-row='cli'] .right-group {
-  align-items: center;
 }
 
 .cli-install [data-row] {

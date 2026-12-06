@@ -164,25 +164,31 @@ export default function Panel({ state, toolSelector, docsHref, onStep, onStepInt
       <PanelHead entry={entry} docsHref={docsHref} onStep={onStep} onStepIntent={onStepIntent} />
 
       <PanelScroll>
-        {tiles.length > 0 && <PresetSection tiles={tiles} activePreset={activePreset} onSelect={state.applyPreset} />}
-
-        <section className="customize-frame bs-section">
-          <CustomizeHeading
-            canReset={state.canReset}
-            canUndo={state.canUndo}
-            canRedo={state.canRedo}
-            onReset={state.reset}
-            onUndo={state.undo}
-            onRedo={state.redo}
-          />
-          <div className="preview-options bs-options">
-            {definitions.length ? (
-              <PropControls definitions={definitions} props={props} onChange={state.setProp} />
-            ) : (
-              <p className="bs-empty">This background has no settings.</p>
+        {presets !== undefined && (
+          <>
+            {tiles.length > 0 && (
+              <PresetSection tiles={tiles} activePreset={activePreset} onSelect={state.applyPreset} />
             )}
-          </div>
-        </section>
+
+            <section className="customize-frame bs-section">
+              <CustomizeHeading
+                canReset={state.canReset}
+                canUndo={state.canUndo}
+                canRedo={state.canRedo}
+                onReset={state.reset}
+                onUndo={state.undo}
+                onRedo={state.redo}
+              />
+              <div className="preview-options bs-options">
+                {definitions.length ? (
+                  <PropControls definitions={definitions} props={props} onChange={state.setProp} />
+                ) : (
+                  <p className="bs-empty">This background has no settings.</p>
+                )}
+              </div>
+            </section>
+          </>
+        )}
       </PanelScroll>
     </aside>
   );

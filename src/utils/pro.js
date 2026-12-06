@@ -103,65 +103,6 @@ export const proComponentPreview = slug =>
       }
     : null;
 
-/** Flat `<dir>/<slug>.webp` lookup for blocks and app UI variants. */
-export const proVariantPreview = (dir, slug) => (dir && slug ? `${PRO_ASSET_BASE}/${dir}/${slug}.webp` : null);
-
 /** Agent Kit files are prefixed with their kind, since slugs repeat across kinds. */
 export const proAgentKitPreview = item =>
   item?.slug && item?.kind ? `${PRO_ASSET_BASE}/agent-kit/${item.kind}-${item.slug}.webp` : null;
-
-/**
- * Preview video playback.
- *
- * Cutting a clip dead on mouse-out feels abrupt, so leaving a tile ramps the
- * playback rate down before pausing. `playbackRate` can't reach 0, hence the
- * floor before the actual pause.
- */
-const damping = new WeakMap();
-
-const cancelDamping = video => {
-  const frame = damping.get(video);
-  if (frame) cancelAnimationFrame(frame);
-  damping.delete(video);
-};
-
-export const playPreview = video => {
-  if (!video) return;
-  cancelDamping(video);
-  video.playbackRate = 1;
-  video.play?.().catch(() => {});
-};
-
-export const dampenPreview = (video, onSettled) => {
-  if (!video) return;
-  cancelDamping(video);
-
-  if (video.paused) {
-    onSettled?.();
-    return;
-  }
-
-  const duration = 520;
-
-  const floor = 0.25;
-  const from = video.playbackRate || 1;
-  const start = performance.now();
-
-  const step = now => {
-    const t = Math.min(1, (now - start) / duration);
-    const eased = 1 - Math.pow(1 - t, 3);
-    video.playbackRate = Math.max(floor, from - (from - floor) * eased);
-
-    if (t < 1) {
-      damping.set(video, requestAnimationFrame(step));
-      return;
-    }
-
-    damping.delete(video);
-    video.pause();
-    video.playbackRate = 1;
-    onSettled?.();
-  };
-
-  damping.set(video, requestAnimationFrame(step));
-};

@@ -147,11 +147,6 @@ export function clearFiles(tool, keep = []) {
   });
 }
 
-export function clearSession(tool) {
-  writeSession(tool, null);
-  return clearFiles(tool);
-}
-
 export function useSessionSave(tool, value, { delay = 250, enabled = true } = {}) {
   const latest = useRef(value);
   const armed = useRef(enabled);

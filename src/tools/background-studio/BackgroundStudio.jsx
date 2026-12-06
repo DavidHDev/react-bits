@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { DEMO_MODES, demoModesFor, demoView } from '../../components/common/Preview/demoModes';
+import { DEMO_MODES, demoModesFor, demoView, viewportIsNarrow } from '../../components/common/Preview/demoModes';
 import { useStudioState } from './hooks/useStudioState';
 import { useStageFrame } from './hooks/useStageFrame';
 import { sameValue, serializeValue, writeDocument } from './utils/params';
@@ -58,7 +58,7 @@ export default function BackgroundStudio({ toolSelector }) {
   const wide = useMediaQuery(WIDE_QUERY);
   const desktop = useMediaQuery(DESKTOP_QUERY);
   const [mode, setModeState] = useState(() => oneOf(recall('mode'), DEMO_MODES, 'none'));
-  const [narrow, setNarrow] = useState(false);
+  const [narrow, setNarrow] = useState(viewportIsNarrow);
   const [exporting, setExporting] = useState(null);
   const [stageSize, setStageSize] = useState(null);
   const stageRef = useRef(null);

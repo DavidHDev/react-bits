@@ -41,7 +41,6 @@ export const silverSponsors = [
   }
 ];
 
-export const hasSponsors = diamondSponsors.length > 0 || platinumSponsors.length > 0 || silverSponsors.length > 0;
 export const hasDiamondSponsors = diamondSponsors.length > 0;
 export const hasPlatinumSponsors = platinumSponsors.length > 0;
 export const hasSilverSponsors = silverSponsors.length > 0;

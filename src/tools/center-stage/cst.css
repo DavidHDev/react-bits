@@ -886,15 +886,6 @@
   gap: 6px;
 }
 
-.cst-page-hint.lab-hint {
-  cursor: default;
-}
-
-.cst-page-hint.lab-hint:hover {
-  background: transparent;
-  color: var(--text-muted);
-}
-
 .cst-page-field.bs-search {
   height: 40px;
   min-width: 0;

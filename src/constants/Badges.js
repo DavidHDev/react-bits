@@ -28,4 +28,3 @@ const recentlyUpdated = catalog.filter(
 export const NEW = recentlyAdded.map(({ name }) => name);
 export const NEW_KEYS = new Set(recentlyAdded.map(({ entry }) => entry.key));
 export const UPDATED = recentlyUpdated.map(({ name }) => name);
-export const UPDATED_KEYS = new Set(recentlyUpdated.map(({ entry }) => entry.key));

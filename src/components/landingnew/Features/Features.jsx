@@ -1,5 +1,5 @@
 import { m, AnimatePresence } from 'motion/react';
-import { useEffect, useState, useRef, useCallback, useMemo } from 'react';
+import { useEffect, useState, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { TOOL_ICONS } from '../../../tools/toolIcons';
@@ -18,7 +18,7 @@ import {
   FiEye,
   FiCompass
 } from 'react-icons/fi';
-import { useStars } from '../../../hooks/useStars';
+import { formatStars, useStars } from '../../../hooks/useStars';
 import useInView from '../../../hooks/useInView';
 import { COMPONENT_COUNT } from '@/constants/Categories';
 import rbLogo from '../../../assets/logos/react-bits-logo-small.svg';
@@ -529,11 +529,7 @@ const AITerminal = () => {
 /* ─── 6. Star Card ─── */
 
 const StarCard = () => {
-  const stars = useStars();
-  const formatted = useMemo(
-    () => (stars >= 1000 ? `${(stars / 1000).toFixed(1).replace(/\.0$/, '')}k` : String(stars)),
-    [stars]
-  );
+  const formatted = formatStars(useStars());
 
   return (
     <div className="ln-feat-stars">

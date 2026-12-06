@@ -60,13 +60,6 @@ export const currentDay = () => {
   return Math.min(25, now.getDate());
 };
 
-export const daysUntilStart = () => {
-  const now = new Date();
-  const start = new Date(YEAR, 11, 1);
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  return Math.max(0, Math.round((start - today) / 86400000));
-};
-
 export const readOpened = () => {
   try {
     const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');

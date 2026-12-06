@@ -96,10 +96,7 @@ const LandingPage = () => {
   return (
     <LazyMotion features={loadMotionFeatures}>
       {!ready && <LandingLoader hiding={hidingLoader} />}
-      <section
-        className={`landing-wrapper no-side-fades ${phase === 'loading' ? 'ln-loading' : 'ln-loaded'}`}
-        inert={!ready}
-      >
+      <section className={`landing-wrapper ${phase === 'loading' ? 'ln-loading' : 'ln-loaded'}`} inert={!ready}>
         <Navbar />
         <Hero />
         <Features />

@@ -30,6 +30,10 @@
     pointer-events: auto;
   }
 
+  body:has(.pro-mobile-shell.is-visible) [data-sonner-toaster][data-y-position='bottom'] {
+    bottom: calc(81px + env(safe-area-inset-bottom));
+  }
+
   .pro-mobile-bar {
     display: flex;
     align-items: center;

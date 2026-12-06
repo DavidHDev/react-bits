@@ -162,4 +162,8 @@ body {
   .back-to-top {
     bottom: calc(84px + env(safe-area-inset-bottom)) !important;
   }
+
+  body:has(.adv-gift) .back-to-top {
+    bottom: calc(196px + env(safe-area-inset-bottom)) !important;
+  }
 }

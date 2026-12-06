@@ -5,7 +5,7 @@ import ProCard from '../common/ProCard';
 import ProCardMobile from '../common/ProCardMobile';
 import SponsorsCard from '../common/SponsorsCard';
 
-export default function SidebarLayout({ children, hideProCard = false }) {
+export default function SidebarLayout({ children }) {
   return (
     <main className="app-container">
       <Navbar showDocs />
@@ -16,12 +16,12 @@ export default function SidebarLayout({ children, hideProCard = false }) {
 
         <aside className="right-panel">
           <Box className="right-panel-inner">
-            {!hideProCard && <ProCard />}
+            <ProCard />
             <SponsorsCard />
           </Box>
         </aside>
       </section>
-      {!hideProCard && <ProCardMobile />}
+      <ProCardMobile />
     </main>
   );
 }

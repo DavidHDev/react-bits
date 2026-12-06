@@ -1023,6 +1023,11 @@ html.adv-locked {
     bottom: calc(8px + env(safe-area-inset-bottom));
     transform: scale(0.74);
     transform-origin: 100% 100%;
+    transition: translate 0.34s var(--adv-ease-out);
+  }
+
+  body:has(.pro-mobile-shell.is-visible) .adv-gift {
+    translate: 0 -69px;
   }
 }
 
@@ -1082,6 +1087,7 @@ html.adv-locked {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .adv-gift,
   .adv-gift-media {
     transition: none;
   }

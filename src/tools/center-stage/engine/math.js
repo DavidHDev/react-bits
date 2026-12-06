@@ -204,12 +204,6 @@ export const transformPoint = (m, p) => {
   return w && w !== 1 ? [x / w, y / w, z / w] : [x, y, z];
 };
 
-export const transformDir = (m, d) => [
-  m[0] * d[0] + m[4] * d[1] + m[8] * d[2],
-  m[1] * d[0] + m[5] * d[1] + m[9] * d[2],
-  m[2] * d[0] + m[6] * d[1] + m[10] * d[2]
-];
-
 export const normalMatrix = m => {
   const inv = invert(m);
   return [inv[0], inv[4], inv[8], inv[1], inv[5], inv[9], inv[2], inv[6], inv[10]];

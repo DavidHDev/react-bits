@@ -721,8 +721,7 @@
   display: none;
 }
 
-.bs-section.customize-frame,
-.bs-media-options.customize-frame {
+.bs-section.customize-frame {
   flex: none;
   margin-top: 0;
 }
@@ -1117,73 +1116,6 @@
   }
 }
 
-.bs-media {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  gap: 20px;
-  align-items: start;
-}
-
-.bs-media-stage {
-  position: sticky;
-  top: 0;
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.bs-media-frame {
-  position: relative;
-  display: grid;
-  width: 100%;
-  max-height: 460px;
-  margin: 0 auto;
-  overflow: hidden;
-  place-items: center;
-  border-radius: 12px;
-  background: var(--bg-body);
-  box-shadow: inset 0 0 0 1px var(--inset-border);
-}
-
-.bs-media-frame[data-transparent] {
-  background-color: var(--bg-body);
-  background-image:
-    linear-gradient(45deg, var(--surface-ghost) 25%, transparent 25%),
-    linear-gradient(-45deg, var(--surface-ghost) 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, var(--surface-ghost) 75%),
-    linear-gradient(-45deg, transparent 75%, var(--surface-ghost) 75%);
-  background-position:
-    0 0,
-    0 8px,
-    8px -8px,
-    -8px 0;
-  background-size: 16px 16px;
-}
-
-.bs-media-frame img,
-.bs-media-frame video {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.bs-media-spinner {
-  position: relative;
-  z-index: 2;
-}
-
-.bs-media-meta {
-  margin: 0;
-  color: var(--text-dimmed);
-  font-size: 12.5px;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-}
-
 .bs-progress {
   position: absolute;
   right: 16px;
@@ -1227,35 +1159,8 @@
   transition: transform 0.2s linear;
 }
 
-.bs-media-options {
-  display: flex;
-  flex-direction: column;
-}
-
-.bs-media-actions {
-  display: flex;
-  gap: 8px;
-  padding: 8px 4px 4px;
-}
-
-.bs-media-actions .docs-tool {
-  color: var(--text-primary);
-}
-
-.bs-media-actions .docs-tool svg {
-  width: 16px;
-  height: 16px;
-}
-
 .bs-wide-button {
   flex: 1;
-}
-
-.bs-media-error {
-  margin: 4px 8px 0;
-  color: #f87171;
-  font-size: 12.5px;
-  line-height: 1.5;
 }
 
 @keyframes bs-spin {
@@ -1341,10 +1246,6 @@
   background: rgba(24, 24, 27, 0.18);
 }
 
-:root[data-theme='light'] .bs-media-frame {
-  background: #fff;
-}
-
 @media (max-width: 1023px) {
   .bs {
     display: flex;
@@ -1379,14 +1280,6 @@
 
   .bs-panel .bs-scroll-shell {
     flex: none;
-  }
-
-  .bs-media {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .bs-media-stage {
-    position: static;
   }
 }
 

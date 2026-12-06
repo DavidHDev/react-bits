@@ -1,4 +1,4 @@
-import { isMediaFile, loadFile, loadImage, loadVideo, releaseMedia as releaseBase } from '../texture-lab/media';
+import { isMediaFile, loadFile, loadImage, releaseMedia as releaseBase } from '../texture-lab/media';
 
 export const SAMPLES = [
   { id: 'dark', label: 'Landing, dark', url: '/assets/center-stage/desktop.webp', slot: 0, role: 'desktop' },
@@ -99,11 +99,6 @@ export async function openSample(sample) {
 export async function openFile(file) {
   const video = file.type.startsWith('video/') || /\.(mp4|webm|mov|m4v)$/i.test(file.name);
   return settle(loadFile(file), video ? Promise.resolve(null) : decoded(file));
-}
-
-export async function openUrl(url, name) {
-  if (/\.(mp4|webm|mov|m4v)(\?|$)/i.test(url)) return loadVideo(url, { name, url });
-  return loadImage(url, { name, url });
 }
 
 export function clipRange(media) {

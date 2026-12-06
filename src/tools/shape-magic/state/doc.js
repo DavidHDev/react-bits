@@ -141,8 +141,6 @@ export const DEFAULT_ARTBOARD = {
 
 export const DEFAULT_MORPH = { on: false, target: null, duration: 1.6, hold: 0.8, ease: 'smooth' };
 
-export const cloneLayers = layers => layers.map(layer => ({ ...layer, id: nextId(), params: { ...layer.params } }));
-
 export const INK = { dark: '#f2f2f2', light: '#141414' };
 
 export const inkFill = light => ({ kind: 'solid', color1: light ? INK.light : INK.dark, ink: true });

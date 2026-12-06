@@ -164,48 +164,6 @@
   gap: 12px;
 }
 
-.ln-navbar-browse {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-primary);
-  height: 36px;
-  padding: 0 8px 0 12px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border-radius: 10px;
-  border: 1px solid var(--action-control-border);
-  background: var(--action-control-bg);
-  backdrop-filter: var(--surface-ghost-blur);
-  -webkit-backdrop-filter: var(--surface-ghost-blur);
-  box-shadow: var(--action-control-shadow);
-  transition:
-    background var(--transition-fast),
-    transform var(--dur-press) var(--ease-out);
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.ln-navbar-browse:hover {
-  background: var(--action-control-hover);
-}
-
-.ln-navbar-browse:active {
-  transform: scale(0.97);
-}
-
-.ln-navbar-soon {
-  font-size: 9px;
-  font-weight: 600;
-  text-transform: uppercase;
-  font-family: 'Geist', sans-serif;
-  letter-spacing: 0.04em;
-  color: rgba(255, 255, 255, 0.5);
-  background: rgba(255, 255, 255, 0.08);
-  padding: 2px 6px;
-  border-radius: 4px;
-}
-
 .ln-navbar-pro {
   position: relative;
   flex-shrink: 0;
@@ -296,10 +254,6 @@
     display: none;
   }
 
-  .ln-navbar-browse {
-    display: none;
-  }
-
   .ln-navbar-pro {
     height: 32px;
     padding: 0 12px;
@@ -331,10 +285,6 @@
 }
 
 @media (max-width: 900px) and (min-width: 769px) {
-  .ln-navbar:not(.ln-navbar-docs) .ln-navbar-browse {
-    display: none;
-  }
-
   .ln-navbar:not(.ln-navbar-docs) .ln-navbar-right {
     gap: 8px;
   }
@@ -471,22 +421,6 @@
   letter-spacing: 0.05em;
   padding: 0 14px;
   margin-bottom: 4px;
-}
-
-.ln-navbar-mobile-divider {
-  height: 1px;
-  background: rgba(255, 255, 255, 0.06);
-  margin: 4px 16px;
-}
-
-.ln-navbar-mobile-prefs {
-  display: flex;
-  gap: 8px;
-  padding: 4px 14px 8px;
-}
-
-.ln-navbar-mobile-prefs .ln-navbar-toggle-group {
-  flex: 1;
 }
 
 .ln-navbar-mobile-scroll {
@@ -684,51 +618,6 @@
   box-shadow: none;
 }
 
-.ln-navbar-mobile-pro {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 14px;
-  margin-bottom: 6px;
-  border-radius: 12px;
-  background: linear-gradient(125deg, rgba(124, 58, 237, 0.35), rgba(168, 85, 247, 0.35), rgba(217, 70, 239, 0.3));
-  border: 1px solid rgba(168, 85, 247, 0.35);
-  box-shadow: 0 0 24px rgba(168, 85, 247, 0.22);
-  text-decoration: none;
-  color: #fff;
-  transition:
-    transform 0.15s ease,
-    box-shadow 0.2s ease;
-}
-
-.ln-navbar-mobile-pro:active {
-  transform: scale(0.985);
-}
-
-.ln-navbar-mobile-pro-badge {
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  padding: 4px 8px;
-  border-radius: 6px;
-  background: #fff;
-  color: #7c3aed;
-  line-height: 1;
-}
-
-.ln-navbar-mobile-pro-title {
-  flex: 1;
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: -0.2px;
-}
-
-.ln-navbar-mobile-pro-arrow {
-  font-size: 18px;
-  font-weight: 600;
-  color: #fff;
-}
-
 @media (max-width: 768px) {
   .ln-navbar-hamburger {
     display: flex;
@@ -845,12 +734,6 @@
   background: var(--action-control-bg);
 }
 
-:root[data-theme='light'] .ln-navbar-soon {
-  color: var(--text-dimmed);
-  background: #ffffff;
-  box-shadow: inset 0 0 0 1px var(--border-subtle);
-}
-
 .ln-navbar-search-btn {
   padding: 0 9px 0 14px;
   gap: 8px;
@@ -880,12 +763,6 @@
   padding: 0;
   justify-content: center;
   gap: 4px;
-}
-
-.ln-navbar-prefs-sep {
-  width: 1px;
-  height: 14px;
-  background: rgba(255, 255, 255, 0.12);
 }
 
 .ln-navbar-prefs-menu {
@@ -1012,14 +889,38 @@
     display: none;
   }
 }
+@media (min-width: 769px) and (max-width: 967px) {
+  .ln-navbar-docs .ln-navbar-hamburger {
+    display: flex;
+  }
+
+  .ln-navbar-docs .ln-navbar-search-btn {
+    padding: 0 10px;
+  }
+
+  .ln-navbar-docs .ln-navbar-search-text,
+  .ln-navbar-docs .ln-navbar-search-btn .ln-navbar-kbd {
+    display: none;
+  }
+
+  .ln-navbar-mobile-menu-docs {
+    display: flex;
+    left: auto;
+    width: 340px;
+    border-left: 1px solid var(--shell-border);
+  }
+
+  .ln-navbar-mobile-backdrop {
+    display: block;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .ln-navbar-browse:active,
   .ln-navbar-github:active,
   .ln-navbar-icon-btn:active,
   .ln-navbar-pro:active,
   .ln-navbar-link:active,
-  .ln-navbar-toggle-item:active,
-  .ln-navbar-mobile-pro:active {
+  .ln-navbar-toggle-item:active {
     transform: none;
   }
 

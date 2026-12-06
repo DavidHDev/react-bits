@@ -35,7 +35,7 @@ const TWEETS = [
   },
   {
     handle: '@syskey_dmg',
-    avatar: 'https://pbs.twimg.com/profile_images/1918646280223608832/nqBF4zh__400x400.jpg',
+    avatar: null,
     text: 'Just discovered reactbits.dev — a sleek, minimal, and super dev-friendly React component library. Clean UI, easy to use, and perfect for modern projects.',
     url: 'https://x.com/syskey_dmg/status/1929762648922398754'
   },

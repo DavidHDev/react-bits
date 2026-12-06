@@ -203,14 +203,3 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
 }
-
-/* Shared keyframes — used by section titles across multiple components */
-@keyframes gradientShift {
-  0%,
-  100% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-}

@@ -2,8 +2,6 @@ const FRAME_PATH = '/studio-frame.html';
 
 export const frameUrl = params => `${FRAME_PATH}?${new URLSearchParams(params)}`;
 
-export const nextFrame = () => new Promise(resolve => requestAnimationFrame(() => resolve()));
-
 export const nextTask = () =>
   new Promise(resolve => {
     const channel = new MessageChannel();

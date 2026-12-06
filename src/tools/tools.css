@@ -1,4 +1,6 @@
 .rb-tools-page {
+  height: 100vh;
+  height: 100dvh;
   --tool-overlay-bg: rgba(13, 7, 22, 0.9);
   --tool-overlay-hover: rgba(39, 30, 55, 0.94);
   --tool-control-hover: rgba(255, 255, 255, 0.1);

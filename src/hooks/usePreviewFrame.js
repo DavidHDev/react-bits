@@ -26,7 +26,7 @@ const readFrame = panel => {
       top: demoRect.top - panelRect.top - panel.clientTop,
       left: demoRect.left - panelRect.left - panel.clientLeft,
       height: demoRect.height,
-      fullWidth: Math.max(MIN_PREVIEW_WIDTH, Math.floor(contentRight - demoRect.left))
+      fullWidth: Math.floor(contentRight - demoRect.left)
     }
   };
 };

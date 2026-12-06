@@ -13,8 +13,6 @@ const moduleKey = name => {
 
 export const componentNameOf = background => background.name || background.label.replace(/[^A-Za-z0-9]/g, '');
 
-export const hasPresets = background => Boolean(background && moduleKey(componentNameOf(background)));
-
 export function loadPresets(background) {
   const key = background && moduleKey(componentNameOf(background));
   if (!key) return Promise.resolve(null);

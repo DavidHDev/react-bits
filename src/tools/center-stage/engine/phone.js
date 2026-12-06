@@ -231,13 +231,6 @@ export function roundedOutline(w, h, corners, perCorner = 40, center = [0, 0]) {
   return { points, normals };
 }
 
-export function offsetOutline(ring, o) {
-  return {
-    points: ring.points.map(([x, y], i) => [x + ring.normals[i][0] * o, y + ring.normals[i][1] * o]),
-    normals: ring.normals
-  };
-}
-
 export class Builder {
   constructor() {
     this.position = [];
