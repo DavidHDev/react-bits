@@ -1496,6 +1496,10 @@ export const componentMetadata = {
       {
         date: '2026-10-10',
         note: 'Turn any SVG logo into glass, and get real refraction in Safari and Firefox by passing in the image behind it. The new demo glass follows your cursor and can be dragged.'
+      },
+      {
+        date: '2026-12-06',
+        note: 'Safari and Firefox now bend anything behind the glass, text and layouts included, and match Chrome.'
       }
     ]
   },

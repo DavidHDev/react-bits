@@ -53,6 +53,7 @@
 }
 
 .glass-surface__canvas,
+.glass-surface__lens,
 .glass-surface__frame {
   position: absolute;
   inset: 0;
@@ -60,6 +61,10 @@
   height: 100%;
   border-radius: inherit;
   pointer-events: none;
+}
+
+.glass-surface__lens {
+  transform: translateZ(0);
 }
 
 .glass-surface__frame {

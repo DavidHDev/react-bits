@@ -73,6 +73,7 @@ const PRESETS = {
 const RENDERER_OPTIONS = [
   { value: 'auto', label: 'Auto' },
   { value: 'svg', label: 'SVG' },
+  { value: 'mirror', label: 'Mirror' },
   { value: 'webgl', label: 'WebGL' },
   { value: 'frosted', label: 'Frosted' }
 ];
@@ -126,17 +127,17 @@ const propData = [
   },
   {
     name: 'renderer',
-    type: "'auto' | 'svg' | 'webgl'",
+    type: "'auto' | 'svg' | 'mirror' | 'webgl'",
     default: "'auto'",
     description:
-      'How the glass bends light. Auto uses SVG filters in Chromium, which bend anything behind the glass, and WebGL in Safari and Firefox when a backdrop is given. Without a backdrop, those browsers get a frosted glass look. WebGL forces the WebGL glass whenever a backdrop is given.'
+      'How the glass bends light. Auto uses SVG backdrop filters in Chromium. Safari and Firefox cannot run those, so there the glass bends a live copy of whatever is behind it, and uses WebGL when the backdrop is a video or canvas. Mirror forces the live copy in every browser. WebGL forces the WebGL glass whenever the backdrop is an image, video or canvas.'
   },
   {
     name: 'backdrop',
-    type: 'RefObject<HTMLImageElement | HTMLVideoElement | HTMLCanvasElement>',
+    type: 'RefObject<HTMLElement>',
     default: '-',
     description:
-      'The image, video or canvas behind the glass. WebGL can only bend what it is given, so pass this to get real refraction outside Chromium. Images from another origin need CORS headers.'
+      'What sits behind the glass, used in Safari and Firefox. Leave it out and the glass picks the nearest container with a background or media behind it. Pass a container to choose what gets copied, or a video or canvas to bend it with WebGL. WebGL needs CORS headers for media from another origin.'
   },
   {
     name: 'distortionScale',

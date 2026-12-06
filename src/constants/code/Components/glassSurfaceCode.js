@@ -20,10 +20,10 @@ export const glassSurface = {
 
 <GlassSurface shape="/logo.svg" width={280} height={280} />
 
-const photo = useRef(null);
+const clip = useRef(null);
 
-<img ref={photo} src="/photo.jpg" alt="" />
-<GlassSurface backdrop={photo} width={320} height={76} borderRadius={38} />`,
+<video ref={clip} src="/clip.mp4" autoPlay muted loop playsInline />
+<GlassSurface backdrop={clip} width={320} height={76} borderRadius={38} />`,
   code,
   css,
   tailwind,
