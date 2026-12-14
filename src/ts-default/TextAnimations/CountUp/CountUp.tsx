@@ -106,17 +106,10 @@ const EASINGS: Record<Easing, (t: number) => number> = {
 };
 
 const getDecimalPlaces = (num: number): number => {
-  const str = num.toString();
-
-  if (str.includes('.')) {
-    const decimals = str.split('.')[1];
-
-    if (parseInt(decimals) !== 0) {
-      return decimals.length;
-    }
-  }
-
-  return 0;
+  const [coefficient, exponent = '0'] = num.toString().split('e');
+  const fraction = coefficient.split('.')[1] ?? '';
+  // 1.25e-7 needs nine decimal places. toFixed accepts at most 100.
+  return Math.min(100, Math.max(0, fraction.length - Number(exponent)));
 };
 
 const unitFor = (value: number): [number, string] =>
