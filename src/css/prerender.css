@@ -14,7 +14,7 @@
   text-underline-offset: 4px;
 }
 .rb-static a:focus-visible {
-  outline: 2px solid #a855f7;
+  outline: var(--focus-ring);
   outline-offset: 5px;
 }
 .rb-static header {
@@ -56,7 +56,7 @@
 }
 .rb-static-grid > li {
   padding: 20px;
-  border: 1px solid var(--border-primary, #2f293a);
+  border: 1px solid var(--border-primary, #353538);
   border-radius: 14px;
 }
 .rb-static-grid a {
@@ -65,7 +65,7 @@
 .rb-static pre {
   padding: 20px;
   overflow-x: auto;
-  border: 1px solid var(--border-primary, #2f293a);
+  border: 1px solid var(--border-primary, #353538);
   border-radius: 12px;
   max-width: 100%;
 }
@@ -82,7 +82,7 @@
 }
 .rb-static footer {
   margin-top: 56px;
-  border-top: 1px solid var(--border-primary, #2f293a);
+  border-top: 1px solid var(--border-primary, #353538);
   padding-top: 24px;
 }
 @media (max-width: 600px) {

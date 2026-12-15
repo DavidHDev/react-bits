@@ -1,15 +1,17 @@
 .prompt-bar {
-  --pb-bg: #27272a;
-  --pb-ink: #f5f5f5;
-  --pb-menu: #323236;
-  --pb-w: 400px;
-  --pb-radius: 16px;
+  --pb-bg: #19191b;
+  --pb-ink: #fafafa;
+  --pb-menu: #19191b;
+  --pb-w: 448px;
+  --pb-radius: 22px;
   --pb-press: 0.96;
-  --pb-spark: #b39dff;
+  --pb-spark: #905bff;
   --pb-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --pb-muted: color-mix(in srgb, var(--pb-ink) 55%, transparent);
+  --pb-muted: color-mix(in srgb, var(--pb-ink) 65%, transparent);
+  --pb-inner: clamp(4px, calc(var(--pb-radius) - 10px), 18px);
   --pb-hover: color-mix(in srgb, var(--pb-ink) 8%, transparent);
 
+  container-type: inline-size;
   position: relative;
   width: min(var(--pb-w), 100%);
   color: var(--pb-ink);
@@ -21,22 +23,28 @@
 .prompt-bar__menu {
   position: absolute;
   right: 0;
-  bottom: calc(100% + 8px);
+  bottom: calc(100% + 10px);
+  box-sizing: border-box;
+  overflow: auto;
+  max-height: min(50dvh, calc(var(--pb-bounds, 500px) - 100%));
+  scrollbar-width: thin;
   left: 0;
   z-index: 2;
-  padding: 4px;
-  border-radius: 12px;
+  padding: 6px;
+  border-radius: 18px;
   background: var(--pb-menu);
   box-shadow:
-    0 10px 30px -10px rgba(0, 0, 0, 0.35),
-    0 1px 2px rgba(0, 0, 0, 0.08);
+    inset 0 0 0 1px light-dark(color-mix(in srgb, var(--pb-ink) 8%, transparent), transparent),
+    inset 0 1px 0 light-dark(rgb(255 255 255 / 5%), transparent),
+    0 1px 2px rgb(0 0 0 / 8%),
+    0 6px 16px -6px rgb(0 0 0 / 16%);
   transform-origin: bottom center;
   animation: prompt-bar-pop 180ms var(--pb-ease-out) both;
 }
 
 .prompt-bar__menu[data-kind='model'] {
   right: auto;
-  width: 200px;
+  width: min(232px, 100%);
   transform-origin: bottom left;
 }
 
@@ -49,9 +57,9 @@
 
 .prompt-bar__glow {
   position: absolute;
-  right: 4px;
-  left: 4px;
-  border-radius: 8px;
+  right: 6px;
+  left: 6px;
+  border-radius: 12px;
   background: var(--pb-hover);
   opacity: 0;
   pointer-events: none;
@@ -68,8 +76,9 @@
   align-items: center;
   gap: 10px;
   width: 100%;
-  height: 36px;
-  padding: 0 8px;
+  box-sizing: border-box;
+  height: 38px;
+  padding: 0 12px;
   border: 0;
   border-radius: 8px;
   background: transparent;
@@ -127,8 +136,8 @@
 .prompt-bar__empty {
   display: flex;
   align-items: center;
-  height: 36px;
-  padding: 0 8px;
+  height: 38px;
+  padding: 0 12px;
   color: var(--pb-muted);
   font-size: 12px;
 }
@@ -138,41 +147,16 @@
   isolation: isolate;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px;
+  gap: 18px;
+  padding: 16px 10px 10px;
+  box-shadow:
+    inset 0 0 0 1px light-dark(color-mix(in srgb, var(--pb-ink) 8%, transparent), transparent),
+    inset 0 1px 0 light-dark(rgb(255 255 255 / 5%), transparent),
+    0 1px 2px rgb(0 0 0 / 8%),
+    0 6px 16px -6px rgb(0 0 0 / 16%);
   border-radius: var(--pb-radius);
   background: var(--pb-bg);
   cursor: text;
-}
-
-.prompt-bar__field::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: radial-gradient(
-    140% 120% at 0% 100%,
-    color-mix(in srgb, var(--pb-spark) 26%, transparent),
-    transparent 62%
-  );
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 500ms ease;
-}
-
-.prompt-bar__field[data-max]::before {
-  opacity: 1;
-}
-
-.prompt-bar__sparks {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  width: 100%;
-  height: 100%;
-  border-radius: inherit;
-  pointer-events: none;
 }
 
 .prompt-bar__chips {
@@ -226,12 +210,14 @@
 .prompt-bar__input {
   display: block;
   width: 100%;
-  padding: 0;
+  box-sizing: border-box;
+  padding: 0 8px;
   border: 0;
   background: transparent;
   color: inherit;
   font: inherit;
-  font-size: 14px;
+  font-size: 15px;
+  letter-spacing: -0.015em;
   line-height: 22px;
   resize: none;
   outline: none;
@@ -239,7 +225,7 @@
 }
 
 .prompt-bar__input::placeholder {
-  color: color-mix(in srgb, var(--pb-ink) 45%, transparent);
+  color: color-mix(in srgb, var(--pb-ink) 58%, transparent);
 }
 
 @media (pointer: coarse) {
@@ -251,7 +237,7 @@
 .prompt-bar__bar {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
 }
 
 .prompt-bar__spacer {
@@ -275,12 +261,12 @@
 .prompt-bar__tool {
   display: inline-grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 36px;
+  height: 36px;
   padding: 0;
-  border-radius: 8px;
+  border-radius: var(--pb-inner);
   background: transparent;
-  color: color-mix(in srgb, var(--pb-ink) 60%, transparent);
+  color: color-mix(in srgb, var(--pb-ink) 75%, transparent);
   transition:
     background-color 150ms ease,
     color 150ms ease,
@@ -292,15 +278,18 @@
 }
 
 .prompt-bar__pick {
+  min-width: 0;
+  flex: 0 1 auto;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  height: 28px;
-  padding: 0 8px;
-  border-radius: 8px;
+  gap: 6px;
+  height: 36px;
+  padding: 0 9px;
+  border-radius: var(--pb-inner);
   background: transparent;
-  color: color-mix(in srgb, var(--pb-ink) 70%, transparent);
-  font-size: 12px;
+  color: color-mix(in srgb, var(--pb-ink) 84%, transparent);
+  font-size: 13px;
+  letter-spacing: -0.015em;
   font-weight: 500;
   transition:
     background-color 150ms ease,
@@ -321,75 +310,105 @@
   }
 }
 
-.prompt-bar__pick[data-max] {
-  color: var(--pb-spark);
+.prompt-bar__tool > svg,
+.prompt-bar__pick > svg {
+  transition: transform 200ms var(--pb-ease-out);
+}
+
+.prompt-bar__tool:first-child[data-on] > svg {
+  transform: rotate(45deg);
+}
+
+.prompt-bar__pick[aria-haspopup='listbox'] > svg {
+  opacity: 0.7;
+}
+
+.prompt-bar__pick[aria-haspopup='listbox'][data-on] > svg {
+  transform: rotate(180deg);
 }
 
 .prompt-bar__menu[data-kind='effort'] {
-  right: auto;
-  width: 248px;
-  padding: 12px 14px 14px;
-  transform-origin: bottom left;
+  margin: 0 auto;
+  width: min(268px, 100%);
+  padding: 12px 12px 4px;
 }
 
-.prompt-bar__effort-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  line-height: 18px;
+.prompt-bar__level {
+  color: var(--pb-accent);
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 550;
+  line-height: 21px;
+  letter-spacing: -0.02em;
+  transition: color var(--pb-fade);
 }
 
-.prompt-bar__effort-title {
-  color: var(--pb-muted);
-}
-
-.prompt-bar__effort-level {
-  font-weight: 500;
-}
-
-.prompt-bar__effort-help {
-  display: inline-flex;
-  margin-left: auto;
-  color: var(--pb-muted);
-}
-
-.prompt-bar__effort-ends {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 12px;
-  color: var(--pb-muted);
-  font-size: 12px;
-  line-height: 16px;
+.prompt-bar__level > span {
+  display: block;
+  animation: prompt-bar-pop 150ms var(--pb-ease-out) both;
 }
 
 .prompt-bar__effort-track {
   position: relative;
-  height: 22px;
-  margin-top: 8px;
-  border-radius: 11px;
-  background: var(--pb-hover);
+  height: 44px;
+  margin-top: 4px;
   cursor: pointer;
   outline: none;
   touch-action: none;
   user-select: none;
-  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.prompt-bar__effort-fill {
+.prompt-bar__rail {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: var(--pb-effort-fill);
-  border-radius: 11px;
-  background: color-mix(in srgb, var(--pb-ink) 18%, transparent);
-  transition:
-    width 220ms var(--pb-ease-out),
-    background-color 300ms ease;
+  inset: 8px 14px;
+  pointer-events: none;
 }
 
-.prompt-bar__effort-dot {
+.prompt-bar__rail::before,
+.prompt-bar__fill {
+  position: absolute;
+  inset: 0 -14px;
+  border-radius: 14px;
+}
+
+.prompt-bar__rail::before {
+  content: '';
+  background: color-mix(in srgb, var(--pb-ink) 9%, transparent);
+}
+
+.prompt-bar__fill {
+  background: color-mix(in srgb, var(--pb-ink) 20%, transparent);
+  clip-path: inset(0 calc((1 - var(--pb-position)) * (100% - 28px)) 0 0 round 14px);
+  transition: clip-path 200ms var(--pb-ease-out);
+}
+
+.prompt-bar__tint {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--pb-fill);
+  background-size: 160% 100%;
+  opacity: 0;
+  transition: opacity var(--pb-fade);
+  animation: prompt-bar-tide 3.4s ease-in-out infinite alternate paused;
+}
+
+.prompt-bar__tint[data-max] {
+  opacity: 1;
+  animation-play-state: running;
+}
+
+@keyframes prompt-bar-tide {
+  to {
+    background-position: 100% 50%;
+  }
+}
+
+.prompt-bar__tick {
   position: absolute;
   top: 50%;
   width: 4px;
@@ -399,27 +418,61 @@
   background: color-mix(in srgb, var(--pb-ink) 30%, transparent);
 }
 
-.prompt-bar__effort-thumb {
+.prompt-bar__tick[data-on] {
+  background: rgb(255 255 255 / 62%);
+}
+
+.prompt-bar__thumb {
   position: absolute;
-  top: -3px;
-  left: var(--pb-effort-x);
-  width: 14px;
-  height: 28px;
-  margin-left: -7px;
-  border-radius: 7px;
-  background: var(--pb-ink);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  top: 50%;
+  left: calc(100% * var(--pb-position));
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border-radius: 50%;
+  background: white;
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 14%),
+    0 3px 8px rgb(0 0 0 / 12%);
+  transition: left 200ms var(--pb-ease-out);
+}
+
+.prompt-bar__effort-track:active .prompt-bar__thumb,
+.prompt-bar__effort-track:active .prompt-bar__fill {
+  transition: none;
+}
+
+.prompt-bar__light {
+  position: absolute;
+  z-index: -1;
+  width: 100%;
+  height: 100px;
+  left: 0;
+  bottom: 0;
+  border-radius: inherit;
+  color: var(--pb-spark);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--pb-fade);
+  background: linear-gradient(transparent 60%, color-mix(in srgb, var(--pb-spark) 18%, transparent));
+}
+
+.prompt-bar__light[data-on] {
+  opacity: 1;
+}
+
+.prompt-bar__pick[aria-haspopup='dialog'] {
+  min-width: 54px;
+  justify-content: center;
   transition:
-    left 220ms var(--pb-ease-out),
-    background-color 300ms ease;
+    background-color var(--pb-fade),
+    color var(--pb-fade);
 }
 
-.prompt-bar[data-max] .prompt-bar__effort-fill {
-  background: color-mix(in srgb, var(--pb-spark) 35%, transparent);
-}
-
-.prompt-bar[data-max] .prompt-bar__effort-thumb {
-  background: var(--pb-spark);
+.prompt-bar__pick[data-max] {
+  color: color-mix(in srgb, var(--pb-spark) 18%, var(--pb-ink));
+  background: transparent;
+  text-shadow: 0 1px 4px var(--pb-bg);
 }
 
 .prompt-bar__eq {
@@ -462,12 +515,12 @@
   position: relative;
   display: inline-grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 36px;
+  height: 36px;
   padding: 0;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--pb-ink) 12%, var(--pb-bg));
-  color: color-mix(in srgb, var(--pb-ink) 55%, var(--pb-bg));
+  border-radius: var(--pb-inner);
+  background: color-mix(in srgb, var(--pb-ink) 10%, var(--pb-bg));
+  color: color-mix(in srgb, var(--pb-ink) 54%, var(--pb-bg));
   transition:
     background-color 200ms ease,
     color 200ms ease,
@@ -479,8 +532,8 @@
 }
 
 .prompt-bar__send[data-armed] {
-  background: var(--pb-ink);
-  color: var(--pb-bg);
+  background: color-mix(in srgb, var(--pb-ink) 18%, var(--pb-bg));
+  color: var(--pb-ink);
 }
 
 .prompt-bar__send[data-pressed] {
@@ -489,9 +542,59 @@
 
 .prompt-bar__glyph {
   display: block;
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
   transform-origin: 50% 50%;
+}
+
+.prompt-bar__pick > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prompt-bar__pick > svg {
+  flex-shrink: 0;
+}
+
+.prompt-bar__tool:first-child:not(:hover):not([data-on]) {
+  background: color-mix(in srgb, var(--pb-ink) 6%, transparent);
+}
+
+.prompt-bar__field:has(.prompt-bar__input:focus-visible) {
+  outline: 1px solid color-mix(in srgb, var(--pb-ink) 10%, transparent);
+  outline-offset: -1px;
+}
+
+.prompt-bar__tool:focus-visible,
+.prompt-bar__pick:focus-visible,
+.prompt-bar__send:focus-visible,
+.prompt-bar__chip-x:focus-visible {
+  outline: 1px solid color-mix(in srgb, var(--pb-ink) 40%, transparent);
+  outline-offset: 1px;
+}
+
+.prompt-bar__effort-track:focus-visible .prompt-bar__rail::before {
+  outline: 1px solid color-mix(in srgb, var(--pb-ink) 25%, transparent);
+  outline-offset: 2px;
+}
+
+@container (width < 328px) {
+  .prompt-bar__bar {
+    gap: 2px;
+  }
+
+  .prompt-bar__tool,
+  .prompt-bar__send {
+    width: 34px;
+    height: 34px;
+  }
+
+  .prompt-bar__pick {
+    gap: 4px;
+    padding: 0 6px;
+    height: 34px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -504,9 +607,23 @@
     transition: opacity 150ms ease;
   }
 
-  .prompt-bar__effort-fill,
-  .prompt-bar__effort-thumb {
-    transition: background-color 300ms ease;
+  .prompt-bar__pick,
+  .prompt-bar__pick[aria-haspopup='dialog'],
+  .prompt-bar__send,
+  .prompt-bar__light,
+  .prompt-bar__level,
+  .prompt-bar__tint,
+  .prompt-bar__fill,
+  .prompt-bar__thumb,
+  .prompt-bar__tool > svg,
+  .prompt-bar__pick > svg {
+    transition: none;
+  }
+
+  .prompt-bar__tint,
+  .prompt-bar__level > span,
+  .prompt-bar__eq i {
+    animation: none;
   }
 
   .prompt-bar__tool:active,

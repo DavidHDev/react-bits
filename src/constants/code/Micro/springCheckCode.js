@@ -14,13 +14,13 @@ export const springCheck = {
   onChange={checked => console.log(checked)}
   color="#ffffff"
   fillColor="#ffffff"
-  checkColor="#0b0b0f"
+  checkColor="#101011"
   boxSize={28}
   boxRadius={9}
   fontSize={18}
   bounce={0.2}
   strikeLag={0.12}
-  doneOpacity={0.42}
+  doneOpacity={0.55}
   strike="left"
 />`,
   code,

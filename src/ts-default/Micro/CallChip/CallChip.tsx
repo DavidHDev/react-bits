@@ -63,7 +63,7 @@ const CallChip: React.FC<CallChipProps> = ({
   size = 34,
   radius = 10,
   color = 'currentColor',
-  surfaceColor = '#27272a',
+  surfaceColor = '#1c1c1e',
   progressColor = 'currentColor',
   progressOpacity = 0.08,
   doneColor = '#22c55e',
@@ -78,12 +78,10 @@ const CallChip: React.FC<CallChipProps> = ({
   const rootRef = useRef<HTMLSpanElement>(null);
   const fillRef = useRef<HTMLSpanElement>(null);
   const timerRef = useRef<HTMLSpanElement>(null);
-  const mountedRef = useRef(false);
+  const hasApplied = useRef(false);
   const fraction = useRef(0);
   const clock = useRef({ ms: 0 });
   const shakeAnim = useRef<Animation | null>(null);
-  const statusRef = useRef(status);
-  statusRef.current = status;
   const [mounted, setMounted] = useState(false);
   const [pressed, setPressed] = useState(false);
   const [announce, setAnnounce] = useState('');
@@ -122,21 +120,20 @@ const CallChip: React.FC<CallChipProps> = ({
   };
 
   useEffect(() => {
-    mountedRef.current = true;
     setMounted(true);
-    apply(statusRef.current, statusRef.current === 'running');
     return () => {
-      mountedRef.current = false;
       shakeAnim.current?.cancel();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useLayoutEffect(() => {
-    if (mountedRef.current) apply(status, true);
+    if (!mounted) return;
+    apply(status, hasApplied.current || status === 'running');
+    hasApplied.current = true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [status]);
+  }, [mounted, status]);
 
   useEffect(() => {
+    if (!mounted) return;
     const write = (ms: number) => {
       clock.current.ms = ms;
       if (timerRef.current) timerRef.current.textContent = fmt(ms);
@@ -147,24 +144,12 @@ const CallChip: React.FC<CallChipProps> = ({
     }
     const startedAt = performance.now();
     write(0);
-    if (reduceMotion()) {
-      const id = setInterval(() => write(performance.now() - startedAt), 100);
-      return () => {
-        clearInterval(id);
-        write(performance.now() - startedAt);
-      };
-    }
-    let raf = 0;
-    const tick = () => {
-      write(performance.now() - startedAt);
-      raf = requestAnimationFrame(tick);
-    };
-    tick();
+    const id = setInterval(() => write(performance.now() - startedAt), reduceMotion() ? 200 : 50);
     return () => {
-      cancelAnimationFrame(raf);
+      clearInterval(id);
       write(performance.now() - startedAt);
     };
-  }, [status]);
+  }, [mounted, status]);
   useEffect(() => {
     const ms = showTimer && clock.current.ms ? Math.round(clock.current.ms) : 0;
     const when = status === 'done' && ms ? ` in ${ms} ms` : status === 'error' && ms ? ` after ${ms} ms` : '';
@@ -223,18 +208,19 @@ const CallChip: React.FC<CallChipProps> = ({
       <span className="call-chip__arg" aria-hidden="true">
         {argument}
       </span>
-      {showTimer ? (
-        <span ref={timerRef} className="call-chip__timer" aria-hidden="true">
-          0 ms
-        </span>
-      ) : null}
+      <span hidden={!showTimer} ref={timerRef} className="call-chip__timer" aria-hidden="true">
+        0 ms
+      </span>
       {status === 'error' && onRetry ? (
         <button
           type="button"
           className="call-chip__retry"
           aria-label={`Retry ${name} ${argument}`}
           onClick={() => onRetry()}
-          onPointerDown={() => setPressed(true)}
+          onPointerDown={e => {
+            e.currentTarget.setPointerCapture(e.pointerId);
+            setPressed(true);
+          }}
           onPointerUp={() => setPressed(false)}
           onPointerCancel={() => setPressed(false)}
         />

@@ -1,3 +1,4 @@
+import { DARK_DEMO_BG } from '../../constants/demoColors.js';
 import { useMemo } from 'react';
 import { Box } from '@chakra-ui/react';
 import { CodeTab, PreviewTab, TabsLayout } from '../../components/common/TabsLayout';
@@ -63,7 +64,7 @@ const SIZE_OPTIONS = [
   { value: 'lg', label: 'Large' }
 ];
 
-const PAGE = { dark: '#120f17', light: '#ffffff' };
+const PAGE = { dark: DARK_DEMO_BG, light: '#ffffff' };
 
 const clampOpacity = value => Math.min(1, Math.max(0, Number(value) || 0));
 

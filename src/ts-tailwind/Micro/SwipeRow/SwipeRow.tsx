@@ -109,8 +109,8 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
   actions = DEFAULT_ACTIONS,
   actionColor = '#e5484d',
   drawerColor = '#3f3f46',
-  rowColor = '#27272a',
-  textColor = '#f5f5f5',
+  rowColor = '#1c1c1e',
+  textColor = '#fafafa',
   height = 64,
   radius = 16,
   actionWidth = 80,
@@ -155,6 +155,7 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
 
   const x = useMotionValue(0);
   const spread = useMotionValue(0);
+  const spreading = useRef(false);
   const landed = useMotionValue(0);
   const commitPoint = () => Math.max(commitAt * w.current, D + A / 2);
   const canCommit = () => fullSwipe && n > 0 && commitPoint() <= w.current;
@@ -212,7 +213,7 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
     onOpenChange?.(next);
   };
   const settle = (target: number, v = 0) => {
-    heading.current = target;
+    heading.current = s * target;
     if (reduce) {
       animate(x, s * target, { duration: 0.2, ease: EASE_OUT });
       return;
@@ -227,7 +228,9 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
     );
   };
   const setSpread = (on: boolean) => {
-    if ((spread.get() === 1) === on) return;
+    if (spreading.current === on) return;
+    spreading.current = on;
+    if (!on) setSay('');
     if (reduce) spread.set(on ? 1 : 0);
     else animate(spread, on ? 1 : 0, SPRING_UI);
     if (on && primary) {
@@ -265,12 +268,12 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
     animate(x, s * w.current, { ...SPRING_UI, velocity: s * v }).then(fold);
   };
   useEffect(() => {
-    if (openProp === undefined || grip.current || phase !== 'idle') return;
+    if (grip.current || phase !== 'idle') return;
     const target = open ? D : 0;
-    if (heading.current === target) return;
-    if (Math.abs(exposed.get() - target) > 0.5) settle(target);
+    if (heading.current === s * target) return;
+    if (Math.abs(x.get() - s * target) > 0.5) settle(target);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, D]);
+  }, [open, D, s]);
 
   const down = (e: React.PointerEvent<HTMLDivElement>) => {
     if (disabled || n === 0 || phase !== 'idle' || grip.current || e.button !== 0) return;
@@ -318,6 +321,11 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
     try {
       surface.current?.releasePointerCapture(e.pointerId);
     } catch {}
+    if (e.type === 'pointercancel') {
+      setSpread(false);
+      settle(open ? D : 0);
+      return;
+    }
     const ex = exposed.get();
     const v = velocityOf(g.hist);
     if (!g.moved) {
@@ -350,21 +358,23 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
     setOpen(false);
     if (e.detail === 0) {
       heading.current = 0;
-      x.set(0);
+      x.jump(0);
+      surface.current?.querySelector<HTMLButtonElement>('button[aria-controls]')?.focus({ preventScroll: true });
     } else settle(0);
   };
   const openNow = () => {
-    heading.current = D;
-    x.set(s * D);
+    heading.current = s * D;
+    x.jump(s * D);
+    requestAnimationFrame(() => root.current?.querySelector('button')?.focus({ preventScroll: true }));
     setOpen(true);
     setSay(`${n} actions revealed`);
   };
   const closeNow = () => {
     heading.current = 0;
-    x.set(0);
+    x.jump(0);
     setOpen(false);
   };
-  const onToggleKey = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+  const onToggleKey = (e: React.KeyboardEvent<HTMLElement>) => {
     if (disabled || phase !== 'idle' || n === 0) return;
     const openKey = s < 0 ? 'ArrowLeft' : 'ArrowRight';
     const closeKey = s < 0 ? 'ArrowRight' : 'ArrowLeft';
@@ -392,7 +402,7 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
       ref={root}
       role="group"
       aria-label={label}
-      className={`group relative overflow-hidden [height:var(--sr-h)] [transition:height_var(--sr-collapse)_cubic-bezier(0.23,1,0.32,1),margin-bottom_var(--sr-collapse)_cubic-bezier(0.23,1,0.32,1),opacity_var(--sr-collapse)_cubic-bezier(0.23,1,0.32,1)] data-[phase=collapsing]:h-0! data-[phase=collapsing]:mb-0! data-[phase=collapsing]:opacity-0 data-[disabled]:pointer-events-none data-[disabled]:opacity-55${className ? ` ${className}` : ''}`}
+      className={`group relative overflow-hidden rounded-[var(--sr-r)] shadow-[inset_0_0_0_1px_light-dark(color-mix(in_srgb,var(--sr-text)_8%,transparent),transparent),inset_0_1px_0_light-dark(rgb(255_255_255/5%),transparent),0_1px_2px_rgb(0_0_0/8%),0_6px_16px_-6px_rgb(0_0_0/16%)] [height:var(--sr-h)] [transition:height_var(--sr-collapse)_cubic-bezier(0.23,1,0.32,1),margin-bottom_var(--sr-collapse)_cubic-bezier(0.23,1,0.32,1),opacity_var(--sr-collapse)_cubic-bezier(0.23,1,0.32,1)] data-[phase=collapsing]:h-0! data-[phase=collapsing]:mb-0! data-[phase=collapsing]:opacity-0 data-[disabled]:pointer-events-none data-[disabled]:opacity-55 ${className}`}
       data-direction={direction}
       data-open={open ? '' : undefined}
       data-phase={phase}
@@ -413,19 +423,31 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
         } as CSSProperties
       }
     >
-      <div className="relative overflow-hidden [height:var(--sr-h)] [border-radius:var(--sr-r)] [background:var(--sr-row)]">
+      <div className="relative overflow-hidden after:absolute after:inset-0 after:z-[2] after:pointer-events-none after:rounded-[inherit] after:shadow-[inset_0_0_0_1px_light-dark(color-mix(in_srgb,var(--sr-text)_7%,transparent),transparent),inset_0_1px_0_light-dark(rgb(255_255_255/5%),transparent)] [height:var(--sr-h)] [border-radius:var(--sr-r)] [background:var(--sr-row)]">
         <motion.div
           id={railId}
+          onKeyDown={e => {
+            if (e.key === 'Escape' || e.key === (s < 0 ? 'ArrowRight' : 'ArrowLeft')) {
+              e.preventDefault();
+              e.stopPropagation();
+              closeNow();
+              surface.current
+                ?.querySelector<HTMLButtonElement>('button[aria-controls]')
+                ?.focus({ preventScroll: true });
+            } else if (e.key === 'Delete' || e.key === 'Backspace') {
+              onToggleKey(e);
+            }
+          }}
           className="absolute inset-0 [background:var(--sr-drawer)]"
           style={{ transform: railXf }}
-          inert={!open || undefined}
+          inert={!open || disabled || undefined}
           aria-hidden={!open}
         >
           {actions.slice(1).map((a, i) => (
             <button
               key={a.id}
               type="button"
-              className="group/action absolute top-0 grid h-full cursor-pointer touch-manipulation place-items-center border-0 p-0 [font:inherit] outline-none select-none [width:var(--sr-a)] [-webkit-touch-callout:none] [-webkit-tap-highlight-color:transparent] after:pointer-events-none after:absolute after:inset-0 after:bg-white after:opacity-0 after:content-[''] [@media(hover:hover)_and_(pointer:fine)]:after:[transition:opacity_150ms_ease] [@media(hover:hover)_and_(pointer:fine)]:hover:after:opacity-[0.08]"
+              className="group/action focus-visible:after:shadow-[inset_0_0_0_2px_currentColor] focus-visible:after:opacity-50 focus-visible:after:bg-transparent absolute top-0 grid h-full cursor-pointer touch-manipulation place-items-center border-0 p-0 [font:inherit] outline-none select-none [width:var(--sr-a)] [-webkit-touch-callout:none] [-webkit-tap-highlight-color:transparent] after:pointer-events-none after:absolute after:inset-0 after:bg-white after:opacity-0 after:content-[''] [@media(hover:hover)_and_(pointer:fine)]:after:[transition:opacity_150ms_ease] [@media(hover:hover)_and_(pointer:fine)]:hover:after:opacity-[0.08]"
               onClick={e => act(a, e)}
               style={
                 s < 0
@@ -433,7 +455,7 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
                   : { left: (i + 1) * A, background: a.color ?? drawerColor, color: onColor(a.color ?? drawerColor) }
               }
             >
-              <span className="grid justify-items-center gap-1 text-[11px] leading-none font-medium tracking-[0.01em] [transition:transform_160ms_cubic-bezier(0.23,1,0.32,1)] group-active/action:scale-[0.97] motion-reduce:group-active/action:scale-100">
+              <span className="grid justify-items-center gap-1 text-[11px] leading-none font-medium tracking-[0.01em] [transition:transform_160ms_cubic-bezier(0.23,1,0.32,1)] group-active/action:scale-[0.92] motion-reduce:group-active/action:scale-100">
                 {a.icon ? <span className="inline-flex">{a.icon}</span> : null}
                 <span>{a.label}</span>
               </span>
@@ -446,11 +468,11 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
             >
               <motion.button
                 type="button"
-                className="group/action absolute top-0 grid h-full cursor-pointer touch-manipulation place-items-center border-0 bg-transparent p-0 [font:inherit] outline-none select-none [width:var(--sr-a)] [color:var(--sr-on-action)] [-webkit-touch-callout:none] [-webkit-tap-highlight-color:transparent] group-data-[direction=left]:left-0 group-data-[direction=right]:right-0 after:pointer-events-none after:absolute after:inset-0 after:bg-white after:opacity-0 after:content-[''] [@media(hover:hover)_and_(pointer:fine)]:after:[transition:opacity_150ms_ease] [@media(hover:hover)_and_(pointer:fine)]:hover:after:opacity-[0.08]"
+                className="group/action focus-visible:after:shadow-[inset_0_0_0_2px_currentColor] focus-visible:after:opacity-50 focus-visible:after:bg-transparent absolute top-0 grid h-full cursor-pointer touch-manipulation place-items-center border-0 bg-transparent p-0 [font:inherit] outline-none select-none [width:var(--sr-a)] [color:var(--sr-on-action)] [-webkit-touch-callout:none] [-webkit-tap-highlight-color:transparent] group-data-[direction=left]:left-0 group-data-[direction=right]:right-0 after:pointer-events-none after:absolute after:inset-0 after:bg-white after:opacity-0 after:content-[''] [@media(hover:hover)_and_(pointer:fine)]:after:[transition:opacity_150ms_ease] [@media(hover:hover)_and_(pointer:fine)]:hover:after:opacity-[0.08]"
                 style={{ transform: glyphXf }}
                 onClick={e => act(primary, e)}
               >
-                <span className="grid justify-items-center gap-1 text-[11px] leading-none font-medium tracking-[0.01em] [transition:transform_160ms_cubic-bezier(0.23,1,0.32,1)] group-active/action:scale-[0.97] motion-reduce:group-active/action:scale-100">
+                <span className="grid justify-items-center gap-1 text-[11px] leading-none font-medium tracking-[0.01em] [transition:transform_160ms_cubic-bezier(0.23,1,0.32,1)] group-active/action:scale-[0.92] motion-reduce:group-active/action:scale-100">
                   <span className="inline-flex">
                     {primary.icon ?? <HugeiconsIcon icon={Delete02Icon} size={20} strokeWidth={2} />}
                   </span>
@@ -462,7 +484,7 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
         </motion.div>
         <motion.div
           ref={surface}
-          className="relative z-[1] flex h-full touch-pan-y items-center gap-3 px-4 [background:var(--sr-row)] [color:var(--sr-text)] [-webkit-touch-callout:none] [-webkit-tap-highlight-color:transparent] [@media(hover:hover)_and_(pointer:fine)]:cursor-grab [@media(hover:hover)_and_(pointer:fine)]:group-data-[dragging]:cursor-grabbing [@media(pointer:coarse)]:select-none group-data-[dragging]:select-none group-data-[dragging]:[&_*]:select-none"
+          className="relative z-[1] flex h-full touch-pan-y items-center gap-3 px-3 shadow-[0_1px_8px_rgb(0_0_0/15%)] [background:var(--sr-row)] [color:var(--sr-text)] [-webkit-touch-callout:none] [-webkit-tap-highlight-color:transparent] [@media(hover:hover)_and_(pointer:fine)]:cursor-grab [@media(hover:hover)_and_(pointer:fine)]:group-data-[dragging]:cursor-grabbing [@media(pointer:coarse)]:select-none group-data-[dragging]:select-none group-data-[dragging]:[&_*]:select-none"
           style={{ transform: surfaceXf }}
           onPointerDown={down}
         >

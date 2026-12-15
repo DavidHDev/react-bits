@@ -75,7 +75,7 @@ const WakeSlider: React.FC<WakeSliderProps> = ({
   const pct = toPct(value, min, max);
   const reduce = useReducedMotion();
   const format = formatValue ?? String;
-  const rest = Math.min(restHeight, height - 1) / height;
+  const rest = clamp(restHeight, 1, height);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -88,10 +88,10 @@ const WakeSlider: React.FC<WakeSliderProps> = ({
   latest.current = value;
 
   const target = useMotionValue(pct);
-  const w0 = SETTLE / glide;
+  const w0 = SETTLE / Math.max(glide, 0.01);
   const head = useSpring(target, { stiffness: w0 * w0, damping: 2 * w0, mass: 1 });
   const rawSpeed = useVelocity(head);
-  const wv = 2000 / smoothing;
+  const wv = 2000 / Math.max(1, smoothing);
   const speed = useSpring(rawSpeed, { stiffness: wv * wv, damping: 2.5 * wv, mass: 1 });
 
   useEffect(() => {
@@ -99,14 +99,14 @@ const WakeSlider: React.FC<WakeSliderProps> = ({
   }, [pct, target]);
 
   const paint = (force = false) => {
-    const h = ((reduce ? target.get() : head.get()) / 100) * (bars - 1);
+    const h = ((reduce ? pct : head.get()) / 100) * bars - 0.5;
     const v = reduce ? 0 : speed.get();
     const amp = smoothstep(clamp((Math.abs(v) * sensitivity) / FULL_SPEED, 0, 1));
     const dir = Math.sign(v) || 1;
     const r = MIN_REACH + (reach - MIN_REACH) * amp;
     const behind = r * (1 + skew);
     const ahead = r * (1 - 0.5 * skew);
-    const lit = Math.round(h);
+    const lit = Math.round(h + 0.5) - 1;
     const flat = !force && amp < FLAT && lastAmp.current < FLAT;
     for (let i = 0; i < bars; i++) {
       const el = barEls.current[i];
@@ -117,7 +117,7 @@ const WakeSlider: React.FC<WakeSliderProps> = ({
       const d = i - h;
       const R = d * dir < 0 ? behind : ahead;
       const lift = Math.abs(d) < R ? amp * Math.cos((Math.PI * d) / (2 * R)) ** 2 : 0;
-      el.style.transform = `scaleY(${rest + lift * (1 - rest)})`;
+      el.style.height = `${rest + lift * (height - rest)}px`;
       const crest = crestEls.current[i];
       if (crest) crest.style.opacity = String(lift);
     }
@@ -150,7 +150,7 @@ const WakeSlider: React.FC<WakeSliderProps> = ({
     commit(min + ratio * (max - min));
   };
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (disabled || pointerId.current !== null) return;
+    if (disabled || e.button !== 0 || pointerId.current !== null) return;
     pointerId.current = e.pointerId;
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
@@ -171,10 +171,11 @@ const WakeSlider: React.FC<WakeSliderProps> = ({
   };
   const onKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
     if (disabled) return;
+    const direction = getComputedStyle(e.currentTarget).direction === 'rtl' ? -1 : 1;
     const jumps: Record<string, number> = {
-      ArrowRight: value + step,
+      ArrowRight: value + step * direction,
       ArrowUp: value + step,
-      ArrowLeft: value - step,
+      ArrowLeft: value - step * direction,
       ArrowDown: value - step,
       PageUp: value + step * 10,
       PageDown: value - step * 10,
@@ -201,7 +202,7 @@ const WakeSlider: React.FC<WakeSliderProps> = ({
         ref={el => {
           barEls.current[i] = el;
         }}
-        className="relative h-[var(--ws-height)] min-w-0 flex-1 origin-center rounded-full bg-[var(--ws-track)] [transform:scaleY(var(--ws-rest))] [transition:background-color_120ms_ease] data-[on=true]:bg-[var(--ws-fill)] group-data-[instant=true]:[transition-duration:0ms] motion-reduce:[transform:scaleY(var(--ws-rest))]!"
+        className="relative h-[var(--ws-rest)] min-w-0 flex-1 rounded-full bg-[var(--ws-track)] shadow-[inset_0_0_0_1px_light-dark(rgb(128_128_128/12%),transparent)] [transition:background-color_120ms_ease] data-[on=true]:bg-[var(--ws-fill)] group-data-[instant=true]:[transition-duration:0ms] motion-reduce:h-[var(--ws-rest)]! motion-reduce:transition-none"
       >
         {crestColor ? (
           <span
@@ -218,7 +219,7 @@ const WakeSlider: React.FC<WakeSliderProps> = ({
   return (
     <div
       ref={rootRef}
-      className={`group inline-flex w-full items-center gap-3 [color:inherit] aria-disabled:pointer-events-none aria-disabled:opacity-50${className ? ` ${className}` : ''}`}
+      className={`group inline-flex w-full items-center gap-3 [color:inherit] aria-disabled:pointer-events-none aria-disabled:opacity-50 ${className}`}
       aria-disabled={disabled || undefined}
       style={
         {
@@ -226,8 +227,8 @@ const WakeSlider: React.FC<WakeSliderProps> = ({
           '--ws-track': trackColor,
           '--ws-crest': crestColor || fillColor,
           '--ws-height': `${height}px`,
-          '--ws-gap': `${gap}px`,
-          '--ws-rest': rest
+          '--ws-gap': `min(${gap}px, ${65 / bars}%)`,
+          '--ws-rest': `${rest}px`
         } as CSSProperties
       }
     >
@@ -245,7 +246,7 @@ const WakeSlider: React.FC<WakeSliderProps> = ({
           ref={handleRef}
           type="button"
           role="slider"
-          className="absolute inset-0 m-0 cursor-[inherit] touch-none rounded-xl border-0 bg-transparent p-0 outline-none [-webkit-tap-highlight-color:transparent]"
+          className="absolute inset-0 m-0 cursor-[inherit] touch-none rounded-xl border-0 bg-transparent p-0 outline-none focus-visible:[outline:1px_solid_color-mix(in_srgb,var(--ws-fill)_40%,transparent)] focus-visible:outline-offset-4 [-webkit-tap-highlight-color:transparent]"
           tabIndex={disabled ? -1 : 0}
           aria-label={ariaLabel}
           aria-valuemin={min}
@@ -257,7 +258,10 @@ const WakeSlider: React.FC<WakeSliderProps> = ({
         />
       </div>
       {showValue ? (
-        <span className="min-w-[3ch] text-right text-[13px] tabular-nums opacity-60" aria-hidden="true">
+        <span
+          className="min-w-[3ch] text-right text-[13px] tabular-nums font-[550] tracking-[-0.025em] [color:var(--ws-fill)] opacity-[0.86]"
+          aria-hidden="true"
+        >
           {format(value)}
         </span>
       ) : null}

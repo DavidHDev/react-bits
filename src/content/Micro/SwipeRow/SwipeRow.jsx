@@ -56,8 +56,8 @@ export default function SwipeRow({
   actions = DEFAULT_ACTIONS,
   actionColor = '#e5484d',
   drawerColor = '#3f3f46',
-  rowColor = '#27272a',
-  textColor = '#f5f5f5',
+  rowColor = '#1c1c1e',
+  textColor = '#fafafa',
   height = 64,
   radius = 16,
   actionWidth = 80,
@@ -102,6 +102,7 @@ export default function SwipeRow({
 
   const x = useMotionValue(0);
   const spread = useMotionValue(0);
+  const spreading = useRef(false);
   const landed = useMotionValue(0);
   const commitPoint = () => Math.max(commitAt * w.current, D + A / 2);
   const canCommit = () => fullSwipe && n > 0 && commitPoint() <= w.current;
@@ -156,7 +157,7 @@ export default function SwipeRow({
     onOpenChange?.(next);
   };
   const settle = (target, v = 0) => {
-    heading.current = target;
+    heading.current = s * target;
     if (reduce) {
       animate(x, s * target, { duration: 0.2, ease: EASE_OUT });
       return;
@@ -171,7 +172,9 @@ export default function SwipeRow({
     );
   };
   const setSpread = on => {
-    if ((spread.get() === 1) === on) return;
+    if (spreading.current === on) return;
+    spreading.current = on;
+    if (!on) setSay('');
     if (reduce) spread.set(on ? 1 : 0);
     else animate(spread, on ? 1 : 0, SPRING_UI);
     if (on && primary) {
@@ -209,12 +212,12 @@ export default function SwipeRow({
     animate(x, s * w.current, { ...SPRING_UI, velocity: s * v }).then(fold);
   };
   useEffect(() => {
-    if (openProp === undefined || grip.current || phase !== 'idle') return;
+    if (grip.current || phase !== 'idle') return;
     const target = open ? D : 0;
-    if (heading.current === target) return;
-    if (Math.abs(exposed.get() - target) > 0.5) settle(target);
+    if (heading.current === s * target) return;
+    if (Math.abs(x.get() - s * target) > 0.5) settle(target);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, D]);
+  }, [open, D, s]);
 
   const down = e => {
     if (disabled || n === 0 || phase !== 'idle' || grip.current || e.button !== 0) return;
@@ -262,6 +265,11 @@ export default function SwipeRow({
     try {
       surface.current?.releasePointerCapture(e.pointerId);
     } catch {}
+    if (e.type === 'pointercancel') {
+      setSpread(false);
+      settle(open ? D : 0);
+      return;
+    }
     const ex = exposed.get();
     const v = velocityOf(g.hist);
     if (!g.moved) {
@@ -294,18 +302,20 @@ export default function SwipeRow({
     setOpen(false);
     if (e.detail === 0) {
       heading.current = 0;
-      x.set(0);
+      x.jump(0);
+      surface.current?.querySelector('button[aria-controls]')?.focus({ preventScroll: true });
     } else settle(0);
   };
   const openNow = () => {
-    heading.current = D;
-    x.set(s * D);
+    heading.current = s * D;
+    x.jump(s * D);
+    requestAnimationFrame(() => root.current?.querySelector('button')?.focus({ preventScroll: true }));
     setOpen(true);
     setSay(`${n} actions revealed`);
   };
   const closeNow = () => {
     heading.current = 0;
-    x.set(0);
+    x.jump(0);
     setOpen(false);
   };
   const onToggleKey = e => {
@@ -358,9 +368,19 @@ export default function SwipeRow({
       <div className="swipe-row__clip">
         <motion.div
           id={railId}
+          onKeyDown={e => {
+            if (e.key === 'Escape' || e.key === (s < 0 ? 'ArrowRight' : 'ArrowLeft')) {
+              e.preventDefault();
+              e.stopPropagation();
+              closeNow();
+              surface.current?.querySelector('button[aria-controls]')?.focus({ preventScroll: true });
+            } else if (e.key === 'Delete' || e.key === 'Backspace') {
+              onToggleKey(e);
+            }
+          }}
           className="swipe-row__rail"
           style={{ transform: railXf }}
-          inert={!open || undefined}
+          inert={!open || disabled || undefined}
           aria-hidden={!open}
         >
           {actions.slice(1).map((a, i) => (

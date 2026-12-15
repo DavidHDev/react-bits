@@ -51,7 +51,7 @@ export default function WakeSlider({
   const pct = toPct(value, min, max);
   const reduce = useReducedMotion();
   const format = formatValue ?? String;
-  const rest = Math.min(restHeight, height - 1) / height;
+  const rest = clamp(restHeight, 1, height);
 
   const rootRef = useRef(null);
   const trackRef = useRef(null);
@@ -64,10 +64,10 @@ export default function WakeSlider({
   latest.current = value;
 
   const target = useMotionValue(pct);
-  const w0 = SETTLE / glide;
+  const w0 = SETTLE / Math.max(glide, 0.01);
   const head = useSpring(target, { stiffness: w0 * w0, damping: 2 * w0, mass: 1 });
   const rawSpeed = useVelocity(head);
-  const wv = 2000 / smoothing;
+  const wv = 2000 / Math.max(1, smoothing);
   const speed = useSpring(rawSpeed, { stiffness: wv * wv, damping: 2.5 * wv, mass: 1 });
 
   useEffect(() => {
@@ -75,14 +75,14 @@ export default function WakeSlider({
   }, [pct, target]);
 
   const paint = (force = false) => {
-    const h = ((reduce ? target.get() : head.get()) / 100) * (bars - 1);
+    const h = ((reduce ? pct : head.get()) / 100) * bars - 0.5;
     const v = reduce ? 0 : speed.get();
     const amp = smoothstep(clamp((Math.abs(v) * sensitivity) / FULL_SPEED, 0, 1));
     const dir = Math.sign(v) || 1;
     const r = MIN_REACH + (reach - MIN_REACH) * amp;
     const behind = r * (1 + skew);
     const ahead = r * (1 - 0.5 * skew);
-    const lit = Math.round(h);
+    const lit = Math.round(h + 0.5) - 1;
     const flat = !force && amp < FLAT && lastAmp.current < FLAT;
     for (let i = 0; i < bars; i++) {
       const el = barEls.current[i];
@@ -93,7 +93,7 @@ export default function WakeSlider({
       const d = i - h;
       const R = d * dir < 0 ? behind : ahead;
       const lift = Math.abs(d) < R ? amp * Math.cos((Math.PI * d) / (2 * R)) ** 2 : 0;
-      el.style.transform = `scaleY(${rest + lift * (1 - rest)})`;
+      el.style.height = `${rest + lift * (height - rest)}px`;
       const crest = crestEls.current[i];
       if (crest) crest.style.opacity = String(lift);
     }
@@ -126,7 +126,7 @@ export default function WakeSlider({
     commit(min + ratio * (max - min));
   };
   const onPointerDown = e => {
-    if (disabled || pointerId.current !== null) return;
+    if (disabled || e.button !== 0 || pointerId.current !== null) return;
     pointerId.current = e.pointerId;
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
@@ -147,10 +147,11 @@ export default function WakeSlider({
   };
   const onKeyDown = e => {
     if (disabled) return;
+    const direction = getComputedStyle(e.currentTarget).direction === 'rtl' ? -1 : 1;
     const jumps = {
-      ArrowRight: value + step,
+      ArrowRight: value + step * direction,
       ArrowUp: value + step,
-      ArrowLeft: value - step,
+      ArrowLeft: value - step * direction,
       ArrowDown: value - step,
       PageUp: value + step * 10,
       PageDown: value - step * 10,
@@ -201,8 +202,8 @@ export default function WakeSlider({
         '--ws-track': trackColor,
         '--ws-crest': crestColor || fillColor,
         '--ws-height': `${height}px`,
-        '--ws-gap': `${gap}px`,
-        '--ws-rest': rest
+        '--ws-gap': `min(${gap}px, ${65 / bars}%)`,
+        '--ws-rest': `${rest}px`
       }}
     >
       <div

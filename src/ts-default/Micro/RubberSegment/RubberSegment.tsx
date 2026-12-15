@@ -49,7 +49,7 @@ const SPRING_UI = { type: 'spring' as const, duration: 0.3, bounce: 0 };
 const SPRING_MOMENTUM = { type: 'spring' as const, duration: 0.4, bounce: 0.2 };
 const SPRING_RELAX = { type: 'spring' as const, duration: 0.16, bounce: 0 };
 const DILATE = 0.19;
-const HANDOFF = 0.15;
+const HANDOFF = 0.105;
 const FLICK = 110;
 const MAX_VELOCITY = 2000;
 const DEADZONE = 4;
@@ -57,7 +57,7 @@ const SLOP = 10;
 const RUBBER = 0.55;
 const SIZES: Record<RubberSegmentSize, { height: number; font: number; pad: number; min: number }> = {
   sm: { height: 28, font: 12, pad: 10, min: 36 },
-  md: { height: 36, font: 13, pad: 14, min: 44 },
+  md: { height: 40, font: 13, pad: 15, min: 44 },
   lg: { height: 44, font: 14, pad: 18, min: 48 }
 };
 
@@ -87,13 +87,13 @@ const RubberSegment: React.FC<RubberSegmentProps> = ({
   value,
   defaultValue,
   onChange,
-  trackColor = '#27272a',
+  trackColor = '#1c1c1e',
   thumbColor = '#fafafa',
   textColor = '#fafafa',
   activeTextColor = '#18181b',
   size = 'md',
-  radius = 10,
-  inset = 3,
+  radius = 13,
+  inset = 4,
   equalSlots = true,
   stretch = 100,
   squash = 3,
@@ -223,7 +223,7 @@ const RubberSegment: React.FC<RubberSegmentProps> = ({
       edgeR.jump(b.r);
       return;
     }
-    const u = stretch / 100;
+    const u = stretch / (100 * Math.sqrt(Math.abs(to - from) || 1));
     const tween = { duration: t(DILATE), ease: EASE_OUT };
     animate(edgeL, b.l + (Math.min(a.l, b.l) - b.l) * u, tween);
     animate(edgeR, b.r + (Math.max(a.r, b.r) - b.r) * u, tween);
@@ -260,7 +260,7 @@ const RubberSegment: React.FC<RubberSegmentProps> = ({
     if (!d.live) {
       if (Math.abs(x - d.x0) < DEADZONE) return;
       d.live = true;
-      d.offset = x - edgeL.get();
+      d.offset = d.x0 - edgeL.get();
       d.w = edgeR.get() - edgeL.get();
       if (trackRef.current) trackRef.current.dataset.held = '';
     }
@@ -302,6 +302,9 @@ const RubberSegment: React.FC<RubberSegmentProps> = ({
         const from = committed.current;
         commit(d.slot);
         travel(from, d.slot);
+      } else if (d.onThumb) {
+        if (reduce) jumpTo(committed.current);
+        else land(committed.current, null, false, false);
       }
       return;
     }
@@ -318,7 +321,7 @@ const RubberSegment: React.FC<RubberSegmentProps> = ({
     const d = drag.current;
     if (!d || e.pointerId !== d.id) return;
     release();
-    if (!d.live) return;
+    if (!d.onThumb) return;
     if (reduce) jumpTo(committed.current);
     else land(committed.current, null, false, false);
   };
@@ -327,15 +330,18 @@ const RubberSegment: React.FC<RubberSegmentProps> = ({
     if (disabled) return;
     const last = list.length - 1;
     let next: number | null = null;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = Math.min(last, index + 1);
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = Math.max(0, index - 1);
+    const rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown')
+      next = clamp(index + (rtl && e.key === 'ArrowRight' ? -1 : 1), 0, last);
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp')
+      next = clamp(index + (rtl && e.key === 'ArrowLeft' ? 1 : -1), 0, last);
     else if (e.key === 'Home') next = 0;
     else if (e.key === 'End') next = last;
     if (next === null) return;
     e.preventDefault();
     if (next === index) return;
     commit(next);
-    jumpTo(next);
+    travel(index, next);
     itemRefs.current[next]?.focus();
   };
 
@@ -384,6 +390,11 @@ const RubberSegment: React.FC<RubberSegmentProps> = ({
           className="rubber-segment__item"
           onPointerDown={e => handlePointerDown(e, i)}
           onKeyDown={handleKeyDown}
+          onClick={e => {
+            if (e.detail !== 0 || i === index) return;
+            commit(i);
+            travel(index, i);
+          }}
         >
           {item.icon}
           {item.label}

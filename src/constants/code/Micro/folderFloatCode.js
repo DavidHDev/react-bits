@@ -17,8 +17,8 @@ export const folderFloat = {
   physics
   drift={0.5}
   onSelect={(value, index) => console.log(value, index)}
-  folderColor="#3f3f46"
-  frontColor="#52525b"
+  folderColor="#303034"
+  frontColor="#414145"
   paperColor="#f5f5f5"
   itemColor="#f5f5f5"
   itemTextColor="#18181b"

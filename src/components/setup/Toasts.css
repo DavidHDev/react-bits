@@ -1,0 +1,77 @@
+.rb-toasts[data-sonner-toaster] {
+  font-family: 'Geist', sans-serif;
+  width: min(var(--width), calc(100vw - var(--offset-left) - var(--offset-right)));
+}
+
+.rb-toasts [data-sonner-toast][data-styled='true'] {
+  right: 0;
+  left: auto;
+  width: max-content;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 6px 16px;
+  gap: 10px;
+  border: none;
+  border-radius: 16px;
+  color: var(--text-primary);
+  background: var(--bg-card);
+  box-shadow:
+    inset 0 0 0 1px var(--shell-border),
+    var(--shadow-menu);
+  font-size: 13px;
+  letter-spacing: -0.01em;
+}
+
+.rb-toasts [data-sonner-toast]:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.rb-toasts [data-icon] {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  margin: 0 0 0 -10px;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--surface-ghost);
+  font-size: 16px;
+}
+
+.rb-toasts [data-icon] svg {
+  margin: 0;
+}
+
+.rb-toasts [data-type='success'] [data-icon] {
+  color: #71deb0;
+  background: rgb(68 215 147 / 0.1);
+}
+
+.rb-toasts [data-type='error'] [data-icon] {
+  color: #ff918c;
+  background: rgb(255 104 97 / 0.1);
+}
+
+:root[data-theme='light'] .rb-toasts [data-type='success'] [data-icon] {
+  color: #08794a;
+}
+
+:root[data-theme='light'] .rb-toasts [data-type='error'] [data-icon] {
+  color: #bd3232;
+}
+
+.rb-toasts [data-content] {
+  min-width: 0;
+  padding-block: 4px;
+}
+
+.rb-toasts [data-description] {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  .rb-toasts[data-sonner-toaster] {
+    width: auto;
+  }
+}

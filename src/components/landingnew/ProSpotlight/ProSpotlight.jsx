@@ -1,7 +1,8 @@
-import { m } from 'motion/react';
+import Reveal from '../Reveal';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowRight02Icon } from '@hugeicons/core-free-icons';
+import ArrowRight02Icon from '@hugeicons/core-free-icons/ArrowRight02Icon';
 
+import { PRO_LIBRARY_SUMMARY } from '../../../constants/Pro';
 import ProPillars from '../../common/Pro/ProPillars';
 import useProImpression from '../../../hooks/useProImpression';
 import { proLinkProps } from '../../../utils/pro';
@@ -14,17 +15,11 @@ const ProSpotlight = () => {
 
   return (
     <section className="ln-prospot-section" ref={impressionRef}>
-      <m.div
-        className="ln-prospot-inner"
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: '-80px' }}
-        transition={{ duration: 0.5, ease: [0.21, 0.47, 0.32, 0.98] }}
-      >
+      <Reveal className="ln-prospot-inner">
         <header className="ln-prospot-header">
           <div className="ln-prospot-copy">
-            <h2>Build the whole product, not just the hero.</h2>
-            <p>Page sections, app UI, full Next.js templates and agent skills, all as source you own.</p>
+            <h2>Build the whole product</h2>
+            <p>Explore {PRO_LIBRARY_SUMMARY} with source you can edit.</p>
           </div>
 
           <a
@@ -37,7 +32,7 @@ const ProSpotlight = () => {
         </header>
 
         <ProPillars placement="landing-pro" />
-      </m.div>
+      </Reveal>
     </section>
   );
 };

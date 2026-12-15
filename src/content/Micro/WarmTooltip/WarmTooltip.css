@@ -1,5 +1,5 @@
 .warm-tooltip__trigger {
-  --wt-surface: #f5f5f5;
+  --wt-ink: light-dark(#18181b, #fafafa);
   --wt-fuse-ms: 400ms;
   --wt-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
@@ -22,7 +22,7 @@
   right: 4px;
   height: 2px;
   border-radius: 1px;
-  background: var(--wt-surface);
+  background: color-mix(in srgb, var(--wt-ink) 70%, transparent);
   opacity: 0;
   transform: scaleX(0);
   transform-origin: left center;
@@ -74,10 +74,10 @@
 }
 
 .warm-tooltip {
-  --wt-surface: #f5f5f5;
-  --wt-ink: #18181b;
-  --wt-radius: 8px;
-  --wt-font: 12.5px;
+  --wt-surface: light-dark(#fff, #252528);
+  --wt-ink: light-dark(#18181b, #fafafa);
+  --wt-radius: 10px;
+  --wt-font: 13px;
   --wt-origin: center bottom;
 
   position: fixed;
@@ -96,8 +96,10 @@
   background: var(--wt-surface);
   color: var(--wt-ink);
   box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.12),
-    0 8px 24px -8px rgba(0, 0, 0, 0.45);
+    inset 0 1px 0 light-dark(#ffffff20, transparent),
+    0 0 0 1px light-dark(#0000000a, transparent),
+    0 2px 3px #00000014,
+    0 6px 16px -4px #00000036;
   transform-origin: var(--wt-origin);
 }
 
@@ -123,12 +125,14 @@
 .warm-tooltip__kbd {
   display: inline-flex;
   align-items: center;
-  height: 1.55em;
+  height: 1.7em;
   padding: 0 0.45em;
-  border-radius: 0.4em;
+  border-radius: 0.46em;
   background: color-mix(in srgb, var(--wt-ink) 9%, transparent);
-  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--wt-ink) 12%, transparent);
-  color: color-mix(in srgb, var(--wt-ink) 72%, transparent);
+  box-shadow:
+    inset 0 -1px 0 light-dark(color-mix(in srgb, var(--wt-ink) 14%, transparent), transparent),
+    inset 0 0 0 1px light-dark(color-mix(in srgb, var(--wt-ink) 6%, transparent), transparent);
+  color: color-mix(in srgb, var(--wt-ink) 80%, transparent);
   font-family: inherit;
   font-size: 0.86em;
   font-weight: 500;
@@ -160,6 +164,12 @@
 
 .warm-tooltip__arrow[data-side='right'] {
   left: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .warm-tooltip__fuse[data-fuse] {
+    transition: none;
+  }
 }
 
 @media (prefers-contrast: more) {

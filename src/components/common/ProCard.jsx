@@ -3,16 +3,18 @@ import { useLocation } from 'react-router-dom';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Copy01Icon, Tick02Icon } from '@hugeicons/core-free-icons';
 import useProImpression from '../../hooks/useProImpression';
-import { PRO_COUNTS, PRO_UPSELLS } from '../../constants/Pro';
+import { PRO_LIBRARY_SUMMARY, PRO_UPSELLS } from '../../constants/Pro';
 import { proLinkProps } from '../../utils/pro';
 import ProCardDither from './ProCardDither';
+import ProCardLight from './ProCardLight';
+import proLogo from '../../assets/logos/react-bits-pro-logo.svg';
 
 const PROMO = {
   code: 'JOY40',
-  label: 'Winter Sale (40% off)',
-  dates: 'Dec 1–31',
-  start: new Date(2026, 11, 1),
-  end: new Date(2027, 0, 1)
+  label: '40% off',
+  dates: 'until 31 Dec',
+  start: new Date('2026-12-01T00:00:00+14:00'),
+  end: new Date('2027-01-01T00:00:00-12:00')
 };
 
 const promoActive = () => {
@@ -23,6 +25,7 @@ const promoActive = () => {
 const ProCardPromo = () => {
   const [copied, setCopied] = useState(false);
   const timer = useRef(0);
+  const offer = `${PROMO.label} lifetime plans ${PROMO.dates}`;
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -38,30 +41,26 @@ const ProCardPromo = () => {
   };
 
   return (
-    <div className="pro-card-promo">
-      <div className="pro-card-promo-text">
-        <span className="pro-card-promo-label">{PROMO.label}</span>
-        <span className="pro-card-promo-dates">{PROMO.dates}</span>
-      </div>
+    <>
       <button
         type="button"
-        className="pro-card-promo-code"
+        className="pro-card-promo"
         onClick={copy}
-        aria-label={copied ? `Copied ${PROMO.code}` : `Copy discount code ${PROMO.code}`}
+        title={offer}
+        aria-label={`${offer}. ${copied ? 'Copied' : 'Copy discount code'} ${PROMO.code}`}
       >
-        <span className="pro-card-promo-value">{PROMO.code}</span>
-        <HugeiconsIcon
-          icon={copied ? Tick02Icon : Copy01Icon}
-          size={14}
-          strokeWidth={1.8}
-          className="pro-card-promo-icon"
-          aria-hidden="true"
-        />
+        <span className="pro-card-promo-text">
+          <span className="pro-card-promo-label">{PROMO.label}</span> {PROMO.dates}
+        </span>
+        <span className="pro-card-promo-code">
+          {PROMO.code}
+          <HugeiconsIcon icon={copied ? Tick02Icon : Copy01Icon} size={14} strokeWidth={1.8} aria-hidden="true" />
+        </span>
       </button>
       <span className="pro-card-promo-status" aria-live="polite">
         {copied ? 'Discount code copied' : ''}
       </span>
-    </div>
+    </>
   );
 };
 
@@ -84,41 +83,17 @@ const ProCard = () => {
         <a {...link} className="pro-card-cover" tabIndex={-1} aria-hidden="true" />
         <div className="pro-card-preview" aria-hidden="true">
           <ProCardDither className="pro-card-dither" />
-          <img
-            className="pro-card-og pro-card-og-dark"
-            src="/assets/pro-card/og-dark.webp"
-            alt=""
-            width={800}
-            height={420}
-            loading="lazy"
-            decoding="async"
-          />
-          <img
-            className="pro-card-og pro-card-og-light"
-            src="/assets/pro-card/og-light.webp"
-            alt=""
-            width={800}
-            height={420}
-            loading="lazy"
-            decoding="async"
-          />
+          <img className="pro-card-logo" src={proLogo} alt="" width={144} height={21} />
         </div>
 
         <div className="pro-card-content">
           <h3 className="pro-card-title">{config.title}</h3>
-          <p className="pro-card-desc">{config.description}</p>
-          <div className="pro-card-counts">
-            <span>
-              {PRO_COUNTS.components} Components · {PRO_COUNTS.blocks} Blocks
-            </span>
-            <span>
-              {PRO_COUNTS.appUi} App UI · {PRO_COUNTS.templates} Templates · {PRO_COUNTS.agentKit} Agent Skills
-            </span>
-          </div>
+          <p className="pro-card-desc">{PRO_LIBRARY_SUMMARY}.</p>
 
           {promoActive() && <ProCardPromo />}
 
-          <a {...link} className="pro-card-cta ln-navbar-pro">
+          <a {...link} className="pro-card-cta">
+            <ProCardLight />
             <span>{ctaLabel}</span>
           </a>
         </div>

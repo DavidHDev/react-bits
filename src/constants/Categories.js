@@ -141,7 +141,7 @@ export const CATEGORIES = [
   },
   {
     name: 'Micro',
-    subcategories: ['Shredder', 'Paper Crumple', 'Tear Ticket', 'Flip Card', 'Branched Menu', 'Folder Float', 'Refine Frame', 'Thought Line', 'Voice Pill', 'Slosh Gauge', 'Prompt Bar', 'Swipe Toast', 'Sling Button', 'Bell Toggle', 'Call Chip', 'Status Mark', 'Glide Select', 'Swipe Row', 'Jelly Radio', 'Comet Dial', 'Wake Slider', 'Code Slots', 'Dodge Field', 'Lattice Loader', 'Scrub Field', 'Fuse Button', 'Warm Tooltip', 'Slide Commit', 'Rubber Segment', 'Pulse Heart', 'Spring Check', 'Peek Rating', 'Hold Button', 'Squish Switch']
+    subcategories: ['Signal Orb', 'Agent Relay', 'Rewrite Diff', 'Context Meter', 'Source Stack', 'Agent Gate', 'Ghost Complete', 'Mention Deck', 'Focus Lens', 'Activity Ribbon', 'Trim Range', 'Chapter Rail', 'Time Wheel', 'Pin Cluster', 'Key Reveal', 'Fold Send', 'Shredder', 'Paper Crumple', 'Tear Ticket', 'Flip Card', 'Branched Menu', 'Folder Float', 'Refine Frame', 'Thought Line', 'Voice Pill', 'Slosh Gauge', 'Prompt Bar', 'Swipe Toast', 'Sling Button', 'Bell Toggle', 'Call Chip', 'Status Mark', 'Glide Select', 'Swipe Row', 'Jelly Radio', 'Comet Dial', 'Wake Slider', 'Code Slots', 'Dodge Field', 'Lattice Loader', 'Scrub Field', 'Fuse Button', 'Warm Tooltip', 'Slide Commit', 'Rubber Segment', 'Pulse Heart', 'Spring Check', 'Peek Rating', 'Hold Button', 'Squish Switch']
   },
   {
     name: 'Backgrounds',

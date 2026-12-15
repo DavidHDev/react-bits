@@ -2,11 +2,15 @@
   "name": "react-bits",
   "main": "worker/index.js",
   "compatibility_date": "2025-06-15",
+  "compatibility_flags": ["assets_navigation_has_no_effect"],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/advent/*", "/api/advent/*"],
     "html_handling": "drop-trailing-slash",
     "not_found_handling": "404-page"
-  }
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "ACTIVE_USERS", "class_name": "ActiveUsers" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ActiveUsers"] }]
 }

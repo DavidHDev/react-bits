@@ -1,3 +1,4 @@
+import { DARK_DEMO_BG } from '../../constants/demoColors.js';
 import { useMemo } from 'react';
 import { CodeTab, PreviewTab, TabsLayout } from '../../components/common/TabsLayout';
 import { Box, Flex } from '@chakra-ui/react';
@@ -26,7 +27,7 @@ const DEFAULT_PROPS = {
   noiseScale: 1.0,
   pupilFollow: 1.0,
   flameSpeed: 1.0,
-  backgroundColor: '#120F17'
+  backgroundColor: DARK_DEMO_BG
 };
 
 const EvilEyeDemo = () => {

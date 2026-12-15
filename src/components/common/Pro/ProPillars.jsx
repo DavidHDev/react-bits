@@ -5,17 +5,19 @@ import { proLinkProps } from '../../../utils/pro';
 import { useColorModeValue } from '../../setup/color-mode';
 
 const PILLAR_PICKS = {
-  components: ['radial-liquid', 'orbit-reel', 'astral-shell'],
-  'app-ui': ['app-ui-12', 'app-ui-10', 'app-ui-07']
+  components: ['depth-image', 'glass-tiles', 'metallic-swirl'],
+  blocks: ['blocks-02', 'blocks-04', 'blocks-12'],
+  'app-ui': ['app-ui-07', 'agent-activity-8', 'agent-approval-7'],
+  templates: ['softfocus-template', 'humantouch-template', 'templates-01'],
+  'agent-kit': ['apple-minimal', 'editorial', 'luxury-serif']
 };
 
 const SHOT_SLOTS = ['front', 'left', 'right'];
 
 const pillarShots = slug => {
   const items = PRO_SHOWCASE_ITEMS[slug] || [];
-  const picks = PILLAR_PICKS[slug];
-  if (!picks) return items.slice(0, 3);
-  return picks.map(pick => items.find(item => item.slug === pick)).filter(Boolean);
+  const picks = PILLAR_PICKS[slug].map(pick => items.find(item => item.slug === pick)).filter(Boolean);
+  return [...picks, ...items.filter(item => !picks.includes(item))].slice(0, SHOT_SLOTS.length);
 };
 
 const ProPillars = ({ placement, className = '' }) => {

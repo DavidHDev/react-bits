@@ -23,11 +23,11 @@ const formats = [
   ariaLabel="Export format"
   showTags
   accentColor="#f5f5f5"
-  surfaceColor="#27272a"
-  highlightColor="#3f3f46"
+  surfaceColor="#1c1c1f"
+  highlightColor="#303033"
   textColor="#f5f5f5"
   size="md"
-  radius={10}
+  radius={12}
   menuWidth={176}
   placement="bottom"
   align="left"

@@ -1,0 +1,152 @@
+.chapter-rail {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 366px;
+  user-select: none;
+  border-radius: 21px;
+  padding: 15px 18px 6px;
+  background: var(--chapter-surface);
+  color: var(--chapter-ink);
+  font-variant-numeric: tabular-nums;
+  font-family: inherit;
+  box-shadow:
+    inset 0 0 0 1px light-dark(#0001, transparent),
+    0 4px 14px #0001;
+}
+.chapter-preview {
+  pointer-events: none;
+  position: absolute;
+  bottom: calc(100% + 9px);
+  z-index: 1;
+  box-sizing: border-box;
+  width: var(--chapter-width);
+  max-width: 100%;
+  translate: -50% 0;
+  transform-origin: bottom;
+  border-radius: 15px;
+  background: var(--chapter-surface);
+  padding: 5px;
+  box-shadow:
+    inset 0 0 0 1px light-dark(#0001, transparent),
+    0 6px 18px #0002;
+}
+.chapter-crop {
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  border-radius: 10px;
+}
+.chapter-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.chapter-caption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.chapter-preview-line {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 6px 4px;
+  font-size: 12px;
+  line-height: 1.25;
+  letter-spacing: -0.018em;
+}
+.chapter-title {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 540;
+}
+.chapter-clock {
+  white-space: nowrap;
+  font-size: 0.93em;
+  font-weight: 450;
+}
+.chapter-total {
+  opacity: 0.6;
+}
+.chapter-art {
+  display: block;
+  width: 44px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  object-fit: cover;
+}
+.chapter-number {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--chapter-ink) 8%, transparent);
+}
+.chapter-track {
+  position: relative;
+  display: flex;
+  height: 42px;
+  cursor: pointer;
+  touch-action: pan-y;
+  align-items: center;
+  border-radius: 10px;
+  outline: none;
+}
+.chapter-rail:has(:focus-visible) {
+  outline-offset: 2px;
+  outline: 1px solid color-mix(in srgb, var(--chapter-ink) 36%, transparent);
+}
+.chapter-track[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+.chapter-segments {
+  display: flex;
+  width: 100%;
+  align-items: center;
+}
+.chapter-section {
+  position: absolute;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--chapter-ink) 16%, transparent);
+}
+.chapter-progress {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  background: var(--chapter-accent);
+}
+.chapter-ghost {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  background: var(--chapter-ink);
+  opacity: 0.22;
+}
+.chapter-thumb {
+  pointer-events: none;
+  position: absolute;
+  translate: -50% 0;
+  border-radius: 999px;
+  background: var(--chapter-accent);
+  box-shadow: 0 1px 4px #0003;
+}
+.chapter-marker {
+  pointer-events: none;
+  position: absolute;
+  width: 2px;
+  translate: -50% 0;
+  border-radius: 999px;
+  background: var(--chapter-ink);
+}

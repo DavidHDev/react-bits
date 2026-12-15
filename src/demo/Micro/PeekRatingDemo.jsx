@@ -21,9 +21,9 @@ const DEFAULT_PROPS = {
   count: 5,
   shape: 'star',
   showLabels: true,
-  activeColor: '#f5b400',
+  activeColor: '#ffb627',
   idleColor: '#52525b',
-  tipColor: '#27272a',
+  tipColor: '#202023',
   tipTextColor: '#f5f5f5',
   size: 40,
   lift: 8,
@@ -104,14 +104,14 @@ const PeekRatingDemo = () => {
       {
         name: 'activeColor',
         type: 'string',
-        default: '"#f5b400"',
-        description: 'Colour of lit glyphs and of the focus ring.'
+        default: '"#ffb627"',
+        description: 'Colour of the lit glyphs and their soft glow.'
       },
       { name: 'idleColor', type: 'string', default: '"#52525b"', description: 'Colour of unlit glyphs.' },
       {
         name: 'tipColor',
         type: 'string',
-        default: '"#27272a"',
+        default: '"#202023"',
         description: 'Background of the tip that follows the pointer.'
       },
       { name: 'tipTextColor', type: 'string', default: '"#f5f5f5"', description: 'Text colour of the tip.' },

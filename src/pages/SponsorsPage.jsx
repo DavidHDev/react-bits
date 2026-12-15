@@ -52,7 +52,7 @@ const SponsorsPage = () => {
 
   const stats = [
     { value: '500K+', label: 'Monthly visitors' },
-    { value: formatStars(stars), label: 'GitHub stars' },
+    { value: formatStars(stars), label: 'GitHub Stars' },
     { value: `${TOTAL_COMPONENTS}+`, label: 'Docs pages that show your logo' }
   ];
 
@@ -96,9 +96,7 @@ const SponsorsPage = () => {
             <div className="spx-stats">
               {stats.map(stat => (
                 <div className="pg-tile spx-stat" key={stat.label}>
-                  <div className="pg-well spx-stat-well">
-                    <span className="spx-stat-value">{stat.value}</span>
-                  </div>
+                  <span className="spx-stat-value">{stat.value}</span>
                   <span className="spx-stat-label">{stat.label}</span>
                 </div>
               ))}
@@ -113,7 +111,7 @@ const SponsorsPage = () => {
 
             <div className="spx-plans">
               {PLANS.map(plan => (
-                <article className={`pg-tile spx-plan${plan.featured ? ' is-featured' : ''}`} key={plan.key}>
+                <article className="pg-tile spx-plan" key={plan.key}>
                   <div className="pg-well spx-plan-well">
                     <div className="spx-plan-top">
                       <h3 className="spx-plan-name">{plan.label}</h3>
@@ -129,7 +127,7 @@ const SponsorsPage = () => {
                       href={plan.checkoutUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`pg-btn ${plan.featured ? 'pg-btn-primary' : 'pg-btn-secondary'} spx-plan-btn`}
+                      className={`pg-btn ${plan.featured ? 'pg-btn-primary' : 'pg-btn-secondary'}`}
                     >
                       Sponsor as {plan.label}
                     </a>
@@ -148,18 +146,16 @@ const SponsorsPage = () => {
             </div>
 
             <div className="pg-tile spx-contact">
-              <div className="pg-well spx-contact-well">
-                <div>
-                  <h3 className="spx-contact-title">Need a different package?</h3>
-                  <p className="spx-contact-sub">
-                    Questions, or a plan that doesn&apos;t fit the tiers above. Email us and we&apos;ll work it out.
-                  </p>
-                </div>
-                <a href={CONTACT_URL} className="pg-btn pg-btn-secondary">
-                  Email us
-                  <LuArrowRight size={16} aria-hidden="true" />
-                </a>
+              <div>
+                <h3 className="spx-contact-title">Need a different package?</h3>
+                <p className="spx-contact-sub">
+                  Questions, or a plan that doesn&apos;t fit the tiers above. Email us and we&apos;ll work it out.
+                </p>
               </div>
+              <a href={CONTACT_URL} className="pg-btn pg-btn-secondary">
+                Email us
+                <LuArrowRight size={16} aria-hidden="true" />
+              </a>
             </div>
           </section>
         </div>

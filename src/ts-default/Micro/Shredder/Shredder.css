@@ -46,6 +46,12 @@
   transform-origin: 50% 50%;
 }
 
+.shredder__item:focus-visible {
+  border-radius: inherit;
+  outline: 1px solid color-mix(in srgb, var(--sh-ink) 46%, transparent);
+  outline-offset: 3px;
+}
+
 .shredder__slot[data-active] .shredder__item {
   position: absolute;
   top: 0;
@@ -79,7 +85,20 @@
   height: var(--sh-slit-h);
   border-radius: 999px;
   background: var(--sh-slit);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--sh-ink) 14%, transparent),
+    inset 0 1px 3px #0005;
+  transition:
+    background 160ms ease,
+    box-shadow 160ms ease;
   will-change: transform;
+}
+
+.shredder__slit[data-hot] {
+  background: #f97952;
+  box-shadow:
+    0 0 12px #ff634750,
+    inset 0 1px 1px #0002;
 }
 
 .shredder__fall {

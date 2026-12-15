@@ -40,15 +40,15 @@ const INK = {
     text: '#f4f4f5',
     muted: 'rgba(244, 244, 245, 0.6)',
     faint: 'rgba(244, 244, 245, 0.34)',
-    panel: 'linear-gradient(180deg, #1d1a24 0%, #16141b 100%)',
+    panel: 'var(--demo-surface)',
     panelRim: 'inset 0 0 0 1px rgba(255, 255, 255, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.06)',
-    tile: 'linear-gradient(180deg, #3a3644 0%, #27242f 100%)',
+    tile: 'var(--demo-tile)',
     rim: 'inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 10px -4px rgba(0, 0, 0, 0.7)',
     well: 'rgba(255, 255, 255, 0.025)',
     wellRim: 'inset 0 0 0 1px rgba(255, 255, 255, 0.05)',
     track: 'rgba(255, 255, 255, 0.08)',
     solid: '#f4f4f5',
-    solidText: '#121016'
+    solidText: 'var(--bg-body)'
   },
   light: {
     text: '#18181b',

@@ -1,13 +1,12 @@
-import { LuArrowRight } from 'react-icons/lu';
+import { LuArrowUpRight } from 'react-icons/lu';
 import { Link } from 'react-router-dom';
-import {
-  diamondSponsors,
-  platinumSponsors,
-  silverSponsors,
-  hasDiamondSponsors,
-  hasPlatinumSponsors,
-  hasSilverSponsors
-} from '../../constants/Sponsors';
+import { diamondSponsors, platinumSponsors, silverSponsors } from '../../constants/Sponsors';
+
+const tiers = [
+  { tier: 'diamond', label: 'Diamond', sponsors: diamondSponsors },
+  { tier: 'platinum', label: 'Platinum', sponsors: platinumSponsors },
+  { tier: 'silver', label: 'Silver', sponsors: silverSponsors }
+];
 
 const buildSponsorUrl = (url, tier) => {
   if (!url) return null;
@@ -23,70 +22,45 @@ const buildSponsorUrl = (url, tier) => {
   }
 };
 
-const SponsorLogo = ({ sponsor, tier, className }) => {
-  const content = (
-    <div className={`sc-sponsor ${className || ''}`}>
-      <img src={sponsor.imageUrl} alt={sponsor.name} loading="eager" />
-    </div>
-  );
+const SponsorLogo = ({ sponsor, tier }) => {
+  const logo = <img src={sponsor.imageUrl} alt={sponsor.name} />;
 
-  if (!sponsor.url) return content;
+  if (!sponsor.url) return <div className="sc-sponsor">{logo}</div>;
 
   return (
-    <a href={buildSponsorUrl(sponsor.url, tier)} target="_blank" rel="noopener noreferrer" className="sc-sponsor-link">
-      {content}
+    <a href={buildSponsorUrl(sponsor.url, tier)} target="_blank" rel="noopener noreferrer" className="sc-sponsor">
+      {logo}
+      {tier !== 'silver' && <LuArrowUpRight size={14} aria-hidden="true" />}
     </a>
   );
 };
 
 const SponsorsCard = () => {
+  const hasOpenSlot = silverSponsors.length % 2 === 1;
+  const sponsorLink = (
+    <Link to="/sponsors#sponsor-plans" className="sc-become-link">
+      Become a sponsor
+      <LuArrowUpRight size={13} aria-hidden="true" />
+    </Link>
+  );
+
   return (
-    <div className="right-card sc-card">
-      <div className="sc-header">
-        <span className="sc-title">Sponsors</span>
-        <span className="sc-reach">500K+ developers monthly</span>
-      </div>
-
-      <div className="sc-body">
-        {hasDiamondSponsors && (
-          <div className="sc-tier">
-            <span className="sc-tier-label">Diamond</span>
-            <div className="sc-tier-grid sc-tier-diamond">
-              {diamondSponsors.map(s => (
-                <SponsorLogo key={s.id} sponsor={s} tier="diamond" className="sc-sponsor-diamond" />
+    <section className="sc-card" aria-label="Sponsors">
+      {tiers.map(({ tier, label, sponsors }) =>
+        sponsors.length ? (
+          <div className={`sc-tier sc-tier-${tier}`} key={tier}>
+            <h3 className="sc-tier-title">{label} sponsors</h3>
+            <div className="sc-tier-grid">
+              {sponsors.map(sponsor => (
+                <SponsorLogo key={sponsor.id} sponsor={sponsor} tier={tier} />
               ))}
+              {tier === 'silver' && hasOpenSlot && sponsorLink}
             </div>
           </div>
-        )}
-
-        {hasPlatinumSponsors && (
-          <div className="sc-tier">
-            <span className="sc-tier-label">Platinum</span>
-            <div className="sc-tier-grid sc-tier-platinum">
-              {platinumSponsors.map(s => (
-                <SponsorLogo key={s.id} sponsor={s} tier="platinum" className="sc-sponsor-platinum" />
-              ))}
-            </div>
-          </div>
-        )}
-
-        {hasSilverSponsors && (
-          <div className="sc-tier">
-            <span className="sc-tier-label">Silver</span>
-            <div className="sc-tier-grid sc-tier-silver">
-              {silverSponsors.map(s => (
-                <SponsorLogo key={s.id} sponsor={s} tier="silver" className="sc-sponsor-silver" />
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-
-      <Link to="/sponsors#sponsor-plans" className="sc-become-link">
-        <span>Become a sponsor</span>
-        <LuArrowRight size={14} />
-      </Link>
-    </div>
+        ) : null
+      )}
+      {!hasOpenSlot && sponsorLink}
+    </section>
   );
 };
 

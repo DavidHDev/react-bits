@@ -7,7 +7,7 @@
   margin: 6px 6px 0;
   padding: clamp(80px, 7.5vw, 104px) 24px clamp(120px, 11vw, 156px);
   border-radius: 18px;
-  background: #0e0b13;
+  background: var(--landing-bg);
   overflow: hidden;
   text-align: center;
   isolation: isolate;
@@ -107,7 +107,7 @@
   padding-right: 19px;
   border: 1px solid transparent;
   background: #fff;
-  color: #120f17;
+  color: var(--landing-bg);
 }
 
 .ln-cta-btn--secondary {

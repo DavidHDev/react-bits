@@ -18,8 +18,8 @@ const [open, setOpen] = useState(true);
   description="Moved to Archive"
   actionLabel="Undo"
   onAction={() => restore()}
-  background="#27272a"
-  color="#f5f5f5"
+  background="#1c1c1e"
+  color="#fafafa"
   fuseColor="#f5a524"
   width={356}
   radius={12}

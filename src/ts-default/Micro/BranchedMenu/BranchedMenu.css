@@ -10,13 +10,15 @@
   --bm-draw: 400ms;
   --bm-fold: 300ms;
   --bm-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --bm-muted: color-mix(in srgb, var(--bm-ink) 55%, transparent);
+  --bm-muted: color-mix(in srgb, var(--bm-ink) 66%, transparent);
 
   position: relative;
   display: flex;
   flex-direction: column;
-  width: fit-content;
-  max-width: min(var(--bm-w), 100%);
+  box-sizing: border-box;
+  width: var(--bm-w);
+  max-width: 100%;
+  letter-spacing: -0.015em;
   padding-left: 14px;
   color: var(--bm-ink);
   font-family: inherit;
@@ -32,7 +34,7 @@
   left: 0;
   width: 2px;
   border-radius: 1px;
-  background: linear-gradient(to bottom, var(--bm-line) 0%, var(--bm-line) 55%, transparent 100%);
+  background: linear-gradient(to bottom, var(--bm-line) 0%, var(--bm-line) 66%, transparent 100%);
 }
 
 .branched-menu__marker {
@@ -60,7 +62,11 @@
 }
 
 .branched-menu__head {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-radius: 6px;
   margin: 0;
   padding: 9px 0;
   border: 0;
@@ -147,7 +153,9 @@
   width: 100%;
   height: var(--bm-row);
   margin: 0;
-  padding: 0 0 0 var(--bm-indent);
+  position: relative;
+  padding: 0 8px 0 calc(var(--bm-indent) + 8px);
+  border-radius: 8px;
   border: 0;
   background: none;
   color: var(--bm-muted);
@@ -177,7 +185,59 @@
 }
 
 .branched-menu__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.branched-menu__chevron {
+  display: inline-flex;
+  opacity: 0.6;
+}
+
+.branched-menu__section[data-open] .branched-menu__chevron {
+  transform: rotate(180deg);
+}
+
+.branched-menu__item::before {
+  content: '';
+  position: absolute;
+  inset: 1px 0 1px var(--bm-indent);
+  border-radius: 8px;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+@media (hover: hover) {
+  .branched-menu__item:hover::before {
+    opacity: 0.055;
+  }
+}
+
+.branched-menu__item[data-active]::before {
+  opacity: 0.095;
+}
+
+.branched-menu__head:focus-visible,
+.branched-menu__item:focus-visible {
+  outline: 1px solid color-mix(in srgb, var(--bm-ink) 40%, transparent);
+  outline-offset: 3px;
+}
+
+.branched-menu__item:focus-visible {
+  outline-offset: -1px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .branched-menu__chevron,
+  .branched-menu__item > span {
+    transition: transform 200ms var(--bm-ease-out);
+  }
+
+  .branched-menu__item:active > span {
+    transform: scale(0.97);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

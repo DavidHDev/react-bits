@@ -59,8 +59,8 @@ const PulseHeart: React.FC<PulseHeartProps> = ({
   size = 40,
   corner = 32,
   likedColor = '#ff4d6d',
-  idleColor = '#8b8b93',
-  pillColor = '#232326',
+  idleColor = '#a1a1aa',
+  pillColor = '#1c1c1f',
   textColor = '#f5f5f5',
   duration = 560,
   dotSize = 0.3,
@@ -84,6 +84,7 @@ const PulseHeart: React.FC<PulseHeartProps> = ({
   const glyphRef = useRef<SVGGElement>(null);
   const rollRef = useRef<HTMLSpanElement>(null);
   const raf = useRef(0);
+  const swell = useRef(0);
   const rollTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const viaPointer = useRef(false);
   const shownRef = useRef(shown);
@@ -144,16 +145,18 @@ const PulseHeart: React.FC<PulseHeartProps> = ({
     const pill = pillRef.current;
     if (!root || !heart || !pill) return;
     const glyph = glyphRef.current;
+    const initial = swell.current;
     root.dataset.running = '';
     let swapped = false;
     let prev = 0;
     const t0 = performance.now();
     const tick = (now: number) => {
       const { duration: D, dotSize: dot, overshoot: c, beat: B } = cfg.current;
-      const t = Math.min(1, (now - t0) / D);
+      const t = D > 0 ? Math.min(1, (now - t0) / D) : 1;
       const step = prev ? now - prev : 1000 / 60;
       prev = now;
-      const s = swellOf(t, c);
+      const s = t < OUT ? initial + (1 - initial) * swellOf(t, c) : swellOf(t, c);
+      swell.current = s;
       const k = 1 - (1 - dot) * s;
       if (glyph) glyph.setAttribute('transform', `translate(12 12) scale(${k}) translate(-12 -12)`);
       else heart.style.transform = `scale(${k})`;
@@ -199,16 +202,29 @@ const PulseHeart: React.FC<PulseHeartProps> = ({
     viaPointer.current = false;
   };
   const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-    if (disabled || raf.current) return;
+    if (disabled) return;
+    if (raf.current) {
+      cancelAnimationFrame(raf.current);
+      raf.current = 0;
+      clearTimeout(rollTimer.current);
+      setRoll(null);
+    }
     const pointer = viaPointer.current && e.detail !== 0;
     viaPointer.current = false;
     const nextLiked = !liked;
-    const nextCount = total + (nextLiked ? 1 : -1);
+    const nextCount = Math.max(0, total + (nextLiked ? 1 : -1));
     if (!controlled) setInner(nextLiked);
     setTotal(nextCount);
     onChange?.(nextLiked, nextCount);
     if (pointer && !reducedMotion()) run(nextLiked, nextCount);
-    else if (rootRef.current) rootRef.current.dataset.instant = '';
+    else if (rootRef.current) {
+      swell.current = 0;
+      glyphRef.current?.removeAttribute('transform');
+      if (heartRef.current) heartRef.current.style.transform = '';
+      if (pillRef.current) pillRef.current.style.transform = '';
+      delete rootRef.current.dataset.running;
+      rootRef.current.dataset.instant = '';
+    }
   };
 
   const paths = typeof icon === 'string' ? ICONS[icon as PulseHeartIcon] || ICONS.heart : null;

@@ -120,7 +120,7 @@ const SlingButton: React.FC<SlingButtonProps> = ({
   const dotPending = useRef(false);
   const dotTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const paintQueued = useRef(false);
-  const skipClick = useRef(false);
+  const guideRef = useRef<SVGGElement>(null);
   const hintId = useId();
 
   const px = useMotionValue(0);
@@ -212,6 +212,14 @@ const SlingButton: React.FC<SlingButtonProps> = ({
     arc.setAttribute('stroke-dasharray', `${p} ${1 - p}`);
     arc.setAttribute('stroke-dashoffset', String(p / 2));
     arc.style.opacity = p > 0.01 ? '1' : '0';
+    const guide = guideRef.current;
+    if (guide) {
+      guide.style.opacity = grip.current && !reduce ? String(p) : '0';
+      guide.setAttribute(
+        'transform',
+        `rotate(${(Math.atan2(-uy, -ux) * 180) / Math.PI}) translate(${wellR + 9}) scale(${0.65 + p * 0.35})`
+      );
+    }
     if (grip.current) aimIcon(ux, uy, dist);
     arc.setAttribute('transform', `rotate(${(Math.atan2(-uy, -ux) * 180) / Math.PI})`);
     if (dotPending.current && proj <= size / 4) launchDot();
@@ -234,16 +242,8 @@ const SlingButton: React.FC<SlingButtonProps> = ({
 
   const settle = (v0: { x: number; y: number }) => {
     if (reduce) {
-      const fx = fxRef.current;
-      if (fx) {
-        fx.style.transition = 'opacity 200ms ease';
-        fx.style.opacity = '0';
-      }
-      setTimeout(() => {
-        px.jump(0);
-        py.jump(0);
-        if (fx) fx.style.transition = '';
-      }, 200);
+      px.jump(0);
+      py.jump(0);
       return;
     }
     animX.current = animate(px, 0, { type: 'spring', duration: 0.4, bounce: recoil, velocity: v0.x });
@@ -254,6 +254,7 @@ const SlingButton: React.FC<SlingButtonProps> = ({
     if (disabled || grip.current || e.button !== 0) return;
     const el = rootRef.current;
     if (!el) return;
+    if (dotPending.current) launchDot();
     const rect = el.getBoundingClientRect();
     const scale = rect.width / (el.offsetWidth || rect.width) || 1;
     animX.current?.stop();
@@ -289,7 +290,14 @@ const SlingButton: React.FC<SlingButtonProps> = ({
     else if (axis === 'vertical') rx = rubberband(rx, size / 4);
     if (!g.moved && Math.hypot(dx, dy) > g.slop) g.moved = true;
     const raw = Math.hypot(rx, ry);
-    if (raw < 0.01) return;
+    if (raw < 0.01) {
+      px.set(0);
+      py.set(0);
+      g.hist = [];
+      armedRef.current = false;
+      setArmed(false);
+      return;
+    }
     const d = (R * raw) / (R + raw);
     const ux = rx / raw;
     const uy = ry / raw;
@@ -305,11 +313,24 @@ const SlingButton: React.FC<SlingButtonProps> = ({
       setArmed(isArmed);
     }
   };
+  const flash = () => {
+    clearTimeout(dotTimer.current);
+    setSent(true);
+    dotTimer.current = setTimeout(() => setSent(false), 200);
+  };
+  const tap = () => {
+    dir.current = { ux: 0, uy: 1 };
+    power.current = 0;
+    if (reduce) flash();
+    else launchDot();
+    onSend?.();
+  };
+
   const release = (pointerId: number, cancelled: boolean) => {
     const g = grip.current;
     if (!g || g.id !== pointerId) return;
     grip.current = null;
-    skipClick.current = true;
+    if (guideRef.current) guideRef.current.style.opacity = '0';
     try {
       padRef.current?.releasePointerCapture(pointerId);
     } catch {}
@@ -334,9 +355,11 @@ const SlingButton: React.FC<SlingButtonProps> = ({
     }
     if (!g.moved) {
       relaxIcon();
-      if (tapSends && !cancelled) onSend?.();
+      px.jump(0);
+      py.jump(0);
+      if (tapSends && !cancelled && !disabled) tap();
     } else {
-      const fire = armedRef.current && !cancelled;
+      const fire = armedRef.current && !cancelled && !disabled;
       const launch = fire ? launchSpeed * Math.min(p, POWER_CAP) : CANCEL * launchSpeed * Math.min(p, 1);
       let v0x = vx - ux * launch;
       let v0y = vy - uy * launch;
@@ -345,12 +368,11 @@ const SlingButton: React.FC<SlingButtonProps> = ({
         v0x *= HAND_MAX / m;
         v0y *= HAND_MAX / m;
       }
-      if (!fire) relaxIcon();
+      if (!fire || reduce) relaxIcon();
       if (fire) {
         onSend?.();
         if (reduce) {
-          setSent(true);
-          setTimeout(() => setSent(false), 200);
+          flash();
         } else {
           power.current = clamp((Math.min(p, POWER_CAP) - 1) / (POWER_CAP - 1), 0, 1);
           dotPending.current = true;
@@ -375,7 +397,7 @@ const SlingButton: React.FC<SlingButtonProps> = ({
   return (
     <span
       ref={rootRef}
-      className={`group/root relative inline-block [width:var(--sl-size)] [height:var(--sl-size)]${className ? ` ${className}` : ''}`}
+      className={`group/root relative inline-block [width:var(--sl-size)] [height:var(--sl-size)] ${className}`}
       data-armed={armed ? '' : undefined}
       data-sent={sent ? '' : undefined}
       style={
@@ -397,6 +419,11 @@ const SlingButton: React.FC<SlingButtonProps> = ({
         viewBox={`${-H} ${-H} ${2 * H} ${2 * H}`}
         aria-hidden="true"
       >
+        <g ref={guideRef} fill="var(--sl-accent)" style={{ opacity: 0 }}>
+          {[1, 0.72, 0.46, 0.24].map((alpha, i) => (
+            <circle key={i} cx={i * size * 0.18} r={Math.max(1.3, size * 0.035)} opacity={alpha} />
+          ))}
+        </g>
         <g ref={fxRef} className="sling-button__tension" style={{ opacity: 0 }}>
           <path
             ref={bandRef}
@@ -408,12 +435,12 @@ const SlingButton: React.FC<SlingButtonProps> = ({
           />
         </g>
         <circle
-          className="[fill:var(--sl-well)] [transition:fill_200ms_ease] group-data-[sent]/root:[fill:var(--sl-accent)]"
+          className="[fill:var(--sl-well)] [stroke:color-mix(in_srgb,var(--sl-pad)_9%,transparent)] [transition:fill_200ms_ease] group-data-[sent]/root:[fill:var(--sl-accent)]"
           r={wellR}
         />
         <circle
           ref={arcRef}
-          className="fill-none [stroke:var(--sl-accent)] [stroke-width:var(--sl-stroke)] [stroke-linecap:butt] [transition:stroke-width_160ms_cubic-bezier(0.23,1,0.32,1)] group-data-[armed]/root:[stroke-width:calc(var(--sl-stroke)*1.5)]"
+          className="fill-none [stroke:var(--sl-accent)] [stroke-width:var(--sl-stroke)] [stroke-linecap:round] [transition:stroke-width_160ms_cubic-bezier(0.23,1,0.32,1)] group-data-[armed]/root:[stroke-width:calc(var(--sl-stroke)*1.5)]"
           r={arcR}
           pathLength="1"
           strokeDasharray="0 1"
@@ -434,7 +461,7 @@ const SlingButton: React.FC<SlingButtonProps> = ({
         <button
           ref={padRef}
           type="button"
-          className="group/pad relative m-0 block h-full w-full cursor-grab touch-none rounded-full border-0 bg-transparent p-0 outline-none select-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] after:absolute after:-inset-1.5 after:rounded-full after:content-[''] data-[held]:cursor-grabbing aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+          className="group/pad relative m-0 block h-full w-full cursor-grab focus-visible:outline-1 focus-visible:outline-offset-[10px] focus-visible:outline-[color-mix(in_srgb,var(--sl-pad)_50%,transparent)] touch-none rounded-full border-0 bg-transparent p-0 focus:not-focus-visible:outline-none select-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] after:absolute after:-inset-1.5 after:rounded-full after:content-[''] data-[held]:cursor-grabbing aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
           aria-label={ariaLabel}
           aria-describedby={hintId}
           aria-disabled={disabled || undefined}
@@ -448,15 +475,11 @@ const SlingButton: React.FC<SlingButtonProps> = ({
           onKeyDown={e => {
             if (e.key === 'Escape' && grip.current) release(grip.current.id, true);
           }}
-          onClick={() => {
-            if (skipClick.current) {
-              skipClick.current = false;
-              return;
-            }
-            if (!disabled) onSend?.();
+          onClick={e => {
+            if (e.detail === 0 && !disabled && !grip.current) tap();
           }}
         >
-          <span className="flex h-full w-full items-center justify-center rounded-full [background:var(--sl-pad)] [color:var(--sl-icon)] [transition:transform_160ms_cubic-bezier(0.23,1,0.32,1)] group-data-[held]/pad:scale-[0.97] group-data-[armed]/pad:scale-[1.04] [@media(hover:hover)_and_(pointer:fine)]:group-hover/pad:group-not-data-[held]/pad:group-not-aria-disabled/pad:scale-[1.02] motion-reduce:transition-none motion-reduce:transform-none!">
+          <span className="flex h-full w-full items-center justify-center rounded-full [background:var(--sl-pad)] [box-shadow:inset_0_1px_0_light-dark(#ffffff24,transparent),inset_0_-1px_0_light-dark(#0000001c,transparent),0_1px_3px_#0003,0_5px_12px_-4px_#0004] [color:var(--sl-icon)] [transition:transform_160ms_cubic-bezier(0.23,1,0.32,1)] group-data-[held]/pad:scale-[0.97] group-data-[armed]/pad:scale-[1.04] [@media(hover:hover)_and_(pointer:fine)]:group-hover/pad:group-not-data-[held]/pad:group-not-aria-disabled/pad:scale-[1.02] motion-reduce:transition-none motion-reduce:transform-none!">
             <span ref={iconRef} className="inline-flex will-change-transform">
               {children ?? <HugeiconsIcon icon={ArrowUp02Icon} size={Math.round(size * 0.4)} strokeWidth={2.2} />}
             </span>

@@ -1,3 +1,4 @@
+import { DARK_DEMO_BG } from '../../constants/demoColors.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Box, Flex, Text } from '@chakra-ui/react';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -31,11 +32,11 @@ import { gradualBlur } from '../../constants/code/Animations/gradualblurCode';
 
 const INK = {
   dark: {
-    page: '#120f17',
+    page: DARK_DEMO_BG,
     text: '#f4f4f5',
     muted: 'rgba(244, 244, 245, 0.6)',
     rim: 'inset 0 0 0 1px rgba(255, 255, 255, 0.07)',
-    tile: 'linear-gradient(180deg, #3a3644 0%, #27242f 100%)',
+    tile: 'var(--demo-tile)',
     tileRim:
       'inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 10px -4px rgba(0, 0, 0, 0.7)',
     sky: '/assets/demo/night-sky.webp',

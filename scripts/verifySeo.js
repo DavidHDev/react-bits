@@ -12,6 +12,7 @@ const pages = getSeoRoutes();
 const aliases = getSeoAliases(pages);
 const routes = [...pages, ...aliases];
 const validPaths = new Set([...routes.map(page => page.path), ...getSeoRedirects(pages).map(item => item.from)]);
+if (fs.statSync(path.join(dist, 'llms.txt'), { throwIfNoEntry: false })?.isFile()) validPaths.add('/llms.txt');
 
 for (const page of routes) {
   const file = path.join(dist, getRouteFile(page.path));
@@ -23,15 +24,12 @@ for (const page of routes) {
     html.match(/<meta\s+name="description"\s+content="([^"]*)"/)?.[1] === escapeHtml(page.description),
     `${page.path}: description`
   );
-  assert.equal((html.match(/<h1>/g) ?? []).length, 1, `${page.path}: H1`);
+  assert.equal((html.match(/<h1\b[^>]*>/g) ?? []).length, 1, `${page.path}: H1`);
+  assert.equal(html.includes('<!--rb-intro-->'), page.kind === 'home', `${page.path}: home intro`);
   assert.ok(html.includes('data-prerendered="true"'), `${page.path}: body`);
   assert.ok(html.includes('id="rb-boot-script"'), `${page.path}: first-paint boot script`);
   assert.ok(html.includes('id="rb-boot-style"'), `${page.path}: first-paint boot styles`);
-  assert.ok(
-    html.indexOf('id="rb-boot-loader"') >= 0 &&
-      html.indexOf('id="rb-boot-loader"') < html.indexOf('<!--rb-app-start-->'),
-    `${page.path}: boot loader must survive root replacement`
-  );
+  assert.doesNotMatch(html, /rb-boot-loader|ln-loader-pulse/, `${page.path}: unexpected logo overlay`);
   assert.ok(html.includes(`content="${page.robots || 'index, follow'}"`), `${page.path}: robots`);
   for (const [, href] of html.matchAll(/<a\b[^>]*href="(\/[^"?#]*)/g)) {
     assert.ok(validPaths.has(href), `${page.path}: broken internal link ${href}`);

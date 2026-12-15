@@ -57,9 +57,9 @@ const PeekRating: React.FC<PeekRatingProps> = ({
   shape = 'star',
   icon,
   labels = [],
-  activeColor = '#f5b400',
+  activeColor = '#ffb627',
   idleColor = '#52525b',
-  tipColor = '#27272a',
+  tipColor = '#202023',
   tipTextColor = '#f5f5f5',
   size = 28,
   lift = 6,
@@ -104,7 +104,7 @@ const PeekRating: React.FC<PeekRatingProps> = ({
       if (!liftEl || !glyphEl) continue;
       const lifted = previewing && !still && i <= hover;
       liftEl.style.transform = lifted
-        ? `translateY(${-lift}px) scale(${i === hover ? magnify : 1})`
+        ? `translateY(${-lift * Math.max(0.25, 1 - (hover - i) * 0.22)}px) scale(${i === hover ? magnify : 1})`
         : 'translateY(0px) scale(1)';
       glyphEl.dataset.lit = String(i < shown);
     }
@@ -210,7 +210,7 @@ const PeekRating: React.FC<PeekRatingProps> = ({
       const next = hover + 1;
       commit(allowClear && next === value ? 0 : next);
     }
-    if (e.pointerType !== 'mouse') setHover(null);
+    if (e.type !== 'pointerup' || e.pointerType !== 'mouse') setHover(null);
   };
 
   const handlePointerLeave = () => {
@@ -223,10 +223,14 @@ const PeekRating: React.FC<PeekRatingProps> = ({
     let next: number;
     switch (e.key) {
       case 'ArrowRight':
+      case 'ArrowLeft': {
+        const rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
+        next = clamp(value + ((e.key === 'ArrowRight') !== rtl ? 1 : -1), min, count);
+        break;
+      }
       case 'ArrowUp':
         next = clamp(value + 1, min, count);
         break;
-      case 'ArrowLeft':
       case 'ArrowDown':
         next = clamp(value - 1, min, count);
         break;
@@ -277,12 +281,14 @@ const PeekRating: React.FC<PeekRatingProps> = ({
 
   const Star = (readOnly ? 'span' : 'button') as 'button';
   const shapeIcon = SHAPES[shape] || SHAPES.star;
-  const tipRoom = interactive && showTip ? Math.round(size * 0.9) : 0;
+  const tipHeight = clamp(Math.round(size * 0.72), 25, 34);
+  const tipRoom = interactive && showTip ? tipHeight + Math.max(0, magnify - 1) * size + 5 : 0;
 
   const cssVars = {
     '--pr-active': activeColor,
     '--pr-idle': idleColor,
     '--pr-tip': tipColor,
+    '--pr-tip-height': tipHeight + 'px',
     '--pr-tip-text': tipTextColor,
     '--pr-size': `${size}px`,
     '--pr-gap': `${Math.round(size * 0.22)}px`,
@@ -297,7 +303,7 @@ const PeekRating: React.FC<PeekRatingProps> = ({
       role={readOnly ? 'img' : 'radiogroup'}
       aria-label={readOnly ? `${value} of ${count}` : ariaLabel}
       aria-disabled={disabled || undefined}
-      className={`group inline-flex font-[inherit] text-inherit aria-disabled:pointer-events-none aria-disabled:opacity-50${className ? ` ${className}` : ''}`}
+      className={`group inline-flex font-[inherit] text-inherit aria-disabled:pointer-events-none aria-disabled:opacity-50 ${className}`}
       style={cssVars}
       onKeyDown={readOnly ? undefined : handleKeyDown}
     >
@@ -315,7 +321,7 @@ const PeekRating: React.FC<PeekRatingProps> = ({
         {interactive && showTip ? (
           <span
             ref={tipEl}
-            className="pointer-events-none absolute left-0 top-0 inline-flex h-[calc(var(--pr-size)*0.6)] items-center whitespace-nowrap rounded-full px-[calc(var(--pr-size)*0.3)] text-[length:calc(var(--pr-size)*0.38)] font-semibold leading-none tracking-[0.01em] opacity-0 shadow-[0_2px_10px_rgba(0,0,0,0.18)] [background:var(--pr-tip)] [color:var(--pr-tip-text)] [transition:transform_var(--pr-rise)_var(--pr-ease-out),opacity_180ms_ease] data-[show=true]:opacity-100 group-data-[instant=true]:[transition-duration:0ms] motion-reduce:[transition:opacity_180ms_ease]"
+            className="pointer-events-none absolute left-0 top-0 inline-flex h-[var(--pr-tip-height)] items-center whitespace-nowrap rounded-[9px] px-2.5 text-[length:clamp(12px,var(--pr-size)*0.38,14px)] font-medium leading-none tracking-[-0.015em] opacity-0 [box-shadow:inset_0_0_0_1px_light-dark(color-mix(in_srgb,currentColor_8%,transparent),transparent),0_2px_3px_#00000014,0_5px_12px_-3px_#00000026] [background:var(--pr-tip)] [color:var(--pr-tip-text)] [transition:transform_var(--pr-rise)_var(--pr-ease-out),opacity_180ms_ease] data-[show=true]:opacity-100 group-data-[instant=true]:[transition-duration:0ms] motion-reduce:[transition:opacity_180ms_ease]"
             aria-hidden="true"
           />
         ) : null}
@@ -329,9 +335,12 @@ const PeekRating: React.FC<PeekRatingProps> = ({
                 starEls.current[i] = el;
               }}
               type={readOnly ? undefined : 'button'}
-              className="m-0 grid h-[calc(var(--pr-size)_+_8px)] w-[calc(var(--pr-size)_+_var(--pr-gap))] touch-manipulation place-items-center border-0 bg-transparent p-0 font-[inherit] text-inherit outline-none [@media(hover:hover)_and_(pointer:fine)]:cursor-pointer [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 focus-visible:rounded-md focus-visible:outline-offset-2 focus-visible:[outline:2px_solid_color-mix(in_srgb,var(--pr-active)_70%,transparent)]"
+              className="m-0 grid h-[calc(var(--pr-size)_+_8px)] w-[calc(var(--pr-size)_+_var(--pr-gap))] touch-manipulation place-items-center border-0 bg-transparent p-0 font-[inherit] text-inherit outline-none [@media(hover:hover)_and_(pointer:fine)]:cursor-pointer [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 focus-visible:rounded-md focus-visible:outline-offset-2 focus-visible:[outline:1.5px_solid_color-mix(in_srgb,currentColor_45%,transparent)]"
               role={readOnly ? undefined : 'radio'}
               aria-checked={readOnly ? undefined : checked}
+              onClick={e => {
+                if (interactive && e.detail === 0) commit(allowClear && checked ? 0 : i + 1, false);
+              }}
               aria-label={readOnly ? undefined : label}
               aria-hidden={readOnly || undefined}
               tabIndex={!interactive ? -1 : (value === 0 ? i === 0 : checked) ? 0 : -1}
@@ -346,7 +355,7 @@ const PeekRating: React.FC<PeekRatingProps> = ({
                   ref={el => {
                     glyphEls.current[i] = el;
                   }}
-                  className="block h-[var(--pr-size)] w-[var(--pr-size)] text-[var(--pr-idle)] [transition:color_160ms_ease] data-[lit=true]:text-[var(--pr-active)] group-data-[instant=true]:[transition-duration:0ms] [&>svg]:block [&>svg]:h-full [&>svg]:w-full"
+                  className="block h-[var(--pr-size)] w-[var(--pr-size)] text-[var(--pr-idle)] [transition:color_160ms_ease] data-[lit=true]:text-[var(--pr-active)] data-[lit=true]:[filter:drop-shadow(0_2px_4px_color-mix(in_srgb,var(--pr-active)_16%,transparent))] group-data-[instant=true]:[transition-duration:0ms] [&>svg]:block [&>svg]:h-full [&>svg]:w-full"
                 >
                   {icon ?? <HugeiconsIcon icon={shapeIcon} size={size} fill="currentColor" strokeWidth={1.5} />}
                 </span>

@@ -73,12 +73,12 @@ export const PRO_UPSELLS = {
   },
   default: {
     eyebrow: 'React Bits Pro',
-    title: 'Build the whole product with one library.',
-    description: 'Components, page blocks, app UI, templates, the Agent Kit and page builders, ready to launch.',
+    title: 'Build the whole product',
+    description: 'Explore components, blocks, app UI, Next.js and Astro templates, and the Agent Kit.',
     path: '/',
     noun: 'components',
     featured: [
-      { slug: 'aurora-beam', name: 'Aurora Beam' },
+      { slug: 'flow-gallery', name: 'Flow Gallery' },
       { slug: 'smooth-cursor', name: 'Smooth Cursor' },
       { slug: 'circle-gallery', name: 'Circle Gallery' }
     ]
@@ -86,29 +86,29 @@ export const PRO_UPSELLS = {
 };
 
 export const CATEGORY_PRO_PICKS = {
-  backgrounds: ['spectral-tiles', 'glass-keys', 'circuit-flash', 'ascii-stream'],
-  'text-animations': ['orbital-type', 'shatter-type', 'ribbon-type', 'elastic-lettering'],
+  backgrounds: ['glowing-ridges', 'long-exposure', 'grid-rise', 'circuit-flash'],
+  'text-animations': ['cursor-text', 'sticker-text', 'ribbon-type', 'elastic-lettering'],
   animations: ['pigment-trail', 'chroma-halo', 'glyph-stream', 'celebration-cursor'],
-  components: ['browser-window', 'keycaps', 'liquid-circles', 'particle-chart'],
-  default: ['spectral-tiles', 'browser-window', 'keycaps', 'circuit-flash']
+  components: ['morphing-dock', 'flow-gallery', 'chrome-orbit', 'browser-window'],
+  default: ['flow-gallery', 'morphing-dock', 'cursor-text', 'grid-rise']
 };
 
 export const HIDDEN_TEMPLATE_SLUGS = ['ai-app-template', 'minimal-landing'];
 
 export const PRO_SHOWCASE = {
   components: [
-    'glowing-ridges',
-    'long-exposure',
-    'prismatic-slats',
+    'glass-keys',
+    'metallic-swirl',
+    'morphing-dock',
     'astral-shell',
-    'glyph-tide',
+    'depth-image',
     'vapor-type',
     'radial-liquid',
-    'synaptic-shift',
+    'grid-rise',
     'glass-tiles',
-    'dither-wave',
-    'passage-gallery',
-    'orbit-reel'
+    'glowing-ridges',
+    'magic-transform',
+    'halftone-vortex'
   ],
   blocks: [
     'bento-31',
@@ -129,6 +129,8 @@ export const PRO_SHOWCASE = {
     'showcase-2'
   ],
   'app-ui': [
+    'agent-approval-7',
+    'agent-activity-8',
     'filtering-1',
     'monitoring-6',
     'analytics-14',

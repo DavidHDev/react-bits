@@ -9,7 +9,7 @@ import './BellToggle.css';
 const SPRING_UI = { type: 'spring', duration: 0.3, bounce: 0 };
 const SEG_EASE = 'cubic-bezier(0.77, 0, 0.175, 1)';
 const WARP = 0.6;
-const SIZES = { sm: [36, 12.5, 14, 15, 8], md: [44, 13.5, 16, 19, 9], lg: [52, 15, 18, 23, 10] };
+const SIZES = { sm: [36, 13, 16, 16, 9], md: [44, 14, 18, 19, 10], lg: [52, 15, 20, 23, 11] };
 const WOBBLE = { amplitude: 0.4, passes: 3, duration: 420 };
 const BELL_BODY = 'M6 16.5V10a6 6 0 0 1 12 0v6.5l1.6 2.3H4.4L6 16.5z';
 
@@ -36,7 +36,7 @@ export default function BellToggle({
   icon,
   label,
   color = '#f5f5f5',
-  background = '#27272a',
+  background = '#1c1c1f',
   onColor = '#18181b',
   onBackground = '#f5f5f5',
   size = 'md',
@@ -98,18 +98,23 @@ export default function BellToggle({
   const swing = (amplitude, passes, duration) => {
     const el = glyphRef.current;
     if (!el) return;
+    const start = liveAngle(el);
     el.getAnimations().forEach(a => a.cancel());
-    el.animate(ringKeyframes(liveAngle(el), amplitude, passes, ringDecay), { duration, easing: 'linear' });
+    el.animate(ringKeyframes(start, amplitude, passes, ringDecay), { duration, easing: 'linear' });
     const c = clapperRef.current;
     if (c) {
+      const clapperStart = liveAngle(c);
       c.getAnimations().forEach(a => a.cancel());
-      c.animate(ringKeyframes(liveAngle(c), amplitude * 1.6, passes, ringDecay), {
+      c.animate(ringKeyframes(clapperStart, amplitude * 1.6, passes, ringDecay), {
         duration,
-        delay: 70,
+        delay: 55,
+        fill: 'backwards',
         easing: 'linear'
       });
     }
     if (!waves) return;
+    waveLeft.current?.getAnimations().forEach(a => a.cancel());
+    waveRight.current?.getAnimations().forEach(a => a.cancel());
     for (let k = 0; k < passes; k++) {
       const side = k % 2 ? waveRight.current : waveLeft.current;
       if (!side) continue;

@@ -10,14 +10,14 @@
   --sm-strike-delay: 180ms;
   --sm-muted: 0.55;
   --sm-check-delay: 120ms;
-  --sm-label-o: 0.65;
+  --sm-label-o: 0.75;
   --sm-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --sm-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: calc(var(--sm-size) * 0.5);
+  gap: calc(var(--sm-size) * 0.42);
   vertical-align: middle;
   line-height: 1;
 }
@@ -98,6 +98,8 @@
 }
 
 .status-mark__label {
+  font-weight: 500;
+  letter-spacing: -0.012em;
   position: relative;
   color: var(--sm-color);
   font-size: var(--sm-font);
@@ -111,7 +113,7 @@
 }
 
 .status-mark[data-status='done'] {
-  --sm-label-o: 0.6;
+  --sm-label-o: 0.7;
 }
 
 .status-mark[data-status='failed'] {
@@ -150,17 +152,27 @@
   white-space: nowrap;
 }
 
-@keyframes sm-breathe {
-  50% {
-    opacity: 0.45;
+@keyframes sm-settle {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  25% {
+    transform: scale(0.88);
+  }
+  60% {
+    transform: scale(1.075);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .status-mark[data-status='done'] .status-mark__glyph,
+  .status-mark[data-status='failed'] .status-mark__glyph {
+    animation: sm-settle 350ms ease-out;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .status-mark[data-indeterminate] .status-mark__ring {
-    animation: sm-breathe 1400ms var(--sm-ease-in-out) infinite;
-  }
-
   .status-mark__check,
   .status-mark__cross {
     stroke-dashoffset: 0;

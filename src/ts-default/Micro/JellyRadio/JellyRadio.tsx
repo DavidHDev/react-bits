@@ -70,7 +70,7 @@ interface Config {
 }
 
 const DEFAULT_ITEMS: JellyRadioItem[] = ['Off', 'Low', 'Medium', 'High', 'Max'];
-const SIZES: Record<string, [number, number, number]> = { sm: [28, 12, 12], md: [36, 13, 16], lg: [44, 14, 20] };
+const SIZES: Record<string, [number, number, number]> = { sm: [28, 12, 12], md: [36, 13, 15], lg: [44, 14, 20] };
 
 const spring = (k: number, m: number, bounce: number) => ({
   type: 'spring' as const,
@@ -93,7 +93,7 @@ const JellyRadio: React.FC<JellyRadioProps> = ({
   value,
   defaultValue,
   onChange,
-  chipColor = '#27272a',
+  chipColor = '#1c1c1e',
   activeColor = '#f5f5f5',
   textColor = '#f5f5f5',
   activeTextColor = '#18181b',
@@ -118,6 +118,7 @@ const JellyRadio: React.FC<JellyRadioProps> = ({
     0,
     list.findIndex(it => it.value === current)
   );
+  const tabStop = list[at]?.disabled ? list.findIndex(it => !it.disabled) : at;
   const reduce = useReducedMotion();
   const groupRef = useRef<HTMLDivElement>(null);
   const chipRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -148,8 +149,8 @@ const JellyRadio: React.FC<JellyRadioProps> = ({
       const on = i === sel;
       const far = Math.abs(i - sel);
       const dir = Math.sign(i - sel) * (rtl ? -1 : 1);
-      const x = dir * push;
-      const s = on ? 1 + C.swell : 1 - C.shrink;
+      const x = dir * push * (far < 2 ? 1 : 0.72);
+      const s = on ? 1 + C.swell : 1 - C.shrink / far;
       if (instant || C.reduce) {
         mv.x.jump(x);
         mv.sx.jump(s);
@@ -165,7 +166,7 @@ const JellyRadio: React.FC<JellyRadioProps> = ({
         ...spring(k * (1 + 0.24 * j), 0.9 - 0.1 * j, Math.min(0.85, C.bounce + 0.3 * j)),
         delay
       });
-      animate(mv.sy, s, { ...spring(k * (1 - 0.14 * j), 0.9 + 0.05 * j, C.bounce), delay: delay + 0.05 * j });
+      animate(mv.sy, s, { ...spring(k * (1 - 0.14 * j), 0.9 + 0.05 * j, C.bounce), delay: delay + 0.032 * j });
     }
   };
 
@@ -224,14 +225,15 @@ const JellyRadio: React.FC<JellyRadioProps> = ({
   };
   const onKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, i: number) => {
     let next: number | null = null;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = stepFrom(i, 1);
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = stepFrom(i, -1);
+    const rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = stepFrom(i, rtl && e.key === 'ArrowRight' ? -1 : 1);
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = stepFrom(i, rtl && e.key === 'ArrowLeft' ? 1 : -1);
     else if (e.key === 'Home') next = stepFrom(-1, 1);
     else if (e.key === 'End') next = stepFrom(list.length, -1);
     else if (e.key === ' ' || e.key === 'Enter') next = i;
     if (next === null) return;
     e.preventDefault();
-    commit(next, true);
+    commit(next, false);
     chipRefs.current[next]?.focus();
   };
 
@@ -266,7 +268,7 @@ const JellyRadio: React.FC<JellyRadioProps> = ({
           type="button"
           role="radio"
           aria-checked={i === at}
-          tabIndex={i === at ? 0 : -1}
+          tabIndex={i === tabStop ? 0 : -1}
           disabled={disabled || !!it.disabled}
           className="jelly-radio__chip"
           data-on={i === at ? 'true' : 'false'}

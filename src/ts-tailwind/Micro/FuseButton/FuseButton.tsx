@@ -4,7 +4,7 @@ import React, { useEffect, useId, useRef, useState, type CSSProperties, type Rea
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Archive02Icon, Tick02Icon, Undo02Icon } from '@hugeicons/core-free-icons';
 
-export type FusePosition = 'outline' | 'bottom' | 'top';
+export type FusePosition = 'timer' | 'outline' | 'bottom' | 'top';
 export type FuseCommitOn = 'press' | 'fuseEnd';
 export type FuseSettle = 'reset' | 'stay';
 export type FusePhase = 'idle' | 'armed' | 'settled';
@@ -59,12 +59,12 @@ const FuseButton: React.FC<FuseButtonProps> = ({
   doneLabel = 'Archived',
   icon,
   color = '#f5f5f5',
-  background = '#27272a',
-  fuseColor = '#f5a524',
+  background = '#202022',
+  fuseColor = '#f5f5f5',
   size = 'md',
-  radius = 22,
+  radius = 13,
   undoWindow = 4000,
-  fuse = 'outline',
+  fuse = 'timer',
   fuseThickness = 1.5,
   crossfadeMs = 200,
   commitOn = 'press',
@@ -84,11 +84,13 @@ const FuseButton: React.FC<FuseButtonProps> = ({
   const idleRef = useRef<HTMLButtonElement>(null);
   const undoRef = useRef<HTMLButtonElement>(null);
   const lineRef = useRef<HTMLElement>(null);
+  const timerRef = useRef<SVGCircleElement>(null);
   const rimRef = useRef<SVGRectElement>(null);
   const anim = useRef<Animation | null>(null);
   const pause = useRef({ hover: false, hidden: false, canHoverPause: false });
   const lastInput = useRef<'pointer' | 'keyboard'>('pointer');
   const windowRef = useRef(undoWindow);
+  const [seconds, setSeconds] = useState(Math.ceil(undoWindow / 1000));
   const latest = useRef<Latest>({ commitOn, settle });
   latest.current = { onCommit, onUndo, onFuseEnd, onPhaseChange, commitOn, settle };
   const statusId = useId();
@@ -112,16 +114,17 @@ const FuseButton: React.FC<FuseButtonProps> = ({
   };
 
   const light = (from = 0) => {
-    const el = fuse === 'outline' ? rimRef.current : lineRef.current;
+    const el = fuse === 'timer' ? timerRef.current : fuse === 'outline' ? rimRef.current : lineRef.current;
     if (!el) return;
     anim.current?.cancel();
-    const a = el.animate(fuse === 'outline' ? OUTLINE : LINE, {
+    const a = el.animate(fuse === 'outline' || fuse === 'timer' ? OUTLINE : LINE, {
       duration: windowRef.current,
       easing: 'linear',
       fill: 'forwards'
     });
     if (from) a.currentTime = from;
     a.onfinish = () => {
+      if (anim.current !== a) return;
       const l = latest.current;
       l.onFuseEnd?.();
       if (l.commitOn === 'fuseEnd') l.onCommit?.('fuseEnd');
@@ -135,9 +138,10 @@ const FuseButton: React.FC<FuseButtonProps> = ({
   const arm = () => {
     if (disabled || phase !== 'idle') return;
     windowRef.current = undoWindow;
-    light();
+    setSeconds(Math.ceil(undoWindow / 1000));
     pause.current.canHoverPause = false;
     pause.current.hover = false;
+    light();
     if (commitOn === 'press') onCommit?.('press');
     go('armed');
   };
@@ -152,6 +156,15 @@ const FuseButton: React.FC<FuseButtonProps> = ({
     onUndo?.();
     go('idle');
   };
+
+  useEffect(() => {
+    if (phase !== 'armed' || fuse !== 'timer') return;
+    const interval = window.setInterval(() => {
+      const elapsed = Number(anim.current?.currentTime ?? 0);
+      setSeconds(Math.max(1, Math.ceil((windowRef.current - elapsed) / 1000)));
+    }, 100);
+    return () => window.clearInterval(interval);
+  }, [phase, fuse]);
 
   useEffect(() => {
     const inside = rootRef.current?.contains(document.activeElement);
@@ -169,7 +182,6 @@ const FuseButton: React.FC<FuseButtonProps> = ({
       document.removeEventListener('visibilitychange', onVisibility);
       anim.current?.cancel();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -183,7 +195,6 @@ const FuseButton: React.FC<FuseButtonProps> = ({
     if (pauseOnHover) return;
     pause.current.hover = false;
     syncPlayState();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pauseOnHover]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLSpanElement>) => {
@@ -229,7 +240,7 @@ const FuseButton: React.FC<FuseButtonProps> = ({
     <span
       ref={rootRef}
       tabIndex={-1}
-      className={`group relative inline-grid h-[var(--fb-h)] grid-cols-[minmax(0,1fr)] isolate touch-manipulation select-none overflow-hidden rounded-[var(--fb-radius)] font-medium leading-none tracking-[0.01em] outline-none [font-family:inherit] [font-size:var(--fb-fs)] [background:var(--fb-bg)] [color:var(--fb-ink)] [-webkit-touch-callout:none] [-webkit-tap-highlight-color:transparent] [transition:transform_160ms_var(--fb-ease-out)] data-[pressed]:[transform:scale(var(--fb-press))] motion-reduce:data-[pressed]:[transform:none] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-offset-[3px] has-[:focus-visible]:[outline-color:color-mix(in_srgb,var(--fb-ink)_60%,transparent)] data-[phase=idle]:has-[.fb-idle:disabled]:opacity-[0.55] contrast-more:[box-shadow:inset_0_0_0_1px_color-mix(in_srgb,var(--fb-ink)_40%,transparent)]${className ? ` ${className}` : ''}`}
+      className={`group relative inline-grid h-[var(--fb-h)] grid-cols-[minmax(0,1fr)] isolate touch-manipulation select-none overflow-hidden rounded-[var(--fb-radius)] font-medium leading-none tracking-[-0.015em] [box-shadow:inset_0_1px_0_light-dark(#ffffff17,transparent),inset_0_0_0_1px_light-dark(color-mix(in_srgb,var(--fb-ink)_7%,transparent),transparent),0_2px_3px_#0000000a] outline-none [font-family:inherit] [font-size:var(--fb-fs)] [background:var(--fb-bg)] [color:var(--fb-ink)] [-webkit-touch-callout:none] [-webkit-tap-highlight-color:transparent] [transition:transform_160ms_var(--fb-ease-out)] data-[pressed]:[transform:scale(var(--fb-press))] motion-reduce:data-[pressed]:[transform:none] has-[:focus-visible]:outline-1 has-[:focus-visible]:outline-solid has-[:focus-visible]:outline-offset-[3px] has-[:focus-visible]:[outline-color:color-mix(in_srgb,var(--fb-ink)_42%,transparent)] data-[phase=idle]:has-[.fb-idle:disabled]:opacity-[0.55] contrast-more:[box-shadow:inset_0_0_0_1px_color-mix(in_srgb,var(--fb-ink)_40%,transparent)] ${className}`}
       data-phase={phase}
       data-fuse={fuse}
       data-instant={instant ? '' : undefined}
@@ -282,14 +293,46 @@ const FuseButton: React.FC<FuseButtonProps> = ({
         inert={phase !== 'armed'}
         onClick={undo}
       >
-        <span
-          className="inline-flex h-[var(--fb-icon)] w-[var(--fb-icon)] [&>svg]:h-full [&>svg]:w-full [transform:rotate(-70deg)] [transition:transform_var(--fb-fade)_var(--fb-ease-out)] group-data-[phase=armed]:[transform:rotate(0deg)] motion-reduce:transition-none motion-reduce:[transform:none]"
-          aria-hidden="true"
-        >
-          <HugeiconsIcon icon={Undo02Icon} size={preset.icon} strokeWidth={2} />
-        </span>
+        {fuse === 'timer' ? (
+          <span
+            aria-hidden="true"
+            className="relative inline-grid shrink-0 place-items-center rounded-full [width:calc(var(--fb-icon)+7px)] aspect-square text-[0.76em] font-semibold tabular-nums leading-none"
+          >
+            <svg
+              className="absolute inset-0 w-full h-full -rotate-90"
+              viewBox="0 0 24 24"
+              fill="none"
+              strokeWidth={fuseThickness}
+            >
+              <circle cx="12" cy="12" r="10" stroke="currentColor" opacity=".16" />
+              <circle
+                ref={timerRef}
+                cx="12"
+                cy="12"
+                r="10"
+                pathLength="1"
+                stroke="var(--fb-fuse)"
+                strokeLinecap="round"
+                strokeDasharray="1"
+              />
+            </svg>
+            <span
+              key={seconds}
+              className="motion-safe:[transition:opacity_140ms_ease,translate_180ms_cubic-bezier(0.23,1,0.32,1)] motion-safe:starting:opacity-0 motion-safe:starting:translate-y-0.5"
+            >
+              {seconds}
+            </span>
+          </span>
+        ) : (
+          <span
+            className="inline-flex h-[var(--fb-icon)] w-[var(--fb-icon)] [&>svg]:h-full [&>svg]:w-full [transform:rotate(-70deg)] [transition:transform_var(--fb-fade)_var(--fb-ease-out)] group-data-[phase=armed]:[transform:rotate(0deg)] motion-reduce:transition-none motion-reduce:[transform:none]"
+            aria-hidden="true"
+          >
+            <HugeiconsIcon icon={Undo02Icon} size={preset.icon} strokeWidth={2} />
+          </span>
+        )}
         {undoLabel}
-        {fuse !== 'outline' ? line : null}
+        {fuse === 'top' || fuse === 'bottom' ? line : null}
       </button>
       <span
         className="relative [grid-area:1/1] inline-flex h-full w-full min-w-0 items-center justify-center gap-2 m-0 border-0 bg-transparent px-[var(--fb-px)] whitespace-nowrap cursor-pointer invisible opacity-0 [filter:blur(2px)] [color:inherit] [font:inherit] [letter-spacing:inherit] [transition:opacity_var(--fb-fade)_ease,filter_var(--fb-fade)_ease,visibility_0s_linear_var(--fb-fade),background-color_160ms_ease] motion-reduce:[filter:none] motion-reduce:[transition:opacity_var(--fb-fade)_ease,visibility_0s_linear_var(--fb-fade)] group-data-[instant]:[transition-duration:0s] group-data-[phase=settled]:visible group-data-[phase=settled]:opacity-100 group-data-[phase=settled]:[filter:blur(0)] group-data-[phase=settled]:[transition-delay:0s] cursor-default"
@@ -316,7 +359,11 @@ const FuseButton: React.FC<FuseButtonProps> = ({
         </svg>
       ) : null}
       <span className="sr-only" id={statusId} role="status" aria-live="polite">
-        {phase === 'idle' ? '' : doneLabel}
+        {phase === 'idle'
+          ? ''
+          : phase === 'armed'
+            ? 'Press Escape to undo within ' + windowRef.current / 1000 + ' seconds.'
+            : doneLabel}
       </span>
     </span>
   );

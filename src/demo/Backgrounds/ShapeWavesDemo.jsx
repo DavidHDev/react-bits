@@ -1,3 +1,4 @@
+import { DARK_DEMO_BG } from '../../constants/demoColors.js';
 import { useMemo, useState } from 'react';
 import { Box, Flex } from '@chakra-ui/react';
 
@@ -29,7 +30,7 @@ const DEFAULT_PROPS = {
   dotSize: 0.75,
   color: '#929292',
   hoverColor: '#ffffff',
-  backgroundColor: '#120f17',
+  backgroundColor: DARK_DEMO_BG,
   speed: 1,
   scale: 1,
   contrast: 1,

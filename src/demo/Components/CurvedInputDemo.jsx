@@ -25,9 +25,9 @@ const DEFAULT_PROPS = {
   cornerRadius: 18,
   borderWidth: 1.5,
   fontSize: 16,
-  backgroundColor: '#1B1722',
+  backgroundColor: '#151517',
   textColor: '#f5f5f5',
-  borderColor: '#392e4e',
+  borderColor: '#353538',
   buttonColor: '#A855F7',
   buttonTextColor: '#ffffff',
   buttonText: 'Get Started',
@@ -38,9 +38,9 @@ const DEFAULT_PROPS = {
 
 const THEME_COLORS = {
   dark: {
-    backgroundColor: '#1B1722',
+    backgroundColor: '#151517',
     textColor: '#f5f5f5',
-    borderColor: '#392e4e',
+    borderColor: '#353538',
     buttonColor: '#A855F7',
     buttonTextColor: '#ffffff'
   },

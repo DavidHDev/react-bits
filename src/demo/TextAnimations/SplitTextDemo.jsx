@@ -298,7 +298,7 @@ const SplitTextDemo = () => {
               color={color || undefined}
               accentColor={accentColor || undefined}
               className="split-text-demo"
-              onLetterAnimationComplete={showCallback ? () => toast('✅ Animation Finished!') : undefined}
+              onLetterAnimationComplete={showCallback ? () => toast.success('Animation finished') : undefined}
             />
           </Box>
 

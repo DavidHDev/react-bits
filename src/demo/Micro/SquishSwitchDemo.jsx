@@ -18,10 +18,10 @@ import { squishSwitch } from '../../constants/code/Micro/squishSwitchCode';
 
 const DEFAULT_PROPS = {
   disabled: false,
-  trackColor: '#27272a',
+  trackColor: '#252528',
   trackOnColor: '#f5f5f5',
-  thumbColor: '#4e4e51',
-  thumbOnColor: '#27272a',
+  thumbColor: '#acacaf',
+  thumbOnColor: '#252528',
   width: 76,
   height: 38,
   radius: 19,
@@ -31,7 +31,7 @@ const DEFAULT_PROPS = {
   colorDuration: 320
 };
 
-const LIGHT = { trackColor: '#d4d4d8', trackOnColor: '#18181b', thumbColor: '#b0b0b3', thumbOnColor: '#d4d4d8' };
+const LIGHT = { trackColor: '#e4e4e7', trackOnColor: '#18181b', thumbColor: '#ffffff', thumbOnColor: '#e4e4e7' };
 
 const SquishSwitchDemo = () => {
   const { props, updateProp, resetProps, hasChanges } = useComponentProps(DEFAULT_PROPS);
@@ -74,13 +74,13 @@ const SquishSwitchDemo = () => {
       },
       { name: 'label', type: 'string', default: '""', description: 'A label beside the switch, wired to it.' },
       { name: 'disabled', type: 'boolean', default: 'false', description: 'Dimmed and inert.' },
-      { name: 'trackColor', type: 'string', default: '"#27272a"', description: 'The track while off.' },
+      { name: 'trackColor', type: 'string', default: '"#252528"', description: 'The track while off.' },
       { name: 'trackOnColor', type: 'string', default: '"#f5f5f5"', description: 'The track while on.' },
       {
         name: 'thumbColor',
         type: 'string',
         default: '""',
-        description: 'The thumb while off. Empty mixes the on colour faintly into the track.'
+        description: 'The thumb while off. Empty blends the two track colours.'
       },
       {
         name: 'thumbOnColor',

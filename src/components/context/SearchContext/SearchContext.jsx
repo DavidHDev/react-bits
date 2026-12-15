@@ -7,34 +7,28 @@ export const SearchContext = createContext();
 
 export function SearchProvider({ children }) {
   const [isSearchOpen, setSearchOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
   const openSearch = useCallback(() => setSearchOpen(true), []);
   const closeSearch = useCallback(() => setSearchOpen(false), []);
   const toggleSearch = useCallback(() => setSearchOpen(prev => !prev), []);
 
   useEffect(() => {
-    if (isSearchOpen) setMounted(true);
-  }, [isSearchOpen]);
-
-  useEffect(() => {
     const onKey = e => {
-      if (e.key === '/') {
-        e.preventDefault();
-        toggleSearch();
-      } else if (e.key === 'Escape') {
-        closeSearch();
-      }
+      if (e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'Escape') closeSearch();
+      if (e.key !== '/' || e.target.isContentEditable || e.target.closest?.('input, textarea, select')) return;
+      e.preventDefault();
+      openSearch();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [toggleSearch, closeSearch]);
+  }, [openSearch, closeSearch]);
 
   return (
     <SearchContext.Provider value={{ openSearch, closeSearch, toggleSearch, isSearchOpen }}>
       {children}
-      {mounted && (
+      {isSearchOpen && (
         <Suspense fallback={null}>
-          <SearchDialog isOpen={isSearchOpen} onClose={closeSearch} />
+          <SearchDialog onClose={closeSearch} />
         </Suspense>
       )}
     </SearchContext.Provider>

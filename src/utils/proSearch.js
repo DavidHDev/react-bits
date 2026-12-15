@@ -110,6 +110,28 @@ function contextLabel(item, section) {
   return item.group ? `${item.group} in ${section.label}` : section.label;
 }
 
+function proResult(item, section) {
+  return {
+    id: `${section.key}-${item.slug || item.name}`,
+    name: item.name,
+    href: item.href,
+    context: contextLabel(item, section),
+    section: section.key,
+    sectionLabel: section.label,
+    isFree: Boolean(item.isFree) || item.tier === 'free'
+  };
+}
+
+// Resolve saved links against the live manifest so removed items disappear from recents.
+export function findProResult(manifest, href) {
+  if (!manifest) return null;
+  for (const section of SECTIONS) {
+    const item = manifest[section.key]?.find(entry => entry.href === href);
+    if (item) return proResult(item, section);
+  }
+  return null;
+}
+
 /**
  * @param {object|null} manifest Parsed pro-manifest.json.
  * @param {string} query Raw search input.
@@ -132,16 +154,7 @@ export function searchPro(manifest, query, { limit = 6 } = {}) {
       const score = scoreItem(item, tokens);
       if (!score) continue;
 
-      matches.push({
-        id: `${section.key}-${item.slug || item.name}`,
-        name: item.name,
-        href: item.href,
-        context: contextLabel(item, section),
-        section: section.key,
-        sectionLabel: section.label,
-        isFree: Boolean(item.isFree) || item.tier === 'free',
-        score
-      });
+      matches.push({ ...proResult(item, section), score });
     }
   }
 

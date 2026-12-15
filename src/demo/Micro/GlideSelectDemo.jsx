@@ -39,10 +39,10 @@ const DEFAULT_PROPS = {
   options: 'formats',
   size: 'md',
   accentColor: '#f5f5f5',
-  surfaceColor: '#27272a',
-  highlightColor: '#3f3f46',
+  surfaceColor: '#1c1c1f',
+  highlightColor: '#303033',
   textColor: '#f5f5f5',
-  radius: 10,
+  radius: 12,
   menuWidth: 176,
   placement: 'bottom',
   align: 'left',
@@ -101,11 +101,11 @@ const GlideSelectDemo = () => {
     accentColor
   );
   const renderedSurface = useColorModeValue(
-    surfaceColor === DEFAULT_PROPS.surfaceColor ? '#f6f6f6' : surfaceColor,
+    surfaceColor === DEFAULT_PROPS.surfaceColor ? '#ffffff' : surfaceColor,
     surfaceColor
   );
   const renderedHighlight = useColorModeValue(
-    highlightColor === DEFAULT_PROPS.highlightColor ? '#e4e4e7' : highlightColor,
+    highlightColor === DEFAULT_PROPS.highlightColor ? '#f0f0f2' : highlightColor,
     highlightColor
   );
   const renderedText = useColorModeValue(textColor === DEFAULT_PROPS.textColor ? '#18181b' : textColor, textColor);
@@ -139,11 +139,11 @@ const GlideSelectDemo = () => {
       },
       { name: 'showTags', type: 'boolean', default: 'true', description: "Shows each row's tag." },
       { name: 'accentColor', type: 'string', default: '"#f5f5f5"', description: 'The check on the selected row.' },
-      { name: 'surfaceColor', type: 'string', default: '"#27272a"', description: 'Chip and menu background.' },
+      { name: 'surfaceColor', type: 'string', default: '"#1c1c1f"', description: 'Chip and menu background.' },
       {
         name: 'highlightColor',
         type: 'string',
-        default: '"#3f3f46"',
+        default: '"#303033"',
         description: 'The gliding pill. The selected row rests on it at 60%, and the chip tint derives from it.'
       },
       {
@@ -156,13 +156,13 @@ const GlideSelectDemo = () => {
         name: 'size',
         type: '"sm" | "md" | "lg"',
         default: '"md"',
-        description: 'Chip 28, 32 or 44 pixels with matching rows. Large is the touch-first size.'
+        description: 'Chip 32, 38 or 44 pixels with matching rows. Large is the touch-first size.'
       },
       {
         name: 'radius',
         type: 'number',
-        default: '10',
-        description: 'Menu corner in pixels. Chip, rows and pill use 4 less so they stay concentric.'
+        default: '12',
+        description: 'Chip and menu corner in pixels. Rows and highlight use 4 less to stay concentric.'
       },
       {
         name: 'menuWidth',

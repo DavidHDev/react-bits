@@ -62,7 +62,7 @@ const AdventGiftPage = () => {
 
   return (
     <>
-      <Navbar />
+      <Navbar showDocs />
       <main className="pg">
         <div className="pg-inner">
           {ready ? (

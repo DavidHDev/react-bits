@@ -28,10 +28,10 @@ import { warmTooltip } from '../../constants/code/Micro/warmTooltipCode';
 
 const DEFAULT_PROPS = {
   side: 'top',
-  surfaceColor: '#f5f5f5',
-  inkColor: '#18181b',
+  surfaceColor: '#252528',
+  inkColor: '#fafafa',
   size: 'md',
-  radius: 8,
+  radius: 10,
   gap: 8,
   arrow: true,
   delay: 400,
@@ -40,7 +40,7 @@ const DEFAULT_PROPS = {
   popDuration: 160,
   popScale: 0.94,
   popBlur: 4,
-  lean: false,
+  lean: true,
   showFuse: false
 };
 
@@ -87,11 +87,12 @@ const WarmTooltipDemo = () => {
   } = props;
 
   const renderedSurface = useColorModeValue(
-    surfaceColor === DEFAULT_PROPS.surfaceColor ? '#18181b' : surfaceColor,
+    surfaceColor === DEFAULT_PROPS.surfaceColor ? '#ffffff' : surfaceColor,
     surfaceColor
   );
-  const renderedInk = useColorModeValue(inkColor === DEFAULT_PROPS.inkColor ? '#ffffff' : inkColor, inkColor);
-  const toolbarBg = useColorModeValue('#f6f6f6', '#232326');
+  const renderedInk = useColorModeValue(inkColor === DEFAULT_PROPS.inkColor ? '#18181b' : inkColor, inkColor);
+  const toolbarBg = useColorModeValue('#f5f5f6', '#151517');
+  const hoverBg = useColorModeValue('#ffffff', '#28282b');
   const vertical = side === 'left' || side === 'right';
 
   const propData = useMemo(
@@ -127,15 +128,20 @@ const WarmTooltipDemo = () => {
         default: '300',
         description: 'How long after this label closes the group stays warm. Inherits the group value when omitted.'
       },
-      { name: 'surfaceColor', type: 'string', default: '"#f5f5f5"', description: 'Label background, arrow and fuse.' },
+      {
+        name: 'surfaceColor',
+        type: 'string',
+        default: '"light-dark(#fff, #252528)"',
+        description: 'Background of the label and arrow.'
+      },
       {
         name: 'inkColor',
         type: 'string',
-        default: '"#18181b"',
-        description: 'Label text; the keycap is tinted from it.'
+        default: '"light-dark(#18181b, #fafafa)"',
+        description: 'Text color. The keycap and progress line use a tint of this color.'
       },
       { name: 'size', type: '"sm" | "md" | "lg"', default: '"md"', description: 'Font size and padding of the label.' },
-      { name: 'radius', type: 'number', default: '8', description: 'Corner radius of the label in pixels.' },
+      { name: 'radius', type: 'number', default: '10', description: 'Corner radius of the label in pixels.' },
       { name: 'gap', type: 'number', default: '8', description: 'Distance between the trigger edge and the label.' },
       { name: 'arrow', type: 'boolean', default: 'true', description: 'Shows the pointer on the anchored edge.' },
       {
@@ -171,7 +177,7 @@ const WarmTooltipDemo = () => {
         type: 'component',
         default: '-',
         description:
-          'Wraps a toolbar so its tooltips share one label. Props: delay (400), warmWindow (300), travel (320, how long the label takes to glide to the next trigger; 0 hops), lean (0, degrees of tilt while gliding), onWarmChange. Its ref exposes reset().'
+          'Wraps a toolbar so its tooltips share one label. Props: delay (400), warmWindow (300), travel (320, how long the label takes to glide to the next trigger; 0 hops), lean (8, maximum tilt in degrees while gliding, 0 turns it off), onWarmChange. Its ref exposes reset().'
       }
     ],
     []
@@ -195,14 +201,15 @@ const WarmTooltipDemo = () => {
               delay={delay}
               warmWindow={warmWindow}
               travel={travel}
-              lean={lean ? 10 : 0}
+              lean={lean ? 8 : 0}
             >
               <Box
                 display="flex"
                 flexDirection={vertical ? 'column' : 'row'}
                 gap="2px"
                 p="6px"
-                borderRadius="14px"
+                borderRadius="16px"
+                boxShadow="inset 0 0 0 1px light-dark(color-mix(in srgb, currentColor 6%, transparent), transparent), 0 2px 3px #0000000d, 0 6px 14px -4px #00000014"
                 bg={toolbarBg}
               >
                 {TOOLS.map(tool => (
@@ -228,16 +235,20 @@ const WarmTooltipDemo = () => {
                       aria-label={tool.name}
                       display="grid"
                       placeItems="center"
-                      w="44px"
+                      w={vertical ? '44px' : 'min(44px, 13vw)'}
                       h="44px"
                       border="0"
                       borderRadius="10px"
                       bg="transparent"
                       color="var(--text-primary)"
                       cursor="pointer"
-                      transition="background-color 120ms ease"
-                      _hover={{ bg: 'var(--surface-ghost)' }}
-                      _focusVisible={{ outline: '2px solid var(--text-primary)', outlineOffset: '2px' }}
+                      transition="background-color 140ms ease, box-shadow 140ms ease"
+                      _hover={{ bg: hoverBg, boxShadow: '0 1px 3px #00000010' }}
+                      _focusVisible={{
+                        bg: hoverBg,
+                        outline: '1.5px solid color-mix(in srgb, currentColor 40%, transparent)',
+                        outlineOffset: '1px'
+                      }}
                     >
                       <HugeiconsIcon icon={tool.icon} size={20} strokeWidth={1.8} />
                     </Box>

@@ -58,8 +58,8 @@ export default function FolderFloat({
   drift = 0.5,
   onSelect,
   onOpenChange,
-  folderColor = '#3f3f46',
-  frontColor = '#52525b',
+  folderColor = '#303034',
+  frontColor = '#414145',
   paperColor = '#f5f5f5',
   itemColor = '#f5f5f5',
   itemTextColor = '#18181b',
@@ -78,6 +78,10 @@ export default function FolderFloat({
   className = ''
 }) {
   const [open, setOpen] = useState(defaultOpen);
+  const [reduce, setReduce] = useState(false);
+  const openRef = useRef(defaultOpen);
+  const dragged = useRef(false);
+  const buttonRef = useRef(null);
   const [popped, setPopped] = useState(-1);
   const [live, setLive] = useState(false);
   const [sizes, setSizes] = useState([]);
@@ -95,7 +99,7 @@ export default function FolderFloat({
     live: false
   });
   const latest = useRef({});
-  latest.current = { onSelect, onOpenChange, drift, reduce: false };
+  latest.current = { onSelect, onOpenChange, drift };
   const popTimer = useRef(undefined);
   const liveTimer = useRef(undefined);
   const list = items.map(item => (typeof item === 'string' ? { label: item, value: item } : item));
@@ -114,7 +118,6 @@ export default function FolderFloat({
     };
     measure();
     document.fonts?.ready.then(measure);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [n, labelsKey]);
 
   const stopPhysics = useCallback(() => {
@@ -218,31 +221,29 @@ export default function FolderFloat({
 
   const set = useCallback(
     next => {
+      if (openRef.current === next) return;
+      openRef.current = next;
       if (!next) stopPhysics();
-      setOpen(prev => {
-        if (prev === next) return prev;
-        latest.current.onOpenChange?.(next);
-        return next;
-      });
+      setOpen(next);
+      latest.current.onOpenChange?.(next);
     },
     [stopPhysics]
   );
 
   useEffect(() => {
     clearTimeout(liveTimer.current);
-    if (!open || !physics || latest.current.reduce) {
-      if (!open) stopPhysics();
-      else if (!physics) stopPhysics();
-      return undefined;
+    if (!open || !physics || reduce || !n) {
+      stopPhysics();
+      return;
     }
     liveTimer.current = setTimeout(startPhysics, openDuration + (n - 1) * stagger + 80);
     return () => clearTimeout(liveTimer.current);
-  }, [open, physics, openDuration, stagger, n, startPhysics, stopPhysics]);
+  }, [open, physics, reduce, openDuration, stagger, n, startPhysics, stopPhysics]);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     const sync = () => {
-      latest.current.reduce = mq.matches;
+      setReduce(mq.matches);
     };
     sync();
     mq.addEventListener('change', sync);
@@ -262,7 +263,10 @@ export default function FolderFloat({
     clearTimeout(popTimer.current);
     setPopped(i);
     popTimer.current = setTimeout(() => setPopped(-1), 320);
-    if (closeOnSelect) set(false);
+    if (closeOnSelect) {
+      buttonRef.current?.focus({ preventScroll: true });
+      set(false);
+    }
   };
 
   const pointerAt = e => {
@@ -271,7 +275,9 @@ export default function FolderFloat({
   };
   const down = (e, i) => {
     const w = world.current;
-    if (!w.live || e.button !== 0) return;
+    if (!e.isPrimary || e.button !== 0) return;
+    dragged.current = false;
+    if (!w.live) return;
     const b = w.bodies[i];
     if (!b) return;
     const p = pointerAt(e);
@@ -294,6 +300,7 @@ export default function FolderFloat({
     if (!d || d.i !== i || d.id !== e.pointerId) return;
     if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) >= DRAG_MIN) {
       d.moved = true;
+      dragged.current = true;
       e.currentTarget.setAttribute('data-drag', '');
     }
     if (!d.moved) return;
@@ -306,7 +313,7 @@ export default function FolderFloat({
     Body.setVelocity(b, { x: (x - b.position.x) * 0.6, y: (y - b.position.y) * 0.6 });
     Body.setPosition(b, { x, y });
   };
-  const up = (e, i, item) => {
+  const up = (e, i) => {
     const w = world.current;
     const d = w.drag;
     if (!d || d.i !== i || d.id !== e.pointerId) return;
@@ -315,7 +322,6 @@ export default function FolderFloat({
     try {
       e.currentTarget.releasePointerCapture(e.pointerId);
     } catch {}
-    if (!d.moved && e.type === 'pointerup') pick(item, i);
   };
 
   const hover = trigger === 'hover';
@@ -327,18 +333,36 @@ export default function FolderFloat({
       data-live={live ? '' : undefined}
       data-physics={physics ? '' : undefined}
       data-trigger={trigger}
-      onPointerEnter={hover ? () => set(true) : undefined}
-      onPointerLeave={
+      onPointerEnter={
         hover
-          ? () => {
-              if (!world.current.drag) set(false);
+          ? e => {
+              if (e.pointerType === 'mouse') set(true);
             }
           : undefined
       }
+      onPointerLeave={
+        hover
+          ? e => {
+              if (e.pointerType === 'mouse' && !world.current.drag && !e.currentTarget.querySelector(':focus-visible'))
+                set(false);
+            }
+          : undefined
+      }
+      onBlur={e => {
+        if (!e.currentTarget.contains(e.relatedTarget) && !e.currentTarget.matches(':hover')) set(false);
+      }}
       onKeyDown={e => {
         if (e.key === 'Escape' && open) {
           e.stopPropagation();
+          buttonRef.current?.focus({ preventScroll: true });
           set(false);
+        }
+        if (n && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+          e.preventDefault();
+          const i = pillRefs.current.findIndex(el => el === e.target);
+          const next = e.key === 'ArrowDown' ? i + 1 : i < 0 ? n - 1 : i - 1;
+          set(true);
+          pillRefs.current[(next + n) % n]?.focus({ preventScroll: true });
         }
       }}
       style={{
@@ -362,6 +386,22 @@ export default function FolderFloat({
         '--ff-spring': `cubic-bezier(0.34, ${(1 + bounce * 1.9).toFixed(2)}, 0.64, 1)`
       }}
     >
+      <div className="folder-float__folder">
+        <span className="folder-float__back" aria-hidden="true" />
+        <span className="folder-float__paper" aria-hidden="true" />
+        <span className="folder-float__front" aria-hidden="true">
+          <span className="folder-float__label">{label}</span>
+          <span className="folder-float__sub">{sub}</span>
+        </span>
+        <button
+          type="button"
+          className="folder-float__trigger"
+          ref={buttonRef}
+          aria-expanded={open}
+          aria-label={`${label}, ${sub}`}
+          onClick={() => set(!open)}
+        />
+      </div>
       <div ref={anchorRef} className="folder-float__items">
         {list.map((item, i) => {
           const p = pos[i];
@@ -384,31 +424,17 @@ export default function FolderFloat({
               }}
               onPointerDown={e => down(e, i)}
               onPointerMove={e => move(e, i)}
-              onPointerUp={e => up(e, i, item)}
-              onPointerCancel={e => up(e, i, item)}
+              onPointerUp={e => up(e, i)}
+              onPointerCancel={e => up(e, i)}
+              onLostPointerCapture={e => up(e, i)}
               onClick={e => {
-                if (!world.current.live || e.detail === 0) pick(item, i);
+                if (!dragged.current || e.detail === 0) pick(item, i);
               }}
             >
               <span className="folder-float__drift">{item.label}</span>
             </button>
           );
         })}
-      </div>
-      <div className="folder-float__folder">
-        <span className="folder-float__back" aria-hidden="true" />
-        <span className="folder-float__paper" aria-hidden="true" />
-        <span className="folder-float__front" aria-hidden="true">
-          <span className="folder-float__label">{label}</span>
-          <span className="folder-float__sub">{sub}</span>
-        </span>
-        <button
-          type="button"
-          className="folder-float__trigger"
-          aria-expanded={open}
-          aria-label={`${label}, ${sub}`}
-          onClick={() => set(!open)}
-        />
       </div>
     </div>
   );

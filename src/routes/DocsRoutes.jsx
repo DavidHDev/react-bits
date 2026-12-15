@@ -1,13 +1,18 @@
+import { lazy } from 'react';
+import '../css/sidebar.css';
+import '../css/category.css';
+import '../css/docs.css';
 import { Navigate, useLocation, useParams } from 'react-router-dom';
 import SidebarLayout from '../components/layout/SidebarLayout';
 import CategoryPage from '../pages/CategoryPage';
-import CategoryIndexPage from '../pages/CategoryIndexPage';
-import FavoritesPage from '../pages/FavoritesPage';
-import NotFoundPage from '../pages/NotFoundPage';
 import { CATEGORIES } from '../constants/Categories';
 import { componentMap } from '../constants/Components';
 import { toSlug } from '../utils/catalog';
 import { findComponentBySlug } from '../utils/routeMatch';
+
+const CategoryIndexPage = lazy(() => import('../pages/CategoryIndexPage'));
+const FavoritesPage = lazy(() => import('../pages/FavoritesPage'));
+const NotFoundPage = lazy(() => import('../pages/NotFoundPage'));
 
 const DOCS_CATEGORIES = new Set(CATEGORIES.map(category => toSlug(category.name)));
 

@@ -23,8 +23,8 @@ const DEFAULT_PROPS = {
   icon: 'heart',
   idleOutline: true,
   likedColor: '#ff4d6d',
-  idleColor: '#8b8b93',
-  pillColor: '#232326',
+  idleColor: '#a1a1aa',
+  pillColor: '#1c1c1f',
   textColor: '#f5f5f5',
   size: 40,
   corner: 32,
@@ -64,7 +64,7 @@ const PulseHeartDemo = () => {
   } = props;
 
   const renderedIdle = useColorModeValue(idleColor === DEFAULT_PROPS.idleColor ? '#71717a' : idleColor, idleColor);
-  const renderedPill = useColorModeValue(pillColor === DEFAULT_PROPS.pillColor ? '#f0f0f2' : pillColor, pillColor);
+  const renderedPill = useColorModeValue(pillColor === DEFAULT_PROPS.pillColor ? '#fff' : pillColor, pillColor);
   const renderedText = useColorModeValue(textColor === DEFAULT_PROPS.textColor ? '#18181b' : textColor, textColor);
 
   const propData = useMemo(
@@ -118,13 +118,13 @@ const PulseHeartDemo = () => {
         name: 'likedColor',
         type: 'string',
         default: '"#ff4d6d"',
-        description: 'Colour after the flip, and of the hover tint and focus ring.'
+        description: 'Colour of the active glyph, glow and hover tint.'
       },
-      { name: 'idleColor', type: 'string', default: '"#8b8b93"', description: 'Colour before the flip.' },
+      { name: 'idleColor', type: 'string', default: '"#a1a1aa"', description: 'Colour before the flip.' },
       {
         name: 'pillColor',
         type: 'string',
-        default: '"#232326"',
+        default: '"#1c1c1f"',
         description: 'Background of the pill that beats under the glyph.'
       },
       { name: 'textColor', type: 'string', default: '"#f5f5f5"', description: 'Colour of the count.' },

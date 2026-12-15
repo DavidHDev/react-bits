@@ -51,9 +51,10 @@ const renderPage = (template, page, style) => {
   );
   const marker = /<!--rb-app-start-->[\s\S]*?<!--rb-app-end-->/;
   if (!marker.test(html)) throw new Error('Missing app HTML markers in dist/index.html');
+  const intro = page.kind === 'home' ? template.match(/<!--rb-intro-->[\s\S]*?<!--\/rb-intro-->/)?.[0] : '';
   return html.replace(
     marker,
-    () => `<!--rb-app-start--><div id="root">${renderContent(contentPage)}</div><!--rb-app-end-->`
+    () => `<!--rb-app-start--><div id="root">${renderContent(contentPage, intro)}</div><!--rb-app-end-->`
   );
 };
 

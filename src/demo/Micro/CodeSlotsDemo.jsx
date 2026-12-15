@@ -18,17 +18,17 @@ import CodeSlots from '../../content/Micro/CodeSlots/CodeSlots';
 import { codeSlots } from '../../constants/code/Micro/codeSlotsCode';
 
 const DEFAULT_PROPS = {
-  accentColor: '#f5f5f5',
+  accentColor: '#76dcb4',
   inkColor: '#f5f5f5',
-  slotColor: '#27272a',
-  digitColor: '#18181b',
-  dangerColor: '#ff3b30',
+  slotColor: '#171719',
+  digitColor: '#fafafa',
+  dangerColor: '#ff8585',
   length: 6,
   mask: false,
   caret: true,
   outcome: 'accept',
   slotSize: 44,
-  gap: 8,
+  gap: 5,
   radius: 12,
   bounce: 0.2,
   settle: 0.3,
@@ -65,22 +65,29 @@ const CodeSlotsDemo = () => {
   } = props;
 
   const renderedAccent = useColorModeValue(
-    accentColor === DEFAULT_PROPS.accentColor ? '#18181b' : accentColor,
+    accentColor === DEFAULT_PROPS.accentColor ? '#087550' : accentColor,
     accentColor
   );
   const renderedInk = useColorModeValue(inkColor === DEFAULT_PROPS.inkColor ? '#18181b' : inkColor, inkColor);
-  const renderedSlot = useColorModeValue(slotColor === DEFAULT_PROPS.slotColor ? '#f6f6f6' : slotColor, slotColor);
-  const renderedDigit = useColorModeValue(digitColor === DEFAULT_PROPS.digitColor ? '#ffffff' : digitColor, digitColor);
+  const renderedSlot = useColorModeValue(slotColor === DEFAULT_PROPS.slotColor ? '#ffffff' : slotColor, slotColor);
+  const renderedDigit = useColorModeValue(digitColor === DEFAULT_PROPS.digitColor ? '#18181b' : digitColor, digitColor);
+
+  const renderedDanger = useColorModeValue(
+    dangerColor === DEFAULT_PROPS.dangerColor ? '#ba3039' : dangerColor,
+    dangerColor
+  );
 
   const [value, setValue] = useState('');
   const [status, setStatus] = useState('idle');
-  const timers = useRef([]);
+  const timer = useRef();
   const later = (fn, ms) => {
-    timers.current.push(setTimeout(fn, ms));
+    clearTimeout(timer.current);
+    timer.current = setTimeout(fn, ms);
   };
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   const handleChange = code => {
+    if (code.length < length) clearTimeout(timer.current);
     setValue(code);
     setStatus('idle');
   };
@@ -130,7 +137,7 @@ const CodeSlotsDemo = () => {
         type: '"idle" | "error" | "success"',
         default: '"idle"',
         description:
-          'error drains the slots last to first under the danger tint and clears the code; success merges the fills into one wash and locks the input.'
+          'On error the digits shake and clear from right to left. On success the slots merge into a checkmark and lock the input.'
       },
       { name: 'mask', type: 'boolean', default: 'false', description: 'Shows a dot instead of each digit.' },
       { name: 'caret', type: 'boolean', default: 'true', description: 'Shows the blinking caret in the active slot.' },
@@ -139,22 +146,22 @@ const CodeSlotsDemo = () => {
       {
         name: 'accentColor',
         type: 'string',
-        default: '"#f5f5f5"',
-        description: 'Fill of a landed digit, the active ring and the success wash.'
+        default: '"#76dcb4"',
+        description: 'Checkmark colour and tint of the merged success surface.'
       },
       {
         name: 'inkColor',
         type: 'string',
         default: '"#f5f5f5"',
-        description: 'Caret, and the tint of the active slot.'
+        description: 'Caret, placeholder and active slot tint.'
       },
-      { name: 'slotColor', type: 'string', default: '"#27272a"', description: 'Surface of an empty slot.' },
-      { name: 'digitColor', type: 'string', default: '"#18181b"', description: 'Digit colour on the fill.' },
+      { name: 'slotColor', type: 'string', default: '"#171719"', description: 'Surface of an empty slot.' },
+      { name: 'digitColor', type: 'string', default: '"#fafafa"', description: 'Colour of each digit.' },
       {
         name: 'dangerColor',
         type: 'string',
-        default: '"#ff3b30"',
-        description: 'Ring and fill colour while status is error.'
+        default: '"#ff8585"',
+        description: 'Digit colour and slot tint on rejection.'
       },
       {
         name: 'slotSize',
@@ -162,7 +169,7 @@ const CodeSlotsDemo = () => {
         default: '44',
         description: 'Slot width in pixels. Height and digit size follow it.'
       },
-      { name: 'gap', type: 'number', default: '8', description: 'Space between slots in pixels.' },
+      { name: 'gap', type: 'number', default: '5', description: 'Space between slots in pixels.' },
       {
         name: 'radius',
         type: 'number',
@@ -173,7 +180,7 @@ const CodeSlotsDemo = () => {
         name: 'bounce',
         type: 'number',
         default: '0.2',
-        description: 'Spring overshoot of the landing fill. 0 is critically damped.'
+        description: 'Spring overshoot of each digit as it lands. 0 is critically damped.'
       },
       { name: 'settle', type: 'number', default: '0.3', description: 'Seconds a digit takes to land or drain.' },
       { name: 'rise', type: 'number', default: '8', description: 'Pixels a digit rises into place. 0 fades only.' },
@@ -218,7 +225,7 @@ const CodeSlotsDemo = () => {
               inkColor={renderedInk}
               slotColor={renderedSlot}
               digitColor={renderedDigit}
-              dangerColor={dangerColor}
+              dangerColor={renderedDanger}
               slotSize={slotSize}
               gap={gap}
               radius={radius}
@@ -250,7 +257,7 @@ const CodeSlotsDemo = () => {
             />
             <PreviewColorPickerCustom
               title="Danger"
-              color={dangerColor}
+              color={renderedDanger}
               onChange={val => updateProp('dangerColor', val)}
             />
             <PreviewSlider

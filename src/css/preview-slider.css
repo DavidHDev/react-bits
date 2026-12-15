@@ -20,7 +20,7 @@
 }
 
 .scrubber-track:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--color-primary) 55%, transparent);
+  outline: var(--focus-ring);
 }
 
 .scrubber-track[data-disabled='true'] {
@@ -463,7 +463,7 @@
 
 .scrubber-color-chip:focus-visible,
 .scrubber-palette-button:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--color-primary) 55%, transparent);
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
 

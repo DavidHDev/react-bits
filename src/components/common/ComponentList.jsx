@@ -1,10 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Box, Flex, Icon, IconButton, Portal, Select, Text, createListCollection } from '@chakra-ui/react';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowDown01Icon, Cancel01Icon, Search01Icon, Tick02Icon } from '@hugeicons/core-free-icons';
+import {
+  ArrowDown01Icon,
+  Cancel01Icon,
+  GridViewIcon,
+  Search01Icon,
+  Sorting01Icon,
+  Tick02Icon,
+  Undo03Icon
+} from '@hugeicons/core-free-icons';
 import { Grid as RVGrid, AutoSizer, WindowScroller } from 'react-virtualized';
-import gsap from 'gsap';
-import { useGSAP } from '@gsap/react';
 import { Link as RouterLink } from 'react-router-dom';
 import { FiTrash2 } from 'react-icons/fi';
 import { RiHeartFill, RiHeartLine } from 'react-icons/ri';
@@ -17,8 +23,6 @@ import {
   removeSavedComponent,
   toggleSavedComponent
 } from '../../utils/favorites';
-// import { ArrowRightIcon } from 'lucide-react';
-// import Aurora from '../../content/Backgrounds/Aurora/Aurora';
 import { colors } from '../../constants/colors';
 import { CATEGORIES } from '../../constants/Categories';
 import { NEW_KEYS } from '../../constants/Badges';
@@ -27,7 +31,8 @@ import { useColorMode } from '../setup/color-mode';
 import { FluidSelectContent } from './FluidMenuContent';
 import '../../css/docs-overview.css';
 
-const CARD_RADIUS = 16;
+const CARD_RADIUS = 22;
+const ALL_COMPONENTS = 'All components';
 const SORT_NAME = 'A to Z';
 const SORT_NEWEST = 'Newest';
 const EMPTY_SET = new Set();
@@ -51,57 +56,60 @@ const FAV_BTN_STYLE = {
   border: '1px solid transparent',
   boxShadow: 'var(--surface-ghost-highlight)',
   transition: 'opacity 0.2s ease, background-color 0.2s ease, transform 0.2s ease',
-  _focus: { opacity: 1, pointerEvents: 'auto' },
+  css: {
+    '@media (hover: none), (pointer: coarse)': {
+      opacity: 1,
+      pointerEvents: 'auto',
+      width: '36px',
+      height: '36px'
+    }
+  },
+  _focusVisible: { opacity: 1, pointerEvents: 'auto' },
   _hover: { bg: 'rgba(0,0,0,0.6)', transform: 'scale(1.1)' }
 };
 
 const PILL_BTN_STYLE = {
   px: 4,
-  h: '36px',
+  h: '42px',
   borderRadius: '10px',
   cursor: 'pointer',
   border: '1px solid transparent',
   transition: 'background var(--transition-base), transform var(--dur-press) var(--ease-out)',
-  color: 'var(--text-primary)',
-  fontSize: '13px',
+  color: 'var(--text-on-accent)',
+  fontSize: '14px',
   fontWeight: 500,
-  bg: 'var(--surface-ghost-track)',
-  backdropFilter: 'var(--surface-ghost-blur)',
-  _hover: { background: 'var(--surface-ghost-hover)' },
+  bg: 'var(--color-primary)',
+  _hover: { opacity: 0.9 },
   _active: { transform: 'scale(0.97)' }
 };
 
-const ToolbarSelect = ({ collection, value, onChange, name, width, disabled, ...rootProps }) => (
+const ToolbarSelect = ({ collection, value, onChange, name, label, icon, width }) => (
   <Select.Root
-    {...rootProps}
+    className="docs-catalog-picker"
+    width={width}
     collection={collection}
     value={[value]}
     onValueChange={({ value: next }) => onChange(next[0])}
     positioning={{ sameWidth: true, gutter: 8 }}
-    width={{ base: '100%', md: width }}
-    disabled={disabled}
+    name={name}
   >
-    <Select.HiddenSelect name={name} />
+    <Select.HiddenSelect />
+    <Select.Label srOnly>{label}</Select.Label>
     <Select.Control>
-      <Select.Trigger className="docs-tool docs-select-trigger">
-        <Select.ValueText>{value}</Select.ValueText>
-        <HugeiconsIcon
-          icon={ArrowDown01Icon}
-          size={14}
-          strokeWidth={1.8}
-          className="docs-tool-chevron"
-          aria-hidden="true"
-        />
+      <Select.Trigger className="docs-catalog-trigger">
+        <HugeiconsIcon icon={icon} size={15} strokeWidth={1.7} aria-hidden="true" />
+        <Select.ValueText />
+        <HugeiconsIcon icon={ArrowDown01Icon} size={13} strokeWidth={1.8} aria-hidden="true" />
       </Select.Trigger>
     </Select.Control>
     <Portal>
       <Select.Positioner>
-        <FluidSelectContent>
+        <FluidSelectContent className="docs-catalog-menu">
           {collection.items.map(option => (
             <Select.Item key={option} item={option} className="docs-menu-item">
               {option}
-              <Select.ItemIndicator className="docs-menu-check">
-                <HugeiconsIcon icon={Tick02Icon} size={16} strokeWidth={1.6} aria-hidden="true" />
+              <Select.ItemIndicator>
+                <HugeiconsIcon icon={Tick02Icon} size={14} strokeWidth={1.8} aria-hidden="true" />
               </Select.ItemIndicator>
             </Select.Item>
           ))}
@@ -139,15 +147,12 @@ const ComponentList = ({
   showDirectory = false
 }) => {
   const scrollRef = useRef(null);
-  const GAP_PX = 16;
+  const GAP_PX = 12;
   const [hoveredKey, setHoveredKey] = useState(null);
-  const [sortMode, setSortMode] = useState(
-    sorting === 'newest' ? SORT_NEWEST : sorting === 'alphabetical' ? SORT_NAME : null
-  );
+  const defaultSort = sorting === 'newest' ? SORT_NEWEST : sorting === 'alphabetical' ? SORT_NAME : null;
+  const [sortMode, setSortMode] = useState(defaultSort);
   const previewMediaAllowed = usePreviewMediaAllowed();
-  const clearSlotRef = useRef(null);
-  const clearBtnRef = useRef(null);
-  const CLEAR_APPEAR_DEBOUNCE_MS = 300;
+  const searchRef = useRef(null);
 
   const setHoverToItemAtPoint = useCallback((x, y) => {
     try {
@@ -214,7 +219,7 @@ const ComponentList = ({
 
   const categoriesList = useMemo(
     () => [
-      'All Components',
+      ALL_COMPONENTS,
       ...CATEGORIES.filter(c => c.name !== 'Get Started')
         .map(c => c.name)
         .sort((a, b) => a.localeCompare(b))
@@ -248,7 +253,7 @@ const ComponentList = ({
 
   const filtered = useMemo(() => {
     const term = search.trim();
-    const all = !showCategoryFilter || selectedCategory === 'All Components';
+    const all = !showCategoryFilter || selectedCategory === ALL_COMPONENTS;
     return items
       .filter(item => !item.hidden || revealsHidden(item, term))
       .filter(item => (all || item.categoryLabel === selectedCategory) && (!newOnly || item.isNewSinceLastVisit))
@@ -257,104 +262,36 @@ const ComponentList = ({
       .sort((a, b) => (term ? b.match.score - a.match.score : 0))
       .map(({ item }) => item);
   }, [items, newOnly, selectedCategory, search, showCategoryFilter]);
-  const controlsDisabled = items.length === 0;
-  const hasCategoryFilter = showCategoryFilter && selectedCategory !== categories.items[0];
+  const hasCategoryFilter = showCategoryFilter && selectedCategory !== ALL_COMPONENTS;
   const newSinceLastVisitCount = useMemo(
     () => items.filter(item => !item.hidden && item.isNewSinceLastVisit).length,
     [items]
   );
   const hasActiveFilters = hasCategoryFilter || newOnly || search.trim().length > 0;
+  const canReset = hasActiveFilters || (showSortControl && sortMode !== defaultSort);
   const showNewStatus = newSinceLastVisitCount > 0 && (!hasActiveFilters || newOnly);
-
-  const [debouncedSearch, setDebouncedSearch] = useState(search);
-  useEffect(() => {
-    const id = setTimeout(() => setDebouncedSearch(search), CLEAR_APPEAR_DEBOUNCE_MS);
-    return () => clearTimeout(id);
-  }, [search]);
-
-  const showClear = !controlsDisabled && (hasCategoryFilter || newOnly || (debouncedSearch?.trim()?.length ?? 0) > 0);
-
-  useGSAP(() => {
-    const slot = clearSlotRef.current;
-    const btn = clearBtnRef.current;
-    if (!slot || !btn) return;
-    gsap.killTweensOf([slot, btn]);
-
-    if (showClear) {
-      const tl = gsap.timeline();
-      tl.to(slot, { width: 44, duration: 0.3, ease: 'power2.out' }).fromTo(
-        btn,
-        { scale: 0.6, opacity: 0 },
-        { scale: 1, opacity: 1, duration: 0.25, ease: 'power2.out', force3D: true },
-        '<0.05'
-      );
-    } else {
-      const tl = gsap.timeline();
-      tl.to(btn, { scale: 0, opacity: 0, duration: 0.15, ease: 'power2.in' }).to(
-        slot,
-        { width: 0, duration: 0.25, ease: 'power2.inOut' },
-        '+=0'
-      );
-    }
-  }, [showClear]);
 
   const getColumnsForWidth = useCallback(w => (w >= 700 ? 3 : w >= 480 ? 2 : 1), []);
 
+  const changeFilter = (setFilter, value) => {
+    setFilter(value);
+    if (window.scrollY > 0) scrollRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  };
+
+  const clearSearch = () => {
+    changeFilter(setSearch, '');
+    searchRef.current?.focus({ preventScroll: true });
+  };
+
   const clearFilters = () => {
-    setSearch('');
-    setSelectedCategory(categories.items[0]);
+    clearSearch();
+    setSelectedCategory(ALL_COMPONENTS);
     setNewOnly(false);
+    setSortMode(defaultSort);
   };
 
   return (
     <Box className="category-page docs-catalog" ref={scrollRef}>
-      {/* <Flex
-        position="relative"
-        w="100%"
-        h="110px"
-        border={`1px solid ${colors.bgElevated}`}
-        overflow="hidden"
-        bg={colors.bgBody}
-        mb={6}
-        cursor="pointer"
-        alignItems="center"
-        pl={{ base: 4, md: 8 }}
-        pr={2}
-        borderRadius="25px"
-        as="a"
-        href="https://pro.reactbits.dev"
-        target="_blank"
-      >
-        <Flex
-          direction="column"
-          position="relative"
-          zIndex={1}
-          alignSelf={{ base: 'flex-start', md: 'center' }}
-          pt={{ base: 4, md: 0 }}
-        >
-          <Text fontSize={{ base: '16px', md: '24px' }} fontWeight="600" color="#fff" letterSpacing={'-.5px'}>
-            React Bits Pro is live!
-          </Text>
-          <Text fontSize={{ base: '12px', md: '16px' }} fontWeight="500" color={colors.accent} letterSpacing={'-.5px'}>
-            Explore unique components, UI blocks, and templates to supercharge your work.
-          </Text>
-        </Flex>
-
-        <Icon
-          boxSize={{ base: 8 }}
-          opacity={0.5}
-          color="#a78bfa"
-          as={ArrowRightIcon}
-          display="inline-block"
-          mr={'1em'}
-          ml={'auto'}
-        />
-
-        <Box position="absolute" top={0} left={0} w="100%" h="100%" zIndex={0} rotate={'180deg'} opacity={0.25}>
-          <Aurora colorStops={['#FF9FFC', '#5227FF', '#FF9FFC']} amplitude={6} blend={6} />
-        </Box>
-      </Flex> */}
-
       <header className="docs-catalog-header page-transition-fade">
         {title ? (
           <div className="docs-catalog-heading">
@@ -363,104 +300,104 @@ const ComponentList = ({
               {showNewStatus ? (
                 <button
                   type="button"
-                  onClick={() => setNewOnly(value => !value)}
+                  onClick={() => changeFilter(setNewOnly, !newOnly)}
                   aria-pressed={newOnly}
                   title={newOnly ? 'Show all components' : 'Show new components'}
                 >
                   {newOnly ? filtered.length : newSinceLastVisitCount} new since your last visit
                 </button>
-              ) : hasActiveFilters ? (
+              ) : items.length ? (
                 <span>
-                  {filtered.length} {filtered.length === 1 ? 'component' : 'components'} found
+                  {filtered.length} {filtered.length === 1 ? 'component' : 'components'}
+                  {hasActiveFilters ? ' found' : ''}
                 </span>
               ) : null}
             </div>
           </div>
         ) : null}
 
-        <Flex
-          className="docs-catalog-toolbar"
-          direction={{ base: 'column', md: 'row' }}
-          alignItems="center"
-          gap={{ base: 2, md: 0 }}
-          w={{ base: '100%', md: 'auto' }}
-          flexShrink={0}
-          opacity={controlsDisabled ? 0.5 : 1}
-        >
-          <label className="docs-search" data-disabled={controlsDisabled ? '' : undefined}>
-            <HugeiconsIcon icon={Search01Icon} size={16} strokeWidth={1.6} aria-hidden="true" />
-            <input
-              type="search"
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder="Search..."
-              aria-label="Search components"
-              disabled={controlsDisabled}
-              tabIndex={controlsDisabled ? -1 : 0}
-            />
-          </label>
+        {items.length > 0 && (
+          <div className="docs-catalog-controls" role="group" aria-label="Component filters">
+            {canReset && (
+              <button
+                type="button"
+                className="docs-catalog-reset"
+                aria-label="Clear filters"
+                title="Clear filters"
+                onClick={clearFilters}
+              >
+                <HugeiconsIcon icon={Undo03Icon} size={15} strokeWidth={1.7} aria-hidden="true" />
+                <span>Clear filters</span>
+              </button>
+            )}
+            <div className="docs-catalog-toolbar">
+              <div className="docs-catalog-search">
+                <HugeiconsIcon icon={Search01Icon} size={15} strokeWidth={1.7} aria-hidden="true" />
+                <input
+                  ref={searchRef}
+                  type="search"
+                  value={search}
+                  onChange={e => changeFilter(setSearch, e.target.value)}
+                  placeholder="Search components"
+                  aria-label="Search components"
+                />
+                {search && (
+                  <button type="button" aria-label="Clear search" onClick={clearSearch}>
+                    <HugeiconsIcon icon={Cancel01Icon} size={14} strokeWidth={1.8} aria-hidden="true" />
+                  </button>
+                )}
+              </div>
 
-          {showCategoryFilter ? (
-            <ToolbarSelect
-              collection={categories}
-              value={selectedCategory}
-              onChange={setSelectedCategory}
-              name="component-list-category-filter"
-              width="180px"
-              disabled={controlsDisabled}
-            />
-          ) : null}
+              <div className="docs-catalog-pickers">
+                {showCategoryFilter && (
+                  <ToolbarSelect
+                    collection={categories}
+                    value={selectedCategory}
+                    onChange={value => changeFilter(setSelectedCategory, value)}
+                    name="component-list-category-filter"
+                    label="Category"
+                    icon={GridViewIcon}
+                    width="158px"
+                  />
+                )}
 
-          {showSortControl ? (
-            <ToolbarSelect
-              collection={sortOptions}
-              value={sortMode}
-              onChange={setSortMode}
-              name="component-list-sort"
-              width="130px"
-              disabled={controlsDisabled}
-              ml={{ base: 0, md: 2 }}
-            />
-          ) : null}
-
-          <Box
-            ref={clearSlotRef}
-            display={{ base: 'none', md: 'flex' }}
-            alignItems="center"
-            justifyContent="flex-end"
-            flexShrink={0}
-            style={{ width: 0, overflow: 'hidden' }}
-          >
-            <button
-              ref={clearBtnRef}
-              type="button"
-              aria-label="Clear filters"
-              className="docs-tool docs-tool--icon docs-clear"
-              onClick={clearFilters}
-              tabIndex={showClear ? 0 : -1}
-              style={{ pointerEvents: showClear ? 'auto' : 'none' }}
-            >
-              <HugeiconsIcon icon={Cancel01Icon} size={16} strokeWidth={1.6} aria-hidden="true" />
-            </button>
-          </Box>
-        </Flex>
+                {showSortControl && (
+                  <ToolbarSelect
+                    collection={sortOptions}
+                    value={sortMode}
+                    onChange={value => changeFilter(setSortMode, value)}
+                    name="component-list-sort"
+                    label="Sort by"
+                    icon={Sorting01Icon}
+                    width="108px"
+                  />
+                )}
+              </div>
+            </div>
+          </div>
+        )}
       </header>
 
       <Box mt={4}>
         {filtered.length === 0 ? (
-          <Box role="status" p={6} mt={'6em'} textAlign="center" position="relative">
+          <Box role="status" className="docs-catalog-empty">
             <Box position="relative">
+              <span className="docs-catalog-empty-icon" aria-hidden="true">
+                {items.length ? <HugeiconsIcon icon={Search01Icon} size={22} /> : <RiHeartLine size={22} />}
+              </span>
               <Text color="var(--text-primary)" fontWeight={500} fontSize="24px" mb={1}>
-                {items.length > 0 ? 'No results...' : 'Nothing here yet...'}
+                {items.length > 0 ? 'No matching components' : 'No favorites yet'}
               </Text>
-              <Text color={colors.textMuted} fontSize="16px" mb={8}>
-                {items.length > 0 ? 'Try adjusting your filters' : 'Tap the heart on any component to save it'}
+              <Text color="var(--text-muted)" fontSize="15px" mb={6}>
+                {items.length > 0
+                  ? 'Try a different search or clear the filters.'
+                  : 'Select the heart on a component to save it here.'}
               </Text>
 
               <Flex gap={2} justify="center" wrap="wrap">
                 {items.length > 0 ? (
                   <Box as="button" onClick={clearFilters} {...PILL_BTN_STYLE}>
-                    Clear Filters
+                    Clear filters
                   </Box>
                 ) : (
                   <Box
@@ -473,7 +410,7 @@ const ComponentList = ({
                     px={6}
                     {...PILL_BTN_STYLE}
                   >
-                    Browse Components
+                    Browse components
                   </Box>
                 )}
               </Flex>
@@ -500,12 +437,12 @@ const ComponentList = ({
                         const item = filtered[index];
                         const to = `${basePath}/${slug(fromPascal(item.categoryKey))}/${slug(fromPascal(item.componentKey))}`;
                         const isSaved = savedSet.has(item.key) || isComponentSaved(item.key);
-                        const isLastCol = columnIndex === columnCount - 1;
+                        const stride = (width + GAP_PX) / columnCount;
 
                         const cellStyle = {
                           ...style,
-                          width: columnWidth,
-                          paddingRight: isLastCol ? 0 : GAP_PX,
+                          left: columnIndex * stride,
+                          width: stride - GAP_PX,
                           paddingBottom: GAP_PX
                         };
                         return (
@@ -518,9 +455,6 @@ const ComponentList = ({
                               display="block"
                               role="group"
                               className="browse-card"
-                              bg="var(--surface-ghost-track)"
-                              border="1px solid transparent"
-                              boxShadow="var(--surface-ghost-highlight)"
                               borderRadius={`${CARD_RADIUS}px`}
                               p="6px"
                               textDecoration="none"
@@ -532,7 +466,7 @@ const ComponentList = ({
                                 className="browse-card-media"
                                 position="relative"
                                 overflow="hidden"
-                                borderRadius="12px"
+                                borderRadius="16px"
                               >
                                 <LazyCardMedia
                                   key={item.videoUrl || item.key}
@@ -551,7 +485,7 @@ const ComponentList = ({
                                     py="3px"
                                     borderRadius="6px"
                                     fontSize="10px"
-                                    fontWeight={600}
+                                    fontWeight={500}
                                     lineHeight={1}
                                     letterSpacing="0.06em"
                                     textTransform="uppercase"
@@ -581,11 +515,7 @@ const ComponentList = ({
                                       const next = removeSavedComponent(item.key);
                                       setSavedSet(new Set(next));
 
-                                      if (e.currentTarget && typeof e.currentTarget.blur === 'function') {
-                                        e.currentTarget.blur();
-                                      }
-
-                                      if (typeof window !== 'undefined') {
+                                      if (e.detail && typeof window !== 'undefined') {
                                         const schedule = window.requestAnimationFrame
                                           ? window.requestAnimationFrame
                                           : fn => setTimeout(fn, 0);
@@ -602,8 +532,8 @@ const ComponentList = ({
                                     aria-label={isSaved ? 'Remove from favorites' : 'Add to favorites'}
                                     {...FAV_BTN_STYLE}
                                     opacity={isSaved || hoveredKey === item.key ? 1 : 0}
-                                    pointerEvents={hoveredKey === item.key ? 'auto' : 'none'}
-                                    color={isSaved ? '#A855F7' : 'rgba(255,255,255,0.85)'}
+                                    pointerEvents={isSaved || hoveredKey === item.key ? 'auto' : 'none'}
+                                    color={isSaved ? '#fff' : 'rgba(255,255,255,0.85)'}
                                     onClick={e => {
                                       e.preventDefault();
                                       e.stopPropagation();
@@ -618,9 +548,6 @@ const ComponentList = ({
                                           {saved ? 'to favorites' : 'from favorites'}
                                         </>
                                       );
-                                      if (e.currentTarget && typeof e.currentTarget.blur === 'function') {
-                                        e.currentTarget.blur();
-                                      }
                                     }}
                                   >
                                     <Icon as={isSaved ? RiHeartFill : RiHeartLine} fontSize="13px" />
@@ -632,20 +559,13 @@ const ComponentList = ({
                                   className="browse-card-title"
                                   color="var(--text-primary)"
                                   fontSize="14.5px"
-                                  fontWeight={600}
+                                  fontWeight={500}
                                   lineHeight="1.25"
                                   letterSpacing="-0.25px"
                                 >
                                   {item.title}
                                 </Text>
-                                <Text
-                                  color="var(--text-dimmed)"
-                                  fontWeight={500}
-                                  fontSize="11px"
-                                  letterSpacing="0.05em"
-                                  textTransform="uppercase"
-                                  mt="5px"
-                                >
+                                <Text color="var(--text-dimmed)" fontWeight={500} fontSize="12px" mt="3px">
                                   {item.categoryLabel}
                                 </Text>
                               </Box>
@@ -729,7 +649,7 @@ const LazyCardMedia = ({ videoUrl, playing, title }) => {
   }, [playing]);
 
   return (
-    <Box className="browse-card-well" h="190px" borderRadius="12px" overflow="hidden">
+    <Box className="browse-card-well" h="190px" borderRadius="16px" overflow="hidden">
       {show ? (
         <video
           key={base}
@@ -751,7 +671,7 @@ const LazyCardMedia = ({ videoUrl, playing, title }) => {
             fontSize="12px"
             fontWeight={500}
             letterSpacing="-0.2px"
-            color="rgba(255,255,255,0.3)"
+            color="var(--text-muted)"
             px={4}
             textAlign="center"
           >

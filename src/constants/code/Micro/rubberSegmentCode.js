@@ -12,13 +12,13 @@ export const rubberSegment = {
   items={['Day', 'Week', 'Month', 'Year']}
   defaultValue="Week"
   onChange={(value, index) => console.log(value, index)}
-  trackColor="#27272a"
+  trackColor="#1c1c1e"
   thumbColor="#fafafa"
   textColor="#fafafa"
   activeTextColor="#18181b"
   size="md"
-  radius={10}
-  inset={3}
+  radius={13}
+  inset={4}
   equalSlots
   stretch={100}
   squash={3}

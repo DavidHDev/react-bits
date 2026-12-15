@@ -78,8 +78,8 @@ const SwipeToast: React.FC<SwipeToastProps> = ({
   onAction,
   open = true,
   onClose,
-  background = '#27272a',
-  color = '#f5f5f5',
+  background = '#1c1c1e',
+  color = '#fafafa',
   fuseColor = '#f5a524',
   width = 356,
   radius = 12,
@@ -178,7 +178,6 @@ const SwipeToast: React.FC<SwipeToastProps> = ({
       flags.current.hover = false;
       syncFuse();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pauseOnHover]);
   useEffect(() => {
     const onVisibility = () => {
@@ -191,7 +190,6 @@ const SwipeToast: React.FC<SwipeToastProps> = ({
       clearTimeout(closeTimer.current);
       anim.current?.cancel();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const swipeOut = (dy: number, v: number) => {
@@ -254,7 +252,7 @@ const SwipeToast: React.FC<SwipeToastProps> = ({
     flags.current.interacting = false;
     const dy = y.get();
     const v = velocityOf(d.hist);
-    if (dy > 0 && (v > FLICK || (dy >= swipeDistance && v >= 0))) {
+    if (e.type === 'pointerup' && dy > 0 && (v > FLICK || (dy >= swipeDistance && v >= 0))) {
       swipeOut(dy, v);
       return;
     }
@@ -308,6 +306,7 @@ const SwipeToast: React.FC<SwipeToastProps> = ({
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
             onPointerCancel={onPointerUp}
+            onLostPointerCapture={onPointerUp}
             onPointerEnter={e => {
               if (pauseOnHover && e.pointerType === 'mouse') {
                 flags.current.hover = true;

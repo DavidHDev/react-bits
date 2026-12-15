@@ -11,7 +11,7 @@ export const holdButton = {
 <HoldButton
   doneLabel="Deleted"
   backgroundColor="#27272a"
-  fillColor="#5227FF"
+  fillColor="#dc3745"
   textColor="#f5f5f5"
   fillTextColor="#ffffff"
   size="md"

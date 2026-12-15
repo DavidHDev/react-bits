@@ -18,9 +18,9 @@ import VoicePill from '../../content/Micro/VoicePill/VoicePill';
 import { voicePill } from '../../constants/code/Micro/voicePillCode';
 
 const DEFAULT_PROPS = {
-  accentColor: '#f5f5f5',
-  iconColor: '#a1a1aa',
-  background: '#27272a',
+  accentColor: '#fafafa',
+  iconColor: '#d4d4d8',
+  background: '#1c1c1e',
   size: 40,
   shape: 'pill',
   reach: 12,
@@ -83,9 +83,9 @@ const VoicePillDemo = () => {
     accentColor === DEFAULT_PROPS.accentColor ? '#18181b' : accentColor,
     accentColor
   );
-  const renderedIcon = useColorModeValue(iconColor === DEFAULT_PROPS.iconColor ? '#71717a' : iconColor, iconColor);
+  const renderedIcon = useColorModeValue(iconColor === DEFAULT_PROPS.iconColor ? '#52525b' : iconColor, iconColor);
   const renderedBackground = useColorModeValue(
-    background === DEFAULT_PROPS.background ? '#f6f6f6' : background,
+    background === DEFAULT_PROPS.background ? '#f5f5f6' : background,
     background
   );
 
@@ -94,14 +94,14 @@ const VoicePillDemo = () => {
       {
         name: 'accentColor',
         type: 'string',
-        default: '"#f5f5f5"',
+        default: '"#fafafa"',
         description: 'The waveform, the clock and the stop mark.'
       },
-      { name: 'iconColor', type: 'string', default: '"#a1a1aa"', description: 'The mic at rest, and the hover wash.' },
+      { name: 'iconColor', type: 'string', default: '"#d4d4d8"', description: 'The mic at rest, and the hover wash.' },
       {
         name: 'background',
         type: 'string',
-        default: '"#27272a"',
+        default: '"#1c1c1e"',
         description: 'The capsule surface.'
       },
       {

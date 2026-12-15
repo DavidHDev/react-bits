@@ -134,20 +134,27 @@ export const createGalleryCanvas = (canvas, onFrame) => {
     return posters.get(item.poster);
   };
 
+  const readPalette = () => {
+    const styles = getComputedStyle(canvas);
+    return {
+      card: styles.getPropertyValue('--bg-card').trim(),
+      well: styles.getPropertyValue('--bg-body').trim(),
+      title: styles.getPropertyValue('--text-primary').trim(),
+      muted: styles.getPropertyValue('--text-muted').trim()
+    };
+  };
+  let palette;
+
   const drawCard = (item, x, y, cardWidth, cardHeight) => {
-    const dark = options.theme !== 'light';
+    palette ??= readPalette();
     const mediaHeight = cardHeight - 38;
     const inset = 5;
     layerContext.save();
     roundedRect(layerContext, x, y, cardWidth, cardHeight, 15);
-    layerContext.shadowColor = dark ? 'rgba(0,0,0,.22)' : 'rgba(26,23,42,.10)';
-    layerContext.shadowBlur = 16;
-    layerContext.shadowOffsetY = 6;
-    layerContext.fillStyle = dark ? '#17151c' : '#ffffff';
+    layerContext.fillStyle = palette.card;
     layerContext.fill();
-    layerContext.shadowColor = 'transparent';
     layerContext.clip();
-    layerContext.fillStyle = '#08070b';
+    layerContext.fillStyle = palette.well;
     roundedRect(layerContext, x + inset, y + inset, cardWidth - inset * 2, mediaHeight - inset, 11);
     layerContext.fill();
     layerContext.save();
@@ -178,22 +185,18 @@ export const createGalleryCanvas = (canvas, onFrame) => {
         mediaHeight - inset
       );
     } else {
-      layerContext.fillStyle = 'rgba(236,231,248,.46)';
+      layerContext.fillStyle = palette.muted;
       layerContext.font = '500 12px "Geist Mono", monospace';
       layerContext.textAlign = 'center';
       layerContext.fillText(`<${item.name.replaceAll(' ', '')} />`, x + cardWidth / 2, y + mediaHeight / 2 + 4);
     }
     layerContext.restore();
 
-    layerContext.fillStyle = dark ? '#e8e5ed' : '#2b2733';
+    layerContext.fillStyle = palette.title;
     layerContext.font = '500 12px "Geist", sans-serif';
     layerContext.textAlign = 'left';
     layerContext.textBaseline = 'middle';
     layerContext.fillText(item.name, x + 14, y + mediaHeight + 18);
-    roundedRect(layerContext, x + 0.5, y + 0.5, cardWidth - 1, cardHeight - 1, 14.5);
-    layerContext.strokeStyle = dark ? 'rgba(224,215,244,.13)' : 'rgba(43,29,67,.12)';
-    layerContext.lineWidth = 1;
-    layerContext.stroke();
     layerContext.restore();
   };
 
@@ -345,6 +348,7 @@ export const createGalleryCanvas = (canvas, onFrame) => {
 
   return {
     update(next) {
+      if (next.theme !== options.theme) palette = null;
       const changedCategory = next.category && categoryPreviews[next.category] && options.category !== next.category;
       if (changedCategory) {
         requested = layers.find(layer => layer.category === next.category);

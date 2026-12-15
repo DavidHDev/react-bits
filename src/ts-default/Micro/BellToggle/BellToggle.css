@@ -1,7 +1,7 @@
 .bell-toggle {
   --bt-clip: 0px;
   --bt-color: #f5f5f5;
-  --bt-bg: #27272a;
+  --bt-bg: #1c1c1f;
   --bt-on-color: #18181b;
   --bt-on-bg: #f5f5f5;
   --bt-badge: #ef4444;
@@ -10,10 +10,10 @@
   --bt-fade: 200ms;
   --bt-pivot: 16%;
   --bt-h: 44px;
-  --bt-fs: 13.5px;
-  --bt-icon: 16px;
+  --bt-fs: 14px;
+  --bt-icon: 18px;
   --bt-px: 19px;
-  --bt-gap: 9px;
+  --bt-gap: 10px;
   --bt-press: 0.97;
   --bt-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
@@ -44,7 +44,7 @@
   align-items: center;
   gap: var(--bt-gap);
   height: var(--bt-h);
-  margin: 0;
+  margin: 0 calc(var(--bt-clip) / 2);
   padding: 0 var(--bt-px);
   border: 0;
   border-radius: var(--bt-radius);
@@ -54,16 +54,26 @@
   font-size: var(--bt-fs);
   font-weight: 500;
   line-height: 1;
-  letter-spacing: 0.01em;
+  letter-spacing: -0.015em;
   white-space: nowrap;
   cursor: pointer;
   outline: none;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  clip-path: inset(0 var(--bt-clip) 0 0 round var(--bt-radius));
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 0 1px light-dark(color-mix(in srgb, currentColor 8%, transparent), transparent),
+    inset 0 2px 1px -1px light-dark(#ffffff12, transparent),
+    0 2px 4px #00000012,
+    0 5px 14px #0000000a;
   transition:
     background-color var(--bt-fade) ease,
     color var(--bt-fade) ease;
+}
+
+.bell-toggle__button:focus-visible {
+  outline: 1.5px solid color-mix(in srgb, var(--bt-color) 45%, transparent);
+  outline-offset: 3px;
 }
 
 .bell-toggle__button:disabled {
@@ -195,6 +205,7 @@
   display: inline-grid;
   grid-template-columns: max-content;
   height: 18px;
+  margin-inline-end: calc(-1 * var(--bt-clip));
   line-height: 18px;
 }
 
@@ -203,15 +214,22 @@
   justify-self: start;
   opacity: 0;
   filter: blur(2px);
+  translate: 0 -3px;
   transition:
     opacity var(--bt-fade) ease,
-    filter var(--bt-fade) ease;
+    filter var(--bt-fade) ease,
+    translate var(--bt-fade) var(--bt-ease-out);
+}
+
+.bell-toggle__face--on {
+  translate: 0 3px;
 }
 
 .bell-toggle[data-on='false'] .bell-toggle__face--off,
 .bell-toggle[data-on='true'] .bell-toggle__face--on {
   opacity: 1;
   filter: blur(0);
+  translate: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -221,6 +239,7 @@
 
   .bell-toggle__face {
     filter: none !important;
+    translate: none !important;
     transition: opacity var(--bt-fade) ease;
   }
 

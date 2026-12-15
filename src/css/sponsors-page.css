@@ -1,103 +1,144 @@
 .spx .pg-inner {
-  max-width: 1100px;
+  max-width: 1168px;
 }
 
-.spx-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+.spx .ln-sp-card {
+  container-type: inline-size;
+  padding: 6px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--bg-card);
+  box-shadow: none;
 }
 
-.spx-stat-well {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 150px;
+.spx .ln-sp-card:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--bg-card), var(--text-primary) 4%);
+  box-shadow: none;
 }
 
-.spx-stat-value {
-  color: #fff;
-  font-family: 'Geist', sans-serif;
-  font-size: clamp(40px, 4.4vw, 56px);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-  letter-spacing: -2.4px;
+.spx .ln-sp-card .ln-sp-well {
+  background: var(--bg-body);
 }
 
-.spx-stat-label {
-  padding: 13px 10px 8px 12px;
-  color: rgba(255, 255, 255, 0.5);
-  font-family: 'Geist', sans-serif;
-  font-size: 13.5px;
-  font-weight: 500;
+.spx .ln-sp-card .ln-sp-meta {
+  padding: 14px 14px 10px;
+  color: var(--text-muted);
 }
 
+.spx .ln-sp-card .ln-sp-name {
+  font-size: 15px;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+}
+
+.spx .ln-sp-card .ln-sp-tier svg {
+  color: currentColor;
+}
+
+@container (max-width: 210px) {
+  .spx .ln-sp-card .ln-sp-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding-inline: 10px;
+  }
+
+  .spx .ln-sp-tier {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+@media (min-width: 601px) {
+  .spx .ln-sp-card--diamond {
+    grid-column: span 3;
+  }
+
+  .spx .ln-sp-grid .ln-sp-well {
+    height: clamp(110px, 13vw, 150px);
+  }
+}
+
+.spx-stats,
 .spx-plans {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
 
+.spx-stat {
+  align-items: center;
+  gap: 12px;
+  padding: clamp(24px, 3.6vw, 48px) 16px;
+  text-align: center;
+}
+
+.spx-stat-value,
+.spx-plan-price {
+  font-size: clamp(40px, 4.4vw, 56px);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+}
+
+.spx-stat-label {
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
 .spx-plan-well {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  padding: 22px 20px 20px;
+  gap: 22px;
+  padding: 20px;
 }
 
 .spx-plan-top {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
+  min-height: 26px;
 }
 
-.spx-plan-name {
+.spx-plan-name,
+.spx-contact-title {
   margin: 0;
-  color: #fff;
-  font-family: 'Geist', sans-serif;
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.3px;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.3;
 }
 
 .spx-plan-note {
-  color: rgba(255, 255, 255, 0.5);
-  font-family: 'Geist', sans-serif;
-  font-size: 12.5px;
+  padding: 4px 9px;
+  background: var(--surface-ghost);
+  border-radius: 7px;
+  font-size: 12px;
   font-weight: 500;
 }
 
 .spx-plan-price {
   margin: 0;
-  color: #fff;
-  font-family: 'Geist', sans-serif;
   font-size: 44px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-  letter-spacing: -2px;
 }
 
 .spx-plan-price span {
   margin-left: 6px;
-  color: rgba(255, 255, 255, 0.45);
+  color: var(--text-muted);
   font-size: 14px;
-  font-weight: 500;
-  letter-spacing: 0;
-}
-
-.spx-plan-btn {
-  width: 100%;
+  font-weight: 400;
+  letter-spacing: normal;
 }
 
 .spx-plan-benefits {
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 12px;
   margin: 0;
-  padding: 18px 14px 14px;
+  padding: 20px 14px 16px;
   list-style: none;
 }
 
@@ -105,51 +146,45 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  color: rgba(255, 255, 255, 0.72);
-  font-family: 'Geist', sans-serif;
-  font-size: 13.5px;
-  line-height: 1.45;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 .spx-plan-benefits svg {
-  flex: 0 0 auto;
-  margin-top: 2px;
-  color: rgba(255, 255, 255, 0.4);
+  flex: none;
+  margin-top: 3px;
+  color: var(--text-muted);
 }
 
 .spx-contact {
-  margin-top: 12px;
-}
-
-.spx-contact-well {
-  display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  padding: 26px 26px 26px 28px;
-}
-
-.spx-contact-title {
-  margin: 0;
-  color: #fff;
-  font-family: 'Geist', sans-serif;
-  font-size: 20px;
-  font-weight: 500;
-  letter-spacing: -0.6px;
+  gap: 20px;
+  margin-top: 12px;
+  padding: 26px;
 }
 
 .spx-contact-sub {
   margin: 6px 0 0;
-  color: rgba(255, 255, 255, 0.5);
-  font-family: 'Geist', sans-serif;
-  font-size: 14px;
-  line-height: 1.55;
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.5;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 880px) {
   .spx-plans {
     grid-template-columns: minmax(0, 1fr);
-    max-width: 520px;
+  }
+
+  .spx-plan {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    align-items: center;
+  }
+
+  .spx-plan-benefits {
+    padding-inline: 24px;
   }
 }
 
@@ -159,43 +194,34 @@
     gap: 8px;
   }
 
-  .spx-stat-well {
-    height: 120px;
+  .spx-stat {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 22px;
   }
 
-  .spx-plans {
-    gap: 8px;
+  .spx-stat-label {
+    text-align: right;
+    text-wrap: balance;
+    font-size: 14px;
+  }
+
+  .spx-stat-value {
+    font-size: clamp(30px, 8.5vw, 40px);
+  }
+
+  .spx-plan {
+    display: flex;
+    align-items: stretch;
+  }
+
+  .spx-plan-benefits {
+    padding-inline: 16px;
   }
 
   .spx-contact {
-    margin-top: 8px;
-  }
-
-  .spx-contact-well {
     flex-direction: column;
     align-items: flex-start;
-    padding: 22px 20px;
+    padding: 22px;
   }
-}
-
-:root[data-theme='light'] .spx-stat-value,
-:root[data-theme='light'] .spx-plan-name,
-:root[data-theme='light'] .spx-plan-price,
-:root[data-theme='light'] .spx-contact-title {
-  color: #18181b;
-}
-
-:root[data-theme='light'] .spx-stat-label,
-:root[data-theme='light'] .spx-plan-note,
-:root[data-theme='light'] .spx-plan-price span,
-:root[data-theme='light'] .spx-contact-sub {
-  color: #71717a;
-}
-
-:root[data-theme='light'] .spx-plan-benefits li {
-  color: #3f3f46;
-}
-
-:root[data-theme='light'] .spx-plan-benefits svg {
-  color: #a1a1aa;
 }

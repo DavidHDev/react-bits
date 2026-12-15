@@ -30,7 +30,7 @@ const THEMES = {
     ribbonSheen: '#c9a8ff',
     glow: [0.55, 0.36, 1.0],
     core: [1.0, 0.97, 1.0],
-    tileEdge: '#1d1923',
+    tileEdge: '#1b1b1e',
     auraOpacity: 0.95,
     floorGlow: 0.5,
     sparkOpacity: 1,

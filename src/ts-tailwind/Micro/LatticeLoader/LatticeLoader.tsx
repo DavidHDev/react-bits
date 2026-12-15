@@ -91,15 +91,16 @@ const LIT: Record<number, string> = {
   25: 'animate-[lattice-on-25_var(--ll-cycle)_infinite]'
 };
 const STYLE = `
-@keyframes lattice-on { 0%, 100% { opacity: var(--ll-idle); } 18%, 42% { opacity: var(--ll-peak); } 62% { opacity: var(--ll-idle); } }
-@keyframes lattice-on-45 { 0%, 100% { opacity: var(--ll-idle); } 13%, 31% { opacity: var(--ll-peak); } 45% { opacity: var(--ll-idle); } }
-@keyframes lattice-on-35 { 0%, 100% { opacity: var(--ll-idle); } 10%, 24% { opacity: var(--ll-peak); } 35% { opacity: var(--ll-idle); } }
-@keyframes lattice-on-25 { 0%, 100% { opacity: var(--ll-idle); } 7%, 17% { opacity: var(--ll-peak); } 25% { opacity: var(--ll-idle); } }
+@keyframes lattice-on { 0%, 100% { opacity: var(--ll-idle); transform: scale(0.78); } 18%, 42% { opacity: var(--ll-peak); transform: scale(1); } 62% { opacity: var(--ll-idle); transform: scale(0.78); } }
+@keyframes lattice-on-45 { 0%, 100% { opacity: var(--ll-idle); transform: scale(0.78); } 13%, 31% { opacity: var(--ll-peak); transform: scale(1); } 45% { opacity: var(--ll-idle); transform: scale(0.78); } }
+@keyframes lattice-on-35 { 0%, 100% { opacity: var(--ll-idle); transform: scale(0.78); } 10%, 24% { opacity: var(--ll-peak); transform: scale(1); } 35% { opacity: var(--ll-idle); transform: scale(0.78); } }
+@keyframes lattice-on-25 { 0%, 100% { opacity: var(--ll-idle); transform: scale(0.78); } 7%, 17% { opacity: var(--ll-peak); transform: scale(1); } 25% { opacity: var(--ll-idle); transform: scale(0.78); } }
 @media (prefers-reduced-motion: reduce) {
   .ll-run { --ll-peak: 0.7; }
-  .ll-run > span { animation-delay: 0ms !important; animation-duration: 1400ms !important; }
+  .ll-run > span { animation: none !important; opacity: 0.7; }
   .ll-mark { transform: none !important; }
   .ll-text { filter: none !important; }
+  .ll-root span { transition: none !important; }
 }
 `;
 const fmt = (ds: number) =>
@@ -165,13 +166,16 @@ const LatticeLoader: React.FC<LatticeLoaderProps> = ({
   useEffect(() => {
     if (status === 'working') setAnnounce(`${label}, in progress`);
     else setAnnounce(`${status === 'done' ? doneLabel : errorLabel}${showTimer ? ` ${spoken(dsRef.current)}` : ''}`);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [status]);
+  }, [status, label, doneLabel, errorLabel, showTimer]);
+
+  useLayoutEffect(() => {
+    if (showTimer) paint(dsRef.current);
+  }, [showTimer]);
 
   return (
     <span
       role="status"
-      className={`ll-root group relative inline-flex items-center leading-none [font-family:inherit] [gap:calc(var(--ll-font)*0.625)] [font-size:var(--ll-font)]${className ? ` ${className}` : ''}`}
+      className={`ll-root group relative inline-flex items-center leading-none [font-family:inherit] [gap:calc(var(--ll-font)*0.625)] [font-size:var(--ll-font)] ${className}`}
       data-status={status}
       data-shape={shape}
       data-glow={glow ? '' : undefined}
@@ -189,7 +193,7 @@ const LatticeLoader: React.FC<LatticeLoaderProps> = ({
           '--ll-cycle': `${cycle}ms`,
           '--ll-peak': 1,
           '--ll-ease-out': 'cubic-bezier(0.23, 1, 0.32, 1)',
-          '--ll-ease-in-out': 'cubic-bezier(0.77, 0, 0.175, 1)',
+          '--ll-ease-in-out': 'cubic-bezier(0.4, 0, 0.3, 1)',
           ...style
         } as CSSProperties
       }
@@ -207,7 +211,7 @@ const LatticeLoader: React.FC<LatticeLoaderProps> = ({
               }
               data-hole={unit == null ? '' : undefined}
               data-lit={pat.lit && pat.lit !== 0.62 ? Math.round(pat.lit * 100) : undefined}
-              style={unit == null ? undefined : { animationDelay: `${Math.round(unit * d)}ms` }}
+              style={unit == null ? undefined : { animationDelay: `${Math.round(unit * d) - cycle * 2}ms` }}
             />
           ))}
         </span>
@@ -221,21 +225,21 @@ const LatticeLoader: React.FC<LatticeLoaderProps> = ({
           ))}
         </span>
       </span>
-      <span className="relative inline-block font-medium" aria-hidden="true">
+      <span className="inline-grid font-medium tracking-[-0.015em]" aria-hidden="true">
         <span
-          className="ll-text absolute top-0 left-0 whitespace-nowrap opacity-0 [filter:blur(2px)] [transition:opacity_200ms_ease,filter_200ms_ease] data-[active]:static data-[active]:opacity-100 data-[active]:[filter:blur(0)]"
+          className="ll-text [grid-area:1/1] self-center whitespace-nowrap opacity-0 [filter:blur(2px)] [transition:opacity_200ms_ease,filter_200ms_ease] data-[active]:opacity-100 data-[active]:[filter:blur(0)]"
           data-active={status === 'working' ? '' : undefined}
         >
           {label}
         </span>
         <span
-          className="ll-text absolute top-0 left-0 whitespace-nowrap opacity-0 [filter:blur(2px)] [transition:opacity_200ms_ease,filter_200ms_ease] data-[active]:static data-[active]:opacity-100 data-[active]:[filter:blur(0)]"
+          className="ll-text [grid-area:1/1] self-center whitespace-nowrap opacity-0 [filter:blur(2px)] [transition:opacity_200ms_ease,filter_200ms_ease] data-[active]:opacity-100 data-[active]:[filter:blur(0)]"
           data-active={status === 'done' ? '' : undefined}
         >
           {doneLabel}
         </span>
         <span
-          className="ll-text absolute top-0 left-0 whitespace-nowrap opacity-0 [filter:blur(2px)] [transition:opacity_200ms_ease,filter_200ms_ease] data-[active]:static data-[active]:opacity-100 data-[active]:[filter:blur(0)]"
+          className="ll-text [grid-area:1/1] self-center whitespace-nowrap opacity-0 [filter:blur(2px)] [transition:opacity_200ms_ease,filter_200ms_ease] data-[active]:opacity-100 data-[active]:[filter:blur(0)]"
           data-active={status === 'error' ? '' : undefined}
         >
           {errorLabel}
@@ -244,7 +248,7 @@ const LatticeLoader: React.FC<LatticeLoaderProps> = ({
       {showTimer ? (
         <span
           ref={timerRef}
-          className="font-mono tabular-nums opacity-60 [font-size:calc(var(--ll-font)*0.875)]"
+          className="font-mono tabular-nums whitespace-nowrap rounded-md px-[0.5em] py-[0.32em] [background:color-mix(in_srgb,currentColor_7%,transparent)] opacity-75 [font-size:calc(var(--ll-font)*0.84)]"
           aria-hidden="true"
         >
           0.0s

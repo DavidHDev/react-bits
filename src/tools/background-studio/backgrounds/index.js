@@ -1,3 +1,5 @@
+import { DARK_DEMO_BG } from '../../../constants/demoColors.js';
+
 export const BACKGROUNDS = [
   {
     id: 'pattern-waves',
@@ -231,7 +233,7 @@ export const BACKGROUNDS = [
     installCommand: 'npx shadcn@latest add "https://reactbits.dev/default/backgrounds/crt-warp"',
     props: [
       { name: 'color', type: 'color', default: '#c755f7', label: 'Phosphor Color' },
-      { name: 'backgroundColor', type: 'color', default: '#120f17', label: 'Background' },
+      { name: 'backgroundColor', type: 'color', default: DARK_DEMO_BG, label: 'Background' },
       {
         name: 'mask',
         type: 'select',
@@ -543,7 +545,7 @@ export const BACKGROUNDS = [
     component: () => import('../../../content/Backgrounds/AcidSquares/AcidSquares.jsx'),
     installCommand: 'npx shadcn@latest add "https://reactbits.dev/default/backgrounds/acid-squares"',
     props: [
-      { name: 'color', type: 'color', default: '#120f17', label: 'Color' },
+      { name: 'color', type: 'color', default: DARK_DEMO_BG, label: 'Color' },
       { name: 'accentColor', type: 'color', default: '#ff4fb8', label: 'Accent' },
       { name: 'secondaryColor', type: 'color', default: '#3b6bff', label: 'Secondary' },
       { name: 'tileSize', type: 'number', default: 1, min: 0.3, max: 2.5, step: 0.05, label: 'Tile Size' },
@@ -1396,7 +1398,7 @@ export const BACKGROUNDS = [
     installCommand: 'npx shadcn@latest add "https://reactbits.dev/default/backgrounds/dither"',
     props: [
       { name: 'waveColor', type: 'color', default: '#bcbcbc', label: 'Wave Color' },
-      { name: 'backgroundColor', type: 'color', default: '#120f17', label: 'Background' },
+      { name: 'backgroundColor', type: 'color', default: DARK_DEMO_BG, label: 'Background' },
       {
         name: 'ditherMode',
         type: 'select',
@@ -2091,7 +2093,7 @@ export const BACKGROUNDS = [
     component: () => import('../../../content/Backgrounds/HoloMosaic/HoloMosaic.jsx'),
     installCommand: 'npx shadcn@latest add "https://reactbits.dev/default/backgrounds/holo-mosaic"',
     props: [
-      { name: 'color', type: 'color', default: '#120f17', label: 'Color' },
+      { name: 'color', type: 'color', default: DARK_DEMO_BG, label: 'Color' },
       { name: 'metalColor', type: 'color', default: '#e8ebf1', label: 'Metal Color' },
       {
         name: 'spectrum',

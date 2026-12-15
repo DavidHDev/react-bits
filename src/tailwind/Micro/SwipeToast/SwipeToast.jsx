@@ -30,8 +30,8 @@ export default function SwipeToast({
   onAction,
   open = true,
   onClose,
-  background = '#27272a',
-  color = '#f5f5f5',
+  background = '#1c1c1e',
+  color = '#fafafa',
   fuseColor = '#f5a524',
   width = 356,
   radius = 12,
@@ -130,7 +130,6 @@ export default function SwipeToast({
       flags.current.hover = false;
       syncFuse();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pauseOnHover]);
   useEffect(() => {
     const onVisibility = () => {
@@ -143,7 +142,6 @@ export default function SwipeToast({
       clearTimeout(closeTimer.current);
       anim.current?.cancel();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const swipeOut = (dy, v) => {
@@ -199,7 +197,7 @@ export default function SwipeToast({
     flags.current.interacting = false;
     const dy = y.get();
     const v = velocityOf(d.hist);
-    if (dy > 0 && (v > FLICK || (dy >= swipeDistance && v >= 0))) {
+    if (e.type === 'pointerup' && dy > 0 && (v > FLICK || (dy >= swipeDistance && v >= 0))) {
       swipeOut(dy, v);
       return;
     }
@@ -220,7 +218,7 @@ export default function SwipeToast({
 
   return (
     <div
-      className={`group grid w-[min(var(--st-w),100%)] text-[13px] leading-normal [grid-template-rows:1fr] [color:var(--st-ink)] data-[inline=false]:fixed data-[inline=false]:right-8 data-[inline=false]:bottom-[calc(32px+env(safe-area-inset-bottom,0px))] data-[inline=false]:z-[999999999] data-[inline=false]:w-[min(var(--st-w),calc(100vw-64px))] max-[600px]:data-[inline=false]:right-4 max-[600px]:data-[inline=false]:bottom-[calc(16px+env(safe-area-inset-bottom,0px))] max-[600px]:data-[inline=false]:w-[min(var(--st-w),calc(100vw-32px))] data-[inline=true]:[transition:grid-template-rows_var(--st-slide)_cubic-bezier(0.23,1,0.32,1)] data-[inline=true]:starting:[grid-template-rows:0fr] data-[inline=true]:data-[mounted=false]:[grid-template-rows:0fr] data-[inline=true]:data-[phase=closing]:[grid-template-rows:0fr] data-[inline=true]:data-[phase=gone]:[grid-template-rows:0fr] data-[inline=true]:data-[phase=closing]:[transition-duration:calc(var(--st-slide)*0.7)] data-[inline=true]:data-[phase=gone]:[transition-duration:200ms]${className ? ` ${className}` : ''}`}
+      className={`group grid w-[min(var(--st-w),100%)] text-[13px] leading-normal [grid-template-rows:1fr] [color:var(--st-ink)] data-[inline=false]:fixed data-[inline=false]:right-8 data-[inline=false]:bottom-[calc(32px+env(safe-area-inset-bottom,0px))] data-[inline=false]:z-[999999999] data-[inline=false]:w-[min(var(--st-w),calc(100vw-64px))] max-[600px]:data-[inline=false]:right-4 max-[600px]:data-[inline=false]:bottom-[calc(16px+env(safe-area-inset-bottom,0px))] max-[600px]:data-[inline=false]:w-[min(var(--st-w),calc(100vw-32px))] data-[inline=true]:[transition:grid-template-rows_var(--st-slide)_cubic-bezier(0.23,1,0.32,1)] data-[inline=true]:starting:[grid-template-rows:0fr] data-[inline=true]:data-[mounted=false]:[grid-template-rows:0fr] data-[inline=true]:data-[phase=closing]:[grid-template-rows:0fr] data-[inline=true]:data-[phase=gone]:[grid-template-rows:0fr] data-[inline=true]:data-[phase=closing]:[transition-duration:calc(var(--st-slide)*0.7)] data-[inline=true]:data-[phase=gone]:[transition-duration:200ms] ${className}`}
       data-phase={phase}
       data-inline={inline ? 'true' : 'false'}
       data-fuse={duration > 0 ? fuse : 'none'}
@@ -241,7 +239,7 @@ export default function SwipeToast({
         <div className="opacity-100 group-data-[inline=true]:mt-[var(--st-gap)] [transform:translateY(0)] [transition:transform_var(--st-slide)_cubic-bezier(0.23,1,0.32,1),opacity_calc(var(--st-slide)*0.6)_ease] starting:opacity-0 starting:[transform:translateY(100%)] group-data-[mounted=false]:opacity-0 group-data-[mounted=false]:[transform:translateY(100%)] group-data-[phase=closing]:opacity-0 group-data-[phase=closing]:[transform:translateY(100%)] group-data-[phase=closing]:[transition:transform_calc(var(--st-slide)*0.7)_cubic-bezier(0.23,1,0.32,1),opacity_calc(var(--st-slide)*0.5)_ease] group-data-[phase=gone]:invisible group-data-[phase=gone]:opacity-0 group-data-[phase=gone]:[transform:translateY(100%)] group-data-[instant]:[transition-duration:0s] motion-reduce:[transform:none]! motion-reduce:[transition:opacity_200ms_ease]">
           <motion.div
             ref={cardRef}
-            className="relative flex cursor-grab touch-none items-center gap-2 overflow-hidden p-4 outline-none select-none shadow-[0_1px_2px_rgba(0,0,0,0.05),0_4px_12px_rgba(0,0,0,0.1)] [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] [background:var(--st-bg)] [border-radius:var(--st-radius)] data-[swiping]:cursor-grabbing group-data-[dismissible=false]:cursor-default group-data-[dismissible=false]:touch-auto"
+            className="relative flex cursor-grab touch-none items-center gap-2.5 overflow-hidden p-3 outline-none select-none focus-visible:[outline:1px_solid_color-mix(in_srgb,var(--st-ink)_40%,transparent)] focus-visible:[outline-offset:3px] shadow-[inset_0_0_0_1px_light-dark(color-mix(in_srgb,var(--st-ink)_8%,transparent),transparent),inset_0_1px_0_light-dark(rgb(255_255_255/5%),transparent),0_1px_2px_rgb(0_0_0/8%),0_6px_16px_-6px_rgb(0_0_0/16%)] [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] [background:var(--st-bg)] [border-radius:var(--st-radius)] data-[swiping]:cursor-grabbing group-data-[dismissible=false]:cursor-default group-data-[dismissible=false]:touch-auto"
             role="status"
             aria-live="polite"
             aria-atomic="true"
@@ -251,6 +249,7 @@ export default function SwipeToast({
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
             onPointerCancel={onPointerUp}
+            onLostPointerCapture={onPointerUp}
             onPointerEnter={e => {
               if (pauseOnHover && e.pointerType === 'mouse') {
                 flags.current.hover = true;
@@ -283,14 +282,14 @@ export default function SwipeToast({
           >
             {icon ? (
               <span
-                className="inline-flex h-[18px] w-[18px] flex-none [&_svg]:h-full [&_svg]:w-full"
+                className="inline-grid size-9 place-items-center flex-none rounded-[max(4px,calc(var(--st-radius)-4px))] bg-[color-mix(in_srgb,var(--st-fuse)_12%,transparent)] [color:color-mix(in_srgb,var(--st-fuse)_68%,var(--st-ink))] [&_svg]:size-5"
                 aria-hidden="true"
               >
                 {icon}
               </span>
             ) : null}
-            <span className="flex min-w-0 flex-auto flex-col gap-px">
-              <span className="leading-normal font-medium">{title}</span>
+            <span className="flex min-w-0 flex-auto flex-col gap-px [overflow-wrap:anywhere]">
+              <span className="leading-normal font-semibold tracking-[-0.012em]">{title}</span>
               {description ? (
                 <span className="leading-[1.4] font-normal [color:color-mix(in_srgb,var(--st-ink)_66%,transparent)]">
                   {description}
@@ -300,7 +299,7 @@ export default function SwipeToast({
             {actionLabel ? (
               <button
                 type="button"
-                className="h-6 flex-none cursor-pointer touch-manipulation rounded-[5px] border-0 px-2 text-xs font-medium outline-none [-webkit-tap-highlight-color:transparent] [background:var(--st-ink)] [color:var(--st-bg)] [font-family:inherit] [transition:transform_160ms_cubic-bezier(0.23,1,0.32,1),opacity_160ms_ease] active:[transform:scale(0.97)] motion-reduce:active:[transform:none] [@media(hover:hover)_and_(pointer:fine)]:hover:opacity-[0.88]"
+                className="h-[30px] flex-none cursor-pointer touch-manipulation rounded-lg border-0 px-3 focus-visible:[outline:1px_solid_color-mix(in_srgb,var(--st-ink)_40%,transparent)] focus-visible:[outline-offset:3px] text-xs font-medium outline-none [-webkit-tap-highlight-color:transparent] [background:var(--st-ink)] [color:var(--st-bg)] [font-family:inherit] [transition:transform_160ms_cubic-bezier(0.23,1,0.32,1),opacity_160ms_ease] active:[transform:scale(0.94)] motion-reduce:active:[transform:none] [@media(hover:hover)_and_(pointer:fine)]:hover:opacity-[0.88]"
                 onClick={() => {
                   latest.current.onAction?.();
                   close('action');
@@ -312,7 +311,7 @@ export default function SwipeToast({
             {closeButton ? (
               <button
                 type="button"
-                className="relative grid h-6 w-6 flex-none cursor-pointer touch-manipulation place-items-center rounded-[5px] border-0 bg-transparent text-inherit outline-none [-webkit-tap-highlight-color:transparent] [font-family:inherit] [transition:transform_160ms_cubic-bezier(0.23,1,0.32,1),background-color_160ms_ease] before:absolute before:-inset-2 before:content-[''] active:[transform:scale(0.97)] motion-reduce:active:[transform:none] [@media(hover:hover)_and_(pointer:fine)]:hover:[background:color-mix(in_srgb,var(--st-ink)_10%,transparent)]"
+                className="relative grid size-[30px] focus-visible:[outline:1px_solid_color-mix(in_srgb,var(--st-ink)_40%,transparent)] focus-visible:[outline-offset:3px] flex-none cursor-pointer touch-manipulation place-items-center rounded-lg border-0 bg-transparent text-inherit outline-none [-webkit-tap-highlight-color:transparent] [font-family:inherit] [transition:transform_160ms_cubic-bezier(0.23,1,0.32,1),background-color_160ms_ease] before:absolute before:-inset-1 before:content-[''] active:[transform:scale(0.94)] motion-reduce:active:[transform:none] [@media(hover:hover)_and_(pointer:fine)]:hover:[background:color-mix(in_srgb,var(--st-ink)_10%,transparent)]"
                 aria-label="Close"
                 onClick={() => close('close')}
               >

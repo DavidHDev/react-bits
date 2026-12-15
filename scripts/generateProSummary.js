@@ -126,15 +126,29 @@ const numberedSet = section => {
     }));
 };
 
+const showcaseArt = (section, item, image) => {
+  if (section === 'components') {
+    const { dark, light } = componentMedia(item);
+    if (dark && light) return { image: dark, imageLight: light };
+  }
+  return curated(section, item.slug) || { image: image(item) };
+};
+
 const showcaseOf = (section, items, image) => {
   const numbered = numberedSet(section);
-  if (numbered.length) return numbered;
+  if (numbered.length) {
+    const featured = items.flatMap(({ name, slug, href }) => {
+      const pair = curated(section, slug);
+      return pair ? [{ name, slug, href, ...pair }] : [];
+    });
+    return [...featured, ...numbered].slice(0, SHOWCASE_SIZE);
+  }
   return items
     .map(item => ({
       name: item.name,
       slug: item.slug,
       href: item.href,
-      ...(curated(section, item.slug) || { image: image(item) })
+      ...showcaseArt(section, item, image)
     }))
     .filter(item => hasAsset(item.image))
     .slice(0, SHOWCASE_SIZE);
@@ -206,6 +220,7 @@ const summary = {
   newCounts: {
     components: manifest.components.filter(item => item.isNew).length,
     blocks: variantsOf(manifest.blocks).filter(item => item.isNew).length,
+    appUi: variantsOf(manifest.appUi).filter(item => item.isNew).length,
     templates: manifest.templates.filter(item => item.isNew).length,
     agentKit: manifest.agentKit.filter(item => item.isNew).length
   },

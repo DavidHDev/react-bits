@@ -1,3 +1,4 @@
+import { DARK_DEMO_BG } from '../../constants/demoColors.js';
 import { Box } from '@chakra-ui/react';
 
 import { CodeTab, PreviewTab, TabsLayout } from '../../components/common/TabsLayout';
@@ -32,7 +33,7 @@ const LOOK = {
 
 const DEFAULT_PROPS = {
   preset: 'grid',
-  faceColor: '#120f17',
+  faceColor: DARK_DEMO_BG,
   edgeColor: '#ffffff',
   rippleColor: '#ffffff',
   ...LOOK,

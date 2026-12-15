@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
 import { Logo } from '../../common/SVGComponents';
@@ -10,44 +10,103 @@ import { FaGithub } from 'react-icons/fa6';
 import { LuLayoutGrid, LuSearch, LuSettings2, LuSun, LuMoon } from 'react-icons/lu';
 import { useColorMode } from '../../setup/color-mode';
 import { useSearch } from '../../context/SearchContext/useSearch';
-import { useOptions } from '../../context/OptionsContext/useOptions';
+import CodePreferenceFields from '../../common/CodePreferenceFields';
 import { CATEGORIES, TOTAL_COMPONENTS } from '../../../constants/Categories';
 import { PRO_SECTIONS } from '../../../constants/Pro';
 import { TOOLS } from '../../../constants/Tools';
-import jsIcon from '../../../assets/icons/js.svg';
-import tsIcon from '../../../assets/icons/ts.svg';
-import cssIcon from '../../../assets/icons/css.svg';
-import twIcon from '../../../assets/icons/tw.svg';
 import './Navbar.css';
 
 const slugify = value => value.replace(/\s+/g, '-').toLowerCase();
-const DOCS_MATCHES = CATEGORIES.map(category => `/${slugify(category.name)}`);
+const DOCS_MATCHES = ['/c', '/favorites', ...CATEGORIES.map(category => `/${slugify(category.name)}`)];
 
 const NAV_LINKS = [
   { label: 'Docs', to: '/get-started/introduction', match: DOCS_MATCHES },
-  { label: 'Tools', to: '/tools', match: '/tools', tag: 'New' },
+  { label: 'Tools', to: '/tools', match: '/tools' },
   { label: 'Pro', to: '/pro', match: '/pro' },
   { label: 'Sponsors', to: '/sponsors', match: '/sponsors' }
 ];
 
 const MOBILE_MORE_LINKS = [
   { label: 'Pro', to: '/pro' },
-  { label: 'Sponsors', to: '/sponsors' },
-  { label: 'Showcase', to: '/showcase' }
+  { label: 'Sponsors', to: '/sponsors' }
 ];
+
+function CodePreferences() {
+  const [open, setOpen] = useState(false);
+  const closeTimer = useRef(null);
+  const wrapper = useRef(null);
+  const trigger = useRef(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const dismiss = event => {
+      if (!wrapper.current?.contains(event.target)) setOpen(false);
+    };
+    const closeOnEscape = event => {
+      if (event.key !== 'Escape') return;
+      if (wrapper.current?.contains(document.activeElement)) trigger.current?.focus();
+      setOpen(false);
+    };
+    document.addEventListener('keydown', closeOnEscape);
+    document.addEventListener('pointerdown', dismiss);
+    return () => {
+      clearTimeout(closeTimer.current);
+      document.removeEventListener('keydown', closeOnEscape);
+      document.removeEventListener('pointerdown', dismiss);
+    };
+  }, [open]);
+
+  return (
+    <div
+      ref={wrapper}
+      className="ln-navbar-prefs-wrapper"
+      onPointerEnter={event => {
+        clearTimeout(closeTimer.current);
+        if (event.pointerType === 'mouse') setOpen(true);
+      }}
+      onPointerLeave={event => {
+        if (event.pointerType === 'mouse' && !event.currentTarget.querySelector(':focus-visible')) {
+          closeTimer.current = setTimeout(() => setOpen(false), 160);
+        }
+      }}
+      onFocus={() => clearTimeout(closeTimer.current)}
+      onBlur={event => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+    >
+      <button
+        ref={trigger}
+        className="ln-navbar-icon-btn ln-navbar-prefs-trigger"
+        aria-label="Preferences"
+        aria-expanded={open}
+        aria-controls={open ? 'code-preferences' : undefined}
+        onClick={event => {
+          if (event.detail && window.matchMedia('(hover: hover)').matches) setOpen(true);
+          else setOpen(current => !current);
+        }}
+      >
+        <LuSettings2 size={16} />
+      </button>
+      {open && (
+        <div className="ln-navbar-prefs-menu" id="code-preferences">
+          <CodePreferenceFields />
+        </div>
+      )}
+    </div>
+  );
+}
 
 const Navbar = ({ showDocs }) => {
   const stars = useStars();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [prefsOpen, setPrefsOpen] = useState(false);
   const [mobileFilter, setMobileFilter] = useState('');
+  const menuButtonRef = useRef(null);
+  const mobileMenuRef = useRef(null);
   const linksRef = useRef(null);
   const highlightRef = useRef(null);
-  const prefsTimeoutRef = useRef(null);
 
   const { toggleSearch } = useSearch();
-  const { languagePreset, setLanguagePreset, stylePreset, setStylePreset } = useOptions();
   const { resolvedTheme, toggleColorMode } = useColorMode();
   const isLightTheme = resolvedTheme === 'light';
   const location = useLocation();
@@ -97,6 +156,30 @@ const Navbar = ({ showDocs }) => {
     mobileMoreLinks.length > 0 ||
     mobileCategories.some(category => category.subcategories.length > 0);
 
+  const handleMobileMenuKey = event => {
+    if (event.defaultPrevented || event.nativeEvent.isComposing) return;
+    const button = menuButtonRef.current;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      setMenuOpen(false);
+      button.focus({ preventScroll: true });
+      return;
+    }
+
+    // The docs menu is portaled after the page, outside the header's native tab order.
+    if (!showDocs || event.key !== 'Tab') return;
+    const items = mobileMenuRef.current.querySelectorAll('a[href]:not([tabindex="-1"]), input');
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (event.target === button && !event.shiftKey) {
+      event.preventDefault();
+      first.focus();
+    } else if (event.target === (event.shiftKey ? first : last)) {
+      event.preventDefault();
+      button.focus({ preventScroll: true });
+    }
+  };
+
   const isActive = useCallback(
     match => {
       const matches = Array.isArray(match) ? match : [match];
@@ -129,10 +212,12 @@ const Navbar = ({ showDocs }) => {
   }, [menuOpen, showDocs]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 50);
+    if (showDocs) return;
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [showDocs]);
 
   const positionHighlight = useCallback(el => {
     const highlight = highlightRef.current;
@@ -169,38 +254,36 @@ const Navbar = ({ showDocs }) => {
     }
   }, [positionHighlight, getActiveEl]);
 
-  // Position highlight on active link on mount and route change
-  useEffect(() => {
-    requestAnimationFrame(() => {
-      const activeEl = getActiveEl();
-      if (activeEl) positionHighlight(activeEl);
-    });
-  }, [location.pathname, positionHighlight, getActiveEl]);
+  useLayoutEffect(() => {
+    const links = linksRef.current;
+    if (!links) return;
+    handleLinksLeave();
+    // The desktop links can first appear after a breakpoint change or a font load.
+    const observer = new ResizeObserver(handleLinksLeave);
+    observer.observe(links);
+    return () => observer.disconnect();
+  }, [location.pathname, handleLinksLeave]);
 
   const formattedStars = formatStars(stars);
 
-  const handlePrefsEnter = useCallback(() => {
-    if (prefsTimeoutRef.current) clearTimeout(prefsTimeoutRef.current);
-    setPrefsOpen(true);
-  }, []);
-
-  const handlePrefsLeave = useCallback(() => {
-    prefsTimeoutRef.current = setTimeout(() => setPrefsOpen(false), 150);
-  }, []);
-
   return (
-    <header className={`ln-navbar${scrolled ? ' ln-navbar-scrolled' : ''}${showDocs ? ' ln-navbar-docs' : ''}`}>
+    <header
+      className={`ln-navbar ${showDocs ? 'ln-navbar-docs' : 'ln-navbar-landing'}${scrolled ? ' ln-navbar-scrolled' : ''}`}
+      onKeyDown={menuOpen ? handleMobileMenuKey : undefined}
+    >
       <div className="ln-navbar-inner">
         <div className="ln-navbar-left">
           <Link to="/" className="ln-navbar-logo">
             <Logo />
           </Link>
 
-          <span className="ln-navbar-divider">/</span>
+          <span className="ln-navbar-divider" aria-hidden="true">
+            /
+          </span>
 
           <nav className="ln-navbar-links" ref={linksRef} onMouseLeave={handleLinksLeave}>
             <div className="ln-navbar-link-highlight" ref={highlightRef} />
-            {NAV_LINKS.map(({ label, to, match, tag }) => (
+            {NAV_LINKS.map(({ label, to, match }) => (
               <Link
                 key={to}
                 className={`ln-navbar-link${isActive(match) ? ' ln-navbar-link-active' : ''}`}
@@ -208,7 +291,6 @@ const Navbar = ({ showDocs }) => {
                 onMouseEnter={handleLinkHover}
               >
                 {label}
-                {tag && <span className="ln-navbar-tag">{tag}</span>}
               </Link>
             ))}
           </nav>
@@ -219,107 +301,67 @@ const Navbar = ({ showDocs }) => {
             <>
               <button className="ln-navbar-icon-btn ln-navbar-search-btn" onClick={toggleSearch} aria-label="Search">
                 <LuSearch size={15} />
-                <span className="ln-navbar-search-text">Search...</span>
+                <span className="ln-navbar-search-text">Search components</span>
                 <kbd className="ln-navbar-kbd">/</kbd>
               </button>
 
-              <div className="ln-navbar-prefs-wrapper" onMouseEnter={handlePrefsEnter} onMouseLeave={handlePrefsLeave}>
-                <button
-                  className="ln-navbar-icon-btn ln-navbar-prefs-trigger"
-                  aria-label="Preferences"
-                  aria-expanded={prefsOpen}
-                  title="Preferences"
-                  onClick={() => setPrefsOpen(true)}
-                >
-                  <LuSettings2 size={16} />
-                </button>
-
-                {prefsOpen && (
-                  <div className="ln-navbar-prefs-menu">
-                    <span className="ln-navbar-prefs-label">Language</span>
-                    <div className="ln-navbar-toggle-group">
-                      <button
-                        className={`ln-navbar-toggle-item${languagePreset === 'JS' ? ' active' : ''}`}
-                        onClick={() => setLanguagePreset('JS')}
-                      >
-                        <img src={jsIcon} alt="JS" width={18} height={18} />
-                      </button>
-                      <button
-                        className={`ln-navbar-toggle-item${languagePreset === 'TS' ? ' active' : ''}`}
-                        onClick={() => setLanguagePreset('TS')}
-                      >
-                        <img src={tsIcon} alt="TS" width={18} height={18} />
-                      </button>
-                    </div>
-                    <span className="ln-navbar-prefs-label">Styling</span>
-                    <div className="ln-navbar-toggle-group">
-                      <button
-                        className={`ln-navbar-toggle-item${stylePreset === 'CSS' ? ' active' : ''}`}
-                        onClick={() => setStylePreset('CSS')}
-                      >
-                        <img src={cssIcon} alt="CSS" width={18} height={18} />
-                      </button>
-                      <button
-                        className={`ln-navbar-toggle-item${stylePreset === 'TW' ? ' active' : ''}`}
-                        onClick={() => setStylePreset('TW')}
-                      >
-                        <img src={twIcon} alt="TW" width={18} height={18} />
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
+              <CodePreferences />
             </>
           )}
 
-          <button
-            className="ln-navbar-icon-btn ln-navbar-theme-btn"
-            onClick={toggleColorMode}
-            aria-label={isLightTheme ? 'Switch to dark mode' : 'Switch to light mode'}
-            title={isLightTheme ? 'Dark mode' : 'Light mode'}
-          >
-            {isLightTheme ? <LuMoon size={16} /> : <LuSun size={16} />}
-          </button>
-
-          <a className="ln-navbar-github" href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
-            <FaGithub size={16} />
-            <span>{formattedStars}</span>
-          </a>
-
-          {showDocsProCta && (
-            <a
-              ref={docsProRef}
-              {...proLinkProps('/#pricing', 'docs-navbar', {
-                params: { category: docsCategory },
-                sameTab: true
-              })}
-              className="ln-navbar-pro ln-navbar-pro-docs"
+          <div className="ln-navbar-actions">
+            <button
+              className="ln-navbar-icon-btn ln-navbar-theme-btn"
+              onClick={toggleColorMode}
+              aria-label={isLightTheme ? 'Switch to dark mode' : 'Switch to light mode'}
+              title={isLightTheme ? 'Dark mode' : 'Light mode'}
             >
-              <span className="ln-navbar-pro-label ln-navbar-pro-label-desktop">Get React Bits Pro</span>
-              <span className="ln-navbar-pro-label ln-navbar-pro-label-mobile">Get Pro</span>
-            </a>
-          )}
+              {isLightTheme ? <LuMoon size={16} /> : <LuSun size={16} />}
+            </button>
 
-          {!showDocs && (
             <a
-              ref={landingProRef}
-              {...proLinkProps('/', 'navbar', { sameTab: true })}
-              className="ln-navbar-pro"
-              onMouseMove={e => {
-                const rect = e.currentTarget.getBoundingClientRect();
-                const x = ((e.clientX - rect.left) / rect.width) * 100;
-                e.currentTarget.style.setProperty('--pro-mx', `${x}%`);
-              }}
+              className="ln-navbar-github"
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`React Bits on GitHub, ${formattedStars} stars`}
             >
-              <span className="ln-navbar-pro-label ln-navbar-pro-label-desktop">Get React Bits Pro</span>
-              <span className="ln-navbar-pro-label ln-navbar-pro-label-mobile">Get Pro</span>
+              <FaGithub size={16} />
+              <span>{formattedStars}</span>
             </a>
-          )}
 
+            {showDocsProCta && (
+              <a
+                ref={docsProRef}
+                {...proLinkProps('/#pricing', 'docs-navbar', {
+                  params: { category: docsCategory },
+                  sameTab: true
+                })}
+                className="ln-navbar-pro ln-navbar-pro-docs"
+              >
+                <span className="ln-navbar-pro-label ln-navbar-pro-label-desktop">Get React Bits Pro</span>
+                <span className="ln-navbar-pro-label ln-navbar-pro-label-mobile">Get Pro</span>
+              </a>
+            )}
+
+            {!showDocs && (
+              <a ref={landingProRef} {...proLinkProps('/', 'navbar', { sameTab: true })} className="ln-navbar-pro">
+                <span className="ln-navbar-pro-label ln-navbar-pro-label-desktop">Get React Bits Pro</span>
+                <span className="ln-navbar-pro-label ln-navbar-pro-label-mobile">Get Pro</span>
+              </a>
+            )}
+          </div>
           <button
+            ref={menuButtonRef}
             className={`ln-navbar-hamburger${menuOpen ? ' open' : ''}`}
-            onClick={() => setMenuOpen(o => !o)}
+            onClick={event => {
+              // WebKit can leave focus on the page, outside the menu's keyboard handler.
+              if (!menuOpen) event.currentTarget.focus({ preventScroll: true });
+              setMenuOpen(open => !open);
+            }}
             aria-label="Menu"
+            aria-expanded={menuOpen}
+            aria-controls={menuOpen ? 'mobile-navigation' : undefined}
           >
             <span />
             <span />
@@ -328,11 +370,10 @@ const Navbar = ({ showDocs }) => {
         </div>
 
         {menuOpen && !showDocs && (
-          <div className="ln-navbar-mobile-menu">
-            {NAV_LINKS.map(({ label, to, tag }) => (
+          <div className="ln-navbar-mobile-menu" id="mobile-navigation">
+            {NAV_LINKS.map(({ label, to }) => (
               <Link key={to} className="ln-navbar-mobile-link" to={to} onClick={() => setMenuOpen(false)}>
                 {label}
-                {tag && <span className="ln-navbar-tag">{tag}</span>}
               </Link>
             ))}
             <a
@@ -355,7 +396,11 @@ const Navbar = ({ showDocs }) => {
           createPortal(
             <>
               <div className="ln-navbar-mobile-backdrop" onClick={() => setMenuOpen(false)} />
-              <div className="ln-navbar-mobile-menu ln-navbar-mobile-menu-docs">
+              <div
+                className="ln-navbar-mobile-menu ln-navbar-mobile-menu-docs"
+                id="mobile-navigation"
+                ref={mobileMenuRef}
+              >
                 <div className="ln-navbar-mobile-scroll">
                   <Link
                     className="sidebar-browse sidebar-browse--menu"

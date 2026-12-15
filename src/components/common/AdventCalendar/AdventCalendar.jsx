@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
   ArrowUpRight01Icon,
+  Calendar03Icon,
   Cancel01Icon,
   GiftIcon,
   Settings01Icon,
@@ -216,7 +217,6 @@ const Door = ({ day, delay, state, opened, title, wide, ready, theme, onPick, on
               </span>
             )}
           </span>
-          {state === 'today' && <span className="adv-door-ring" />}
         </span>
         <span className="adv-door-back" />
       </span>
@@ -571,7 +571,10 @@ const AdventCalendar = ({
           <div className="adv-surface" />
           <header ref={headRef} className="adv-head">
             <div className="adv-titles">
-              <p className="adv-eyebrow">December 1–24, {YEAR}</p>
+              <p className="adv-eyebrow">
+                <HugeiconsIcon icon={Calendar03Icon} size={15} strokeWidth={1.7} aria-hidden="true" />
+                December 1–24, {YEAR}
+              </p>
               <h2 id="adv-title" className="adv-title">
                 React Bits Advent Calendar
               </h2>

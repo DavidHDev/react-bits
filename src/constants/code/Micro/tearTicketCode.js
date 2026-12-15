@@ -39,7 +39,7 @@ export const tearTicket = {
   tiltReach={260}
   parallax={6}
   perspective={1000}
-  background="#27272a"
+  background="#1c1c1e"
   color="#f5f5f5"
   border
   borderWidth={1}

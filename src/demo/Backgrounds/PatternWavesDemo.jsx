@@ -1,3 +1,4 @@
+import { DARK_DEMO_BG } from '../../constants/demoColors.js';
 import { useMemo } from 'react';
 import { Box, Flex } from '@chakra-ui/react';
 
@@ -49,7 +50,7 @@ const DEFAULT_PROPS = {
   preset: 'silk',
   ...PRESETS.silk,
   color: '#ffffff',
-  backgroundColor: '#120f17',
+  backgroundColor: DARK_DEMO_BG,
   opacity: 1,
   fade: 'edges',
   fadeSize: 0.5,

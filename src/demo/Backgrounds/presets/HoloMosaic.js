@@ -1,3 +1,5 @@
+import { DARK_DEMO_BG } from '../../../constants/demoColors.js';
+
 export const LOOK = {
   metalColor: '#e8ebf1',
   spectrum: 'full',
@@ -21,7 +23,7 @@ export const LOOK = {
 
 export const DEFAULT_PROPS = {
   preset: 'chrome',
-  color: '#120f17',
+  color: DARK_DEMO_BG,
   ...LOOK,
   grain: 0.08,
   variation: 0,

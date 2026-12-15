@@ -28,7 +28,7 @@ export interface SpringCheckProps {
   className?: string;
 }
 
-const VISUAL_DURATION = 0.2;
+const VISUAL_DURATION = 0.24;
 const RULE_END = 0.84;
 const SWELL = 0.35;
 const TICK_PATH = String(Tick02Icon[0][1].d);
@@ -48,9 +48,9 @@ const readings = (t: number, doneOpacity: number, strikeLag: number) => {
   return {
     fill: `scale(${Math.max(t, 0)})`,
     box: `scale(${1 + SWELL * Math.max(0, t - 1)})`,
-    tick: 1 - held,
+    tick: 1 - clamp01((held - 0.26) / 0.74),
     word: 1 - (1 - doneOpacity) * held,
-    rule: `scaleX(${clamp01((held - strikeLag) / (RULE_END - strikeLag))})`
+    rule: `scaleX(${clamp01((held - strikeLag) / Math.max(0.01, RULE_END - strikeLag))})`
   };
 };
 
@@ -62,13 +62,13 @@ const SpringCheck: React.FC<SpringCheckProps> = ({
   disabled = false,
   color = '#ffffff',
   fillColor = '#ffffff',
-  checkColor = '#0b0b0f',
+  checkColor = '#101011',
   boxSize = 28,
   boxRadius = 9,
   fontSize = 18,
   bounce = 0.2,
   strikeLag = 0.12,
-  doneOpacity = 0.42,
+  doneOpacity = 0.55,
   strike = 'left',
   ariaLabel,
   className = ''
@@ -141,7 +141,7 @@ const SpringCheck: React.FC<SpringCheckProps> = ({
   };
 
   const r = readings(t.get(), doneOpacity, strikeLag);
-  const ring = boxSize >= 24 ? 2 : 1.5;
+  const ring = boxSize >= 24 ? 1.5 : 1;
   const gap = Math.min(16, Math.max(8, Math.round(boxSize * 0.43)));
   const ruleHeight = Math.max(1.5, Math.round(fontSize / 6) / 2);
 

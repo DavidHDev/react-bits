@@ -19,13 +19,13 @@ import { rubberSegment } from '../../constants/code/Micro/rubberSegmentCode';
 
 const DEFAULT_PROPS = {
   preset: 'periods',
-  trackColor: '#27272a',
+  trackColor: '#1c1c1e',
   thumbColor: '#fafafa',
   textColor: '#fafafa',
   activeTextColor: '#18181b',
   size: 'md',
-  radius: 10,
-  inset: 3,
+  radius: 13,
+  inset: 4,
   equalSlots: true,
   stretch: 100,
   squash: 3,
@@ -73,7 +73,7 @@ const RubberSegmentDemo = () => {
     disabled
   } = props;
 
-  const renderedTrack = useColorModeValue(trackColor === DEFAULT_PROPS.trackColor ? '#f6f6f6' : trackColor, trackColor);
+  const renderedTrack = useColorModeValue(trackColor === DEFAULT_PROPS.trackColor ? '#f5f5f6' : trackColor, trackColor);
   const renderedThumb = useColorModeValue(thumbColor === DEFAULT_PROPS.thumbColor ? '#18181b' : thumbColor, thumbColor);
   const renderedText = useColorModeValue(textColor === DEFAULT_PROPS.textColor ? '#18181b' : textColor, textColor);
   const renderedActiveText = useColorModeValue(
@@ -109,7 +109,7 @@ const RubberSegmentDemo = () => {
         default: '-',
         description: 'Called on a tap, on a drag release and on every arrow key.'
       },
-      { name: 'trackColor', type: 'string', default: '"#27272a"', description: 'The well behind the slots.' },
+      { name: 'trackColor', type: 'string', default: '"#1c1c1e"', description: 'The well behind the slots.' },
       {
         name: 'thumbColor',
         type: 'string',
@@ -127,13 +127,13 @@ const RubberSegmentDemo = () => {
         name: 'size',
         type: '"sm" | "md" | "lg"',
         default: '"md"',
-        description: 'Track height 28, 36 or 44 pixels; font and padding follow.'
+        description: 'Track height 28, 40 or 44 pixels; font and padding follow.'
       },
-      { name: 'radius', type: 'number', default: '10', description: 'Track corner radius in pixels.' },
+      { name: 'radius', type: 'number', default: '13', description: 'Track corner radius in pixels.' },
       {
         name: 'inset',
         type: 'number',
-        default: '3',
+        default: '4',
         description: 'Gap between the thumb and the track edge; the thumb corner is radius minus inset.'
       },
       {

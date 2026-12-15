@@ -1,6 +1,6 @@
 .swipe-toast {
-  --st-bg: #27272a;
-  --st-ink: #f5f5f5;
+  --st-bg: #1c1c1e;
+  --st-ink: #fafafa;
   --st-fuse: #f5a524;
   --st-fuse-h: 2px;
   --st-w: 356px;
@@ -109,14 +109,16 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 16px;
+  gap: 10px;
+  padding: 12px;
   border-radius: var(--st-radius);
   overflow: hidden;
   background: var(--st-bg);
   box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.05),
-    0 4px 12px rgba(0, 0, 0, 0.1);
+    inset 0 0 0 1px light-dark(color-mix(in srgb, var(--st-ink) 8%, transparent), transparent),
+    inset 0 1px 0 light-dark(rgb(255 255 255 / 5%), transparent),
+    0 1px 2px rgb(0 0 0 / 8%),
+    0 6px 16px -6px rgb(0 0 0 / 16%);
   cursor: grab;
   outline: none;
   touch-action: none;
@@ -136,18 +138,23 @@
 }
 
 .swipe-toast__icon {
-  display: inline-flex;
+  display: inline-grid;
+  place-items: center;
   flex: none;
-  width: 18px;
-  height: 18px;
+  width: 36px;
+  height: 36px;
+  border-radius: max(4px, calc(var(--st-radius) - 4px));
+  background: color-mix(in srgb, var(--st-fuse) 12%, transparent);
+  color: color-mix(in srgb, var(--st-fuse) 68%, var(--st-ink));
 }
 
 .swipe-toast__icon svg {
-  width: 100%;
-  height: 100%;
+  width: 20px;
+  height: 20px;
 }
 
 .swipe-toast__body {
+  overflow-wrap: anywhere;
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
@@ -156,7 +163,8 @@
 }
 
 .swipe-toast__title {
-  font-weight: 500;
+  font-weight: 600;
+  letter-spacing: -0.012em;
   line-height: 1.5;
 }
 
@@ -182,9 +190,9 @@
 }
 
 .swipe-toast__action {
-  height: 24px;
-  padding: 0 8px;
-  border-radius: 5px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 8px;
   background: var(--st-ink);
   color: var(--st-bg);
   font-size: 12px;
@@ -195,9 +203,9 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 5px;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
   background: transparent;
   color: inherit;
 }
@@ -205,12 +213,12 @@
 .swipe-toast__close::before {
   content: '';
   position: absolute;
-  inset: -8px;
+  inset: -4px;
 }
 
 .swipe-toast__action:active,
 .swipe-toast__close:active {
-  transform: scale(0.97);
+  transform: scale(0.94);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -253,6 +261,13 @@
 
 .swipe-toast[data-fuse='none'] .swipe-toast__fuse {
   opacity: 0;
+}
+
+.swipe-toast__card:focus-visible,
+.swipe-toast__action:focus-visible,
+.swipe-toast__close:focus-visible {
+  outline: 1px solid color-mix(in srgb, var(--st-ink) 40%, transparent);
+  outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {

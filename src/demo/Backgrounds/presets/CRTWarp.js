@@ -1,6 +1,8 @@
+import { DARK_DEMO_BG } from '../../../constants/demoColors.js';
+
 export const LOOK = {
   color: '#c755f7',
-  backgroundColor: '#120f17',
+  backgroundColor: DARK_DEMO_BG,
   lightMode: false,
   mask: 'aperture',
   speed: 0.5,

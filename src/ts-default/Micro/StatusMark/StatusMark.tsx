@@ -70,7 +70,7 @@ const StatusMark: React.FC<StatusMarkProps> = ({
   const determinate = status === 'running' && typeof progress === 'number' && Number.isFinite(progress);
   const indeterminate = status === 'running' && !determinate;
   const solid = status === 'running' || status === 'done' || status === 'failed';
-  const targetArc = indeterminate ? arcLength : determinate ? clamp01(progress as number) : 1;
+  const targetArc = indeterminate ? clamp01(arcLength) : determinate ? clamp01(progress as number) : 1;
 
   const mode = useMotionValue(solid ? 1 : 0);
   const arc = useMotionValue(targetArc);
@@ -86,6 +86,7 @@ const StatusMark: React.FC<StatusMarkProps> = ({
     const a = arc.get();
     const dash = IDLE_DASH * g.P + (a * g.C - IDLE_DASH * g.P) * m;
     const gap = (1 - IDLE_DASH) * g.P + ((1 - a) * g.C - (1 - IDLE_DASH) * g.P) * m;
+    if (ringRef.current) ringRef.current.style.opacity = dash <= 0.01 ? '0' : '';
     ringRef.current?.setAttribute('stroke-dasharray', `${Math.max(0, dash)} ${Math.max(0, gap)}`);
   };
   useLayoutEffect(() => {
@@ -138,6 +139,7 @@ const StatusMark: React.FC<StatusMarkProps> = ({
   return (
     <span
       className={`status-mark${className ? ` ${className}` : ''}`}
+      role="status"
       data-status={status}
       data-indeterminate={indeterminate ? '' : undefined}
       data-strike={strike ? '' : undefined}

@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import http from 'node:http';
+import https from 'node:https';
 import path from 'node:path';
 import process from 'node:process';
+import { text } from 'node:stream/consumers';
 import { fileURLToPath } from 'node:url';
 import { getSeoRoutes, getSeoAliases, getSeoRedirects } from './seoRoutes.js';
 import { SITE_URL } from '../src/utils/seo.js';
@@ -15,11 +18,14 @@ const redirects = getSeoRedirects(pages);
 const redirectTargets = new Map(redirects.map(redirect => [redirect.from, redirect.to]));
 let checked = 0;
 
-const request = (url, options = {}) =>
-  fetch(url, {
-    redirect: 'manual',
-    signal: AbortSignal.timeout(15000),
-    ...options
+const request = url => fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(15000) });
+
+// Node fetch replaces Sec-Fetch-Mode with "cors", which bypasses Cloudflare's browser navigation rules.
+const navigate = url =>
+  new Promise((resolve, reject) => {
+    const client = url.protocol === 'https:' ? https : http;
+    const options = { headers: { 'Sec-Fetch-Mode': 'navigate' }, signal: AbortSignal.timeout(15000) };
+    client.get(url, options, resolve).on('error', reject);
   });
 
 const follow = async pathname => {
@@ -30,11 +36,11 @@ const follow = async pathname => {
     assert.equal(url.origin, base.origin, `${pathname}: unexpected external redirect ${url}`);
     assert.ok(!seen.has(url.href), `${pathname}: redirect loop at ${url}`);
     seen.add(url.href);
-    const response = await request(url, { headers: { 'Sec-Fetch-Mode': 'navigate' } });
-    const html = await response.text();
-    hops.push({ status: response.status, url: url.href });
-    const location = response.headers.get('location');
-    if ([301, 302, 303, 307, 308].includes(response.status)) {
+    const response = await navigate(url);
+    const html = await text(response);
+    hops.push({ status: response.statusCode, url: url.href });
+    const location = response.headers.location;
+    if ([301, 302, 303, 307, 308].includes(response.statusCode)) {
       assert.ok(location, `${pathname}: redirect missing Location`);
       url = new URL(location, url);
       continue;
@@ -46,11 +52,11 @@ const follow = async pathname => {
 
 const verifyPage = async (pathname, page, finalPath, redirected = false) => {
   const result = await follow(`${pathname}${query}`);
-  assert.equal(result.response.status, 200, `${pathname}: HTTP status`);
+  assert.equal(result.response.statusCode, 200, `${pathname}: HTTP status`);
   assert.equal(result.url.pathname, finalPath, `${pathname}: final path`);
   assert.equal(result.url.searchParams.get('utm_source'), 'seo-http-audit', `${pathname}: lost UTM query`);
   assert.equal(result.url.searchParams.get('query'), 'retained', `${pathname}: lost query`);
-  assert.match(result.response.headers.get('content-type') || '', /^text\/html\b/, `${pathname}: content type`);
+  assert.match(result.response.headers['content-type'] || '', /^text\/html\b/, `${pathname}: content type`);
   assert.ok(
     result.html.includes(`<link rel="canonical" href="${SITE_URL}${page.canonicalPath}"`),
     `${pathname}: canonical metadata`
@@ -119,7 +125,7 @@ const main = async () => {
     '/og/split-text'
   ]) {
     const result = await follow(pathname);
-    assert.equal(result.response.status, 404, `${pathname}: must be a real HTTP 404`);
+    assert.equal(result.response.statusCode, 404, `${pathname}: must be a real HTTP 404`);
     assert.equal(result.hops.length, 1, `${pathname}: unknown path must not redirect`);
     assert.match(result.html, /name="robots" content="noindex, follow"/, `${pathname}: 404 must be noindex`);
     checked += 1;

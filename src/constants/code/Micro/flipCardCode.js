@@ -31,7 +31,7 @@ export const flipCard = {
   width={300}
   height={400}
   radius={22}
-  background="#27272a"
+  background="#1c1c1e"
   color="#f5f5f5"
   shadow
   shadowColor="#000000"

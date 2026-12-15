@@ -28,7 +28,7 @@
 .smg {
   --smg-checker-a: color-mix(in srgb, var(--text-primary) 3%, var(--bg-body));
   --smg-checker-b: color-mix(in srgb, var(--text-primary) 6%, var(--bg-body));
-  --smg-select: #7f6cff;
+  --smg-select: #3184ff;
   --smg-guide: #ff4d6d;
 }
 
@@ -457,7 +457,7 @@
 }
 
 .smg-arrange .docs-segment:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: var(--focus-ring);
   outline-offset: 1px;
 }
 

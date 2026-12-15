@@ -62,10 +62,8 @@ const SIZES: Record<HoldButtonSize, string> = {
   lg: 'h-[52px] px-7 text-[17px]'
 };
 
-const GLOW = 'inset_0_1px_0_rgba(255,255,255,0.06),0_10px_32px_-6px_color-mix(in_srgb,var(--hb-fill)_70%,transparent)';
-
 const LABEL_SPAN =
-  '[grid-area:1/1] inline-flex items-center gap-2 whitespace-nowrap [transition:opacity_200ms_ease,filter_200ms_ease]';
+  '[grid-area:1/1] inline-flex items-center gap-2 whitespace-nowrap [transition:transform_240ms_var(--hb-ease-out),opacity_200ms_ease,filter_200ms_ease]';
 
 const STYLE = `
 .hb-root{--hb-w:0px;--hb-h:0px;--hb-cycles:2;--hb-p:0}
@@ -80,7 +78,7 @@ const STYLE = `
 .hb-crest{display:none}
 .hb-root[data-phase=holding] .hb-fill,.hb-root[data-phase=done] .hb-fill{opacity:1;transition:opacity var(--hb-hold) linear!important}
 .hb-pulse{animation:none!important}
-.hb-label>span{filter:none!important;transition:opacity 200ms ease!important}
+.hb-label>span{transform:none!important;filter:none!important;transition:opacity 200ms ease!important}
 }`;
 
 const HoldButton: React.FC<HoldButtonProps> = ({
@@ -89,7 +87,7 @@ const HoldButton: React.FC<HoldButtonProps> = ({
   icon = null,
   doneIcon = null,
   backgroundColor = '#27272a',
-  fillColor = '#5227FF',
+  fillColor = '#dc3745',
   textColor = '#f5f5f5',
   fillTextColor = '#ffffff',
   size = 'md',
@@ -167,6 +165,7 @@ const HoldButton: React.FC<HoldButtonProps> = ({
     if (disabled || phaseRef.current !== 'idle') return false;
     const button = buttonRef.current;
     if (!button) return false;
+    if (kind === 'pointer') button.focus({ preventScroll: true });
     gesture.current.start = performance.now();
     gesture.current.rect = button.getBoundingClientRect();
     go('holding', kind);
@@ -178,6 +177,7 @@ const HoldButton: React.FC<HoldButtonProps> = ({
   const release = ({ drifted = false }: ReleaseOptions = {}) => {
     if (phaseRef.current !== 'holding') return;
     clearTimers();
+    gesture.current.pointerId = null;
     const held = performance.now() - gesture.current.start;
     go('idle');
     drive(0, releaseTime, EASE_OUT);
@@ -222,7 +222,7 @@ const HoldButton: React.FC<HoldButtonProps> = ({
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
     if (e.key === 'Escape') {
-      if (inputRef.current === 'key') release({ drifted: true });
+      release({ drifted: true });
       return;
     }
     if (e.key === ' ' || e.key === 'Enter') {
@@ -237,6 +237,10 @@ const HoldButton: React.FC<HoldButtonProps> = ({
       if (inputRef.current === 'key') release();
     }
   };
+
+  useEffect(() => {
+    if (disabled) releaseRef.current({ drifted: true });
+  }, [disabled]);
 
   useLayoutEffect(() => {
     const button = buttonRef.current;
@@ -286,7 +290,7 @@ const HoldButton: React.FC<HoldButtonProps> = ({
         {children}
       </span>
       <span
-        className={`${LABEL_SPAN} opacity-0 blur-[2px] group-data-[phase=done]:opacity-100 group-data-[phase=done]:blur-0`}
+        className={`${LABEL_SPAN} opacity-0 blur-[2px] [transform:translateY(3px)] group-data-[phase=done]:[transform:translateY(0)] group-data-[phase=done]:opacity-100 group-data-[phase=done]:blur-0`}
         aria-hidden={phase !== 'done'}
       >
         {doneIcon ? <span className="inline-flex flex-none [&>svg]:block">{doneIcon}</span> : null}
@@ -298,6 +302,9 @@ const HoldButton: React.FC<HoldButtonProps> = ({
   const cssVars = {
     '--hb-radius': `${radius}px`,
     '--hb-bg': backgroundColor,
+    '--hb-shadow':
+      'inset 0 1px 0 light-dark(#ffffff17, transparent), inset 0 0 0 1px light-dark(color-mix(in srgb, var(--hb-text) 7%, transparent), transparent), 0 2px 3px #0000000a',
+    '--hb-glow': 'var(--hb-shadow), 0 5px 16px -4px color-mix(in srgb, var(--hb-fill) 42%, transparent)',
     '--hb-fill': fillColor,
     '--hb-text': textColor,
     '--hb-fill-text': fillTextColor,
@@ -314,12 +321,13 @@ const HoldButton: React.FC<HoldButtonProps> = ({
       ref={buttonRef}
       type="button"
       disabled={disabled}
-      className={`hb-root group relative isolate m-0 inline-grid cursor-pointer touch-manipulation select-none place-items-center border-0 font-medium leading-none tracking-[0.01em] outline-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] [background:var(--hb-bg)] [border-radius:var(--hb-radius)] [color:var(--hb-text)] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] [transition:transform_160ms_var(--hb-ease-out),background-color_160ms_ease,box-shadow_var(--hb-release)_var(--hb-ease-out)] [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:[background:color-mix(in_srgb,var(--hb-bg)_92%,#fff)] data-[phase=holding]:data-[input=pointer]:[transform:scale(var(--hb-press))] data-[glow=true]:data-[phase=holding]:shadow-[${GLOW}] data-[glow=true]:data-[phase=done]:shadow-[${GLOW}] data-[glow=true]:data-[phase=holding]:[transition:transform_160ms_var(--hb-ease-out),background-color_160ms_ease,box-shadow_var(--hb-hold)_linear] focus-visible:[outline:2px_solid_var(--hb-fill)] focus-visible:outline-offset-[3px] disabled:pointer-events-none disabled:cursor-default disabled:opacity-50 contrast-more:[outline:1px_solid_var(--hb-text)] ${SIZES[size] || SIZES.md}${className ? ` ${className}` : ''}`}
+      className={`hb-root group relative isolate m-0 inline-grid cursor-pointer touch-manipulation select-none place-items-center border-0 font-medium leading-none tracking-[-0.015em] outline-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] [background:var(--hb-bg)] [border-radius:var(--hb-radius)] [color:var(--hb-text)] [box-shadow:var(--hb-shadow)] [transition:transform_160ms_var(--hb-ease-out),background-color_160ms_ease,box-shadow_var(--hb-release)_var(--hb-ease-out)] [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:[background:color-mix(in_srgb,var(--hb-bg)_92%,#fff)] data-[phase=holding]:[transform:scale(var(--hb-press))] data-[glow=true]:data-[phase=holding]:[box-shadow:var(--hb-glow)] data-[glow=true]:data-[phase=done]:[box-shadow:var(--hb-glow)] data-[glow=true]:data-[phase=holding]:[transition:transform_160ms_var(--hb-ease-out),background-color_160ms_ease,box-shadow_var(--hb-hold)_linear] focus-visible:[outline:2px_solid_color-mix(in_srgb,var(--hb-fill)_55%,transparent)] focus-visible:outline-offset-[3px] disabled:pointer-events-none disabled:cursor-default disabled:opacity-50 contrast-more:[outline:1px_solid_var(--hb-text)] ${SIZES[size] || SIZES.md} ${className}`}
       data-phase={phase}
       data-input={input ?? undefined}
       data-direction={direction}
       data-glow={glow ? 'true' : undefined}
       aria-describedby={hintId}
+      aria-live="polite"
       style={cssVars}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
@@ -327,6 +335,7 @@ const HoldButton: React.FC<HoldButtonProps> = ({
       onPointerCancel={e => endPointer(e, { drifted: true })}
       onLostPointerCapture={e => endPointer(e, { drifted: true })}
       onPointerLeave={handlePointerLeave}
+      onBlur={() => release({ drifted: true })}
       onKeyDown={handleKeyDown}
       onKeyUp={handleKeyUp}
       onContextMenu={e => e.preventDefault()}

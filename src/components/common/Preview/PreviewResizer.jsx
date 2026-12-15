@@ -91,7 +91,7 @@ const PreviewResizer = ({ frame, width, onWidthChange, onResizingChange }) => {
         data-dragging={dragging ? '' : undefined}
         style={{
           top: frame.top + HANDLE_INSET,
-          left: frame.left + current,
+          '--handle-left': `${frame.left + current}px`,
           height: Math.max(0, frame.height - HANDLE_INSET * 2)
         }}
         onPointerDown={event => {

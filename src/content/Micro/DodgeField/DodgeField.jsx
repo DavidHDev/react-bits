@@ -145,7 +145,7 @@ export default function DodgeField({
     const sync = () => setFine(query.matches);
     sync();
     query.addEventListener('change', sync);
-    if (!query.matches || disabled) return () => query.removeEventListener('change', sync);
+    if (!fine || disabled) return () => query.removeEventListener('change', sync);
     const tick = () => {
       if (!raf.current) raf.current = requestAnimationFrame(frame);
     };
@@ -171,7 +171,7 @@ export default function DodgeField({
       cancelAnimationFrame(raf.current);
       raf.current = 0;
     };
-  }, [disabled, frame]);
+  }, [disabled, frame, fine]);
 
   useEffect(() => {
     if (!raf.current) raf.current = requestAnimationFrame(frame);
@@ -203,7 +203,7 @@ export default function DodgeField({
     typeof children === 'function'
       ? children(state)
       : (children ?? (
-          <button type="button" className="dodge-field__pill" aria-label={taunts[0]}>
+          <button type="button" className="dodge-field__pill" aria-label={taunts[index]}>
             <span className="dodge-field__labels">
               {taunts.map((taunt, i) => (
                 <span

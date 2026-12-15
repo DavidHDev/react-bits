@@ -1,3 +1,4 @@
+import { DARK_DEMO_BG } from '../../constants/demoColors.js';
 import { useMemo, useState } from 'react';
 import { Box, Flex, Icon, Text } from '@chakra-ui/react';
 import { VscSparkleFilled } from 'react-icons/vsc';
@@ -19,7 +20,7 @@ import { borderGlow } from '../../constants/code/Components/borderGlowCode';
 const DEFAULT_PROPS = {
   edgeSensitivity: 30,
   glowColor: '40 80 80',
-  backgroundColor: '#120F17',
+  backgroundColor: DARK_DEMO_BG,
   borderRadius: 28,
   glowRadius: 40,
   glowIntensity: 1.0,

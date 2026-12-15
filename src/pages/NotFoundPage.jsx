@@ -2,7 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useMotionValueEvent, useSpring } from 'motion/react';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowRight01Icon } from '@hugeicons/core-free-icons';
+import ArrowRight01Icon from '@hugeicons/core-free-icons/ArrowRight01Icon';
+import '../css/not-found.css';
 import Navbar from '../components/landingnew/Navbar/Navbar';
 import FloatingShards from '../components/common/NotFound/FloatingShards';
 import CategoryGallery from '../components/common/NotFound/CategoryGallery';
@@ -18,8 +19,8 @@ const MARK_PATH = markup.match(/ d="([^"]+)"/)[1];
 const STAGE_SCALE = 0.56;
 
 const PALETTES = {
-  dark: { color: '#e9d5ff', glowColor: '#a876f0', bend: 0.5, glow: 0.2 },
-  light: { color: '#a953ff', glowColor: '#c79bff', bend: 0.45, glow: 0.42 }
+  dark: { color: '#fafafa', glowColor: '#b7b7bf', bend: 0.5, glow: 0.2 },
+  light: { color: '#26262a', glowColor: '#77777f', bend: 0.45, glow: 0.42 }
 };
 
 const CATEGORY_LINKS = [
@@ -193,7 +194,6 @@ const NotFoundPage = () => {
       className="nf"
       data-entering={entering ? '' : undefined}
       data-preview={previewActive ? '' : undefined}
-      style={{ '--nf-power': power }}
     >
       <Navbar showDocs />
 

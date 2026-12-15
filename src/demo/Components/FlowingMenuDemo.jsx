@@ -1,3 +1,4 @@
+import { DARK_DEMO_BG } from '../../constants/demoColors.js';
 import { Box } from '@chakra-ui/react';
 
 import { CodeTab, PreviewTab, TabsLayout } from '../../components/common/TabsLayout';
@@ -86,7 +87,7 @@ const PALETTES = {
   liquid: {
     dark: {
       textColor: '#ffffff',
-      bgColor: '#120F17',
+      bgColor: DARK_DEMO_BG,
       marqueeBgColor: '#ffffff',
       marqueeTextColor: '#120F17',
       borderColor: 'rgba(255, 255, 255, 0.14)'
@@ -102,7 +103,7 @@ const PALETTES = {
   capsule: {
     dark: {
       textColor: '#ffffff',
-      bgColor: '#120F17',
+      bgColor: DARK_DEMO_BG,
       marqueeBgColor: '#ff6a3d',
       marqueeTextColor: '#120F17',
       borderColor: 'rgba(255, 255, 255, 0.1)'
@@ -134,8 +135,8 @@ const PALETTES = {
   slab: {
     dark: {
       textColor: '#ffffff',
-      bgColor: '#120F17',
-      marqueeBgColor: '#302c38',
+      bgColor: DARK_DEMO_BG,
+      marqueeBgColor: '#2b2b2f',
       marqueeTextColor: '#ffffff',
       borderColor: 'rgba(255, 255, 255, 0.1)'
     },

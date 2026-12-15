@@ -39,20 +39,21 @@
 
 .comet-dial__track {
   stroke: var(--cd-ink);
-  opacity: 0.24;
+  opacity: 0.16;
 }
 
 .comet-dial__lit {
   stroke: var(--cd-accent);
-  opacity: 0.7;
+  opacity: 0.8;
 }
 
 .comet-dial__comet path {
   stroke: var(--cd-accent);
 }
 
-.comet-dial__head {
-  fill: var(--cd-accent);
+.comet-dial__ring:focus-visible {
+  outline: 1px solid color-mix(in srgb, currentColor 50%, transparent);
+  outline-offset: -6px;
 }
 
 .comet-dial__readout {
@@ -66,7 +67,7 @@
 .comet-dial__value {
   display: inline-flex;
   align-items: baseline;
-  gap: 0.06em;
+  gap: 0.1em;
   font-size: var(--cd-figure);
   font-weight: 500;
   line-height: 1;
@@ -75,7 +76,8 @@
 }
 
 .comet-dial__unit {
-  font-size: 0.5em;
+  font-size: 0.46em;
+  letter-spacing: -0.02em;
   opacity: 0.5;
 }
 

@@ -258,7 +258,7 @@ const CurvedInput = ({
   const [caretU, setCaretU] = useState(0);
   const [scrollLen, setScrollLen] = useState(0);
   const [btnTextW, setBtnTextW] = useState(0);
-  const [, setFontTick] = useState(0);
+  const [fontTick, setFontTick] = useState(0);
 
   const val = value !== undefined ? value : innerValue;
   const display = type === 'password' ? '•'.repeat(val.length) : val;
@@ -349,7 +349,7 @@ const CurvedInput = ({
       setScrollLen(next);
     }
     setCaretU(layout.textStartU + (caretLen - next) * geom.uPerLen);
-  });
+  }, [geom, layout, caretIndex, display, buttonText, fontTick, className, style]);
 
   const commitValue = (v: string) => {
     if (value === undefined) setInnerValue(v);

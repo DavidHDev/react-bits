@@ -15,13 +15,17 @@
   gap: 4px;
   width: var(--sf-w);
   height: var(--sf-h);
-  padding: 0 8px 0 4px;
+  box-sizing: border-box;
+  padding: 0 12px 0 5px;
+  color: var(--sf-accent);
   border-radius: var(--sf-r);
   background: var(--sf-chip);
   font-family: inherit;
   font-size: var(--sf-fs);
   line-height: 1;
-  box-shadow: 0 0 0 1px transparent;
+  box-shadow:
+    inset 0 0 0 1px light-dark(color-mix(in srgb, var(--sf-accent) 7%, transparent), transparent),
+    0 2px 6px rgb(0 0 0 / 6%);
   cursor: ew-resize;
   touch-action: pan-y;
   user-select: none;
@@ -39,15 +43,17 @@
 }
 
 .scrub-field[data-typing='true'] {
+  outline: 1px solid color-mix(in srgb, var(--sf-accent) 45%, transparent);
+  outline-offset: 2px;
   background: color-mix(in srgb, currentColor 7%, var(--sf-chip));
   cursor: text;
 }
 
 .scrub-field__track {
   position: absolute;
-  inset: 0;
+  inset: 3px;
   z-index: -1;
-  border-radius: inherit;
+  border-radius: calc(var(--sf-r) - 3px);
   overflow: hidden;
   pointer-events: none;
 }
@@ -56,7 +62,7 @@
   position: absolute;
   inset: 0;
   background: color-mix(in srgb, var(--sf-accent) 16%, transparent);
-  transform-origin: left center;
+  border-radius: inherit;
 }
 
 .scrub-field[data-disabled='true'] {
@@ -68,9 +74,10 @@
   display: inline-flex;
   align-items: center;
   height: 100%;
+  gap: 7px;
   padding: 0 6px;
   border-radius: calc(var(--sf-r) - 2px);
-  color: color-mix(in srgb, currentColor 55%, transparent);
+  color: color-mix(in srgb, currentColor 73%, transparent);
   font-weight: 500;
   white-space: nowrap;
   cursor: inherit;
@@ -118,7 +125,7 @@
 }
 
 .scrub-field__suffix {
-  color: color-mix(in srgb, currentColor 45%, transparent);
+  color: color-mix(in srgb, currentColor 60%, transparent);
   font-weight: 500;
 }
 
@@ -128,7 +135,8 @@
   left: 0;
   translate: 0 -100%;
   transform-origin: 50% 100%;
-  padding: 2px 6px;
+  padding: 4px 8px;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 10%);
   border-radius: 999px;
   background: var(--sf-accent);
   color: var(--sf-ghost-ink);

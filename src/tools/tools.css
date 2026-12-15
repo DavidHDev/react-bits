@@ -1,31 +1,6 @@
 .rb-tools-page {
   height: 100vh;
   height: 100dvh;
-  --tool-overlay-bg: rgba(13, 7, 22, 0.9);
-  --tool-overlay-hover: rgba(39, 30, 55, 0.94);
-  --tool-control-hover: rgba(255, 255, 255, 0.1);
-}
-
-:root[data-theme='light'] .rb-tools-page {
-  --bg-card: #fff;
-  --bg-elevated: #fff;
-  --bg-hover: #f8f8f9;
-  --border-primary: var(--shell-border);
-  --border-secondary: var(--shell-border-strong);
-  --surface-ghost: #fff;
-  --surface-ghost-hover: #f8f8f9;
-  --tool-overlay-bg: rgba(255, 255, 255, 0.92);
-  --tool-overlay-hover: rgba(248, 248, 249, 0.96);
-  --tool-control-hover: rgba(24, 24, 27, 0.055);
-}
-
-:root[data-theme='light'] .rb-tools-page .scrubber-track {
-  background: #fff;
-  border-color: var(--shell-border);
-}
-
-:root[data-theme='light'] .rb-tools-page .scrubber-fill {
-  background: rgba(24, 24, 27, 0.045);
 }
 
 .tool-switch {
@@ -47,8 +22,8 @@
   cursor: pointer;
   font: inherit;
   font-size: 14px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-weight: 500;
+  letter-spacing: -0.016em;
   -webkit-tap-highlight-color: transparent;
   transition:
     background-color var(--dur-menu) var(--ease-out),
@@ -64,9 +39,9 @@
   transform: scale(0.985);
 }
 
-.tool-switch-trigger:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
+.rb-tools-page :is(.tool-switch-trigger, .docs-tool, .bs-export, .scrubber-track):focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -2px;
 }
 
 .tool-switch-trigger svg {
@@ -94,7 +69,7 @@
   display: flex;
   flex-direction: column;
   padding: 6px;
-  border-radius: 14px;
+  border-radius: 15px;
   background: var(--menu-bg);
   box-shadow: var(--menu-shadow);
   opacity: 0;
@@ -167,7 +142,7 @@
 .tool-switch-name {
   font-size: 13.5px;
   font-weight: 500;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.016em;
   line-height: 1.25;
 }
 

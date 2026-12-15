@@ -6,6 +6,7 @@ import path from 'path';
 import process from 'process';
 import { fileURLToPath } from 'url';
 import { componentMetadata } from '../src/constants/Information.js';
+import { DEMO_PAGE_FILL } from '../src/constants/demoColors.js';
 import { pageScript } from './previews/page.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -31,7 +32,9 @@ const FINAL_HEIGHT = 500;
 const PROBE_RATIO = 0.7;
 const CALL_TIMEOUT = 60000;
 const AUTO_SCALE = 3.2;
-const BACKDROP = { dark: [18, 15, 23], light: [255, 255, 255] };
+const BACKDROP = Object.fromEntries(
+  Object.entries(DEMO_PAGE_FILL).map(([theme, hex]) => [theme, Buffer.from(hex.slice(1), 'hex')])
+);
 const CHROME_CANDIDATES = [
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   '/Applications/Chromium.app/Contents/MacOS/Chromium',
@@ -922,9 +925,9 @@ const vp9Pass = async (job, master, output, crf, fps) => {
   }
 };
 
-const writePoster = async (sharp, webm, poster) => {
+const writePoster = async (sharp, { outputs: { webm, poster }, spec }) => {
   const frame = `${poster}.png`;
-  await run(['-ss', '0.1', '-i', webm, '-frames:v', '1', frame], 'poster');
+  await run(['-ss', String(spec.posterTime ?? 0.1), '-i', webm, '-frames:v', '1', frame], 'poster');
   await sharp(frame).webp({ quality: 78, effort: 6 }).toFile(poster);
   fs.rmSync(frame, { force: true });
 };
@@ -1012,7 +1015,9 @@ const main = async () => {
       };
       const master = path.join(options.masters, `${name}.mp4`);
       const watched = options.encode ? [outputs.webm, outputs.mp4, outputs.poster] : [master];
-      if (!options.force && !isStale(watched, [...item.inputs, SPECS])) continue;
+      const inputs = [...item.inputs, SPECS];
+      if (mode === 'dark') inputs.push(path.join(ROOT, 'src/constants/demoColors.js'));
+      if (!options.force && !isStale(watched, inputs)) continue;
       const spec = specFor(item, specs);
       const scale =
         spec.frame === 'auto'
@@ -1066,14 +1071,14 @@ const main = async () => {
       const job = queue.shift();
       const started = Date.now();
       if (options.postersOnly && fs.existsSync(job.outputs.webm)) {
-        await writePoster(sharp, job.outputs.webm, job.outputs.poster);
+        await writePoster(sharp, job);
         done += 1;
         continue;
       }
       if (options.reencode && fs.existsSync(job.master)) {
         try {
           await encodeFinals(job, job.master, job.outputs, options.mp4Only);
-          if (!options.mp4Only) await writePoster(sharp, job.outputs.webm, job.outputs.poster);
+          if (!options.mp4Only) await writePoster(sharp, job);
           done += 1;
           console.log(
             `[${done}/${jobs.length}] ${job.name} ${Math.round(fs.statSync(job.outputs.webm).size / 1024)} KB (re-encoded)`
@@ -1103,7 +1108,7 @@ const main = async () => {
           await encodeMaster(job, seqDir, crop, { width: meta.width, height: meta.height }, job.master);
           if (options.encode) {
             await encodeFinals(job, job.master, job.outputs);
-            await writePoster(sharp, job.outputs.webm, job.outputs.poster);
+            await writePoster(sharp, job);
           }
           done += 1;
           const size = options.encode ? `${Math.round(fs.statSync(job.outputs.webm).size / 1024)} KB` : 'master';

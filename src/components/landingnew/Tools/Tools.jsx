@@ -1,135 +1,103 @@
-import { lazy, Suspense } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowUpRight01Icon } from '@hugeicons/core-free-icons';
-import { useColorMode } from '../../setup/color-mode';
-import useNearOnce from '../../../hooks/useNearOnce';
+import useReducedMotion from '../../../hooks/useReducedMotion';
+import { ArrowUpRight } from 'lucide-react';
 import { TOOLS } from '../../../constants/Tools';
-import logo from '../../../assets/logos/react-bits-logo-small.svg';
+import { useColorMode } from '../../setup/color-mode';
+import useInView from '../../../hooks/useInView';
 import './Tools.css';
 
-const Topography = lazy(() => import('../../../content/Backgrounds/Topography/Topography'));
-const MetallicPaint = lazy(() => import('../../../content/Animations/MetallicPaint/MetallicPaint'));
-const SoundPreview = lazy(() => import('./SoundPreview'));
-
 const BLURBS = {
-  'background-studio':
-    'Pick an animated background, start from a preset, tune it live, then export the code, a 4K image or a looping video.',
-  'center-stage': 'Turn screenshots and recordings into polished product shots. Perfect for launch videos or demos.',
-  'shape-magic':
-    'Design a logo mark or style your own logo with 3D materials. Export SVG, PNG, favicons, video or React.',
-  'texture-lab':
-    'Stack animated effects on a photo, video or your camera, then export an image, a video, a GIF or a shareable style.',
-  'sound-lab':
-    'Interface and video sounds, tune them live, then install one with a single command or download WAV, MP3 or OGG.'
+  'background-studio': 'Tune a background and export the code, a 4K image or a looping video.',
+  'center-stage': 'Turn a screenshot or recording into a product shot with device mockups.',
+  'shape-magic': 'Draw a mark or import your SVG, then try it in chrome, glass or neon.',
+  'texture-lab': 'Layer grain, halftone and ASCII effects on a photo, video or camera feed.',
+  'sound-lab': 'Tune a sound and download it or install it in your app with one command.'
 };
 
-const POSTERS = { 'background-studio': 'topography', 'shape-magic': 'metallicpaint' };
-
-const Preview = ({ id, light }) => {
-  const lite = document.documentElement.hasAttribute('data-lite');
-  if (id === 'center-stage') {
-    return (
-      <img
-        className="ln-tools-shot ln-tools-shot--fit"
-        src={`/assets/images/center-stage-shot${light ? '-light' : ''}.webp`}
-        alt=""
-        loading="lazy"
-        decoding="async"
-      />
-    );
-  }
-  if (id === 'sound-lab') {
-    return lite ? (
-      <img
-        className="ln-tools-shot"
-        src={`/assets/images/sound-lab-orb${light ? '-light' : ''}.webp`}
-        alt=""
-        loading="lazy"
-        decoding="async"
-      />
-    ) : (
-      <SoundPreview />
-    );
-  }
-  if (POSTERS[id] && lite) {
-    return (
-      <img
-        className="ln-tools-poster"
-        src={`/assets/video/${POSTERS[id]}${light ? '-light' : ''}.webp`}
-        alt=""
-        loading="lazy"
-        decoding="async"
-      />
-    );
-  }
-  if (id === 'background-studio') {
-    return (
-      <Topography
-        color={light ? '#3f3f46' : '#d4d4d8'}
-        lightMode={light}
-        tilt={30}
-        lineCount={22}
-        majorLines={false}
-        glow={0.15}
-        depthOfField={0}
-        speed={0.18}
-        intro={false}
-      />
-    );
-  }
-  if (id === 'shape-magic') {
-    return (
-      <MetallicPaint
-        imageSrc={logo}
-        scale={0.74}
-        dispersion={0.06}
-        lightMode={light}
-        backgroundColor="transparent"
-        intro={false}
-      />
-    );
-  }
-  return <img src="/assets/images/soft-type-daisy.webp" alt="" loading="lazy" decoding="async" />;
-};
-
-function ToolCard({ tool, light }) {
-  const [ref, near] = useNearOnce('400px 0px');
+function ToolGallery() {
+  const { resolvedTheme } = useColorMode();
+  const theme = resolvedTheme === 'light' ? 'light' : 'dark';
+  const [ref, visible] = useInView('0px');
+  const [active, setActive] = useState(0);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const reduce = useReducedMotion();
+  const playing = visible && !hovered && !focused && !reduce;
 
   return (
-    <Link to={tool.path} className="browse-card ln-tools-card" ref={ref}>
-      <div className="browse-card-well ln-tools-well" aria-hidden="true">
-        <Suspense fallback={null}>{near && <Preview id={tool.id} light={light} />}</Suspense>
-      </div>
-      <div className="ln-tools-caption">
-        <div className="ln-tools-name">
-          <h3 className="browse-card-title">{tool.label}</h3>
-          <HugeiconsIcon icon={ArrowUpRight01Icon} size={15} strokeWidth={1.8} />
+    <div className="ln-tools-gallery" ref={ref}>
+      <div className="ln-tools-layout">
+        <div className="ln-tools-list" onPointerLeave={() => setHovered(false)} onBlur={() => setFocused(false)}>
+          {TOOLS.map(({ id, path, label, tagline, icon: Icon }, i) => (
+            <Link
+              key={id}
+              to={path}
+              className="ln-tools-card"
+              data-active={active === i || undefined}
+              onPointerEnter={e => {
+                if (e.pointerType === 'mouse') {
+                  setHovered(true);
+                  setActive(i);
+                }
+              }}
+              onFocus={() => {
+                setFocused(true);
+                setActive(i);
+              }}
+            >
+              <Icon size={20} strokeWidth={1.65} aria-hidden="true" />
+              <div>
+                <h3>{label}</h3>
+                <p className="ln-tools-desc">{BLURBS[id]}</p>
+                <p className="ln-tools-tag">{tagline}</p>
+              </div>
+              <ArrowUpRight size={16} strokeWidth={1.7} aria-hidden="true" />
+              {active === i && !reduce && (
+                <span
+                  className="ln-tools-progress"
+                  aria-hidden="true"
+                  style={{ animationPlayState: playing ? 'running' : 'paused' }}
+                  onAnimationEnd={() => setActive((i + 1) % TOOLS.length)}
+                />
+              )}
+            </Link>
+          ))}
         </div>
-        <p className="ln-tools-desc">{BLURBS[tool.id]}</p>
+        <div className="ln-tools-frame" aria-hidden="true">
+          <div className="ln-tools-shots">
+            {TOOLS.map(({ id }, i) => (
+              <img
+                key={id}
+                className={i === active ? 'is-active' : ''}
+                src={'/assets/tools/' + id + '-' + theme + '.webp'}
+                alt=""
+                width="1680"
+                height="1040"
+                loading="lazy"
+                decoding="async"
+                draggable="false"
+              />
+            ))}
+          </div>
+        </div>
       </div>
-    </Link>
+    </div>
   );
 }
 
-const Tools = () => {
-  const { resolvedTheme } = useColorMode();
-  const light = resolvedTheme === 'light';
-
+export default function Tools() {
   return (
     <section className="ln-tools-section">
       <div className="ln-tools-inner">
-        <header className="ln-tools-head">
-          <h2 className="ln-tools-title">Five free tools, in your browser.</h2>
+        <header className="ln-section-heading">
+          <h2 className="ln-tools-title">Free creative tools</h2>
+          <Link to="/tools">
+            Explore all {TOOLS.length} tools <ArrowUpRight size={16} aria-hidden="true" />
+          </Link>
         </header>
-        <div className="ln-tools-grid">
-          {TOOLS.map(tool => (
-            <ToolCard key={tool.id} tool={tool} light={light} />
-          ))}
-        </div>
+        <ToolGallery />
       </div>
     </section>
   );
-};
-
-export default Tools;
+}

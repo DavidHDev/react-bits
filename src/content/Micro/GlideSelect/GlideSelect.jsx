@@ -7,11 +7,10 @@ import { ArrowDown01Icon, Tick02Icon } from '@hugeicons/core-free-icons';
 import './GlideSelect.css';
 
 const SIZES = {
-  sm: { chip: 28, row: 26, font: 12 },
-  md: { chip: 32, row: 30, font: 13 },
+  sm: { chip: 32, row: 28, font: 12 },
+  md: { chip: 38, row: 34, font: 13 },
   lg: { chip: 44, row: 40, font: 14 }
 };
-const PAD = 4;
 const GAP = 1;
 const MENU_GAP = 6;
 const DEFAULT_OPTIONS = ['One', 'Two', 'Three'];
@@ -36,11 +35,11 @@ export default function GlideSelect({
   placeholder = 'Select…',
   showTags = true,
   accentColor = '#f5f5f5',
-  surfaceColor = '#27272a',
-  highlightColor = '#3f3f46',
+  surfaceColor = '#1c1c1f',
+  highlightColor = '#303033',
   textColor = '#f5f5f5',
   size = 'md',
-  radius = 10,
+  radius = 12,
   menuWidth = 176,
   placement = 'bottom',
   align = 'left',
@@ -114,9 +113,9 @@ export default function GlideSelect({
   }, [active, phase, step]);
 
   const open = viaKey => {
-    if (disabled) return;
+    if (disabled || !items.length) return;
     clearTimeout(closeTimer.current);
-    instant.current = true;
+    instant.current = viaKey;
     setActive(selected >= 0 ? selected : viaKey ? 0 : null);
     setPhase('open');
   };
@@ -144,7 +143,7 @@ export default function GlideSelect({
       onChange?.(it.value, it);
       if (!viaKey && rootRef.current) rootRef.current.dataset.swap = '';
     }
-    close('instant');
+    close(viaKey ? 'instant' : 'pop');
     triggerRef.current?.focus({ preventScroll: true });
   };
 
@@ -193,11 +192,12 @@ export default function GlideSelect({
   const rowAt = y => {
     const s = scrub.current;
     if (!s) return null;
-    const i = Math.floor((y - s.top - PAD) / step);
+    const i = Math.floor((y - s.top) / step);
     return i >= 0 && i < items.length ? i : null;
   };
   const onListDown = e => {
-    if (scrub.current) return;
+    if (scrub.current || e.button !== 0 || !e.isPrimary) return;
+    e.preventDefault();
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {}
@@ -269,13 +269,18 @@ export default function GlideSelect({
           if (phase === 'open') close('pop');
           else open(false);
         }}
+        onClick={e => {
+          if (e.detail !== 0) return;
+          if (phase === 'open') close('instant');
+          else open(true);
+        }}
         onKeyDown={onTriggerKey}
       >
         <span className="glide-select__label" key={current} data-empty={selected < 0 ? '' : undefined}>
           {selected >= 0 ? items[selected].label : placeholder}
         </span>
         <span className="glide-select__chevron" aria-hidden="true">
-          <HugeiconsIcon icon={ArrowDown01Icon} size={12} strokeWidth={2.5} />
+          <HugeiconsIcon icon={ArrowDown01Icon} size={15} strokeWidth={2} />
         </span>
       </button>
       {phase !== 'closed' ? (
@@ -303,13 +308,16 @@ export default function GlideSelect({
                 id={`${id}-${i}`}
                 role="option"
                 aria-selected={i === selected}
+                onClick={e => {
+                  if (e.detail === 0) pick(i, true);
+                }}
                 data-index={i}
                 className="glide-select__option"
               >
                 <span className="glide-select__name">{it.label}</span>
                 {showTags && it.tag ? <span className="glide-select__tag">{it.tag}</span> : null}
                 <span className="glide-select__check" data-on={i === selected ? '' : undefined} aria-hidden="true">
-                  <HugeiconsIcon icon={Tick02Icon} size={13} strokeWidth={2.5} />
+                  <HugeiconsIcon icon={Tick02Icon} size={15} strokeWidth={2.4} />
                 </span>
               </div>
             ))}

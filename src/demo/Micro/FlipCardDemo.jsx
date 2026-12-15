@@ -36,7 +36,7 @@ const DEFAULT_PROPS = {
   width: 300,
   height: 400,
   radius: 22,
-  background: '#27272a',
+  background: '#1c1c1e',
   color: '#f5f5f5',
   shadow: true,
   shadowColor: '#000000',
@@ -49,68 +49,100 @@ const AXIS_OPTIONS = [
   { value: 'x', label: 'Vertical' }
 ];
 
-const Front = () => (
+const Art = ({ front = false }) => (
   <img
     src={IMAGE}
-    alt="Wooded Landscape, 17th century"
+    alt={front ? 'Wooded Landscape, 17th century' : ''}
     draggable={false}
-    style={{ display: 'block', width: '100%', height: '100%', objectFit: 'cover' }}
+    style={{
+      display: 'block',
+      width: '100%',
+      height: front ? '100%' : '52%',
+      objectFit: 'cover',
+      borderRadius: 'max(0px, calc(var(--fc-radius) - 6px))'
+    }}
   />
 );
 
+const TurnIcon = () => (
+  <svg
+    aria-hidden="true"
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.7"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M5 10V6c0-1.6.9-2.5 2.5-2.5h9C18.1 3.5 19 4.4 19 6v4M5 18v.5c0 1.2 1 2 2.5 2h9c1.5 0 2.5-.8 2.5-2V18" />
+    <path d="M3 11c-2.7 2 .8 4 9 4s11.7-2 9-4M13 12l3 2.8-2.5 3" />
+  </svg>
+);
+
+const Front = () => (
+  <div style={{ height: '100%', padding: 6, boxSizing: 'border-box' }}>
+    <Art front />
+    <span
+      style={{
+        position: 'absolute',
+        right: 18,
+        bottom: 18,
+        width: 34,
+        height: 34,
+        display: 'grid',
+        placeItems: 'center',
+        borderRadius: 11,
+        background: 'rgb(18 18 18 / 48%)',
+        color: 'white',
+        backdropFilter: 'blur(12px)',
+        boxShadow: 'inset 0 0 0 1px light-dark(#ffffff26, transparent)'
+      }}
+    >
+      <TurnIcon />
+    </span>
+  </div>
+);
+
 const Back = () => (
-  <div style={{ position: 'relative', height: '100%', textAlign: 'left' }}>
-    <img
-      src={IMAGE}
-      alt=""
-      draggable={false}
-      style={{
-        position: 'absolute',
-        inset: 0,
-        width: '100%',
-        height: '100%',
-        objectFit: 'cover',
-        transform: 'scaleX(-1)',
-        filter: 'grayscale(1) contrast(1.1)',
-        opacity: 0.34
-      }}
-    />
+  <div style={{ height: '100%', padding: 6, boxSizing: 'border-box', textAlign: 'left', containerType: 'size' }}>
+    <Art />
     <div
       style={{
-        position: 'absolute',
-        inset: 0,
-        background:
-          'linear-gradient(to bottom, var(--fc-bg) 0%, color-mix(in srgb, var(--fc-bg) 55%, transparent) 26%, transparent 46%, transparent 58%, color-mix(in srgb, var(--fc-bg) 60%, transparent) 80%, var(--fc-bg) 100%)'
-      }}
-    />
-    <div
-      style={{
-        position: 'relative',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        height: '100%',
-        padding: '26px 28px',
+        height: '48%',
+        padding: '6cqh 6cqw 4cqh',
         boxSizing: 'border-box'
       }}
     >
-      <span style={{ fontSize: 27, fontWeight: 500, lineHeight: 1.1, letterSpacing: '-0.03em', whiteSpace: 'nowrap' }}>
-        Wooded Landscape
-      </span>
+      <div>
+        <div style={{ fontSize: 'min(4.5cqw, 3.4cqh)', fontWeight: 500, opacity: 0.68 }}>Rijksmuseum</div>
+        <div
+          style={{
+            fontSize: 'min(9.4cqw, 7cqh)',
+            fontWeight: 500,
+            lineHeight: 1.2,
+            letterSpacing: '-0.04em',
+            marginTop: '1cqh'
+          }}
+        >
+          Wooded Landscape
+        </div>
+      </div>
       <div
         style={{
           display: 'flex',
-          alignItems: 'baseline',
           justifyContent: 'space-between',
-          gap: 16,
-          fontSize: 14,
-          lineHeight: 1.2,
-          letterSpacing: '0.01em',
-          opacity: 0.7
+          alignItems: 'center',
+          fontSize: 'min(4.5cqw, 3.4cqh)',
+          opacity: 0.75
         }}
       >
         <span>17th century</span>
-        <span>Rijksmuseum</span>
+        <TurnIcon />
       </div>
     </div>
   </div>
@@ -143,7 +175,7 @@ const FlipCardDemo = () => {
   } = props;
 
   const renderedBackground = useColorModeValue(
-    background === DEFAULT_PROPS.background ? '#f6f6f6' : background,
+    background === DEFAULT_PROPS.background ? '#fafafa' : background,
     background
   );
   const renderedColor = useColorModeValue(color === DEFAULT_PROPS.color ? '#18181b' : color, color);
@@ -215,7 +247,7 @@ const FlipCardDemo = () => {
       { name: 'width', type: 'number', default: '300', description: 'Card width in px, capped at the parent.' },
       { name: 'height', type: 'number', default: '400', description: 'Card height in px.' },
       { name: 'radius', type: 'number', default: '22', description: 'Corner radius in px.' },
-      { name: 'background', type: 'string', default: '"#27272a"', description: 'Surface of both faces.' },
+      { name: 'background', type: 'string', default: '"#1c1c1e"', description: 'Surface of both faces.' },
       { name: 'color', type: 'string', default: '"#f5f5f5"', description: 'Text colour of both faces.' },
       {
         name: 'shadow',

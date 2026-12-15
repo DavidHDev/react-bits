@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
+import React, { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   animate,
   motion,
@@ -8,6 +8,7 @@ import {
   useMotionValue,
   useReducedMotion,
   useTransform,
+  type MotionStyle,
   type MotionValue
 } from 'motion/react';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -16,12 +17,7 @@ import { Tick02Icon } from '@hugeicons/core-free-icons';
 import './CodeSlots.css';
 
 const EASE_OUT: [number, number, number, number] = [0.23, 1, 0.32, 1];
-const WASH_IN = 0.3;
-const WASH_OUT = 0.2;
-const SINK_DELAY = 0.06;
-const SINK_STEP = 0.03;
-const CHECK_DELAY = 0.28;
-const CHECK_RISE = 8;
+const CHECK_RISE = 6;
 const SINK_FADE = 0.6;
 
 export type CodeSlotsStatus = 'idle' | 'error' | 'success';
@@ -62,7 +58,8 @@ interface Live {
 
 interface SlotProps {
   mv: MotionValue<number>;
-  drop: MotionValue<number>;
+  merge: MotionValue<number>;
+  delay: number;
   char: string;
   active: boolean;
   rise: number;
@@ -92,13 +89,13 @@ const CodeSlots: React.FC<CodeSlotsProps> = ({
   caret = true,
   disabled = false,
   autoFocus = false,
-  accentColor = '#f5f5f5',
+  accentColor = '#76dcb4',
   inkColor = '#f5f5f5',
-  slotColor = '#27272a',
-  digitColor = '#18181b',
-  dangerColor = '#ff3b30',
+  slotColor = '#171719',
+  digitColor = '#fafafa',
+  dangerColor = '#ff8585',
   slotSize = 44,
-  gap = 8,
+  gap = 5,
   radius = 12,
   bounce = 0.2,
   settle = 0.3,
@@ -121,7 +118,6 @@ const CodeSlots: React.FC<CodeSlotsProps> = ({
   const glide = useRef<Set<number>>(new Set());
   const target = useRef<number[]>([]);
   const draining = useRef(false);
-  const drainTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const statusRef = useRef(status);
   const emitted = useRef(digitsOf(value ?? defaultValue).slice(0, length));
   const slotsRef = useRef(slots);
@@ -129,19 +125,10 @@ const CodeSlots: React.FC<CodeSlotsProps> = ({
   const live = useRef<Live>({} as Live);
   live.current = { settle, bounce, cascade, reduce };
 
-  const springs = useMemo(
-    () => ({
-      mvs: Array.from({ length }, (_, i) => motionValue(slotsRef.current[i] ? 1 : 0)),
-      drops: Array.from({ length }, () => motionValue(statusRef.current === 'success' ? 1 : 0))
-    }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [length]
-  );
-  const { mvs, drops } = springs;
+  const mvs = useMemo(() => Array.from({ length }, (_, i) => motionValue(slotsRef.current[i] ? 1 : 0)), [length]);
+  const shake = useMotionValue(0);
   const pitch = slotSize + gap;
   const height = Math.round(slotSize * 1.18);
-  const washRadius = Math.min(radius, slotSize / 2);
-
   const drive = useCallback(
     (i: number, to: number, delayMs = 0) => {
       const mv = mvs[i];
@@ -182,7 +169,7 @@ const CodeSlots: React.FC<CodeSlotsProps> = ({
 
   const caretX = useTransform(() => {
     const a = activeMv.get();
-    let x = a * pitch;
+    let x = a;
     for (let j = 0; j < mvs.length; j++) {
       const h = clamp01(mvs[j].get());
       if (!glide.current.has(j)) continue;
@@ -191,12 +178,16 @@ const CodeSlots: React.FC<CodeSlotsProps> = ({
         glide.current.delete(j);
         continue;
       }
-      x += j < a ? -(1 - h) * pitch : h * pitch;
+      x += j < a ? h - 1 : h;
     }
-    return Math.min(Math.max(x, 0), (mvs.length - 1) * pitch);
+    return Math.min(Math.max(x, 0), mvs.length - 1);
   });
-  const caretTransform = useTransform(caretX, (x: number) => `translateX(${x}px)`);
-  const washClip = useTransform(openMv, (o: number) => `inset(0 ${(1 - clamp01(o)) * 50}% round ${washRadius}px)`);
+  const caretLeft = useTransform(
+    caretX,
+    (x: number) => `calc((100% + var(--cs-gap)) * ${(x + 0.5) / length} - var(--cs-gap) / 2 - 0.75px)`
+  );
+  const cellsOpacity = useTransform(openMv, [0, 0.52, 1], [1, 1, 0]);
+  const cellGap = useTransform(openMv, t => `calc(var(--cs-gap) * ${1 - clamp01(t)})`);
   const checkTransform = useTransform(
     checkMv,
     (c: number) => `translateY(${(1 - c) * CHECK_RISE}px) scale(${0.85 + 0.15 * Math.max(c, 0)})`
@@ -217,6 +208,7 @@ const CodeSlots: React.FC<CodeSlotsProps> = ({
   );
 
   const insert = (raw: string, from = active) => {
+    if (isFull(slotsRef.current)) return;
     const digits = digitsOf(raw);
     if (!digits) return;
     const next = [...slotsRef.current];
@@ -246,17 +238,20 @@ const CodeSlots: React.FC<CodeSlotsProps> = ({
     if (stepBack) moveActive(i, [i]);
   };
 
-  const busy = disabled || draining.current || status === 'success';
+  const busy = disabled || status === 'success';
+  const backspace = () => {
+    if (slots[active]) clearSlot(active);
+    else if (active > 0) clearSlot(active - 1, true);
+  };
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (busy || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (busy || draining.current || e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key;
     if (/^[0-9]$/.test(k)) {
       e.preventDefault();
       insert(k);
     } else if (k === 'Backspace') {
       e.preventDefault();
-      if (slots[active]) clearSlot(active);
-      else if (active > 0) clearSlot(active - 1, true);
+      backspace();
     } else if (k === 'Delete') {
       e.preventDefault();
       clearSlot(active);
@@ -275,15 +270,18 @@ const CodeSlots: React.FC<CodeSlotsProps> = ({
     }
   };
   const onPaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
-    if (busy) return;
+    if (busy || draining.current) return;
     e.preventDefault();
-    insert(e.clipboardData.getData('text'));
+    const digits = digitsOf(e.clipboardData.getData('text'));
+    insert(digits, digits.length >= length ? 0 : active);
   };
   const onInput = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (busy) return;
-    const d = digitsOf(e.target.value);
-    if (!d) return;
-    insert(d, d.length === 1 ? active : 0);
+    if (busy || draining.current) return;
+    const input = e.nativeEvent as InputEvent;
+    if (input.inputType === 'deleteContentBackward') return backspace();
+    if (input.inputType === 'deleteContentForward') return clearSlot(active);
+    const digits = digitsOf(input.data ?? e.target.value);
+    insert(digits, digits.length >= length ? 0 : active);
   };
   const onRowMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
     if (disabled) return;
@@ -292,13 +290,14 @@ const CodeSlots: React.FC<CodeSlotsProps> = ({
     if (row && !draining.current && status !== 'success') {
       const rect = row.getBoundingClientRect();
       const zoom = rect.width / (row.offsetWidth || rect.width) || 1;
-      const i = Math.floor((e.clientX - rect.left) / zoom / pitch);
+      const slotPitch = (row.offsetWidth + gap) / length;
+      const i = Math.floor(((e.clientX - rect.left) / zoom + gap / 2) / slotPitch);
       jumpActive(Math.max(0, Math.min(i, firstEmptyOf(slotsRef.current))));
     }
     inputRef.current?.focus();
   };
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     glide.current.clear();
     target.current = [];
     const next = Array.from({ length }, (_, i) => slotsRef.current[i] ?? '');
@@ -313,7 +312,7 @@ const CodeSlots: React.FC<CodeSlotsProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [length]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (value === undefined) return;
     const clean = digitsOf(value).slice(0, length);
     if (clean === emitted.current) return;
@@ -333,7 +332,6 @@ const CodeSlots: React.FC<CodeSlotsProps> = ({
       if (hidden) {
         target.current[i] = 0;
         mvs[i].jump(0);
-        drops[i].jump(0);
       } else drive(i, 0, k * step);
     });
     slotsRef.current = next;
@@ -343,133 +341,138 @@ const CodeSlots: React.FC<CodeSlotsProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value, length]);
 
-  useEffect(() => {
-    const was = statusRef.current;
-    const L = live.current;
-    if (status === 'success') {
-      setVeiled(true);
-      if (L.reduce) {
-        openMv.jump(1);
-        drops.forEach(d => d.jump(1));
-        checkMv.jump(1);
-        return;
-      }
-      animate(openMv, 1, { duration: WASH_IN, ease: EASE_OUT });
-      drops.forEach((d, k) =>
-        animate(d, 1, { type: 'spring', duration: 0.3, bounce: 0, delay: SINK_DELAY + k * SINK_STEP })
-      );
-      animate(checkMv, 1, { type: 'spring', duration: 0.35, bounce: L.bounce, delay: CHECK_DELAY });
+  useLayoutEffect(() => {
+    const success = status === 'success';
+    statusRef.current = status;
+    const goal = success ? 1 : 0;
+    if (reduce || (openMv.get() === goal && checkMv.get() === goal)) {
+      openMv.jump(goal);
+      checkMv.jump(goal);
+      setVeiled(success);
       return;
     }
-    if (was !== 'success') return;
-    if (L.reduce) {
-      openMv.jump(0);
-      checkMv.jump(0);
-      drops.forEach(d => d.jump(0));
-      setVeiled(false);
-      return;
-    }
-    animate(checkMv, 0, { duration: 0.15, ease: EASE_OUT });
-    animate(openMv, 0, { duration: WASH_OUT, ease: EASE_OUT, delay: 0.06 }).then(() => {
-      if (openMv.get() === 0) setVeiled(false);
-    });
-    drops.forEach(d => animate(d, 0, { type: 'spring', duration: 0.3, bounce: 0, delay: 0.1 }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [status]);
-
-  useEffect(() => {
-    if (status !== 'error') return;
-    const filled = slotsRef.current.map((c, i) => (c ? i : -1)).filter(i => i >= 0);
-    if (!filled.length) return;
-    filled.reverse();
-    draining.current = true;
-    const L = live.current;
-    const step = L.reduce ? 0 : L.cascade;
-    filled.forEach((i, k) => drive(i, 0, k * step));
-    moveActive(
-      0,
-      slotsRef.current.map((_, j) => j)
+    setVeiled(true);
+    const check = animate(
+      checkMv,
+      goal,
+      success
+        ? { type: 'spring', duration: 0.36, bounce: live.current.bounce, delay: 0.22 }
+        : { duration: 0.12, ease: EASE_OUT }
     );
-    clearTimeout(drainTimer.current);
-    drainTimer.current = setTimeout(
+    const merge = animate(openMv, goal, {
+      duration: success ? 0.34 : 0.22,
+      ease: success ? [0.4, 0, 0.2, 1] : EASE_OUT,
+      delay: success ? 0 : 0.04,
+      onComplete: () => setVeiled(success)
+    });
+    return () => {
+      merge.stop();
+      check.stop();
+    };
+  }, [status, reduce, openMv, checkMv]);
+
+  useLayoutEffect(() => {
+    if (status !== 'error') return;
+    const filled = slotsRef.current
+      .map((c, i) => (c ? i : -1))
+      .filter(i => i >= 0)
+      .reverse();
+    if (!filled.length) return;
+    draining.current = true;
+    const { reduce, cascade, settle } = live.current;
+    const hold = reduce ? 300 : 180;
+    if (!reduce) {
+      animate(shake, [0, -4, 3, -2, 1, 0], { duration: 0.28, ease: 'easeInOut' });
+      filled.forEach((i, k) => drive(i, 0, hold + k * cascade));
+    }
+    jumpActive(0);
+    const timer = setTimeout(
       () => {
         draining.current = false;
+        filled.forEach(i => mvs[i].jump(0));
         commit(Array.from({ length }, () => ''));
       },
-      L.reduce ? 300 : (filled.length - 1) * step + L.settle * 1000
+      hold + (reduce ? 0 : (filled.length - 1) * cascade + settle * 1000)
     );
+    return () => {
+      clearTimeout(timer);
+      shake.jump(0);
+      if (!draining.current) return;
+      draining.current = false;
+      mvs.forEach((mv, i) => mv.jump(slotsRef.current[i] ? 1 : 0));
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [status]);
-  useEffect(() => {
-    statusRef.current = status;
-  }, [status]);
-  useEffect(() => () => clearTimeout(drainTimer.current), []);
+  }, [status, length]);
   useEffect(() => {
     if (autoFocus) inputRef.current?.focus();
   }, [autoFocus]);
 
   const view = slots.length === length ? slots : Array.from({ length }, (_, i) => slots[i] ?? '');
-  const showCaret =
-    caret && focused && !disabled && !veiled && status !== 'success' && (status === 'error' || !view[active]);
+  const editing = focused && !busy && !veiled && status === 'idle';
+  const showCaret = caret && editing && !view[active];
 
   return (
-    <div
+    <motion.div
       className={`code-slots${className ? ` ${className}` : ''}`}
+      data-focused={editing ? '' : undefined}
+      data-disabled={disabled ? '' : undefined}
       style={
         {
+          width: length * pitch - gap + 10,
+          x: shake,
           '--cs-accent': accentColor,
           '--cs-ink': inkColor,
           '--cs-slot': slotColor,
           '--cs-digit': digitColor,
           '--cs-danger': dangerColor,
-          '--cs-size': `${slotSize}px`,
           '--cs-height': `${height}px`,
           '--cs-gap': `${gap}px`,
           '--cs-radius': `${Math.min(radius, slotSize / 2)}px`,
           '--cs-font': `${Math.round(slotSize * 0.5)}px`
-        } as CSSProperties
+        } as MotionStyle
       }
     >
       <div
         ref={rowRef}
         className="code-slots__row"
         data-status={status}
-        data-focused={focused ? '' : undefined}
         data-disabled={disabled ? '' : undefined}
         onMouseDown={onRowMouseDown}
       >
         <input
           ref={inputRef}
           className="code-slots__input"
-          type="text"
+          type={mask ? 'password' : 'text'}
           inputMode="numeric"
           autoComplete="one-time-code"
           pattern="[0-9]*"
-          value=""
-          maxLength={length}
+          value={view.join('')}
           aria-label={ariaLabel}
           aria-invalid={status === 'error'}
           aria-describedby={`${uid}-count`}
           disabled={disabled}
-          readOnly={status === 'success'}
+          readOnly={status === 'success' || isFull(view)}
           onKeyDown={onKeyDown}
           onPaste={onPaste}
           onChange={onInput}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
         />
-        {view.map((ch, i) => (
-          <Slot
-            key={i}
-            mv={mvs[i]}
-            drop={drops[i]}
-            char={mask && ch ? '•' : ch}
-            active={focused && i === active}
-            rise={rise}
-            sink={Math.round(height * 0.5)}
-          />
-        ))}
-        <motion.span className="code-slots__wash" aria-hidden="true" style={{ clipPath: washClip }}>
+        <motion.div className="code-slots__cells" style={{ opacity: cellsOpacity, gap: cellGap }}>
+          {view.map((ch, i) => (
+            <Slot
+              key={i}
+              mv={mvs[i]}
+              merge={openMv}
+              delay={(0.28 * i) / Math.max(length - 1, 1)}
+              char={mask && ch ? '•' : ch}
+              active={editing && i === active}
+              rise={rise}
+              sink={Math.round(height * 0.36)}
+            />
+          ))}
+        </motion.div>
+        <motion.span className="code-slots__wash" aria-hidden="true" style={{ opacity: openMv }}>
           <motion.span className="code-slots__check" style={{ transform: checkTransform, opacity: checkOpacity }}>
             <HugeiconsIcon icon={Tick02Icon} size={Math.round(slotSize * 0.6)} strokeWidth={2.2} />
           </motion.span>
@@ -478,35 +481,36 @@ const CodeSlots: React.FC<CodeSlotsProps> = ({
           className="code-slots__caret"
           aria-hidden="true"
           data-show={showCaret ? '' : undefined}
-          style={{ transform: caretTransform }}
+          style={{ left: caretLeft }}
         >
           <span key={active} className="code-slots__caret-line" />
         </motion.span>
       </div>
       <span id={`${uid}-count`} className="code-slots__sr" aria-live="polite">
-        {status === 'success' ? 'Code accepted' : `${view.filter(Boolean).length} of ${length} digits entered`}
+        {status === 'success'
+          ? 'Code accepted'
+          : status === 'error'
+            ? 'Code rejected. Try again.'
+            : `${view.filter(Boolean).length} of ${length} digits entered`}
       </span>
-    </div>
+    </motion.div>
   );
 };
 
-function Slot({ mv, drop, char, active, rise, sink }: SlotProps) {
+function Slot({ mv, merge, delay, char, active, rise, sink }: SlotProps) {
   const [shown, setShown] = useState(char);
   if (char && char !== shown) setShown(char);
-  const fill = useTransform(mv, (t: number) => `scale(${Math.max(t, 0)})`);
-  const lift = useTransform(
-    [mv, drop],
-    ([t, d]: number[]) => `translateY(${(1 - t) * rise + Math.max(d, 0) * sink}px)`
-  );
-  const ink = useTransform([mv, drop], ([t, d]: number[]) => clamp01(t) * (1 - clamp01(d / SINK_FADE)));
+  const drop = useTransform(() => clamp01((merge.get() - delay) / (1 - delay)));
+  const lift = useTransform(() => `translateY(${(1 - mv.get()) * rise + drop.get() * sink}px)`);
+  const ink = useTransform(() => clamp01(mv.get()) * (1 - clamp01(drop.get() / SINK_FADE)));
   return (
     <span
       className="code-slots__slot"
       data-active={active ? '' : undefined}
-      data-filled={char ? '' : undefined}
+      data-filled={char && !active ? '' : undefined}
       aria-hidden="true"
     >
-      <motion.span className="code-slots__fill" style={{ transform: fill }} />
+      {!active && !char && <span className="code-slots__dash" />}
       {shown ? (
         <motion.span className="code-slots__digit" style={{ transform: lift, opacity: ink }}>
           {shown}

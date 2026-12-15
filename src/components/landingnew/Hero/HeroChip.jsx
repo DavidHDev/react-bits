@@ -1,7 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowRight02Icon } from '@hugeicons/core-free-icons';
+import ArrowRight02Icon from '@hugeicons/core-free-icons/ArrowRight02Icon';
+import useInView from '../../../hooks/useInView';
+import useReducedMotion from '../../../hooks/useReducedMotion';
 import { CATEGORIES } from '../../../constants/Categories';
 
 const MICRO_COUNT = CATEGORIES.find(category => category.name === 'Micro')?.subcategories.length ?? 0;
@@ -16,10 +18,9 @@ const ITEMS = [
 
 const INTERVAL = 3200;
 
-const prefersReducedMotion = () =>
-  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-
 const HeroChip = () => {
+  const [ref, visible] = useInView('0px');
+  const reduced = useReducedMotion();
   const [{ index, previous }, setRoll] = useState({ index: 0, previous: -1 });
   const [held, setHeld] = useState(false);
   const [widths, setWidths] = useState([]);
@@ -32,17 +33,18 @@ const HeroChip = () => {
   }, []);
 
   useEffect(() => {
-    if (held || prefersReducedMotion()) return undefined;
+    if (!visible || held || reduced) return undefined;
     const id = setInterval(() => {
       setRoll(roll => ({ index: (roll.index + 1) % ITEMS.length, previous: roll.index }));
     }, INTERVAL);
     return () => clearInterval(id);
-  }, [held]);
+  }, [visible, held, reduced]);
 
   const item = ITEMS[index];
 
   return (
     <Link
+      ref={ref}
       to={item.to}
       className="lh-chip"
       onMouseEnter={() => setHeld(true)}

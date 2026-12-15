@@ -4,7 +4,7 @@ import { forwardRef, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { animate, motion, motionValue, useReducedMotion, useTransform } from 'motion/react';
 
 const DEFAULT_ITEMS = ['Off', 'Low', 'Medium', 'High', 'Max'];
-const SIZES = { sm: [28, 12, 12], md: [36, 13, 16], lg: [44, 14, 20] };
+const SIZES = { sm: [28, 12, 12], md: [36, 13, 15], lg: [44, 14, 20] };
 
 const spring = (k, m, bounce) => ({
   type: 'spring',
@@ -27,7 +27,7 @@ export default function JellyRadio({
   value,
   defaultValue,
   onChange,
-  chipColor = '#27272a',
+  chipColor = '#1c1c1e',
   activeColor = '#f5f5f5',
   textColor = '#f5f5f5',
   activeTextColor = '#18181b',
@@ -52,6 +52,7 @@ export default function JellyRadio({
     0,
     list.findIndex(it => it.value === current)
   );
+  const tabStop = list[at]?.disabled ? list.findIndex(it => !it.disabled) : at;
   const reduce = useReducedMotion();
   const groupRef = useRef(null);
   const chipRefs = useRef([]);
@@ -82,8 +83,8 @@ export default function JellyRadio({
       const on = i === sel;
       const far = Math.abs(i - sel);
       const dir = Math.sign(i - sel) * (rtl ? -1 : 1);
-      const x = dir * push;
-      const s = on ? 1 + C.swell : 1 - C.shrink;
+      const x = dir * push * (far < 2 ? 1 : 0.72);
+      const s = on ? 1 + C.swell : 1 - C.shrink / far;
       if (instant || C.reduce) {
         mv.x.jump(x);
         mv.sx.jump(s);
@@ -99,7 +100,7 @@ export default function JellyRadio({
         ...spring(k * (1 + 0.24 * j), 0.9 - 0.1 * j, Math.min(0.85, C.bounce + 0.3 * j)),
         delay
       });
-      animate(mv.sy, s, { ...spring(k * (1 - 0.14 * j), 0.9 + 0.05 * j, C.bounce), delay: delay + 0.05 * j });
+      animate(mv.sy, s, { ...spring(k * (1 - 0.14 * j), 0.9 + 0.05 * j, C.bounce), delay: delay + 0.032 * j });
     }
   };
 
@@ -158,14 +159,15 @@ export default function JellyRadio({
   };
   const onKeyDown = (e, i) => {
     let next = null;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = stepFrom(i, 1);
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = stepFrom(i, -1);
+    const rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = stepFrom(i, rtl && e.key === 'ArrowRight' ? -1 : 1);
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = stepFrom(i, rtl && e.key === 'ArrowLeft' ? 1 : -1);
     else if (e.key === 'Home') next = stepFrom(-1, 1);
     else if (e.key === 'End') next = stepFrom(list.length, -1);
     else if (e.key === ' ' || e.key === 'Enter') next = i;
     if (next === null) return;
     e.preventDefault();
-    commit(next, true);
+    commit(next, false);
     chipRefs.current[next]?.focus();
   };
 
@@ -175,7 +177,7 @@ export default function JellyRadio({
       role="radiogroup"
       aria-label={ariaLabel}
       data-disabled={disabled ? '' : undefined}
-      className={`group inline-flex items-center select-none [-webkit-touch-callout:none] gap-[var(--jr-gap)] px-[var(--jr-pad-x)] py-[var(--jr-pad-y)] data-[disabled]:pointer-events-none data-[disabled]:opacity-50${className ? ` ${className}` : ''}`}
+      className={`group inline-flex items-center select-none [-webkit-touch-callout:none] gap-[var(--jr-gap)] px-[var(--jr-pad-x)] py-[var(--jr-pad-y)] data-[disabled]:pointer-events-none data-[disabled]:opacity-50 ${className}`}
       style={{
         '--jr-chip': chipColor,
         '--jr-active': activeColor,
@@ -198,14 +200,14 @@ export default function JellyRadio({
           type="button"
           role="radio"
           aria-checked={i === at}
-          tabIndex={i === at ? 0 : -1}
+          tabIndex={i === tabStop ? 0 : -1}
           disabled={disabled || !!it.disabled}
-          className="group/chip relative m-0 cursor-pointer touch-manipulation border-0 bg-transparent p-0 text-inherit outline-none [font:inherit] origin-center [-webkit-tap-highlight-color:transparent] data-[on=true]:cursor-default disabled:cursor-default disabled:opacity-40 group-data-[disabled]:disabled:opacity-100"
+          className="group/chip relative inline-flex m-0 cursor-pointer touch-manipulation border-0 bg-transparent p-0 text-inherit outline-none [font:inherit] origin-center [-webkit-tap-highlight-color:transparent] data-[on=true]:cursor-default disabled:cursor-default disabled:opacity-40 group-data-[disabled]:disabled:opacity-100"
           data-on={i === at ? 'true' : 'false'}
           onClick={e => commit(i, e.detail === 0)}
           onKeyDown={e => onKeyDown(e, i)}
         >
-          <span className="relative inline-flex items-center justify-center gap-[0.4em] overflow-hidden rounded-[var(--jr-radius)] bg-[var(--jr-chip)] leading-none font-medium whitespace-nowrap [color:var(--jr-text)] [height:var(--jr-h)] [padding:0_var(--jr-px)] [font-size:var(--jr-font)] [transition:transform_160ms_cubic-bezier(0.23,1,0.32,1),background-color_200ms_ease,color_200ms_ease] group-active/chip:scale-[0.97] motion-reduce:group-active/chip:scale-100 group-data-[on=true]/chip:bg-[var(--jr-active)] group-data-[on=true]/chip:[color:var(--jr-active-text)] before:pointer-events-none before:absolute before:inset-0 before:bg-[var(--jr-text)] before:opacity-0 before:[transition:opacity_160ms_ease] before:content-[''] [@media(hover:hover)_and_(pointer:fine)]:group-hover/chip:group-enabled/chip:group-data-[on=false]/chip:before:opacity-[0.11]">
+          <span className="relative inline-flex items-center justify-center gap-[0.4em] overflow-hidden rounded-[var(--jr-radius)] bg-[var(--jr-chip)] leading-none font-medium whitespace-nowrap [color:var(--jr-text)] [height:var(--jr-h)] [padding:0_min(var(--jr-px),max(5px,6vw_-_14px))] tracking-[-0.015em] [box-shadow:inset_0_1px_0_light-dark(rgb(255_255_255_/_5%),transparent),_inset_0_0_0_1px_light-dark(color-mix(in_srgb,_currentColor_8%,_transparent),transparent),_0_2px_3px_-1px_rgb(0_0_0_/_8%)] group-focus-visible/chip:[outline:1.5px_solid_color-mix(in_srgb,var(--jr-text)_50%,transparent)] group-focus-visible/chip:outline-offset-[3px] [font-size:var(--jr-font)] [transition:transform_160ms_cubic-bezier(0.23,1,0.32,1),background-color_200ms_ease,color_200ms_ease] group-active/chip:scale-[0.97] motion-reduce:group-active/chip:scale-100 group-data-[on=true]/chip:bg-[var(--jr-active)] group-data-[on=true]/chip:[color:var(--jr-active-text)] before:pointer-events-none before:absolute before:inset-0 before:bg-[var(--jr-text)] before:opacity-0 before:[transition:opacity_160ms_ease] before:content-[''] [@media(hover:hover)_and_(pointer:fine)]:group-hover/chip:group-enabled/chip:group-data-[on=false]/chip:before:opacity-[0.07]">
             {it.icon ? <span className="inline-flex">{it.icon}</span> : null}
             <span className="jelly-radio__label">{it.label}</span>
           </span>

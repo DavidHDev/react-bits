@@ -26,9 +26,8 @@ const curate = json => {
   // The manifest ships components in curation order, which reads as random on a
   // component gallery. Alphabetical gives the grid a predictable scan order.
   if (Array.isArray(json.components)) {
-    next.components = [...json.components].sort((a, b) =>
-      (a.name || '').localeCompare(b.name || '', 'en', { numeric: true, sensitivity: 'base' })
-    );
+    const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
+    next.components = [...json.components].sort((a, b) => collator.compare(a.name || '', b.name || ''));
   }
 
   if (Array.isArray(json.templates)) {

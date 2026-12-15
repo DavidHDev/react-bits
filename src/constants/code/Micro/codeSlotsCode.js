@@ -19,13 +19,13 @@ const [status, setStatus] = useState('idle');
     const ok = await verify(code);
     setStatus(ok ? 'success' : 'error');
   }}
-  accentColor="#f5f5f5"
+  accentColor="#76dcb4"
   inkColor="#f5f5f5"
-  slotColor="#27272a"
-  digitColor="#18181b"
-  dangerColor="#ff3b30"
+  slotColor="#171719"
+  digitColor="#fafafa"
+  dangerColor="#ff8585"
   slotSize={44}
-  gap={8}
+  gap={5}
   radius={12}
   bounce={0.2}
   settle={0.3}

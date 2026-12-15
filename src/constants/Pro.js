@@ -2,6 +2,7 @@ import proSummary from './pro-summary.generated.json';
 import { Blocks, Box, LayoutTemplate, Bot, Component } from 'lucide-react';
 
 export const PRO_COUNTS = proSummary.counts;
+export const PRO_LIBRARY_SUMMARY = `${PRO_COUNTS.total.toLocaleString('en-US')} components, marketing blocks, app UI patterns, full templates and agent skills`;
 export const PRO_NEW_COUNTS = proSummary.newCounts;
 export const PRO_TIERS = proSummary.tiers;
 export const PRO_PLAN_ACCESS = proSummary.plans;
@@ -18,9 +19,9 @@ export const PRO_SECTIONS = [
     countKey: 'components',
     countNoun: 'components',
     countLabel: 'animated components',
-    tagline: 'Shaders, 3D, cursor effects and text, in Tailwind or plain CSS.',
+    tagline: 'Text effects, galleries, shaders and 3D in Tailwind or plain CSS.',
     description:
-      'Shaders, cursor effects, galleries and text animations, in Tailwind or vanilla CSS. One CLI command drops the real source into your project.',
+      'Explore live presets for text effects, galleries, backgrounds and more. Install the source in TypeScript with Tailwind or plain CSS.',
     seoTitle: 'React Bits Pro - Animated React Components',
     seoDescription:
       'Browse every animated React component in React Bits Pro. Shader effects, custom cursors, galleries, 3D text and more, with Tailwind and CSS variants.',
@@ -39,9 +40,9 @@ export const PRO_SECTIONS = [
     categoryCountKey: 'blockCategories',
     categoryNoun: 'categories',
     countLabel: 'page sections',
-    tagline: 'Heroes, pricing, FAQs and footers that stack into a full landing page.',
+    tagline: 'Mix heroes, pricing sections and more in the Landing Builder.',
     description:
-      'Heroes, pricing, FAQs, footers and every other section a landing page needs, each a single editable file. A full page is a few minutes of work.',
+      'Pick a hero, pricing section or footer, or put a full page together in the Landing Builder. Each block comes as an editable React file.',
     seoTitle: 'React Bits Pro - React UI Blocks & Page Sections',
     seoDescription:
       'Browse React UI blocks from React Bits Pro: hero sections, pricing tables, FAQs, footers, auth screens and more, each in multiple ready-to-ship variants.',
@@ -60,12 +61,12 @@ export const PRO_SECTIONS = [
     countNoun: 'app UI blocks',
     categoryCountKey: 'appUiCategories',
     categoryNoun: 'categories',
-    tagline: 'Dashboards, tables, AI chat and auth, in two styles and one theme panel.',
+    tagline: 'Dashboards, tables and AI interfaces in two styles, with RTL support.',
     description:
-      'Dashboards, data tables, AI chat, forms, overlays and auth flows, in two styles: precise Default and roomy, warm Sorbet. Shared theme tokens restyle every screen at once, so they land looking like your product.',
+      'Dashboards, tables, forms and AI interfaces built with UI-SDK. Choose Default or Sorbet, customize the shared theme and preview every block in left-to-right or right-to-left layouts.',
     seoTitle: 'React Bits Pro - React App UI, Dashboards & AI Interfaces',
     seoDescription:
-      'Dashboards, data tables, AI chat interfaces, forms, overlays and auth flows for React apps, from React Bits Pro.',
+      'Explore React dashboards, data tables, forms and AI agent interfaces in Default and Sorbet, with shared themes and right-to-left support.',
     proPath: '/docs/app-ui'
   },
   {
@@ -74,35 +75,34 @@ export const PRO_SECTIONS = [
     pageTitle: 'Templates',
     icon: LayoutTemplate,
     manifestKey: 'templates',
-    freeCount: 1,
+    freeCount: PRO_PLAN_ACCESS.free.templates,
     countKey: 'templates',
     countNoun: 'templates',
     countLabel: 'full templates',
-    tagline: 'Multi-page Next.js sites. Swap the copy and deploy.',
+    tagline: 'Complete sites with source code for both Next.js and Astro.',
     description:
-      'Full multi-page Next.js templates, wired end to end. Download the project, swap the copy, deploy. The Portfolio template is free.',
-    seoTitle: 'React Bits Pro - React & Next.js Website Templates',
+      'Every template includes Next.js and Astro versions. Preview the live site, download your preferred version and make it your own. The Portfolio template is free.',
+    seoTitle: 'React Bits Pro - Next.js & Astro Website Templates',
     seoDescription:
-      'Complete React and Next.js templates from React Bits Pro: SaaS, agency, portfolio, finance, AI and security sites, with live previews. One template is free.',
+      'Preview complete Next.js and Astro website templates for SaaS, agencies, portfolios and more. Download the Portfolio template for free.',
     proPath: '/docs/templates'
   },
   {
     slug: 'agent-kit',
     label: 'Agent Kit',
-    sidebarLabel: 'Skills',
-    countLabel: 'agent skills',
+    countLabel: 'Agent Kit items',
     pageTitle: 'Agent Kit',
     icon: Bot,
     manifestKey: 'agentKit',
-    freeCount: 1,
+    freeCount: PRO_PLAN_ACCESS.free.agentKit,
     countKey: 'agentKit',
     countNoun: 'skills, prompts & recipes',
-    tagline: 'Give Claude Code, Cursor and Copilot real design taste.',
+    tagline: 'Design skills, page prompts and recipes for your coding agent.',
     description:
-      'Skills that teach Claude Code, Cursor and Copilot to build pages that look designed. They autoload once installed, so asking for the style is enough.',
-    seoTitle: 'React Bits Pro - Agent Kit for Claude Code, Cursor & Copilot',
+      'Give Claude Code, Cursor or Codex a design direction with a skill, start a page from a prompt or follow a recipe to combine components and blocks.',
+    seoTitle: 'React Bits Pro - Agent Kit for Claude Code, Cursor & Codex',
     seoDescription:
-      'Design skills, prompts and recipes that teach AI coding agents to build well-designed React pages. Works with Claude Code, Cursor and Copilot. Includes a free skill.',
+      'Browse design skills, page prompts and recipes for Claude Code, Cursor and Codex. Try the free Terminal Dark skill.',
     proPath: '/docs/agent-kit'
   }
 ];
@@ -126,19 +126,19 @@ export const PRO_FAQ = [
   },
   {
     q: 'Can I match it to my brand?',
-    a: 'Yes, and you restyle every app UI block at once. Pick one of two styles, Default or Sorbet, then tune accent, base grey, font and radius: the blocks share CSS custom properties, so a live theme panel with six presets changes all of them without editing a single file.'
+    a: 'Yes. Pick Default or Sorbet, then adjust the accent, base gray, font and radius in the theme panel. Your settings apply across App UI, and you can preview every block in either text direction.'
   },
   {
     q: 'How does this work with AI?',
-    a: 'Agents wire up logic well and invent visuals badly, so you hand them ours. Every file is readable, idiomatic source, and a SKILL.md teaches your agent the whole library so it installs the right piece instead of guessing.'
+    a: 'Run npx react-bits-pro init to set up the registry and MCP server for Claude Code, Cursor or Codex. Your agent can search the library, preview components, check their props and install the source into your project.'
   },
   {
     q: 'What stack does it use?',
-    a: 'Next.js 16, React 19, TypeScript and Tailwind CSS 4, with motion, GSAP or Three.js where an effect needs it. It is React-specific, so it will not drop into Vue or Svelte as-is.'
+    a: 'The library uses React 19, TypeScript and Tailwind CSS 4. Components also come in plain CSS, with Motion, GSAP or Three.js where needed. Every website template ships for both Next.js and Astro.'
   },
   {
     q: 'How often does it get updates?',
-    a: 'Every month, across the whole library: components, blocks, app UI, templates and agent skills. Lifetime buyers get all of it at no extra cost, so your library keeps growing without you doing anything.'
+    a: 'New components and blocks arrive monthly, with new templates added periodically. Lifetime plans include future updates for your tier. Annual plans include them while your subscription is active.'
   },
   {
     q: 'Can I judge the quality before paying?',
@@ -147,8 +147,8 @@ export const PRO_FAQ = [
 ];
 
 export const PRO_FREE_COPY = {
-  'portfolio-template': 'A complete personal portfolio, animated and ready to deploy.',
-  'terminal-dark': 'Teaches your agent to build dev-tool pages that look like real software.'
+  'portfolio-template': 'A portfolio for Next.js and Astro.',
+  'terminal-dark': 'Teach agents to design dev tools.'
 };
 
 export const PRO_TESTIMONIALS = [

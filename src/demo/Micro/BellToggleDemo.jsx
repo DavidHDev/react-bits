@@ -22,7 +22,7 @@ const DEFAULT_PROPS = {
   offLabel: 'Notify me',
   onLabel: "You'll be notified",
   color: '#f5f5f5',
-  background: '#27272a',
+  background: '#1c1c1f',
   onColor: '#18181b',
   onBackground: '#f5f5f5',
   size: 'md',
@@ -95,7 +95,7 @@ const BellToggleDemo = () => {
 
   const renderedColor = useColorModeValue(color === DEFAULT_PROPS.color ? '#18181b' : color, color);
   const renderedBackground = useColorModeValue(
-    background === DEFAULT_PROPS.background ? '#f6f6f6' : background,
+    background === DEFAULT_PROPS.background ? '#ffffff' : background,
     background
   );
   const renderedOnColor = useColorModeValue(onColor === DEFAULT_PROPS.onColor ? '#ffffff' : onColor, onColor);
@@ -110,14 +110,13 @@ const BellToggleDemo = () => {
         name: 'offLabel',
         type: 'string',
         default: '"Notify me"',
-        description: 'The face at rest. Its width sets how far the pill is clipped.'
+        description: 'The label at rest. The button sizes itself to the active label.'
       },
       {
         name: 'onLabel',
         type: 'string',
         default: '"You\'ll be notified"',
-        description:
-          'The face after the yes press. The pill reserves the width of the longer label; only the visible part changes, so neighbours never shift.'
+        description: 'The active label. The wrapper reserves space for the longer label to keep nearby controls still.'
       },
       {
         name: 'icon',
@@ -132,7 +131,7 @@ const BellToggleDemo = () => {
         description: 'Constant accessible name. Falls back to offLabel.'
       },
       { name: 'color', type: 'string', default: '"#f5f5f5"', description: 'Ink at rest: label, bell and hover tint.' },
-      { name: 'background', type: 'string', default: '"#27272a"', description: 'Pill fill at rest.' },
+      { name: 'background', type: 'string', default: '"#1c1c1f"', description: 'Pill fill at rest.' },
       { name: 'onColor', type: 'string', default: '"#18181b"', description: 'Ink when pressed.' },
       { name: 'onBackground', type: 'string', default: '"#f5f5f5"', description: 'Fill when pressed.' },
       {
@@ -141,7 +140,7 @@ const BellToggleDemo = () => {
         default: '"md"',
         description: '36, 44 or 52 pixels tall with matching type, icon and padding.'
       },
-      { name: 'radius', type: 'number', default: '22', description: 'Corner radius of the pill and of the clip cap.' },
+      { name: 'radius', type: 'number', default: '22', description: 'Corner radius of the button.' },
       {
         name: 'ringAmplitude',
         type: 'number',
@@ -171,13 +170,13 @@ const BellToggleDemo = () => {
         name: 'crossfadeMs',
         type: 'number',
         default: '200',
-        description: 'The label and fill crossfade. Also all a keyboard toggle gets.'
+        description: 'Duration of the label and background crossfade in milliseconds.'
       },
       {
         name: 'revealBounce',
         type: 'number',
         default: '0',
-        description: 'Overshoot of the unfurl. 0 is critically damped; 0.2 lets the cap pass its mark and return.'
+        description: 'Width spring bounce. Use 0 for a smooth stop or 0.2 for a small overshoot.'
       },
       {
         name: 'count',
@@ -199,7 +198,7 @@ const BellToggleDemo = () => {
         name: 'pressed',
         type: 'boolean',
         default: 'undefined',
-        description: 'Controlled state. Outside changes only crossfade.'
+        description: 'Controlled state. External updates skip the bell swing.'
       },
       { name: 'defaultPressed', type: 'boolean', default: 'false', description: 'Initial state when uncontrolled.' },
       { name: 'onChange', type: '(pressed: boolean) => void', default: '-', description: 'Called on every toggle.' },

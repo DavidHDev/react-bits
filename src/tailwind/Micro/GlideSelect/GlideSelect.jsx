@@ -5,11 +5,10 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowDown01Icon, Tick02Icon } from '@hugeicons/core-free-icons';
 
 const SIZES = {
-  sm: { chip: 28, row: 26, font: 12 },
-  md: { chip: 32, row: 30, font: 13 },
+  sm: { chip: 32, row: 28, font: 12 },
+  md: { chip: 38, row: 34, font: 13 },
   lg: { chip: 44, row: 40, font: 14 }
 };
-const PAD = 4;
 const GAP = 1;
 const MENU_GAP = 6;
 const DEFAULT_OPTIONS = ['One', 'Two', 'Three'];
@@ -35,11 +34,11 @@ export default function GlideSelect({
   placeholder = 'Select…',
   showTags = true,
   accentColor = '#f5f5f5',
-  surfaceColor = '#27272a',
-  highlightColor = '#3f3f46',
+  surfaceColor = '#1c1c1f',
+  highlightColor = '#303033',
   textColor = '#f5f5f5',
   size = 'md',
-  radius = 10,
+  radius = 12,
   menuWidth = 176,
   placement = 'bottom',
   align = 'left',
@@ -113,9 +112,9 @@ export default function GlideSelect({
   }, [active, phase, step]);
 
   const open = viaKey => {
-    if (disabled) return;
+    if (disabled || !items.length) return;
     clearTimeout(closeTimer.current);
-    instant.current = true;
+    instant.current = viaKey;
     setActive(selected >= 0 ? selected : viaKey ? 0 : null);
     setPhase('open');
   };
@@ -143,7 +142,7 @@ export default function GlideSelect({
       onChange?.(it.value, it);
       if (!viaKey && rootRef.current) rootRef.current.dataset.swap = '';
     }
-    close('instant');
+    close(viaKey ? 'instant' : 'pop');
     triggerRef.current?.focus({ preventScroll: true });
   };
 
@@ -192,11 +191,12 @@ export default function GlideSelect({
   const rowAt = y => {
     const s = scrub.current;
     if (!s) return null;
-    const i = Math.floor((y - s.top - PAD) / step);
+    const i = Math.floor((y - s.top) / step);
     return i >= 0 && i < items.length ? i : null;
   };
   const onListDown = e => {
-    if (scrub.current) return;
+    if (scrub.current || e.button !== 0 || !e.isPrimary) return;
+    e.preventDefault();
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {}
@@ -228,7 +228,7 @@ export default function GlideSelect({
   return (
     <div
       ref={rootRef}
-      className={`group relative inline-block data-[disabled]:opacity-50${className ? ` ${className}` : ''}`}
+      className={`group relative inline-block data-[disabled]:opacity-50 ${className}`}
       data-size={size}
       data-disabled={disabled ? '' : undefined}
       style={{
@@ -262,12 +262,17 @@ export default function GlideSelect({
         aria-activedescendant={active !== null ? `${id}-${active}` : undefined}
         aria-label={ariaLabel}
         disabled={disabled}
-        className="group/trigger relative m-0 inline-flex cursor-pointer touch-manipulation items-center gap-1.5 border-0 pr-2 pl-2.5 leading-none font-medium outline-none select-none [-webkit-tap-highlight-color:transparent] [font-family:inherit] [height:var(--gs-chip)] [border-radius:var(--gs-inner-radius)] [background:var(--gs-surface)] [color:var(--gs-text)] [font-size:var(--gs-font)] [transition:background-color_100ms_ease,transform_160ms_cubic-bezier(0.23,1,0.32,1)] disabled:cursor-default enabled:active:scale-[0.97] motion-reduce:enabled:active:scale-100 motion-reduce:[transition:background-color_100ms_ease] aria-expanded:[background:color-mix(in_srgb,var(--gs-highlight)_60%,var(--gs-surface))] [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:[background:color-mix(in_srgb,var(--gs-highlight)_60%,var(--gs-surface))]"
+        className="group/trigger relative m-0 inline-flex cursor-pointer touch-manipulation items-center gap-2 border-0 justify-between pr-3 pl-3.5 min-w-[min(148px,var(--gs-menu-w))] [box-shadow:inset_0_0_0_1px_light-dark(color-mix(in_srgb,var(--gs-text)_8%,transparent),transparent),inset_0_2px_1px_-1px_light-dark(#ffffff12,transparent),0_1px_2px_#00000014,0_3px_8px_#0000000a] focus-visible:outline-offset-[3px] focus-visible:[outline:1.5px_solid_color-mix(in_srgb,var(--gs-text)_45%,transparent)] leading-none font-medium outline-none select-none [-webkit-tap-highlight-color:transparent] [font-family:inherit] [height:var(--gs-chip)] [border-radius:var(--gs-radius)] [background:var(--gs-surface)] [color:var(--gs-text)] [font-size:var(--gs-font)] [transition:background-color_100ms_ease,scale_160ms_cubic-bezier(0.23,1,0.32,1)] disabled:cursor-default enabled:active:scale-[0.97] motion-reduce:enabled:active:scale-100 motion-reduce:[transition:background-color_100ms_ease] aria-expanded:[background:color-mix(in_srgb,var(--gs-highlight)_60%,var(--gs-surface))] [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:[background:color-mix(in_srgb,var(--gs-highlight)_60%,var(--gs-surface))]"
         onPointerDown={e => {
           if (e.button !== 0 || disabled) return;
           e.currentTarget.focus({ preventScroll: true });
           if (phase === 'open') close('pop');
           else open(false);
+        }}
+        onClick={e => {
+          if (e.detail !== 0) return;
+          if (phase === 'open') close('instant');
+          else open(true);
         }}
         onKeyDown={onTriggerKey}
       >
@@ -279,16 +284,16 @@ export default function GlideSelect({
           {selected >= 0 ? items[selected].label : placeholder}
         </span>
         <span
-          className="inline-flex [color:color-mix(in_srgb,var(--gs-text)_55%,transparent)] [transition:transform_200ms_cubic-bezier(0.23,1,0.32,1)] group-aria-expanded/trigger:rotate-180 motion-reduce:transition-none"
+          className="inline-flex [color:color-mix(in_srgb,var(--gs-text)_68%,transparent)] [transition:transform_200ms_cubic-bezier(0.23,1,0.32,1)] group-aria-expanded/trigger:rotate-180 motion-reduce:transition-none"
           aria-hidden="true"
         >
-          <HugeiconsIcon icon={ArrowDown01Icon} size={12} strokeWidth={2.5} />
+          <HugeiconsIcon icon={ArrowDown01Icon} size={15} strokeWidth={2} />
         </span>
       </button>
       {phase !== 'closed' ? (
         <div
           ref={menuRef}
-          className="absolute z-20 min-w-full scale-95 p-1 opacity-0 [width:var(--gs-menu-w)] [border-radius:var(--gs-radius)] [background:var(--gs-surface)] [box-shadow:0_4px_16px_color-mix(in_srgb,#000_22%,transparent)] [transform-origin:var(--gs-origin)] [transition:opacity_var(--gs-pop)_cubic-bezier(0.23,1,0.32,1),transform_var(--gs-pop)_cubic-bezier(0.23,1,0.32,1)] data-[state=open]:scale-100 data-[state=open]:opacity-100 data-[state=closed]:pointer-events-none data-[state=closed]:[transition-duration:var(--gs-pop-out)] data-[side=bottom]:top-[calc(100%+6px)] data-[side=top]:bottom-[calc(100%+6px)] data-[align=left]:left-0 data-[align=right]:right-0 motion-reduce:[transform:none]! motion-reduce:[transition:opacity_var(--gs-pop)_ease] motion-reduce:data-[state=closed]:[transition-duration:var(--gs-pop-out)]"
+          className="absolute z-20 min-w-full scale-95 p-1 opacity-0 [width:var(--gs-menu-w)] [border-radius:var(--gs-radius)] [background:var(--gs-surface)] [box-shadow:inset_0_0_0_1px_light-dark(color-mix(in_srgb,var(--gs-text)_8%,transparent),transparent),inset_0_2px_1px_-1px_light-dark(#ffffff12,transparent),0_2px_4px_#0000000f,0_8px_24px_-6px_#00000030] [transform-origin:var(--gs-origin)] [transition:opacity_var(--gs-pop)_cubic-bezier(0.23,1,0.32,1),scale_var(--gs-pop)_cubic-bezier(0.23,1,0.32,1)] motion-reduce:scale-100! data-[state=open]:scale-100 data-[state=open]:opacity-100 data-[state=closed]:pointer-events-none data-[state=closed]:[transition-duration:var(--gs-pop-out)] data-[side=bottom]:top-[calc(100%+6px)] data-[side=top]:bottom-[calc(100%+6px)] data-[align=left]:left-0 data-[align=right]:right-0 motion-reduce:[transform:none]! motion-reduce:[transition:opacity_var(--gs-pop)_ease] motion-reduce:data-[state=closed]:[transition-duration:var(--gs-pop-out)]"
           data-state="open"
           data-side={side}
           data-align={align}
@@ -320,12 +325,15 @@ export default function GlideSelect({
                 id={`${id}-${i}`}
                 role="option"
                 aria-selected={i === selected}
+                onClick={e => {
+                  if (e.detail === 0) pick(i, true);
+                }}
                 data-index={i}
                 className="relative z-[1] flex cursor-pointer items-center gap-2 pr-2 pl-2.5 select-none [-webkit-tap-highlight-color:transparent] [height:var(--gs-row)] [border-radius:var(--gs-inner-radius)] [color:var(--gs-text)] [font-size:var(--gs-font)] [transition:background-color_150ms_ease] aria-selected:[background:color-mix(in_srgb,var(--gs-highlight)_60%,transparent)] group-data-[live]/list:aria-selected:bg-transparent"
               >
                 <span className="min-w-0 flex-1 truncate font-medium">{it.label}</span>
                 {showTags && it.tag ? (
-                  <span className="shrink-0 [color:color-mix(in_srgb,var(--gs-text)_55%,transparent)] [font-size:calc(var(--gs-font)_-_2px)]">
+                  <span className="shrink-0 [background:color-mix(in_srgb,var(--gs-text)_6%,transparent)] rounded-[5px] px-[5px] py-[3px] leading-[1.2] [color:color-mix(in_srgb,var(--gs-text)_68%,transparent)] [font-size:calc(var(--gs-font)_-_2px)]">
                     {it.tag}
                   </span>
                 ) : null}
@@ -334,7 +342,7 @@ export default function GlideSelect({
                   data-on={i === selected ? '' : undefined}
                   aria-hidden="true"
                 >
-                  <HugeiconsIcon icon={Tick02Icon} size={13} strokeWidth={2.5} />
+                  <HugeiconsIcon icon={Tick02Icon} size={15} strokeWidth={2.4} />
                 </span>
               </div>
             ))}

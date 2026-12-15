@@ -1,9 +1,9 @@
 .fuse-button {
   --fb-ink: #f5f5f5;
-  --fb-bg: #27272a;
-  --fb-fuse: #f5a524;
+  --fb-bg: #202022;
+  --fb-fuse: #f5f5f5;
   --fb-fuse-h: 1.5px;
-  --fb-radius: 22px;
+  --fb-radius: 13px;
   --fb-fade: 200ms;
   --fb-press: 0.97;
   --fb-h: 44px;
@@ -23,7 +23,11 @@
   font-size: var(--fb-fs);
   font-weight: 500;
   line-height: 1;
-  letter-spacing: 0.01em;
+  letter-spacing: -0.015em;
+  box-shadow:
+    inset 0 1px 0 light-dark(#ffffff17, transparent),
+    inset 0 0 0 1px light-dark(color-mix(in srgb, var(--fb-ink) 7%, transparent), transparent),
+    0 2px 3px #0000000a;
   overflow: hidden;
   isolation: isolate;
   outline: none;
@@ -40,7 +44,7 @@
 }
 
 .fuse-button:has(:focus-visible) {
-  outline: 2px solid color-mix(in srgb, var(--fb-ink) 60%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--fb-ink) 42%, transparent);
   outline-offset: 3px;
 }
 
@@ -52,7 +56,7 @@
 @supports not selector(:has(a)) {
   .fuse-button__idle:focus-visible,
   .fuse-button__undo:focus-visible {
-    outline: 2px solid color-mix(in srgb, var(--fb-ink) 60%, transparent);
+    outline: 1px solid color-mix(in srgb, var(--fb-ink) 42%, transparent);
     outline-offset: -3px;
   }
 }
@@ -128,6 +132,40 @@
   transform: rotate(0deg);
 }
 
+.fuse-button__timer {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: calc(var(--fb-icon) + 7px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-size: 0.76em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.fuse-button__dial {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fuse-button__seconds {
+    transition:
+      opacity 140ms ease,
+      translate 180ms var(--fb-ease-out);
+    @starting-style {
+      opacity: 0;
+      translate: 0 2px;
+    }
+  }
+}
+
 .fuse-button__fuse {
   position: absolute;
   left: 0;
@@ -140,7 +178,41 @@
   pointer-events: none;
 }
 
-.fuse-button[data-fuse='top'] .fuse-button__fuse {
+.fuse-button[data-fuse='top'] .fuse-button__timer {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: calc(var(--fb-icon) + 7px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-size: 0.76em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.fuse-button__dial {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fuse-button__seconds {
+    transition:
+      opacity 140ms ease,
+      translate 180ms var(--fb-ease-out);
+    @starting-style {
+      opacity: 0;
+      translate: 0 2px;
+    }
+  }
+}
+
+.fuse-button__fuse {
   bottom: auto;
   top: 0;
 }
@@ -222,6 +294,40 @@
 }
 
 @media (forced-colors: active) {
+  .fuse-button__timer {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: calc(var(--fb-icon) + 7px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    font-size: 0.76em;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  .fuse-button__dial {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .fuse-button__seconds {
+      transition:
+        opacity 140ms ease,
+        translate 180ms var(--fb-ease-out);
+      @starting-style {
+        opacity: 0;
+        translate: 0 2px;
+      }
+    }
+  }
+
   .fuse-button__fuse {
     background: Highlight;
   }

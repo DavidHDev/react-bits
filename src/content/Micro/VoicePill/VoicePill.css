@@ -1,7 +1,7 @@
 .voice-pill {
-  --vp-accent: #f5f5f5;
-  --vp-icon: #a1a1aa;
-  --vp-bg: #27272a;
+  --vp-accent: #fafafa;
+  --vp-icon: #d4d4d8;
+  --vp-bg: #1c1c1e;
   --vp-size: 28px;
   --vp-radius: 14px;
   --vp-reach: 8px;
@@ -66,13 +66,18 @@
 
 .voice-pill__capsule {
   position: absolute;
-  inset: 0 0 0 calc(-1 * (var(--vp-reach) + var(--vp-extra)));
+  inset: 0 0 0 auto;
+  width: 100%;
   border-radius: var(--vp-radius);
   background: var(--vp-bg);
-  clip-path: inset(0 0 0 calc(var(--vp-reach) + var(--vp-extra)) round var(--vp-radius));
+  box-shadow:
+    inset 0 0 0 1px light-dark(color-mix(in srgb, var(--vp-icon) 8%, transparent), transparent),
+    inset 0 1px 0 light-dark(rgb(255 255 255 / 5%), transparent),
+    0 1px 2px rgb(0 0 0 / 8%),
+    0 6px 16px -6px rgb(0 0 0 / 16%);
   pointer-events: none;
   transition:
-    clip-path var(--vp-open) var(--vp-ease-out),
+    width var(--vp-open) var(--vp-ease-out),
     background-color 150ms ease;
 }
 
@@ -83,7 +88,7 @@
 }
 
 .voice-pill[data-state='listening'] .voice-pill__capsule {
-  clip-path: inset(0 0 round var(--vp-radius));
+  width: calc(100% + var(--vp-reach) + var(--vp-extra));
 }
 
 .voice-pill__time {
@@ -183,6 +188,7 @@
 }
 
 .voice-pill__stop {
+  box-shadow: 0 0 0 calc(var(--vp-stop) * 0.46) color-mix(in srgb, currentColor 10%, transparent);
   width: var(--vp-stop);
   height: var(--vp-stop);
   border-radius: 22%;
@@ -208,6 +214,11 @@
 .voice-pill[data-input='key'] .voice-pill__time,
 .voice-pill[data-input='key'] .voice-pill__glyph > * {
   transition-duration: 0ms;
+}
+
+.voice-pill:focus-visible .voice-pill__capsule {
+  outline: 1px solid color-mix(in srgb, var(--vp-icon) 40%, transparent);
+  outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {

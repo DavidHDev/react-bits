@@ -43,7 +43,7 @@ const FILES = [
 
 const build = run => FILES.map((file, i) => ({ ...file, id: `${run}-${i}` }));
 
-const ROW_RADIUS = 12;
+const ROW_RADIUS = 16;
 const ROW_PAD = 6;
 
 const DEFAULT_PROPS = {
@@ -68,7 +68,7 @@ const DEFAULT_PROPS = {
   disabled: false
 };
 
-const Row = ({ item, surface }) => (
+const Row = ({ item, surface, rowShadow }) => (
   <div
     style={{
       display: 'flex',
@@ -77,6 +77,7 @@ const Row = ({ item, surface }) => (
       padding: `${ROW_PAD}px 14px ${ROW_PAD}px ${ROW_PAD}px`,
       borderRadius: ROW_RADIUS,
       background: surface,
+      boxShadow: rowShadow,
       boxSizing: 'border-box'
     }}
   >
@@ -91,7 +92,7 @@ const Row = ({ item, surface }) => (
         objectFit: 'cover',
         flex: 'none',
         display: 'block',
-        filter: 'grayscale(1)'
+        filter: 'saturate(0.82)'
       }}
     />
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0, flex: 1, textAlign: 'left' }}>
@@ -108,11 +109,14 @@ const Row = ({ item, surface }) => (
       >
         {item.title}
       </span>
-      <span style={{ fontSize: 12, lineHeight: 1.2, opacity: 0.5, whiteSpace: 'nowrap' }}>{item.meta}</span>
+      <span style={{ fontSize: 12, lineHeight: 1.2, opacity: 0.64, whiteSpace: 'nowrap' }}>{item.meta}</span>
     </div>
-    <span style={{ fontSize: 12, lineHeight: 1, opacity: 0.45, fontVariantNumeric: 'tabular-nums', flex: 'none' }}>
+    <span style={{ fontSize: 12, lineHeight: 1, opacity: 0.64, fontVariantNumeric: 'tabular-nums', flex: 'none' }}>
       {item.size}
     </span>
+    <svg aria-hidden="true" width="10" height="16" viewBox="0 0 10 16" fill="currentColor" opacity=".42">
+      <path d="M1 1h2v2H1zm6 0h2v2H7zM1 7h2v2H1zm6 0h2v2H7zM1 13h2v2H1zm6 0h2v2H7z" />
+    </svg>
   </div>
 );
 
@@ -144,7 +148,11 @@ const ShredderDemo = () => {
 
   const renderedSlit = useColorModeValue(slitColor === DEFAULT_PROPS.slitColor ? '#18181b' : slitColor, slitColor);
   const renderedColor = useColorModeValue(color === DEFAULT_PROPS.color ? '#18181b' : color, color);
-  const surface = useColorModeValue('#f6f6f6', '#27272a');
+  const surface = useColorModeValue('#fff', '#1c1c1e');
+  const rowShadow = useColorModeValue(
+    'inset 0 0 0 1px color-mix(in srgb, currentColor 8%, transparent), 0 2px 6px #0000000a',
+    '0 2px 6px #0000000a'
+  );
 
   const restart = () => {
     setRun(r => {
@@ -289,7 +297,7 @@ const ShredderDemo = () => {
             <Shredder
               key={run}
               items={items}
-              renderItem={item => <Row item={item} surface={surface} />}
+              renderItem={item => <Row item={item} surface={surface} rowShadow={rowShadow} />}
               onShred={item => {
                 if (!autoAnimate && !loop && !loopAfterDelete) setItems(prev => prev.filter(row => row.id !== item.id));
               }}

@@ -1,3 +1,5 @@
+import { DARK_DEMO_BG } from '../../../constants/demoColors.js';
+
 export const PALETTES = {
   none: [],
   gameboy: ['#0f380f', '#306230', '#8bac0f', '#9bbc0f'],
@@ -27,7 +29,7 @@ export const LOOK = {
 export const DEFAULT_PROPS = {
   preset: 'classic',
   waveColor: '#bcbcbc',
-  backgroundColor: '#120f17',
+  backgroundColor: DARK_DEMO_BG,
   ...LOOK,
   enableMouseInteraction: true,
   clickRipple: true,

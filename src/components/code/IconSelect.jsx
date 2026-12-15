@@ -1,154 +1,46 @@
 import { useMemo } from 'react';
-import { Select, Flex, Text, Box, Portal, createListCollection } from '@chakra-ui/react';
-import { colors } from '../../constants/colors';
+import { Select, Portal, createListCollection } from '@chakra-ui/react';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { ArrowDown01Icon, Tick02Icon } from '@hugeicons/core-free-icons';
+import { FluidSelectContent } from '../common/FluidMenuContent';
 
-const TRIGGER_STYLE = {
-  cursor: 'pointer',
-  fontSize: '14px',
-  h: 10,
-  bg: 'var(--action-control-bg)',
-  border: '1px solid var(--action-control-border)',
-  rounded: '10px',
-  px: 3,
-  transition: 'background-color var(--transition-base), transform var(--dur-press) var(--ease-out)',
-  _hover: { bg: 'var(--action-control-hover)' },
-  _active: { transform: 'scale(0.98)' },
-  '&[data-state="open"]': {
-    bg: 'var(--action-control-selected)',
-    borderColor: 'var(--action-control-selected-border)',
-    boxShadow: 'var(--action-control-shadow)'
-  }
-};
-
-const CONTENT_STYLE = {
-  bg: 'var(--shell-panel-solid)',
-  border: `1px solid ${colors.borderSecondary}`,
-  borderRadius: '10px',
-  boxSizing: 'border-box',
-  overflowX: 'hidden',
-  p: 1,
-  zIndex: 1600
-};
-
-const ITEM_STYLE = {
-  fontSize: '14px',
-  borderRadius: '5px',
-  cursor: 'pointer',
-  px: 2,
-  py: 1,
-  display: 'flex',
-  alignItems: 'center',
-  minWidth: 0,
-  width: '100%',
-  gap: 2,
-  _highlighted: { bg: colors.bgHover }
-};
-
-const IconSelect = ({
-  collection: collectionItems,
-  value,
-  onChange,
-  iconMap,
-  labelMap,
-  colorMap,
-  iconClassName = '',
-  width = '150px',
-  contentWidth = width,
-  closeOnSelect = false,
-  placement = 'bottom-start',
-  triggerHeight = 10,
-  triggerRadius = '10px',
-  triggerClassName = ''
-}) => {
-  const collection = useMemo(() => createListCollection({ items: collectionItems }), [collectionItems]);
+const IconSelect = ({ label, options, value, onChange }) => {
+  const collection = useMemo(
+    () => createListCollection({ items: options.map(([value, label, icon]) => ({ value, label, icon })) }),
+    [options]
+  );
 
   return (
     <Select.Root
       collection={collection}
       value={[value]}
-      onValueChange={({ value: v }) => onChange(v[0])}
-      size="sm"
-      width={width}
-      closeOnSelect={closeOnSelect}
-      positioning={{ placement }}
+      onValueChange={({ value }) => onChange(value[0])}
+      closeOnSelect={false}
+      positioning={{ placement: 'bottom-end', gutter: 8 }}
+      width="auto"
     >
       <Select.HiddenSelect />
+      <Select.Label srOnly>{label}</Select.Label>
       <Select.Control>
-        <Select.Trigger
-          {...TRIGGER_STYLE}
-          className={triggerClassName}
-          h={triggerHeight}
-          minH={triggerHeight}
-          rounded={triggerRadius}
-        >
-          <Select.ValueText fontSize="13px" display="flex" alignItems="center" gap={2} whiteSpace="nowrap">
-            {value && (
-              <>
-                <img
-                  className={`icon-select-icon ${iconClassName}`.trim()}
-                  src={iconMap[value]}
-                  alt=""
-                  aria-hidden="true"
-                  style={{ width: '16px', height: '16px' }}
-                />
-                <span
-                  style={{
-                    overflow: 'hidden',
-                    fontSize: '14px',
-                    fontWeight: 450,
-                    color: 'var(--text-primary)',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap'
-                  }}
-                >
-                  {labelMap[value]}
-                </span>
-              </>
-            )}
-          </Select.ValueText>
-          <Select.IndicatorGroup>
-            <Select.Indicator />
-          </Select.IndicatorGroup>
+        <Select.Trigger className="docs-choice-trigger section-header-select">
+          <img className="icon-select-icon" src={collection.find(value).icon} alt="" />
+          <Select.ValueText />
+          <HugeiconsIcon icon={ArrowDown01Icon} size={14} strokeWidth={1.8} aria-hidden="true" />
         </Select.Trigger>
       </Select.Control>
-
       <Portal>
         <Select.Positioner>
-          <Select.Content {...CONTENT_STYLE} w={contentWidth}>
+          <FluidSelectContent className="docs-choice-menu" minW="158px" zIndex={1600}>
             {collection.items.map(item => (
-              <Select.Item key={item} item={item} {...ITEM_STYLE}>
-                <Flex align="center" gap={2} minW={0}>
-                  <img
-                    className={`icon-select-icon ${iconClassName}`.trim()}
-                    src={iconMap[item]}
-                    alt=""
-                    aria-hidden="true"
-                    style={{ width: '20px', height: '20px' }}
-                  />
-                  <Text
-                    flexShrink={0}
-                    fontSize="14px"
-                    fontWeight={450}
-                    color="var(--text-primary)"
-                    minW={0}
-                    whiteSpace="nowrap"
-                  >
-                    {labelMap[item]}
-                  </Text>
-                </Flex>
-                <Select.ItemIndicator
-                  display="flex"
-                  alignItems="center"
-                  flexShrink={0}
-                  ml={1}
-                  color="var(--text-dimmed)"
-                  opacity={0.65}
-                >
-                  {colorMap && <Box boxSize={2} bg={colorMap[item]} borderRadius="full" />}
+              <Select.Item key={item.value} item={item} className="docs-menu-item">
+                <img className="icon-select-icon" src={item.icon} alt="" />
+                <Select.ItemText>{item.label}</Select.ItemText>
+                <Select.ItemIndicator>
+                  <HugeiconsIcon icon={Tick02Icon} size={15} strokeWidth={1.8} aria-hidden="true" />
                 </Select.ItemIndicator>
               </Select.Item>
             ))}
-          </Select.Content>
+          </FluidSelectContent>
         </Select.Positioner>
       </Portal>
     </Select.Root>

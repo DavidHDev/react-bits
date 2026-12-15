@@ -2,7 +2,7 @@
   position: relative;
   width: 100%;
   padding: 96px 0 104px;
-  background: #0e0b13;
+  background: var(--landing-bg);
   z-index: 4;
   font-family: 'Geist', sans-serif;
 }
@@ -40,9 +40,9 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 46px;
+  height: 44px;
   padding: 0 20px;
-  border-radius: 13px;
+  border-radius: 10px;
   font-size: 15px;
   font-weight: 500;
   letter-spacing: -0.01em;

@@ -1,31 +1,9 @@
 .agv {
-  --agv-text: #ffffff;
-  --agv-muted: rgba(255, 255, 255, 0.5);
-  --agv-track: rgba(255, 255, 255, 0.04);
-  --agv-ghost: rgba(255, 255, 255, 0.07);
-  --agv-ghost-hover: rgba(255, 255, 255, 0.12);
-  --agv-rim: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  --agv-well: #0f0c13;
-  --agv-stage: #0f0c13;
-  --agv-thumb: rgba(255, 255, 255, 0.14);
-  --agv-thumb-hover: rgba(255, 255, 255, 0.26);
-  --agv-thumb-active: rgba(255, 255, 255, 0.36);
+  --agv-thumb: color-mix(in srgb, var(--text-primary) 16%, transparent);
+  --agv-thumb-hover: color-mix(in srgb, var(--text-primary) 30%, transparent);
+  --agv-thumb-active: color-mix(in srgb, var(--text-primary) 42%, transparent);
   font-family: 'Geist', sans-serif;
-  color: var(--agv-text);
-}
-
-:root[data-theme='light'] .agv {
-  --agv-text: #18181b;
-  --agv-muted: rgba(24, 24, 27, 0.56);
-  --agv-track: rgba(24, 24, 27, 0.035);
-  --agv-ghost: rgba(24, 24, 27, 0.045);
-  --agv-ghost-hover: rgba(24, 24, 27, 0.075);
-  --agv-rim: inset 0 1px 0 rgba(255, 255, 255, 0.8);
-  --agv-well: #f7f7f8;
-  --agv-stage: #ffffff;
-  --agv-thumb: rgba(24, 24, 27, 0.16);
-  --agv-thumb-hover: rgba(24, 24, 27, 0.3);
-  --agv-thumb-active: rgba(24, 24, 27, 0.42);
+  color: var(--text-primary);
 }
 
 .agv-head {
@@ -50,7 +28,7 @@
   border: 0;
   border-radius: 11px;
   background: var(--surface-ghost);
-  color: var(--agv-text);
+  color: var(--text-primary);
   font: inherit;
   font-size: 13px;
   font-weight: 500;
@@ -64,7 +42,7 @@
 }
 
 .agv-action:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: var(--focus-ring);
   outline-offset: 3px;
 }
 
@@ -80,15 +58,15 @@
 }
 
 .agv-day {
-  color: var(--color-accent);
+  color: var(--text-primary);
 }
 
 .agv-title {
   margin: 0;
-  font-size: clamp(32px, 4vw, 44px);
+  font-size: clamp(38px, 4.1vw, 54px);
   font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.04em;
+  line-height: 1.07;
+  letter-spacing: -0.042em;
   text-wrap: balance;
 }
 
@@ -96,24 +74,18 @@
   max-width: 64ch;
   margin: 10px 0 0;
   color: var(--text-muted);
-  font-size: 15px;
-  line-height: 1.6;
+  font-size: 16px;
+  line-height: 1.5;
   text-wrap: pretty;
-}
-
-:root[data-theme='light'] .agv .pg-btn-secondary {
-  color: #18181b;
 }
 
 .agv-stage {
   position: relative;
   height: clamp(440px, 64vh, 680px);
   overflow: hidden;
-  border-radius: 20px;
-  background: var(--agv-stage);
-  box-shadow:
-    inset 0 0 0 1px var(--agv-track),
-    var(--agv-rim);
+  border-radius: 22px;
+  background: var(--bg-body);
+  border: 6px solid var(--bg-card);
   isolation: isolate;
 }
 
@@ -135,7 +107,7 @@
 .agv-notes {
   max-width: 68ch;
   margin: 0 0 18px;
-  color: var(--agv-muted);
+  color: var(--text-muted);
   font-size: 14px;
   line-height: 1.6;
 }
@@ -148,13 +120,12 @@
   margin-bottom: 14px;
   padding: 6px 6px 6px 16px;
   border-radius: 14px;
-  background: var(--agv-track);
-  box-shadow: var(--agv-rim);
+  background: var(--bg-card);
 }
 
 .agv-install code {
   overflow: hidden;
-  color: var(--agv-text);
+  color: var(--text-primary);
   font:
     13px/1.5 'Geist Mono',
     ui-monospace,
@@ -165,9 +136,8 @@
 
 .agv-files {
   overflow: hidden;
-  border-radius: 16px;
-  background: var(--agv-track);
-  box-shadow: var(--agv-rim);
+  border-radius: 22px;
+  background: var(--bg-card);
 }
 
 .agv-files-bar {
@@ -193,7 +163,7 @@
   border: 0;
   border-radius: 10px;
   background: transparent;
-  color: var(--agv-muted);
+  color: var(--text-muted);
   font:
     500 13px/1 'Geist Mono',
     ui-monospace,
@@ -205,12 +175,12 @@
 }
 
 .agv-tab:hover {
-  color: var(--agv-text);
+  color: var(--text-primary);
 }
 
 .agv-tab.is-active {
-  background: var(--agv-ghost);
-  color: var(--agv-text);
+  background: var(--surface-ghost);
+  color: var(--text-primary);
 }
 
 .agv-files-switches,
@@ -230,7 +200,7 @@
   gap: 2px;
   padding: 2px;
   border-radius: 10px;
-  background: var(--agv-track);
+  background: var(--bg-body);
 }
 
 .agv-seg-item {
@@ -239,7 +209,7 @@
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: var(--agv-muted);
+  color: var(--text-muted);
   font:
     500 12px/1 'Geist',
     sans-serif;
@@ -247,8 +217,8 @@
 }
 
 .agv-seg-item.is-active {
-  background: var(--agv-ghost-hover);
-  color: var(--agv-text);
+  background: var(--surface-ghost-hover);
+  color: var(--text-primary);
 }
 
 .agv-icon-btn {
@@ -260,7 +230,7 @@
   border: 0;
   border-radius: 10px;
   background: transparent;
-  color: var(--agv-muted);
+  color: var(--text-muted);
   cursor: pointer;
   transition:
     background 0.18s ease,
@@ -269,8 +239,8 @@
 }
 
 .agv-icon-btn:hover {
-  background: var(--agv-ghost);
-  color: var(--agv-text);
+  background: var(--surface-ghost);
+  color: var(--text-primary);
 }
 
 .agv-icon-btn:active {
@@ -281,7 +251,7 @@
   min-width: 0;
   padding: 0 10px;
   overflow: hidden;
-  color: var(--agv-muted);
+  color: var(--text-muted);
   font:
     500 13px/32px 'Geist Mono',
     ui-monospace,
@@ -291,7 +261,7 @@
 }
 
 .agv-path-name {
-  color: var(--agv-text);
+  color: var(--text-primary);
 }
 
 .agv-files-body.has-tree {
@@ -323,7 +293,7 @@
   border: 0;
   border-radius: 9px;
   background: transparent;
-  color: var(--agv-muted);
+  color: var(--text-muted);
   font:
     500 13px/1 'Geist Mono',
     ui-monospace,
@@ -337,17 +307,17 @@
 }
 
 .agv-tree-row:hover {
-  color: var(--agv-text);
+  color: var(--text-primary);
 }
 
 .agv-tree-row:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: var(--focus-ring);
   outline-offset: -2px;
 }
 
 .agv-tree-row.is-active {
-  background: var(--agv-ghost);
-  color: var(--agv-text);
+  background: var(--surface-ghost);
+  color: var(--text-primary);
 }
 
 .agv-tree-row svg {
@@ -361,18 +331,8 @@
 
 .agv-code {
   margin: 0 6px 6px;
-  border-radius: 11px;
-  background: var(--agv-well);
-}
-
-.agv-files-body.has-tree .agv-code {
-  background: var(--agv-stage);
-}
-
-:root[data-theme='light'] .agv-files-body.has-tree .agv-code {
-  box-shadow:
-    0 1px 2px rgba(24, 24, 27, 0.06),
-    0 0 0 1px rgba(24, 24, 27, 0.03);
+  border-radius: 16px;
+  background: var(--bg-body);
 }
 
 .agv-code .agv-scroll-view {
@@ -407,7 +367,7 @@
 }
 
 .agv-scroll-view:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: var(--focus-ring);
   outline-offset: -2px;
 }
 
@@ -512,7 +472,6 @@
 @media (max-width: 760px) {
   .agv-stage {
     height: clamp(420px, 72vh, 620px);
-    border-radius: 16px;
   }
 
   .agv-files-bar {
@@ -532,6 +491,7 @@
 
   .agv-seg-item {
     flex: 1;
+    padding-inline: 5px;
   }
 
   .agv-tabs {

@@ -23,10 +23,10 @@ import { swipeToast } from '../../constants/code/Micro/swipeToastCode';
 
 const DEFAULT_PROPS = {
   title: 'File archived',
-  description: 'Moved to Archive',
+  description: 'Find it in your archive.',
   actionLabel: 'Undo',
-  background: '#27272a',
-  color: '#f5f5f5',
+  background: '#1c1c1e',
+  color: '#fafafa',
   fuseColor: '#f5a524',
   width: 356,
   radius: 12,
@@ -124,13 +124,13 @@ const SwipeToastDemo = () => {
       {
         name: 'background',
         type: 'string',
-        default: '"#27272a"',
+        default: '"#1c1c1e"',
         description: 'The card surface, and the action text.'
       },
       {
         name: 'color',
         type: 'string',
-        default: '"#f5f5f5"',
+        default: '"#fafafa"',
         description: 'Ink: title, description at 62% and the action fill.'
       },
       { name: 'fuseColor', type: 'string', default: '"#f5a524"', description: 'The burning line.' },
@@ -200,7 +200,15 @@ const SwipeToastDemo = () => {
               variant="ghost"
               fontSize="13px"
               fontWeight={500}
-              rounded="full"
+              rounded="11px"
+              px="16px"
+              h="36px"
+              bg="var(--bg-card)"
+              color="var(--text-primary)"
+              boxShadow="inset 0 0 0 1px light-dark(color-mix(in srgb, var(--text-primary) 8%, transparent), transparent)"
+              _hover={{ bg: 'var(--bg-hover)' }}
+              _active={{ scale: '0.97' }}
+              _focusVisible={{ outline: '1px solid var(--text-muted)', outlineOffset: '3px' }}
               onClick={show}
             >
               Show toast
@@ -212,7 +220,7 @@ const SwipeToastDemo = () => {
               bottom="32px"
               display="flex"
               flexDirection="column"
-              alignItems="flex-end"
+              alignItems="center"
             >
               {toasts.map(toast => (
                 <SwipeToast

@@ -59,9 +59,9 @@ const PeekRating: React.FC<PeekRatingProps> = ({
   shape = 'star',
   icon,
   labels = [],
-  activeColor = '#f5b400',
+  activeColor = '#ffb627',
   idleColor = '#52525b',
-  tipColor = '#27272a',
+  tipColor = '#202023',
   tipTextColor = '#f5f5f5',
   size = 28,
   lift = 6,
@@ -106,7 +106,7 @@ const PeekRating: React.FC<PeekRatingProps> = ({
       if (!liftEl || !glyphEl) continue;
       const lifted = previewing && !still && i <= hover;
       liftEl.style.transform = lifted
-        ? `translateY(${-lift}px) scale(${i === hover ? magnify : 1})`
+        ? `translateY(${-lift * Math.max(0.25, 1 - (hover - i) * 0.22)}px) scale(${i === hover ? magnify : 1})`
         : 'translateY(0px) scale(1)';
       glyphEl.dataset.lit = String(i < shown);
     }
@@ -212,7 +212,7 @@ const PeekRating: React.FC<PeekRatingProps> = ({
       const next = hover + 1;
       commit(allowClear && next === value ? 0 : next);
     }
-    if (e.pointerType !== 'mouse') setHover(null);
+    if (e.type !== 'pointerup' || e.pointerType !== 'mouse') setHover(null);
   };
 
   const handlePointerLeave = () => {
@@ -225,10 +225,14 @@ const PeekRating: React.FC<PeekRatingProps> = ({
     let next: number;
     switch (e.key) {
       case 'ArrowRight':
+      case 'ArrowLeft': {
+        const rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
+        next = clamp(value + ((e.key === 'ArrowRight') !== rtl ? 1 : -1), min, count);
+        break;
+      }
       case 'ArrowUp':
         next = clamp(value + 1, min, count);
         break;
-      case 'ArrowLeft':
       case 'ArrowDown':
         next = clamp(value - 1, min, count);
         break;
@@ -279,12 +283,14 @@ const PeekRating: React.FC<PeekRatingProps> = ({
 
   const Star = (readOnly ? 'span' : 'button') as 'button';
   const shapeIcon = SHAPES[shape] || SHAPES.star;
-  const tipRoom = interactive && showTip ? Math.round(size * 0.9) : 0;
+  const tipHeight = clamp(Math.round(size * 0.72), 25, 34);
+  const tipRoom = interactive && showTip ? tipHeight + Math.max(0, magnify - 1) * size + 5 : 0;
 
   const cssVars = {
     '--pr-active': activeColor,
     '--pr-idle': idleColor,
     '--pr-tip': tipColor,
+    '--pr-tip-height': tipHeight + 'px',
     '--pr-tip-text': tipTextColor,
     '--pr-size': `${size}px`,
     '--pr-gap': `${Math.round(size * 0.22)}px`,
@@ -327,6 +333,9 @@ const PeekRating: React.FC<PeekRatingProps> = ({
               className="peek-rating__star"
               role={readOnly ? undefined : 'radio'}
               aria-checked={readOnly ? undefined : checked}
+              onClick={e => {
+                if (interactive && e.detail === 0) commit(allowClear && checked ? 0 : i + 1, false);
+              }}
               aria-label={readOnly ? undefined : label}
               aria-hidden={readOnly || undefined}
               tabIndex={!interactive ? -1 : (value === 0 ? i === 0 : checked) ? 0 : -1}

@@ -1,14 +1,14 @@
 .rubber-segment {
-  --rs-track: #27272a;
+  --rs-track: #1c1c1e;
   --rs-thumb: #fafafa;
   --rs-ink: #fafafa;
   --rs-ink-active: #18181b;
-  --rs-radius: 10px;
-  --rs-inset: 3px;
-  --rs-thumb-radius: 7px;
-  --rs-h: 36px;
+  --rs-radius: 13px;
+  --rs-inset: 4px;
+  --rs-thumb-radius: 9px;
+  --rs-h: 40px;
   --rs-font: 13px;
-  --rs-pad: 14px;
+  --rs-pad: 15px;
   --rs-min: 44px;
   --rs-idle: 0.7;
   --rs-hover: 0.9;
@@ -22,6 +22,9 @@
   padding: var(--rs-inset);
   border-radius: var(--rs-radius);
   background: var(--rs-track);
+  box-shadow:
+    inset 0 1px 2px rgb(0 0 0 / 6%),
+    inset 0 0 0 1px light-dark(color-mix(in srgb, var(--rs-ink) 7%, transparent), transparent);
   font-family: inherit;
   touch-action: pan-y;
   user-select: none;
@@ -47,7 +50,8 @@
   height: calc(var(--rs-h) - var(--rs-inset) * 2);
   min-width: var(--rs-min);
   margin: 0;
-  padding: 0 var(--rs-pad);
+  padding: 0 min(var(--rs-pad), max(6px, 5vw - 7px));
+  letter-spacing: -0.015em;
   border: 0;
   border-radius: var(--rs-thumb-radius);
   background: none;
@@ -83,8 +87,8 @@
 }
 
 .rubber-segment__item:focus-visible {
-  outline: 2px solid var(--rs-thumb);
-  outline-offset: 3px;
+  outline: 1.5px solid color-mix(in srgb, var(--rs-thumb) 50%, transparent);
+  outline-offset: 5px;
 }
 
 @media (hover: hover) and (pointer: fine) {

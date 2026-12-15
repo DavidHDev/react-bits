@@ -32,15 +32,15 @@ const INK = {
     muted: 'rgba(244, 244, 245, 0.56)',
     hover: 'brightness(1.12)',
     primary: 'linear-gradient(to bottom, #ffffff, #ecebf0)',
-    primaryInk: '#120f17',
+    primaryInk: 'var(--bg-body)',
     primaryShadow:
-      'inset 0 1px 0 #ffffff, inset 0 -1px 0 rgba(18, 15, 23, 0.1), 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 24px -10px rgba(0, 0, 0, 0.6)',
+      'inset 0 1px 0 #ffffff, inset 0 -1px 0 rgba(11, 11, 12, 0.1), 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 24px -10px rgba(0, 0, 0, 0.6)',
     ghost: 'rgba(255, 255, 255, 0.08)',
     ghostShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 0 0 1px rgba(255, 255, 255, 0.06)',
-    panel: 'rgba(38, 35, 46, 0.66)',
+    panel: 'rgba(37, 37, 40, 0.66)',
     panelShadow: '0 22px 44px -20px rgba(0, 0, 0, 0.8), 0 6px 16px -8px rgba(0, 0, 0, 0.5)',
     panelRim: 'inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 0 0 1px rgba(255, 255, 255, 0.08)',
-    tile: 'linear-gradient(180deg, #3a3644 0%, #27242f 100%)',
+    tile: 'var(--demo-tile)',
     tileShadow:
       'inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.07), 0 4px 10px -4px rgba(0, 0, 0, 0.7)',
     cardShadow:

@@ -49,9 +49,9 @@ const SPRING_UI = { type: 'spring' as const, duration: 0.3, bounce: 0 };
 const SEG_EASE = 'cubic-bezier(0.77, 0, 0.175, 1)';
 const WARP = 0.6;
 const SIZES: Record<string, [number, number, number, number, number]> = {
-  sm: [36, 12.5, 14, 15, 8],
-  md: [44, 13.5, 16, 19, 9],
-  lg: [52, 15, 18, 23, 10]
+  sm: [36, 13, 16, 16, 9],
+  md: [44, 14, 18, 19, 10],
+  lg: [52, 15, 20, 23, 11]
 };
 const WOBBLE = { amplitude: 0.4, passes: 3, duration: 420 };
 const BELL_BODY = 'M6 16.5V10a6 6 0 0 1 12 0v6.5l1.6 2.3H4.4L6 16.5z';
@@ -79,7 +79,7 @@ const BellToggle: React.FC<BellToggleProps> = ({
   icon,
   label,
   color = '#f5f5f5',
-  background = '#27272a',
+  background = '#1c1c1f',
   onColor = '#18181b',
   onBackground = '#f5f5f5',
   size = 'md',
@@ -141,18 +141,23 @@ const BellToggle: React.FC<BellToggleProps> = ({
   const swing = (amplitude: number, passes: number, duration: number) => {
     const el = glyphRef.current;
     if (!el) return;
+    const start = liveAngle(el);
     el.getAnimations().forEach(a => a.cancel());
-    el.animate(ringKeyframes(liveAngle(el), amplitude, passes, ringDecay), { duration, easing: 'linear' });
+    el.animate(ringKeyframes(start, amplitude, passes, ringDecay), { duration, easing: 'linear' });
     const c = clapperRef.current;
     if (c) {
+      const clapperStart = liveAngle(c);
       c.getAnimations().forEach(a => a.cancel());
-      c.animate(ringKeyframes(liveAngle(c), amplitude * 1.6, passes, ringDecay), {
+      c.animate(ringKeyframes(clapperStart, amplitude * 1.6, passes, ringDecay), {
         duration,
-        delay: 70,
+        delay: 55,
+        fill: 'backwards',
         easing: 'linear'
       });
     }
     if (!waves) return;
+    waveLeft.current?.getAnimations().forEach(a => a.cancel());
+    waveRight.current?.getAnimations().forEach(a => a.cancel());
     for (let k = 0; k < passes; k++) {
       const side = k % 2 ? waveRight.current : waveLeft.current;
       if (!side) continue;
@@ -207,7 +212,7 @@ const BellToggle: React.FC<BellToggleProps> = ({
   return (
     <motion.span
       ref={rootRef}
-      className={`group relative inline-grid grid-cols-[max-content] select-none [-webkit-touch-callout:none] [transition:transform_160ms_cubic-bezier(0.23,1,0.32,1)] data-[pressed]:scale-[0.97] data-[disabled]:opacity-55 data-[disabled]:data-[pressed]:scale-100 motion-reduce:data-[pressed]:scale-100${className ? ` ${className}` : ''}`}
+      className={`group relative inline-grid grid-cols-[max-content] select-none [-webkit-touch-callout:none] [transition:transform_160ms_cubic-bezier(0.23,1,0.32,1)] data-[pressed]:scale-[0.97] data-[disabled]:opacity-55 data-[disabled]:data-[pressed]:scale-100 motion-reduce:data-[pressed]:scale-100 ${className}`}
       data-on={on ? 'true' : 'false'}
       data-disabled={disabled ? '' : undefined}
       style={
@@ -232,7 +237,7 @@ const BellToggle: React.FC<BellToggleProps> = ({
     >
       <button
         type="button"
-        className="m-0 inline-flex cursor-pointer touch-manipulation items-center border-0 leading-none font-medium tracking-[0.01em] whitespace-nowrap outline-none [-webkit-tap-highlight-color:transparent] [font-family:inherit] [grid-area:1/1] [gap:var(--bt-gap)] [height:var(--bt-h)] [padding:0_var(--bt-px)] [border-radius:var(--bt-radius)] [background:var(--bt-bg)] [color:var(--bt-color)] [font-size:var(--bt-fs)] [clip-path:inset(0_var(--bt-clip)_0_0_round_var(--bt-radius))] [transition:background-color_var(--bt-fade)_ease,color_var(--bt-fade)_ease] disabled:cursor-default group-data-[on=true]:[background:var(--bt-on-bg)] group-data-[on=true]:[color:var(--bt-on-color)] [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:[background:color-mix(in_srgb,var(--bt-color)_6%,var(--bt-bg))] [@media(hover:hover)_and_(pointer:fine)]:group-data-[on=true]:enabled:hover:[background:color-mix(in_srgb,var(--bt-on-color)_6%,var(--bt-on-bg))]"
+        className="[margin:0_calc(var(--bt-clip)/2)] inline-flex cursor-pointer touch-manipulation items-center border-0 leading-none font-medium tracking-[-0.015em] whitespace-nowrap outline-none [-webkit-tap-highlight-color:transparent] [font-family:inherit] [grid-area:1/1] [gap:var(--bt-gap)] [height:var(--bt-h)] [padding:0_var(--bt-px)] [border-radius:var(--bt-radius)] [background:var(--bt-bg)] [color:var(--bt-color)] [font-size:var(--bt-fs)] overflow-hidden [box-shadow:inset_0_0_0_1px_light-dark(color-mix(in_srgb,currentColor_8%,transparent),transparent),inset_0_2px_1px_-1px_light-dark(#ffffff12,transparent),0_2px_4px_#00000012,0_5px_14px_#0000000a] focus-visible:outline-offset-[3px] focus-visible:[outline:1.5px_solid_color-mix(in_srgb,var(--bt-color)_45%,transparent)] [transition:background-color_var(--bt-fade)_ease,color_var(--bt-fade)_ease] disabled:cursor-default group-data-[on=true]:[background:var(--bt-on-bg)] group-data-[on=true]:[color:var(--bt-on-color)] [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:[background:color-mix(in_srgb,var(--bt-color)_6%,var(--bt-bg))] [@media(hover:hover)_and_(pointer:fine)]:group-data-[on=true]:enabled:hover:[background:color-mix(in_srgb,var(--bt-on-color)_6%,var(--bt-on-bg))]"
         aria-pressed={on}
         aria-label={label ?? offLabel}
         disabled={disabled}
@@ -311,16 +316,19 @@ const BellToggle: React.FC<BellToggleProps> = ({
             </span>
           ) : null}
         </span>
-        <span className="inline-grid h-[18px] grid-cols-[max-content] leading-[18px]" aria-hidden="true">
+        <span
+          className="inline-grid h-[18px] grid-cols-[max-content] [margin-inline-end:calc(-1*var(--bt-clip))] leading-[18px]"
+          aria-hidden="true"
+        >
           <span
             ref={offRef}
-            className="justify-self-start opacity-0 blur-[2px] [grid-area:1/1] [transition:opacity_var(--bt-fade)_ease,filter_var(--bt-fade)_ease] group-data-[on=false]:opacity-100 group-data-[on=false]:blur-0 motion-reduce:blur-none! motion-reduce:[transition:opacity_var(--bt-fade)_ease]"
+            className="justify-self-start opacity-0 blur-[2px] [grid-area:1/1] [transition:opacity_var(--bt-fade)_ease,filter_var(--bt-fade)_ease,translate_var(--bt-fade)_cubic-bezier(0.23,1,0.32,1)] motion-reduce:translate-none! group-data-[on=false]:opacity-100 -translate-y-[3px] group-data-[on=false]:translate-y-0 group-data-[on=false]:blur-0 motion-reduce:blur-none! motion-reduce:[transition:opacity_var(--bt-fade)_ease]"
           >
             {offLabel}
           </span>
           <span
             ref={onRef}
-            className="justify-self-start opacity-0 blur-[2px] [grid-area:1/1] [transition:opacity_var(--bt-fade)_ease,filter_var(--bt-fade)_ease] group-data-[on=true]:opacity-100 group-data-[on=true]:blur-0 motion-reduce:blur-none! motion-reduce:[transition:opacity_var(--bt-fade)_ease]"
+            className="justify-self-start opacity-0 blur-[2px] [grid-area:1/1] [transition:opacity_var(--bt-fade)_ease,filter_var(--bt-fade)_ease,translate_var(--bt-fade)_cubic-bezier(0.23,1,0.32,1)] motion-reduce:translate-none! group-data-[on=true]:opacity-100 translate-y-[3px] group-data-[on=true]:translate-y-0 group-data-[on=true]:blur-0 motion-reduce:blur-none! motion-reduce:[transition:opacity_var(--bt-fade)_ease]"
           >
             {onLabel}
           </span>

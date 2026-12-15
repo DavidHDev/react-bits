@@ -27,7 +27,7 @@ const middleOf = set => set[Math.floor(set.length / 2)];
 const DEFAULT_PROPS = {
   items: 'levels',
   size: 'md',
-  chipColor: '#27272a',
+  chipColor: '#1c1c1e',
   activeColor: '#f5f5f5',
   textColor: '#f5f5f5',
   activeTextColor: '#18181b',
@@ -78,7 +78,7 @@ const JellyRadioDemo = () => {
   const [value, setValue] = useState(() => middleOf(set));
   const current = set.includes(value) ? value : middleOf(set);
 
-  const renderedChip = useColorModeValue(chipColor === DEFAULT_PROPS.chipColor ? '#f6f6f6' : chipColor, chipColor);
+  const renderedChip = useColorModeValue(chipColor === DEFAULT_PROPS.chipColor ? '#fafafb' : chipColor, chipColor);
   const renderedActive = useColorModeValue(
     activeColor === DEFAULT_PROPS.activeColor ? '#18181b' : activeColor,
     activeColor
@@ -110,7 +110,7 @@ const JellyRadioDemo = () => {
         default: '-',
         description: 'Called on the commit, before the motion ends.'
       },
-      { name: 'chipColor', type: 'string', default: '"#27272a"', description: 'Surface of an unchosen chip.' },
+      { name: 'chipColor', type: 'string', default: '"#1c1c1e"', description: 'Surface of an unchosen chip.' },
       { name: 'activeColor', type: 'string', default: '"#f5f5f5"', description: 'Surface of the chosen chip.' },
       {
         name: 'textColor',

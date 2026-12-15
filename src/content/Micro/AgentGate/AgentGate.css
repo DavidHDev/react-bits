@@ -1,0 +1,181 @@
+.agent-gate {
+  --ag-inner: max(4px, calc(var(--ag-radius) - 6px));
+  --ag-raised: light-dark(#fff, #2c2c30);
+  --ag-muted: color-mix(in srgb, var(--ag-ink) 66%, transparent);
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 6px;
+  border-radius: var(--ag-radius);
+  background: var(--ag-bg);
+  box-shadow:
+    0 0 0 1px light-dark(#0000000c, transparent),
+    0 2px 3px #0000000a,
+    0 10px 24px -10px #00000030;
+  color: var(--ag-ink);
+  font-family: inherit;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+}
+.agent-gate__header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 14px 9px;
+}
+.agent-gate__art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 50px;
+  height: 50px;
+  color: var(--ag-folder);
+}
+.agent-gate__seal {
+  position: absolute;
+  bottom: 1px;
+  right: -2px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--ag-bg);
+  color: #fff;
+}
+.agent-gate__copy {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.agent-gate__title {
+  font-size: 15px;
+  line-height: 21px;
+  font-weight: 580;
+  letter-spacing: -0.025em;
+}
+.agent-gate__description {
+  margin-top: 3px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ag-muted);
+}
+.agent-gate__tap {
+  box-sizing: border-box;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  font-weight: 520;
+  letter-spacing: -0.015em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .agent-gate__tap {
+    transition:
+      filter 140ms ease,
+      transform 150ms ease,
+      color 180ms ease;
+  }
+}
+.agent-gate__tap:hover {
+  filter: brightness(1.09);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .agent-gate__tap:active {
+    transform: scale(0.965);
+  }
+}
+.agent-gate__tap:focus-visible {
+  outline: 2px solid color-mix(in srgb, currentColor 40%, transparent);
+  outline-offset: 1px;
+  outline-color: color-mix(in srgb, var(--ag-ink) 45%, transparent);
+}
+.agent-gate__undo {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  color: var(--ag-ink);
+  border-radius: 11px;
+  background: var(--ag-raised);
+  box-shadow:
+    0 0 0 1px light-dark(#00000010, transparent),
+    0 1px 2px #0000000f,
+    0 2px 5px -2px #00000014;
+}
+.agent-gate__clip {
+  overflow: hidden;
+}
+.agent-gate__switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  position: relative;
+  padding: 4px;
+  border-radius: var(--ag-inner);
+  background: light-dark(#e9e9eb, #0e0e10);
+}
+.agent-gate__selection {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  bottom: 4px;
+  width: calc(50% - 4px);
+  border-radius: max(3px, calc(var(--ag-inner) - 4px));
+  box-shadow:
+    0 0 0 1px light-dark(#00000010, transparent),
+    0 1px 2px #0000000f,
+    0 2px 5px -2px #00000014;
+  background: var(--ag-raised);
+}
+.agent-gate__option {
+  position: relative;
+  background: transparent;
+  height: 36px;
+  color: var(--ag-muted);
+  font-size: 13px;
+  border-radius: max(3px, calc(var(--ag-inner) - 4px));
+}
+.agent-gate__option[aria-checked='true'] {
+  color: var(--ag-ink);
+}
+.agent-gate__option:hover {
+  color: var(--ag-ink);
+}
+.agent-gate__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding-top: 6px;
+}
+.agent-gate__allow {
+  background: var(--ag-ink);
+  color: var(--ag-bg);
+  height: 42px;
+  border-radius: var(--ag-inner);
+  font-size: 14px;
+}
+.agent-gate__deny {
+  color: var(--ag-ink);
+  background: var(--ag-raised);
+  box-shadow:
+    0 0 0 1px light-dark(#00000010, transparent),
+    0 1px 2px #0000000f,
+    0 2px 5px -2px #00000014;
+  height: 42px;
+  border-radius: var(--ag-inner);
+  font-size: 14px;
+}
+.agent-gate__allow:focus-visible {
+  outline-offset: -4px;
+  outline-color: var(--ag-bg);
+}
+.agent-gate__deny:focus-visible {
+  outline-offset: -4px;
+}

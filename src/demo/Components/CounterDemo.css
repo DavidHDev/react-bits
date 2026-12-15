@@ -1,8 +1,8 @@
 .cd-scene {
-  --cd-surface: linear-gradient(180deg, #1c1a22 0%, #141218 100%);
+  --cd-surface: var(--demo-surface);
   --cd-surface-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   --cd-surface-drop: 0 30px 60px -36px rgba(0, 0, 0, 0.9);
-  --cd-tile: linear-gradient(180deg, #3a3644 0%, #27242f 100%);
+  --cd-tile: var(--demo-tile);
   --cd-tile-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.12);
   --cd-well: rgba(255, 255, 255, 0.05);
   --cd-ink: #f4f4f5;
@@ -75,7 +75,7 @@
 
 .cd-button:focus-visible,
 .cd-segment button:focus-visible {
-  outline: 2px solid currentColor;
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
 

@@ -1,79 +1,55 @@
-import { useEffect, useLayoutEffect, useState, useRef, useCallback, useMemo } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
+  AiMagicIcon,
+  ArrowDown01Icon,
+  ArrowRight01Icon,
   ArrowTurnBackwardIcon,
+  ArrowUp01Icon,
   ArrowUpRight01Icon,
-  File01Icon,
+  Cancel01Icon,
+  CubeIcon,
+  DashboardSquare01Icon,
   Image01Icon,
   Layers01Icon,
   Motion01Icon,
   MousePointerClickIcon,
   PuzzleIcon,
   Search01Icon,
-  TextFontIcon
+  TextFontIcon,
+  WebDesign01Icon
 } from '@hugeicons/core-free-icons';
 import { useNavigate } from 'react-router-dom';
 import { CATEGORIES } from '../../constants/Categories';
 import { componentMetadata } from '../../constants/Information';
 import { getComponentMatchLabel, rankComponentSearch } from '../../utils/componentSearch';
-import { searchPro } from '../../utils/proSearch';
+import { findProResult, searchPro } from '../../utils/proSearch';
 import { proUrl, trackProClick } from '../../utils/pro';
 import { useProManifest } from '../../hooks/useProManifest';
 import './SearchDialog.css';
 
 const PRO_PLACEMENT = 'search';
 const FREE_ONLY_KEY = 'reactbits:search-free-only';
+const RECENTS_KEY = 'reactbits:search-recents';
+const MAX_RECENTS = 5;
 
-/** Persisted so someone who opts out of Pro results only has to say so once. */
-const readFreeOnly = () => {
+const readPreference = (key, fallback) => {
   try {
-    return window.localStorage.getItem(FREE_ONLY_KEY) === 'true';
+    return JSON.parse(localStorage.getItem(key)) ?? fallback;
   } catch {
-    return false;
+    return fallback;
   }
 };
 
-const metadataByPath = new Map(
-  Object.values(componentMetadata).map(metadata => [new URL(metadata.docsUrl).pathname, metadata])
-);
+const savePreference = (key, value) => {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // The dialog also works when storage is disabled.
+  }
+};
 
-const slug = value => value.replace(/\s+/g, '-').toLowerCase();
-
-function searchComponents(query) {
-  if (!query || query.trim() === '') return [];
-  const results = [];
-  CATEGORIES.forEach(category => {
-    const { name: categoryName, subcategories } = category;
-    if (categoryName === 'Get Started') return;
-
-    subcategories.forEach(componentName => {
-      const path = `/${slug(categoryName)}/${slug(componentName)}`;
-      const metadata = metadataByPath.get(path);
-      const match = rankComponentSearch(
-        {
-          title: componentName,
-          categoryLabel: categoryName,
-          description: metadata?.description,
-          tags: metadata?.tags
-        },
-        query
-      );
-
-      if (match) {
-        results.push({
-          categoryName,
-          componentName,
-          matchLabel: getComponentMatchLabel(categoryName, match.type),
-          score: match.score
-        });
-      }
-    });
-  });
-  return results.sort((a, b) => b.score - a.score || a.componentName.localeCompare(b.componentName)).slice(0, 8);
-}
-
-const categoryIconMapping = {
-  'Get Started': File01Icon,
+const categoryIcons = {
   'Text Animations': TextFontIcon,
   Animations: Motion01Icon,
   Components: PuzzleIcon,
@@ -81,296 +57,302 @@ const categoryIconMapping = {
   Backgrounds: Image01Icon
 };
 
-const Glyph = ({ icon, size = 16 }) => <HugeiconsIcon icon={icon} size={size} strokeWidth={1.6} aria-hidden="true" />;
+const proIcons = {
+  components: CubeIcon,
+  blocks: Layers01Icon,
+  appUi: DashboardSquare01Icon,
+  templates: WebDesign01Icon,
+  agentKit: AiMagicIcon
+};
 
-const ResultRow = ({ index, selected, icon, title, badge, meta, trail, onHover, onSelect }) => (
-  <div
-    className="search-row"
-    data-index={index}
-    data-selected={selected ? '' : undefined}
-    role="option"
-    aria-selected={selected}
-    onMouseMove={onHover}
-    onClick={onSelect}
-  >
-    <span className="search-row-icon">
-      <Glyph icon={icon} />
-    </span>
-    <span className="search-row-text">
-      <span className="search-row-title">
-        {title}
-        {badge && <span className="search-row-badge">{badge}</span>}
-      </span>
-      <span className="search-row-meta">{meta}</span>
-    </span>
-    <span className="search-row-trail">
-      <Glyph icon={trail} />
-    </span>
-  </div>
+const slug = value => value.replace(/\s+/g, '-').toLowerCase();
+const categories = CATEGORIES.filter(category => category.name !== 'Get Started');
+const shortcuts = [
+  { name: 'All components', href: '/get-started/index', icon: DashboardSquare01Icon },
+  ...categories.map(({ name }) => ({ name, href: '/c/' + slug(name), icon: categoryIcons[name] }))
+];
+
+const metadataByPath = new Map(
+  Object.values(componentMetadata).map(metadata => [new URL(metadata.docsUrl).pathname, metadata])
 );
 
-const SearchDialog = ({ isOpen, onClose }) => {
-  const [inputValue, setInputValue] = useState('');
-  const [searchValue, setSearchValue] = useState('');
-  const [topGradientOpacity, setTopGradientOpacity] = useState(0);
-  const [bottomGradientOpacity, setBottomGradientOpacity] = useState(1);
-  const [selectedIndex, setSelectedIndex] = useState(-1);
-  const [keyboardNav, setKeyboardNav] = useState(false);
-  const [freeOnly, setFreeOnly] = useState(readFreeOnly);
+const components = categories.flatMap(({ name: category, subcategories }) =>
+  subcategories.map(name => {
+    const href = '/' + slug(category) + '/' + slug(name);
+    const metadata = metadataByPath.get(href);
+    return {
+      name,
+      href,
+      category,
+      description: metadata?.description,
+      tags: metadata?.tags,
+      icon: categoryIcons[category]
+    };
+  })
+);
+
+function searchComponents(query) {
+  const results = [];
+  for (const item of components) {
+    const match = rankComponentSearch(item, query);
+    if (match)
+      results.push({ ...item, context: getComponentMatchLabel(item.category, match.type), score: match.score });
+  }
+  return results.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name)).slice(0, 8);
+}
+
+function getGroups(query, manifest, history) {
+  if (!query) {
+    const recents = history
+      .map(href => components.find(item => item.href === href) ?? findProResult(manifest, href))
+      .filter(Boolean);
+    return [
+      { title: 'Recent', items: recents },
+      { title: 'Jump to', items: shortcuts, grid: true }
+    ];
+  }
+  return [
+    { title: 'React Bits', items: searchComponents(query) },
+    { title: 'React Bits Pro', items: searchPro(manifest, query), external: true }
+  ];
+}
+
+const Glyph = ({ icon, size = 17 }) => <HugeiconsIcon icon={icon} size={size} strokeWidth={1.7} aria-hidden="true" />;
+
+function SearchDialog({ onClose }) {
+  const [input, setInput] = useState('');
+  const [selectedHref, setSelectedHref] = useState(null);
+  const [freeOnly, setFreeOnly] = useState(() => readPreference(FREE_ONLY_KEY, false) === true);
+  const [history] = useState(() => {
+    const saved = readPreference(RECENTS_KEY, []);
+    return Array.isArray(saved) ? saved.filter(href => typeof href === 'string').slice(0, MAX_RECENTS) : [];
+  });
+  const dialogRef = useRef(null);
   const resultsRef = useRef(null);
   const inputRef = useRef(null);
-  const [highlight, setHighlight] = useState(null);
   const navigate = useNavigate();
-
-  // Only fetched once the dialog has been opened, and cached from then on.
-  const { manifest } = useProManifest({ enabled: isOpen && !freeOnly });
-
-  useEffect(() => {
-    const t = setTimeout(() => {
-      setSearchValue(inputValue);
-      setSelectedIndex(-1);
-    }, 180);
-    return () => clearTimeout(t);
-  }, [inputValue]);
-
-  const freeResults = useMemo(() => searchComponents(searchValue), [searchValue]);
-
-  const proResults = useMemo(
-    () => (freeOnly ? [] : searchPro(manifest, searchValue)),
-    [freeOnly, manifest, searchValue]
+  const { manifest, loading } = useProManifest({ enabled: !freeOnly });
+  const query = input.trim();
+  const groups = useMemo(
+    () => getGroups(query, freeOnly ? null : manifest, history),
+    [query, freeOnly, manifest, history]
   );
-
-  // One flat list so arrow keys and Enter run across both groups.
-  const results = useMemo(
-    () => [...freeResults.map(item => ({ kind: 'free', item })), ...proResults.map(item => ({ kind: 'pro', item }))],
-    [freeResults, proResults]
+  const rows = groups.flatMap(group => group.items);
+  const selected = Math.max(
+    0,
+    rows.findIndex(item => item.href === selectedHref)
   );
-
-  const toggleFreeOnly = () => {
-    setFreeOnly(prev => {
-      const next = !prev;
-      try {
-        window.localStorage.setItem(FREE_ONLY_KEY, String(next));
-      } catch {
-        /* storage unavailable, the preference just won't persist */
-      }
-      return next;
-    });
-    setSelectedIndex(-1);
-  };
-
-  const handleScroll = e => {
-    const { scrollTop, scrollHeight, clientHeight } = e.target;
-    setTopGradientOpacity(Math.min(scrollTop / 50, 1));
-    const bottomDist = scrollHeight - (scrollTop + clientHeight);
-    setBottomGradientOpacity(scrollHeight <= clientHeight ? 0 : Math.min(bottomDist / 50, 1));
-  };
-
-  useEffect(() => {
-    if (!resultsRef.current) return;
-    const { scrollTop, scrollHeight, clientHeight } = resultsRef.current;
-    setBottomGradientOpacity(
-      scrollHeight <= clientHeight ? 0 : Math.min((scrollHeight - (scrollTop + clientHeight)) / 50, 1)
-    );
-  }, [results]);
-
-  const handleSelect = useCallback(
-    result => {
-      if (!result) return;
-
-      if (result.kind === 'pro') {
-        const { item } = result;
-        trackProClick(PRO_PLACEMENT, { section: item.section, item: item.name });
-        window.open(proUrl(item.href, PRO_PLACEMENT), '_blank', 'noopener,noreferrer');
-      } else {
-        const slug = str => str.replace(/\s+/g, '-').toLowerCase();
-        navigate(`/${slug(result.item.categoryName)}/${slug(result.item.componentName)}`);
-      }
-
-      setInputValue('');
-      setSearchValue('');
-      setSelectedIndex(-1);
-      onClose();
-    },
-    [navigate, onClose]
-  );
-
-  useEffect(() => {
-    const onKey = e => {
-      if (!searchValue) return;
-      if (e.key === 'ArrowDown' || (e.key === 'Tab' && !e.shiftKey)) {
-        e.preventDefault();
-        setKeyboardNav(true);
-        setSelectedIndex(p => Math.min(p + 1, results.length - 1));
-      } else if (e.key === 'ArrowUp' || (e.key === 'Tab' && e.shiftKey)) {
-        e.preventDefault();
-        setKeyboardNav(true);
-        setSelectedIndex(p => Math.max(p - 1, 0));
-      } else if (e.key === 'Enter' && selectedIndex >= 0) {
-        e.preventDefault();
-        handleSelect(results[selectedIndex]);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [results, searchValue, selectedIndex, handleSelect]);
+  const active = rows[selected];
+  const tokens = query.match(/[a-z0-9]+/gi);
+  const highlight = tokens && new RegExp('(' + tokens.join('|') + ')', 'gi');
 
   useLayoutEffect(() => {
-    const row = selectedIndex >= 0 ? resultsRef.current?.querySelector(`[data-index="${selectedIndex}"]`) : null;
-    setHighlight(previous => {
-      if (!row) return previous ? { ...previous, visible: false } : null;
-      return { y: row.offsetTop, height: row.offsetHeight, visible: true, ready: Boolean(previous) };
-    });
-  }, [selectedIndex, results]);
+    const dialog = dialogRef.current;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    dialog.showModal();
+    inputRef.current.focus({ preventScroll: true });
+    return () => {
+      dialog.close();
+      document.body.style.overflow = previous;
+    };
+  }, []);
 
-  useEffect(() => {
-    if (!keyboardNav || selectedIndex < 0 || !resultsRef.current) return;
-    const container = resultsRef.current;
-    const item = container.querySelector(`[data-index="${selectedIndex}"]`);
-    if (!item) return;
+  const resetSelection = () => {
+    setSelectedHref(null);
+    resultsRef.current.scrollTop = 0;
+  };
 
-    const margin = 50;
-    const itemTop = item.offsetTop;
-    const itemBottom = itemTop + item.offsetHeight;
-    if (itemTop < container.scrollTop + margin) {
-      container.scrollTo({ top: itemTop - margin, behavior: 'smooth' });
-    } else if (itemBottom > container.scrollTop + container.clientHeight - margin) {
-      container.scrollTo({
-        top: itemBottom - container.clientHeight + margin,
-        behavior: 'smooth'
-      });
+  const clear = () => {
+    setInput('');
+    resetSelection();
+    inputRef.current.focus();
+  };
+
+  const select = item => {
+    if (!shortcuts.includes(item)) {
+      savePreference(RECENTS_KEY, [item.href, ...history.filter(href => href !== item.href)].slice(0, MAX_RECENTS));
     }
-    setKeyboardNav(false);
-  }, [selectedIndex, keyboardNav]);
-
-  useEffect(() => {
-    if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 50);
+    if (item.section) {
+      trackProClick(PRO_PLACEMENT, { section: item.section, item: item.name });
+      window.open(proUrl(item.href, PRO_PLACEMENT), '_blank', 'noopener,noreferrer');
     } else {
-      setInputValue('');
-      setSearchValue('');
-      setSelectedIndex(-1);
-      setTopGradientOpacity(0);
-      setBottomGradientOpacity(1);
+      navigate(item.href);
     }
-  }, [isOpen]);
+    onClose();
+  };
 
-  if (!isOpen) return null;
+  const onKeyDown = event => {
+    if (event.nativeEvent.isComposing || !rows.length) return;
+    if (event.key === 'Enter' && active) {
+      event.preventDefault();
+      select(active);
+    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const next = (selected + (event.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length;
+      setSelectedHref(rows[next].href);
+      const results = resultsRef.current;
+      if (next === 0) results.scrollTop = 0;
+      else results.querySelector('#search-result-' + next)?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    }
+  };
 
   return (
-    <div className="search-backdrop" onClick={onClose}>
-      <div className="search-dialog" role="dialog" aria-label="Search" onClick={e => e.stopPropagation()}>
+    <dialog
+      className="search-backdrop"
+      ref={dialogRef}
+      aria-label="Search"
+      onCancel={onClose}
+      onClick={event => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <div className="search-dialog">
         <div className="search-input-row">
-          <span className="search-input-icon">
-            <Glyph icon={Search01Icon} size={18} />
-          </span>
+          <Glyph icon={Search01Icon} size={19} />
           <input
             ref={inputRef}
             className="search-input"
-            value={inputValue}
-            onChange={e => setInputValue(e.target.value)}
-            placeholder="Search components, categories, or keywords..."
-            aria-label="Search"
+            role="combobox"
+            aria-label="Search components"
+            aria-controls="search-results"
+            aria-activedescendant={active ? 'search-result-' + selected : undefined}
+            aria-expanded={rows.length > 0}
+            aria-autocomplete="list"
+            autoComplete="off"
+            spellCheck={false}
+            value={input}
+            onChange={event => {
+              setInput(event.target.value);
+              resetSelection();
+            }}
+            onKeyDown={onKeyDown}
+            placeholder="Search React Bits…"
           />
-          <kbd className="search-kbd" onClick={onClose}>
-            esc
-          </kbd>
+          <button
+            type="button"
+            className="search-dismiss"
+            onClick={input ? clear : onClose}
+            aria-label={input ? 'Clear search' : 'Close search'}
+          >
+            {!input && <kbd>esc</kbd>}
+            <Glyph icon={Cancel01Icon} size={16} />
+          </button>
         </div>
 
-        {searchValue && (
-          <div className="search-results-wrapper">
-            <div ref={resultsRef} className="search-results" role="listbox" onScroll={handleScroll}>
-              {results.length > 0 ? (
-                <>
-                  <span
-                    className="search-highlight"
-                    aria-hidden="true"
-                    data-ready={highlight?.ready ? '' : undefined}
-                    style={
-                      highlight
-                        ? {
-                            height: highlight.height,
-                            transform: `translateY(${highlight.y}px)`,
-                            opacity: highlight.visible ? 1 : 0
-                          }
-                        : { opacity: 0 }
-                    }
-                  />
-
-                  {freeResults.length > 0 && <div className="search-group-label">React Bits</div>}
-
-                  {freeResults.map((r, i) => (
-                    <ResultRow
-                      key={`free-${r.categoryName}-${r.componentName}-${i}`}
-                      index={i}
-                      selected={i === selectedIndex}
-                      icon={categoryIconMapping[r.categoryName] || Search01Icon}
-                      title={r.componentName}
-                      meta={r.matchLabel}
-                      trail={ArrowTurnBackwardIcon}
-                      onHover={() => i !== selectedIndex && setSelectedIndex(i)}
-                      onSelect={() => handleSelect(results[i])}
-                    />
-                  ))}
-
-                  {proResults.length > 0 && (
+        <div className="search-results" ref={resultsRef}>
+          <div id="search-results" role="listbox" aria-label="Search results" hidden={!rows.length}>
+            {groups.map(
+              group =>
+                group.items.length > 0 && (
+                  <div key={group.title} role="group" aria-label={group.title}>
                     <div className="search-group-label">
-                      React Bits Pro
-                      <span>opens pro.reactbits.dev</span>
+                      {group.title}
+                      {group.external && (
+                        <span>
+                          pro.reactbits.dev <Glyph icon={ArrowUpRight01Icon} size={13} />
+                        </span>
+                      )}
                     </div>
-                  )}
-
-                  {proResults.map((r, i) => {
-                    const index = freeResults.length + i;
-                    return (
-                      <ResultRow
-                        key={r.id}
-                        index={index}
-                        selected={index === selectedIndex}
-                        icon={Layers01Icon}
-                        title={r.name}
-                        badge={r.isFree ? 'Free' : null}
-                        meta={r.context}
-                        trail={ArrowUpRight01Icon}
-                        onHover={() => index !== selectedIndex && setSelectedIndex(index)}
-                        onSelect={() => handleSelect(results[index])}
-                      />
-                    );
-                  })}
-                </>
-              ) : (
-                <p className="search-no-results">
-                  No results for <strong>{searchValue}</strong>
-                </p>
-              )}
-            </div>
-
-            <div className="search-gradient search-gradient-top" style={{ opacity: topGradientOpacity }} />
-            <div className="search-gradient search-gradient-bottom" style={{ opacity: bottomGradientOpacity }} />
+                    <div className={group.grid ? 'search-shortcuts' : 'search-list'}>
+                      {group.items.map(item => {
+                        const index = rows.indexOf(item);
+                        const context = item.context ?? item.category;
+                        return (
+                          <div
+                            key={item.href}
+                            id={'search-result-' + index}
+                            className="search-row"
+                            role="option"
+                            aria-selected={selected === index}
+                            onPointerMove={event => {
+                              if (event.pointerType === 'mouse' && (event.movementX || event.movementY))
+                                setSelectedHref(item.href);
+                            }}
+                            onMouseDown={event => event.preventDefault()}
+                            onClick={() => select(item)}
+                          >
+                            <span className="search-row-icon">
+                              <Glyph icon={item.icon ?? proIcons[item.section] ?? Search01Icon} size={18} />
+                            </span>
+                            <span className="search-row-text">
+                              <span className="search-row-title">
+                                {highlight
+                                  ? item.name
+                                      .split(highlight)
+                                      .map((part, i) => (i % 2 ? <mark key={i}>{part}</mark> : part))
+                                  : item.name}
+                              </span>
+                              {context && <span className="search-row-meta">{context}</span>}
+                            </span>
+                            {item.isFree && <span className="search-row-badge">Free</span>}
+                            <span className="search-row-trail">
+                              <Glyph icon={item.section ? ArrowUpRight01Icon : ArrowRight01Icon} size={16} />
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )
+            )}
           </div>
-        )}
+          {!rows.length && (
+            <div className="search-no-results">
+              <span className="search-row-icon">
+                <Glyph icon={Search01Icon} size={21} />
+              </span>
+              <p role="status">
+                {loading && query.length >= 2 ? 'Searching' : 'No results for'} <strong>“{query}”</strong>
+              </p>
+              <button type="button" onClick={clear}>
+                Clear search
+              </button>
+            </div>
+          )}
+        </div>
 
         <div className="search-footer">
           <div className="search-hints" aria-hidden="true">
             <span>
-              <kbd>↑</kbd>
-              <kbd>↓</kbd>
+              <kbd>
+                <Glyph icon={ArrowUp01Icon} size={13} />
+              </kbd>
+              <kbd>
+                <Glyph icon={ArrowDown01Icon} size={13} />
+              </kbd>
               Navigate
             </span>
             <span>
-              <kbd>↵</kbd>
+              <kbd>
+                <Glyph icon={ArrowTurnBackwardIcon} size={13} />
+              </kbd>{' '}
               Open
             </span>
           </div>
+          <span role="status">
+            {query && rows.length ? rows.length + (rows.length === 1 ? ' result' : ' results') : ''}
+          </span>
           <label className="search-toggle">
             Free only
-            <input type="checkbox" role="switch" checked={freeOnly} onChange={toggleFreeOnly} />
+            <input
+              type="checkbox"
+              role="switch"
+              checked={freeOnly}
+              onChange={event => {
+                const next = event.target.checked;
+                setFreeOnly(next);
+                savePreference(FREE_ONLY_KEY, next);
+                resetSelection();
+                inputRef.current.focus();
+              }}
+            />
             <span className="search-switch" aria-hidden="true" />
           </label>
         </div>
       </div>
-    </div>
+    </dialog>
   );
-};
+}
 
 export default SearchDialog;

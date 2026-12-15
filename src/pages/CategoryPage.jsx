@@ -8,10 +8,10 @@ import usePageSEO from '../hooks/usePageSEO';
 import { PAGE_METADATA } from '../constants/pageMetadata';
 import BackToTopButton from '../components/common/BackToTopButton';
 import { SkeletonLoader, GetStartedLoader } from '../components/common/SkeletonLoader';
-import IndexPage from './IndexPage';
 import { DEFAULT_DESCRIPTION, INDEX_SEO, getComponentSEOByPath } from '../utils/seo';
 import { DocsOverview } from '../components/common/DocsOverview';
 
+const IndexPage = lazy(() => import('./IndexPage'));
 const lazyComponentCache = new Map();
 
 const getLazyComponent = (subcategory, componentFactory) => {

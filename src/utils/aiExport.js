@@ -4,6 +4,7 @@ const SKIP_SELECTOR = [
   '.docs-button-bar',
   '.docs-page-actions',
   '.docs-code-header',
+  '.docs-step-marker',
   '.docs-segmented',
   '.docs-code-options',
   '.linenumber',
@@ -44,12 +45,8 @@ function inlineToMarkdown(node) {
       return inner.trim() ? `*${inner.trim()}*` : '';
     case 'br':
       return '\n';
-    case 'a': {
-      const label = inner.trim();
-      const href = absoluteUrl(node.getAttribute('href'));
-      if (!label) return '';
-      return href ? `[${label}](${href})` : label;
-    }
+    case 'a':
+      return linkToMarkdown(node, inner.trim());
     case 'span':
       if (node.classList.contains('docs-highlight')) {
         return inner.trim() ? `**${inner.trim()}**` : '';
@@ -65,11 +62,17 @@ const inlineOf = el =>
     .replace(/[ \t]+/g, ' ')
     .trim();
 
+function linkToMarkdown(link, label) {
+  if (!label) return '';
+  const href = absoluteUrl(link.getAttribute('href'));
+  return href ? `[${label}](${href})` : label;
+}
+
 function codeBlockToMarkdown(pre) {
   const clone = pre.cloneNode(true);
   clone.querySelectorAll('.linenumber').forEach(n => n.remove());
 
-  const code = clone.textContent.replace(/\n{3,}/g, '\n\n').trim();
+  const code = clone.textContent.trim();
   if (!code) return '';
 
   const classNames = `${pre.className || ''} ${pre.querySelector('code')?.className || ''}`;
@@ -79,17 +82,20 @@ function codeBlockToMarkdown(pre) {
   return `\`\`\`${lang}\n${code}\n\`\`\``;
 }
 
+const blocksOf = el => Array.from(el.children).map(blockToMarkdown).filter(Boolean).join('\n\n');
+
 function listToMarkdown(list, ordered) {
-  return Array.from(list.children)
+  const items = Array.from(list.children)
     .filter(li => li.tagName.toLowerCase() === 'li' && !shouldSkip(li))
     .map((li, i) => {
-      const text = inlineOf(li);
+      const text = li.matches('.docs-step, .docs-cmd, .changelog-day, .changelog-entry') ? blocksOf(li) : inlineOf(li);
       if (!text) return '';
-      const marker = ordered ? `${i + 1}.` : '-';
-      return `${marker} ${text.split('\n').join('\n  ')}`;
+      const marker = ordered ? `${i + 1}. ` : '- ';
+      // Continuation blocks, including nested lists and code fences, start beneath the first character.
+      return marker + text.replace(/\n(?=.)/g, '\n' + ' '.repeat(marker.length));
     })
-    .filter(Boolean)
-    .join('\n');
+    .filter(Boolean);
+  return items.join(items.some(item => item.includes('\n')) ? '\n\n' : '\n');
 }
 
 function controlStateToMarkdown(el) {
@@ -100,11 +106,8 @@ function controlStateToMarkdown(el) {
   }
 
   if (el.classList.contains('docs-code-options')) {
-    const parts = Array.from(el.querySelectorAll('select'))
-      .map(sel => {
-        const opt = sel.options[sel.selectedIndex];
-        return opt ? opt.textContent.trim() : '';
-      })
+    const parts = Array.from(el.querySelectorAll('select, button[aria-pressed="true"]'))
+      .map(control => (control.selectedOptions?.[0] ?? control).textContent.trim())
       .filter(Boolean);
     return parts.length ? `_Selected stack: **${parts.join(' + ')}**_` : '';
   }
@@ -116,7 +119,7 @@ function blockToMarkdown(el) {
   if (el.classList && (el.classList.contains('docs-segmented') || el.classList.contains('docs-code-options'))) {
     return controlStateToMarkdown(el);
   }
-  if (shouldSkip(el)) return '';
+  if (shouldSkip(el) || el.getAttribute('aria-hidden') === 'true') return '';
   const tag = el.tagName.toLowerCase();
 
   switch (tag) {
@@ -125,12 +128,24 @@ function blockToMarkdown(el) {
     case 'h2':
       return `## ${inlineOf(el)}`;
     case 'h3':
-      return `### ${inlineOf(el)}`;
+      return el.classList.contains('docs-step-title') ? `**${inlineOf(el)}**` : `### ${inlineOf(el)}`;
     case 'h4':
       return `#### ${inlineOf(el)}`;
     case 'h5':
     case 'h6':
       return `##### ${inlineOf(el)}`;
+    case 'a': {
+      const title = el.querySelector('h2, h3, .docs-link-tile-title');
+      if (!title) return inlineOf(el);
+      const description = el.querySelector('p, .docs-link-tile-desc');
+      const link = linkToMarkdown(el, inlineOf(title));
+      return description ? `${link} — ${inlineOf(description)}` : link;
+    }
+    case 'span': {
+      const command = el.querySelector(':scope.docs-cmd-line > code');
+      return command ? codeBlockToMarkdown(command) : inlineOf(el);
+    }
+    case 'time':
     case 'p':
       return inlineOf(el);
     case 'ul':
@@ -149,7 +164,7 @@ function blockToMarkdown(el) {
     default: {
       const pre = tag === 'div' && el.classList.contains('docs-code') ? el.querySelector('pre') : null;
       if (pre) return codeBlockToMarkdown(pre);
-      return Array.from(el.children).map(blockToMarkdown).filter(Boolean).join('\n\n');
+      return blocksOf(el);
     }
   }
 }
@@ -157,7 +172,7 @@ function blockToMarkdown(el) {
 export function sectionToMarkdown(section, { sourceUrl } = {}) {
   if (!section) return '';
 
-  const body = Array.from(section.children).map(blockToMarkdown).filter(Boolean).join('\n\n');
+  const body = blocksOf(section);
 
   const source = sourceUrl || absoluteUrl(window.location.pathname);
   const attribution = `> Source: ${source}\n> React Bits — an open source collection of animated React components.`;

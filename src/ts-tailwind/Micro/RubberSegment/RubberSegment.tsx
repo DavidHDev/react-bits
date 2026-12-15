@@ -47,7 +47,7 @@ const SPRING_UI = { type: 'spring' as const, duration: 0.3, bounce: 0 };
 const SPRING_MOMENTUM = { type: 'spring' as const, duration: 0.4, bounce: 0.2 };
 const SPRING_RELAX = { type: 'spring' as const, duration: 0.16, bounce: 0 };
 const DILATE = 0.19;
-const HANDOFF = 0.15;
+const HANDOFF = 0.105;
 const FLICK = 110;
 const MAX_VELOCITY = 2000;
 const DEADZONE = 4;
@@ -55,7 +55,7 @@ const SLOP = 10;
 const RUBBER = 0.55;
 const SIZES: Record<RubberSegmentSize, { height: number; font: number; pad: number; min: number }> = {
   sm: { height: 28, font: 12, pad: 10, min: 36 },
-  md: { height: 36, font: 13, pad: 14, min: 44 },
+  md: { height: 40, font: 13, pad: 15, min: 44 },
   lg: { height: 44, font: 14, pad: 18, min: 48 }
 };
 
@@ -85,13 +85,13 @@ const RubberSegment: React.FC<RubberSegmentProps> = ({
   value,
   defaultValue,
   onChange,
-  trackColor = '#27272a',
+  trackColor = '#1c1c1e',
   thumbColor = '#fafafa',
   textColor = '#fafafa',
   activeTextColor = '#18181b',
   size = 'md',
-  radius = 10,
-  inset = 3,
+  radius = 13,
+  inset = 4,
   equalSlots = true,
   stretch = 100,
   squash = 3,
@@ -221,7 +221,7 @@ const RubberSegment: React.FC<RubberSegmentProps> = ({
       edgeR.jump(b.r);
       return;
     }
-    const u = stretch / 100;
+    const u = stretch / (100 * Math.sqrt(Math.abs(to - from) || 1));
     const tween = { duration: t(DILATE), ease: EASE_OUT };
     animate(edgeL, b.l + (Math.min(a.l, b.l) - b.l) * u, tween);
     animate(edgeR, b.r + (Math.max(a.r, b.r) - b.r) * u, tween);
@@ -258,7 +258,7 @@ const RubberSegment: React.FC<RubberSegmentProps> = ({
     if (!d.live) {
       if (Math.abs(x - d.x0) < DEADZONE) return;
       d.live = true;
-      d.offset = x - edgeL.get();
+      d.offset = d.x0 - edgeL.get();
       d.w = edgeR.get() - edgeL.get();
       if (trackRef.current) trackRef.current.dataset.held = '';
     }
@@ -300,6 +300,9 @@ const RubberSegment: React.FC<RubberSegmentProps> = ({
         const from = committed.current;
         commit(d.slot);
         travel(from, d.slot);
+      } else if (d.onThumb) {
+        if (reduce) jumpTo(committed.current);
+        else land(committed.current, null, false, false);
       }
       return;
     }
@@ -316,7 +319,7 @@ const RubberSegment: React.FC<RubberSegmentProps> = ({
     const d = drag.current;
     if (!d || e.pointerId !== d.id) return;
     release();
-    if (!d.live) return;
+    if (!d.onThumb) return;
     if (reduce) jumpTo(committed.current);
     else land(committed.current, null, false, false);
   };
@@ -325,15 +328,18 @@ const RubberSegment: React.FC<RubberSegmentProps> = ({
     if (disabled) return;
     const last = list.length - 1;
     let next: number | null = null;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = Math.min(last, index + 1);
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = Math.max(0, index - 1);
+    const rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown')
+      next = clamp(index + (rtl && e.key === 'ArrowRight' ? -1 : 1), 0, last);
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp')
+      next = clamp(index + (rtl && e.key === 'ArrowLeft' ? 1 : -1), 0, last);
     else if (e.key === 'Home') next = 0;
     else if (e.key === 'End') next = last;
     if (next === null) return;
     e.preventDefault();
     if (next === index) return;
     commit(next);
-    jumpTo(next);
+    travel(index, next);
     itemRefs.current[next]?.focus();
   };
 
@@ -347,7 +353,7 @@ const RubberSegment: React.FC<RubberSegmentProps> = ({
       aria-disabled={disabled || undefined}
       data-equal={equalSlots ? '' : undefined}
       data-draggable={draggable && !disabled ? '' : undefined}
-      className={`group relative inline-grid grid-flow-col auto-cols-auto align-middle select-none touch-pan-y [font-family:inherit] [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] p-[var(--rs-inset)] rounded-[var(--rs-radius)] [background:var(--rs-track)] data-[equal]:auto-cols-[minmax(0,1fr)] data-[held]:cursor-grabbing aria-disabled:pointer-events-none aria-disabled:opacity-50${className ? ` ${className}` : ''}`}
+      className={`group relative inline-grid grid-flow-col auto-cols-auto align-middle select-none touch-pan-y [font-family:inherit] [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] p-[var(--rs-inset)] rounded-[var(--rs-radius)] [background:var(--rs-track)] [box-shadow:inset_0_1px_2px_rgb(0_0_0_/_6%),_inset_0_0_0_1px_light-dark(color-mix(in_srgb,_var(--rs-ink)_7%,_transparent),transparent)] data-[equal]:auto-cols-[minmax(0,1fr)] data-[held]:cursor-grabbing aria-disabled:pointer-events-none aria-disabled:opacity-50 ${className}`}
       style={
         {
           '--rs-track': trackColor,
@@ -380,9 +386,14 @@ const RubberSegment: React.FC<RubberSegmentProps> = ({
           aria-checked={i === index}
           tabIndex={i === index ? 0 : -1}
           disabled={disabled}
-          className="inline-flex h-[calc(var(--rs-h)-var(--rs-inset)*2)] min-w-[var(--rs-min)] items-center justify-center gap-1.5 m-0 border-0 bg-transparent px-[var(--rs-pad)] py-0 rounded-[var(--rs-thumb-radius)] [font:inherit] text-[length:var(--rs-font)] font-medium leading-none whitespace-nowrap outline-none [transition:opacity_160ms_ease,transform_160ms_var(--rs-ease-out)] motion-reduce:[transition:opacity_160ms_ease] cursor-pointer [color:var(--rs-ink)] opacity-70 aria-checked:cursor-default group-data-[draggable]:aria-checked:cursor-grab group-data-[held]:cursor-grabbing data-[pressed]:[transform:scale(0.96)] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:[outline-color:var(--rs-thumb)] [@media(hover:hover)_and_(pointer:fine)]:[&[aria-checked=false]:hover]:opacity-90"
+          className="inline-flex h-[calc(var(--rs-h)-var(--rs-inset)*2)] min-w-[var(--rs-min)] items-center justify-center gap-1.5 m-0 border-0 bg-transparent px-[min(var(--rs-pad),max(6px,5vw_-_7px))] tracking-[-0.015em] py-0 rounded-[var(--rs-thumb-radius)] [font-family:inherit] text-[length:var(--rs-font)] font-medium leading-none whitespace-nowrap outline-none [transition:opacity_160ms_ease,transform_160ms_var(--rs-ease-out)] motion-reduce:[transition:opacity_160ms_ease] cursor-pointer [color:var(--rs-ink)] opacity-70 aria-checked:cursor-default group-data-[draggable]:aria-checked:cursor-grab group-data-[held]:cursor-grabbing data-[pressed]:[transform:scale(0.96)] focus-visible:[outline:1.5px_solid_color-mix(in_srgb,var(--rs-thumb)_50%,transparent)] focus-visible:outline-offset-[5px] [@media(hover:hover)_and_(pointer:fine)]:[&[aria-checked=false]:hover]:opacity-90"
           onPointerDown={e => handlePointerDown(e, i)}
           onKeyDown={handleKeyDown}
+          onClick={e => {
+            if (e.detail !== 0 || i === index) return;
+            commit(i);
+            travel(index, i);
+          }}
         >
           {item.icon}
           {item.label}
@@ -396,7 +407,7 @@ const RubberSegment: React.FC<RubberSegmentProps> = ({
         {list.map(item => (
           <span
             key={item.value}
-            className="inline-flex h-[calc(var(--rs-h)-var(--rs-inset)*2)] min-w-[var(--rs-min)] items-center justify-center gap-1.5 m-0 border-0 bg-transparent px-[var(--rs-pad)] py-0 rounded-[var(--rs-thumb-radius)] [font:inherit] text-[length:var(--rs-font)] font-medium leading-none whitespace-nowrap outline-none [transition:opacity_160ms_ease,transform_160ms_var(--rs-ease-out)] motion-reduce:[transition:opacity_160ms_ease] cursor-default [color:inherit]"
+            className="inline-flex h-[calc(var(--rs-h)-var(--rs-inset)*2)] min-w-[var(--rs-min)] items-center justify-center gap-1.5 m-0 border-0 bg-transparent px-[min(var(--rs-pad),max(6px,5vw_-_7px))] tracking-[-0.015em] py-0 rounded-[var(--rs-thumb-radius)] [font-family:inherit] text-[length:var(--rs-font)] font-medium leading-none whitespace-nowrap outline-none [transition:opacity_160ms_ease,transform_160ms_var(--rs-ease-out)] motion-reduce:[transition:opacity_160ms_ease] cursor-default [color:inherit]"
           >
             {item.icon}
             {item.label}

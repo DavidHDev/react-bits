@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Box } from '@chakra-ui/react';
 import { CodeTab, PreviewTab, TabsLayout } from '../../components/common/TabsLayout';
 import useComponentProps from '../../hooks/useComponentProps';
@@ -21,9 +21,9 @@ import { callChip } from '../../constants/code/Micro/callChipCode';
 const DEFAULT_PROPS = {
   status: 'running',
   icon: 'terminal',
-  color: '#f5f5f5',
-  surfaceColor: '#27272a',
-  progressColor: '#f5f5f5',
+  color: '#fafafa',
+  surfaceColor: '#1c1c1e',
+  progressColor: '#fafafa',
   progressOpacity: 0.08,
   doneColor: '#22c55e',
   errorColor: '#ef4444',
@@ -68,7 +68,7 @@ const CallChipDemo = () => {
 
   const renderedColor = useColorModeValue(color === DEFAULT_PROPS.color ? '#18181b' : color, color);
   const renderedSurface = useColorModeValue(
-    surfaceColor === DEFAULT_PROPS.surfaceColor ? '#f6f6f6' : surfaceColor,
+    surfaceColor === DEFAULT_PROPS.surfaceColor ? '#f5f5f6' : surfaceColor,
     surfaceColor
   );
   const renderedProgress = useColorModeValue(
@@ -77,16 +77,19 @@ const CallChipDemo = () => {
   );
 
   const timer = useRef(undefined);
-  const outcome = useRef(status);
-  outcome.current = status;
+  const [replayKey, setReplayKey] = useState(0);
   const replay = () => {
     clearTimeout(timer.current);
-    const fail = outcome.current === 'error';
+    const fail = status === 'error';
     updateProp('status', 'running');
     timer.current = setTimeout(
       () => updateProp('status', fail ? 'error' : 'done'),
       fail ? Math.round(expectedMs * 0.62) : expectedMs + 300
     );
+  };
+  const refresh = () => {
+    if (status === 'running') setReplayKey(key => key + 1);
+    replay();
   };
   useEffect(() => {
     replay();
@@ -130,7 +133,7 @@ const CallChipDemo = () => {
         description: 'Corner radius in pixels. Half the height is a pill.'
       },
       { name: 'color', type: 'string', default: '"currentColor"', description: 'Ink for the text and the tool glyph.' },
-      { name: 'surfaceColor', type: 'string', default: '"#27272a"', description: 'The chip surface.' },
+      { name: 'surfaceColor', type: 'string', default: '"#1c1c1e"', description: 'The chip surface.' },
       {
         name: 'progressColor',
         type: 'string',
@@ -178,8 +181,9 @@ const CallChipDemo = () => {
             alignItems="center"
             justifyContent="center"
           >
-            <RefreshButton onClick={replay} />
+            <RefreshButton onClick={refresh} />
             <CallChip
+              key={`${expectedMs}-${replayKey}`}
               icon={icon}
               status={status}
               expectedMs={expectedMs}

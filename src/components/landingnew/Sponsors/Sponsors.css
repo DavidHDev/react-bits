@@ -2,7 +2,7 @@
   position: relative;
   width: 100%;
   padding: 96px 0 104px;
-  background: #120f17;
+  background: var(--landing-bg);
   z-index: 4;
 }
 
@@ -83,8 +83,8 @@
   flex-direction: column;
   padding: 5px;
   border: 1px solid transparent;
-  border-radius: 16px;
-  background: var(--surface-ghost-track);
+  border-radius: 22px;
+  background: var(--landing-surface, var(--surface-ghost));
   box-shadow: var(--surface-ghost-highlight);
   color: inherit;
   text-decoration: none;
@@ -100,8 +100,8 @@
   justify-content: center;
   height: 124px;
   overflow: hidden;
-  border-radius: 12px;
-  background: #0f0c13;
+  border-radius: 16px;
+  background: var(--landing-bg, var(--bg-body));
 }
 
 .ln-sp-logo {

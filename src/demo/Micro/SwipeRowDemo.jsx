@@ -30,8 +30,8 @@ const DEFAULT_PROPS = {
   drawer: 'two',
   actionColor: '#e5484d',
   drawerColor: '#3f3f46',
-  rowColor: '#27272a',
-  textColor: '#f5f5f5',
+  rowColor: '#1c1c1e',
+  textColor: '#fafafa',
   height: 64,
   radius: 16,
   actionWidth: 80,
@@ -127,7 +127,7 @@ const SwipeRowDemo = () => {
     disabled
   } = props;
 
-  const renderedRow = useColorModeValue(rowColor === DEFAULT_PROPS.rowColor ? '#f6f6f6' : rowColor, rowColor);
+  const renderedRow = useColorModeValue(rowColor === DEFAULT_PROPS.rowColor ? '#f5f5f6' : rowColor, rowColor);
   const renderedText = useColorModeValue(textColor === DEFAULT_PROPS.textColor ? '#18181b' : textColor, textColor);
   const renderedDrawer = useColorModeValue(
     drawerColor === DEFAULT_PROPS.drawerColor ? '#e4e4e7' : drawerColor,
@@ -177,8 +177,8 @@ const SwipeRowDemo = () => {
         default: '"#3f3f46"',
         description: 'The drawer base and the secondary actions.'
       },
-      { name: 'rowColor', type: 'string', default: '"#27272a"', description: 'The surface.' },
-      { name: 'textColor', type: 'string', default: '"#f5f5f5"', description: 'Row text and the keyboard toggle.' },
+      { name: 'rowColor', type: 'string', default: '"#1c1c1e"', description: 'The surface.' },
+      { name: 'textColor', type: 'string', default: '"#fafafa"', description: 'Row text and the keyboard toggle.' },
       { name: 'height', type: 'number', default: '64', description: 'Row height in pixels. The fold closes from it.' },
       {
         name: 'radius',
@@ -309,10 +309,19 @@ const SwipeRowDemo = () => {
                     disabled={disabled}
                     style={{ marginBottom: GAP }}
                   >
-                    <Box as="span" display="inline-flex" opacity={0.6} flexShrink={0}>
+                    <Box
+                      as="span"
+                      display="grid"
+                      placeItems="center"
+                      flexShrink={0}
+                      width={Math.min(40, height - 16) + 'px'}
+                      aspectRatio="1"
+                      bg="color-mix(in srgb, currentColor 7%, transparent)"
+                      borderRadius={Math.max(4, radius - 6) + 'px'}
+                    >
                       <HugeiconsIcon icon={row.icon} size={20} strokeWidth={1.8} />
                     </Box>
-                    <Box as="span" display="grid" gap="2px" flex="1 1 auto" minW={0}>
+                    <Box as="span" display="grid" gap="4px" flex="1 1 auto" minW={0}>
                       <Box
                         as="span"
                         fontSize="14px"
@@ -327,7 +336,7 @@ const SwipeRowDemo = () => {
                       <Box
                         as="span"
                         fontSize="12px"
-                        opacity={0.6}
+                        opacity={0.65}
                         lineHeight={1.2}
                         whiteSpace="nowrap"
                         overflow="hidden"
@@ -336,7 +345,7 @@ const SwipeRowDemo = () => {
                         {row.subtitle}
                       </Box>
                     </Box>
-                    <Box as="span" fontSize="12px" opacity={0.5} flexShrink={0}>
+                    <Box as="span" fontSize="12px" opacity={0.62} flexShrink={0}>
                       {row.meta}
                     </Box>
                   </SwipeRow>

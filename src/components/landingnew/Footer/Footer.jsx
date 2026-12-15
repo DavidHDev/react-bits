@@ -41,7 +41,6 @@ const Footer = ({ wide = false, lead = null }) => (
               <span className="ln-footer-col-title">Product</span>
               <Link to="/get-started/introduction">Docs</Link>
               <Link to="/tools">Tools</Link>
-              <Link to="/showcase">Showcase</Link>
               <Link to="/sponsors">Sponsors</Link>
             </div>
             <div className="ln-footer-col">

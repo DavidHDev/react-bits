@@ -22,7 +22,6 @@ import { toast } from 'sonner';
 import { toggleSavedComponent, isComponentSaved } from '../../utils/favorites';
 import { useComponentPropsContext } from '../../hooks/useComponentPropsContext';
 import { useOptions } from '../context/OptionsContext/useOptions';
-import { colors } from '../../constants/colors';
 import PropTable from './Preview/PropTable';
 import CodeExample from '../code/CodeExample';
 import { injectPropsIntoCode } from '../../utils/codeGeneration';
@@ -191,15 +190,8 @@ const TabsLayout = ({ children, className }) => {
     const { saved } = toggleSavedComponent(favoriteKey);
     setIsSaved(saved);
 
-    const nameEl = (
-      <span>
-        {' '}
-        <span style={{ color: colors.accent, fontWeight: 700 }}>&lt;{componentName} /&gt;</span>
-      </span>
-    );
-
-    if (saved) toast.success?.(<>Added {nameEl} to favorites</>) ?? toast(<>Added {nameEl} to favorites</>);
-    else toast.error?.(<>Removed {nameEl} from favorites</>) ?? toast(<>Removed {nameEl} from favorites</>);
+    const name = componentSEO?.heading ?? componentName;
+    toast.success(saved ? `Added ${name} to favorites` : `Removed ${name} from favorites`);
   };
   const contentMap = {
     PreviewTab: null,

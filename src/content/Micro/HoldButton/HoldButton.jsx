@@ -15,7 +15,7 @@ export default function HoldButton({
   icon = null,
   doneIcon = null,
   backgroundColor = '#27272a',
-  fillColor = '#5227FF',
+  fillColor = '#dc3745',
   textColor = '#f5f5f5',
   fillTextColor = '#ffffff',
   size = 'md',
@@ -93,6 +93,7 @@ export default function HoldButton({
     if (disabled || phaseRef.current !== 'idle') return false;
     const button = buttonRef.current;
     if (!button) return false;
+    if (kind === 'pointer') button.focus({ preventScroll: true });
     gesture.current.start = performance.now();
     gesture.current.rect = button.getBoundingClientRect();
     go('holding', kind);
@@ -104,6 +105,7 @@ export default function HoldButton({
   const release = ({ drifted = false } = {}) => {
     if (phaseRef.current !== 'holding') return;
     clearTimers();
+    gesture.current.pointerId = null;
     const held = performance.now() - gesture.current.start;
     go('idle');
     drive(0, releaseTime, EASE_OUT);
@@ -148,7 +150,7 @@ export default function HoldButton({
 
   const handleKeyDown = e => {
     if (e.key === 'Escape') {
-      if (inputRef.current === 'key') release({ drifted: true });
+      release({ drifted: true });
       return;
     }
     if (e.key === ' ' || e.key === 'Enter') {
@@ -163,6 +165,10 @@ export default function HoldButton({
       if (inputRef.current === 'key') release();
     }
   };
+
+  useEffect(() => {
+    if (disabled) releaseRef.current({ drifted: true });
+  }, [disabled]);
 
   useLayoutEffect(() => {
     const button = buttonRef.current;
@@ -226,6 +232,7 @@ export default function HoldButton({
       data-direction={direction}
       data-glow={glow ? 'true' : undefined}
       aria-describedby={hintId}
+      aria-live="polite"
       style={{
         '--hb-radius': `${radius}px`,
         '--hb-bg': backgroundColor,
@@ -244,6 +251,7 @@ export default function HoldButton({
       onPointerCancel={e => endPointer(e, { drifted: true })}
       onLostPointerCapture={e => endPointer(e, { drifted: true })}
       onPointerLeave={handlePointerLeave}
+      onBlur={() => release({ drifted: true })}
       onKeyDown={handleKeyDown}
       onKeyUp={handleKeyUp}
       onContextMenu={e => e.preventDefault()}

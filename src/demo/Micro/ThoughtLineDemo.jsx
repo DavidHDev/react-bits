@@ -208,7 +208,7 @@ const ThoughtLineDemo = () => {
             h={400}
             overflow="hidden"
             alignItems="flex-start"
-            pt="188px"
+            pt="158px"
           >
             <RefreshButton onClick={() => setRun(r => r + 1)} />
             <ThoughtLine

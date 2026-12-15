@@ -220,8 +220,9 @@ export default function SlideCommit({
 
   const down = e => {
     if (disabled || grip.current || phase === 'pending' || phase === 'done' || e.button !== 0) return;
+    capsuleRef.current?.focus({ preventScroll: true });
     x.stop();
-    grip.current = { id: e.pointerId, grab: null, moved: false, hist: [] };
+    grip.current = { id: e.pointerId, grab: local(e.clientX) - x.get(), moved: false, hist: [] };
     setHeld(true);
     try {
       trackRef.current?.setPointerCapture(e.pointerId);
@@ -244,10 +245,6 @@ export default function SlideCommit({
     const g = grip.current;
     if (!g || g.id !== e.pointerId) return;
     const at = local(e.clientX);
-    if (g.grab === null) {
-      g.grab = at - x.get();
-      return;
-    }
     const next = clamp(at - g.grab, 0, TRAVEL);
     if (Math.abs(next - x.get()) > 0.5) g.moved = true;
     g.hist.push([e.timeStamp, next]);
@@ -264,13 +261,15 @@ export default function SlideCommit({
       trackRef.current?.releasePointerCapture(e.pointerId);
     } catch {}
     setHeld(false);
-    if (x.get() >= TRAVEL) commit(false);
+    if (disabled || e.type === 'pointercancel') goHome(0);
+    else if (x.get() >= TRAVEL && g.moved) commit(false);
     else if (g.moved) goHome(velocityOf(g.hist));
   };
   live.current = { move, up };
 
   const onKeyDown = e => {
     if (disabled || phase === 'pending' || phase === 'done') return;
+    if (grip.current && e.key !== 'Escape' && e.key !== 'Home') return;
     const step = TRAVEL / 10;
     if (e.key === 'End') {
       e.preventDefault();
@@ -285,7 +284,7 @@ export default function SlideCommit({
       x.set(Math.max(0, x.get() - step));
     } else if (e.key === 'Home' || e.key === 'Escape') {
       e.preventDefault();
-      if (grip.current) up({ pointerId: grip.current.id });
+      if (grip.current) up({ pointerId: grip.current.id, type: 'pointercancel' });
       else x.set(0);
     }
   };
@@ -296,7 +295,7 @@ export default function SlideCommit({
 
   return (
     <div
-      className={`sc-root group relative inline-block align-middle [font-family:inherit] data-[disabled]:pointer-events-none data-[disabled]:opacity-[0.55]${className ? ` ${className}` : ''}`}
+      className={`sc-root group relative inline-block align-middle [font-family:inherit] data-[disabled]:pointer-events-none data-[disabled]:opacity-[0.55] ${className}`}
       data-phase={phase}
       data-held={held ? '' : undefined}
       data-disabled={disabled ? '' : undefined}
@@ -319,8 +318,12 @@ export default function SlideCommit({
       <style>{STYLE}</style>
       <motion.div
         ref={trackRef}
-        className="relative h-full w-full cursor-grab touch-none select-none [-webkit-touch-callout:none] [-webkit-tap-highlight-color:transparent] rounded-[var(--sc-radius)] [background:var(--sc-track)] group-data-[held]:cursor-grabbing group-data-[phase=pending]:cursor-default group-data-[phase=done]:cursor-default"
-        style={{ transform: trackTransform }}
+        className="relative h-full w-full cursor-grab touch-none select-none [-webkit-touch-callout:none] [-webkit-tap-highlight-color:transparent] rounded-[var(--sc-radius)] [background:var(--sc-track)] has-focus-visible:outline-2 has-focus-visible:outline-current/35 has-focus-visible:outline-offset-3 group-data-[held]:cursor-grabbing group-data-[phase=pending]:cursor-default group-data-[phase=done]:cursor-default"
+        style={{
+          transform: trackTransform,
+          boxShadow:
+            'inset 0 0 0 1px light-dark(color-mix(in srgb, var(--sc-ink) 8%, transparent), transparent), inset 0 2px 4px #0000000a, 0 1px 2px #0000000a'
+        }}
         onPointerDown={down}
       >
         <motion.span
@@ -328,13 +331,34 @@ export default function SlideCommit({
           style={{ opacity: say }}
           aria-hidden="true"
         >
-          <span className="[grid-area:1/1] [transition:opacity_200ms_ease,filter_200ms_ease] [color:color-mix(in_srgb,var(--sc-ink)_45%,transparent)] group-data-[phase=error]:opacity-0 group-data-[phase=error]:blur-[2px]">
+          <span className="[grid-area:1/1] [transition:opacity_200ms_ease,filter_200ms_ease] [color:color-mix(in_srgb,var(--sc-ink)_72%,transparent)] group-data-[phase=error]:opacity-0 group-data-[phase=error]:blur-[2px]">
             {label}
           </span>
           <span className="[grid-area:1/1] [transition:opacity_200ms_ease,filter_200ms_ease] [color:var(--sc-no)] opacity-0 blur-[2px] group-data-[phase=error]:opacity-100 group-data-[phase=error]:blur-none">
             {errorLabel}
           </span>
         </motion.span>
+        <motion.svg
+          width={iconSize}
+          height={iconSize}
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          fill="none"
+          stroke={handleColor}
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          style={{
+            position: 'absolute',
+            right: (height - iconSize) / 2,
+            top: (height - iconSize) / 2,
+            opacity: say,
+            pointerEvents: 'none'
+          }}
+        >
+          <path d="m6 6 6 6-6 6" opacity=".24" />
+          <path d="m13 6 6 6-6 6" opacity=".54" />
+        </motion.svg>
         <motion.div
           ref={capsuleRef}
           role="slider"
@@ -345,7 +369,7 @@ export default function SlideCommit({
           aria-valuenow={0}
           aria-busy={phase === 'pending' || undefined}
           aria-disabled={disabled || undefined}
-          className="absolute top-[var(--sc-pad)] left-[var(--sc-pad)] h-[calc(100%-var(--sc-pad)*2)] w-[calc(100%-var(--sc-pad)*2)] outline-none [background:var(--sc-ink)] [color:var(--sc-on-ink)] [transition:background-color_200ms_ease,color_200ms_ease] group-data-[phase=done]:[background:var(--sc-ok)] group-data-[phase=done]:[color:var(--sc-on-ok)] group-data-[phase=error]:[background:var(--sc-no)] group-data-[phase=error]:[color:var(--sc-on-no)] focus-visible:[box-shadow:inset_0_0_0_2px_var(--sc-track)]"
+          className="absolute top-[var(--sc-pad)] left-[var(--sc-pad)] h-[calc(100%-var(--sc-pad)*2)] w-[calc(100%-var(--sc-pad)*2)] outline-none [background:var(--sc-ink)] [color:var(--sc-on-ink)] [transition:background-color_200ms_ease,color_200ms_ease] group-data-[phase=done]:[background:var(--sc-ok)] group-data-[phase=done]:[color:var(--sc-on-ok)] group-data-[phase=error]:[background:var(--sc-no)] group-data-[phase=error]:[color:var(--sc-on-no)]"
           style={{ clipPath: clip, transform: shape, transformOrigin: origin }}
           onPointerEnter={e => {
             if (e.pointerType === 'mouse' && finePointer()) setHot(true);

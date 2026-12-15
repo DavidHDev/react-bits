@@ -2,8 +2,8 @@
   --tt-w: 460px;
   --tt-h: 250px;
   --tt-stub: 150px;
-  --tt-bg: #27272a;
-  --tt-stub-bg: #27272a;
+  --tt-bg: #1c1c1e;
+  --tt-stub-bg: #1c1c1e;
   --tt-ink: #f5f5f5;
   --tt-edge: transparent;
   --tt-edge-w: 1;
@@ -48,6 +48,7 @@
 }
 
 .tear-ticket__plane {
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 10%)) drop-shadow(0 14px 18px rgb(0 0 0 / 12%));
   position: absolute;
   inset: 0;
 }
@@ -61,6 +62,14 @@
 .tear-ticket__piece--stub {
   outline: none;
   will-change: transform;
+}
+
+.tear-ticket__piece--stub:not([aria-disabled]):hover {
+  filter: brightness(1.1);
+}
+
+.tear-ticket__piece--stub:focus-visible {
+  filter: drop-shadow(0 0 2px var(--tt-ink));
 }
 
 .tear-ticket__edge {

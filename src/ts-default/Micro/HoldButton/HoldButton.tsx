@@ -64,7 +64,7 @@ const HoldButton: React.FC<HoldButtonProps> = ({
   icon = null,
   doneIcon = null,
   backgroundColor = '#27272a',
-  fillColor = '#5227FF',
+  fillColor = '#dc3745',
   textColor = '#f5f5f5',
   fillTextColor = '#ffffff',
   size = 'md',
@@ -142,6 +142,7 @@ const HoldButton: React.FC<HoldButtonProps> = ({
     if (disabled || phaseRef.current !== 'idle') return false;
     const button = buttonRef.current;
     if (!button) return false;
+    if (kind === 'pointer') button.focus({ preventScroll: true });
     gesture.current.start = performance.now();
     gesture.current.rect = button.getBoundingClientRect();
     go('holding', kind);
@@ -153,6 +154,7 @@ const HoldButton: React.FC<HoldButtonProps> = ({
   const release = ({ drifted = false }: ReleaseOptions = {}) => {
     if (phaseRef.current !== 'holding') return;
     clearTimers();
+    gesture.current.pointerId = null;
     const held = performance.now() - gesture.current.start;
     go('idle');
     drive(0, releaseTime, EASE_OUT);
@@ -197,7 +199,7 @@ const HoldButton: React.FC<HoldButtonProps> = ({
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
     if (e.key === 'Escape') {
-      if (inputRef.current === 'key') release({ drifted: true });
+      release({ drifted: true });
       return;
     }
     if (e.key === ' ' || e.key === 'Enter') {
@@ -212,6 +214,10 @@ const HoldButton: React.FC<HoldButtonProps> = ({
       if (inputRef.current === 'key') release();
     }
   };
+
+  useEffect(() => {
+    if (disabled) releaseRef.current({ drifted: true });
+  }, [disabled]);
 
   useLayoutEffect(() => {
     const button = buttonRef.current;
@@ -288,6 +294,7 @@ const HoldButton: React.FC<HoldButtonProps> = ({
       data-direction={direction}
       data-glow={glow ? 'true' : undefined}
       aria-describedby={hintId}
+      aria-live="polite"
       style={cssVars}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
@@ -295,6 +302,7 @@ const HoldButton: React.FC<HoldButtonProps> = ({
       onPointerCancel={e => endPointer(e, { drifted: true })}
       onLostPointerCapture={e => endPointer(e, { drifted: true })}
       onPointerLeave={handlePointerLeave}
+      onBlur={() => release({ drifted: true })}
       onKeyDown={handleKeyDown}
       onKeyUp={handleKeyUp}
       onContextMenu={e => e.preventDefault()}

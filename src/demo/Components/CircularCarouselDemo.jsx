@@ -1,3 +1,4 @@
+import { DARK_DEMO_BG } from '../../constants/demoColors.js';
 import { useMemo } from 'react';
 import { Box } from '@chakra-ui/react';
 
@@ -116,7 +117,7 @@ const CircularCarouselDemo = () => {
 
   const renderedFade = useColorModeValue(
     fadeColor === DEFAULT_FADE ? '#ffffff' : fadeColor,
-    fadeColor === DEFAULT_FADE ? '#120f17' : fadeColor
+    fadeColor === DEFAULT_FADE ? DARK_DEMO_BG : fadeColor
   );
 
   const choosePreset = value => {

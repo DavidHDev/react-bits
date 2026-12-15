@@ -77,13 +77,14 @@ const ThoughtLine: React.FC<ThoughtLineProps> = ({
   const isWorking = working && !autoSettled;
   const doneText = doneLabel || (showTimer ? 'Thought for' : 'Done thinking');
   const hasTrace = steps.length > 0;
-  const depth = reduce ? Math.min(breathDepth, 0.2) : breathDepth;
+  const depth = reduce ? 0 : breathDepth;
   const period = reduce ? breathPeriod * 1.5 : breathPeriod;
   const trough = 1 - depth;
   const sheen = shimmer && !reduce;
 
   const glyphRef = useRef<HTMLSpanElement>(null);
   const breathRef = useRef<HTMLSpanElement>(null);
+  const chevronRef = useRef<HTMLSpanElement>(null);
   const timerRef = useRef<HTMLSpanElement>(null);
   const stackRef = useRef<HTMLSpanElement>(null);
   const workRef = useRef<HTMLSpanElement>(null);
@@ -98,9 +99,9 @@ const ThoughtLine: React.FC<ThoughtLineProps> = ({
     if (working) setAutoSettled(false);
   }, [working]);
   useEffect(() => {
-    if (isWorking) setOpen(true);
+    if (isWorking || !collapsible) setOpen(true);
     else if (collapseOnSettle) setOpen(false);
-  }, [isWorking, collapseOnSettle]);
+  }, [isWorking, collapseOnSettle, collapsible]);
 
   useEffect(() => {
     const glyphEl = glyphRef.current;
@@ -162,11 +163,21 @@ const ThoughtLine: React.FC<ThoughtLineProps> = ({
   useLayoutEffect(() => {
     const t = timerRef.current;
     const stack = stackRef.current;
-    if (!t || !stack) return undefined;
+    const chevron = chevronRef.current;
+    if ((!t && !chevron) || !stack) return undefined;
     const place = (glide: boolean) => {
       const active = isWorking ? workRef.current : doneRef.current;
       if (!active) return;
       const shift = active.offsetWidth - stack.offsetWidth;
+      if (chevron) {
+        if (!glide) chevron.style.transition = 'none';
+        chevron.style.translate = `${shift}px`;
+        if (!glide) {
+          void chevron.offsetWidth;
+          chevron.style.transition = '';
+        }
+      }
+      if (!t) return;
       if (!glide) t.style.transition = 'none';
       t.style.transform = `translateX(${shift}px)`;
       if (!glide) {
@@ -176,11 +187,16 @@ const ThoughtLine: React.FC<ThoughtLineProps> = ({
     };
     place(prevWorking.current !== isWorking);
     prevWorking.current = isWorking;
-    const ro = new ResizeObserver(() => place(false));
+    let width = stack.offsetWidth;
+    const ro = new ResizeObserver(() => {
+      if (width === stack.offsetWidth) return;
+      width = stack.offsetWidth;
+      place(false);
+    });
     if (workRef.current) ro.observe(workRef.current);
     if (doneRef.current) ro.observe(doneRef.current);
     return () => ro.disconnect();
-  }, [isWorking, label, doneText, fontSize, showTimer]);
+  }, [isWorking, label, doneText, fontSize, showTimer, collapsible]);
 
   useEffect(() => {
     if (isWorking) {
@@ -226,7 +242,7 @@ const ThoughtLine: React.FC<ThoughtLineProps> = ({
         </span>
       ) : null}
       {collapsible ? (
-        <span className="thought-line__chevron" data-on={hasTrace ? '' : undefined} aria-hidden="true">
+        <span className="thought-line__chevron" ref={chevronRef} data-on={hasTrace ? '' : undefined} aria-hidden="true">
           <HugeiconsIcon icon={ArrowDown01Icon} size="1em" strokeWidth={2.2} />
         </span>
       ) : null}

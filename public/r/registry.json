@@ -12796,6 +12796,1230 @@
 			]
 		},
 		{
+			"name": "SignalOrb-JS-CSS",
+			"title": "SignalOrb",
+			"description": "A voice indicator with drifting clouds that swirl while thinking and rise with speech. Connect an audio level or use the built-in rhythm.",
+			"type": "registry:component",
+			"dependencies": [],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:file",
+					"path": "SignalOrb.css",
+					"target": "@components/SignalOrb.css"
+				},
+				{
+					"type": "registry:component",
+					"path": "SignalOrb.jsx"
+				}
+			]
+		},
+		{
+			"name": "SignalOrb-JS-TW",
+			"title": "SignalOrb",
+			"description": "A voice indicator with drifting clouds that swirl while thinking and rise with speech. Connect an audio level or use the built-in rhythm.",
+			"type": "registry:component",
+			"dependencies": [],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:component",
+					"path": "SignalOrb/SignalOrb.jsx"
+				}
+			]
+		},
+		{
+			"name": "SignalOrb-TS-CSS",
+			"title": "SignalOrb",
+			"description": "A voice indicator with drifting clouds that swirl while thinking and rise with speech. Connect an audio level or use the built-in rhythm.",
+			"type": "registry:component",
+			"dependencies": [],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:file",
+					"path": "SignalOrb.css",
+					"target": "@components/SignalOrb.css"
+				},
+				{
+					"type": "registry:component",
+					"path": "SignalOrb.tsx"
+				}
+			]
+		},
+		{
+			"name": "SignalOrb-TS-TW",
+			"title": "SignalOrb",
+			"description": "A voice indicator with drifting clouds that swirl while thinking and rise with speech. Connect an audio level or use the built-in rhythm.",
+			"type": "registry:component",
+			"dependencies": [],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:component",
+					"path": "SignalOrb/SignalOrb.tsx"
+				}
+			]
+		},
+		{
+			"name": "AgentRelay-JS-CSS",
+			"title": "AgentRelay",
+			"description": "A routing diagram for handing work to a specialist. Select an agent to send a pulse along its path.",
+			"type": "registry:component",
+			"dependencies": [],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:file",
+					"path": "AgentRelay.css",
+					"target": "@components/AgentRelay.css"
+				},
+				{
+					"type": "registry:component",
+					"path": "AgentRelay.jsx"
+				}
+			]
+		},
+		{
+			"name": "AgentRelay-JS-TW",
+			"title": "AgentRelay",
+			"description": "A routing diagram for handing work to a specialist. Select an agent to send a pulse along its path.",
+			"type": "registry:component",
+			"dependencies": [],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:component",
+					"path": "AgentRelay/AgentRelay.jsx"
+				}
+			]
+		},
+		{
+			"name": "AgentRelay-TS-CSS",
+			"title": "AgentRelay",
+			"description": "A routing diagram for handing work to a specialist. Select an agent to send a pulse along its path.",
+			"type": "registry:component",
+			"dependencies": [],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:file",
+					"path": "AgentRelay.css",
+					"target": "@components/AgentRelay.css"
+				},
+				{
+					"type": "registry:component",
+					"path": "AgentRelay.tsx"
+				}
+			]
+		},
+		{
+			"name": "AgentRelay-TS-TW",
+			"title": "AgentRelay",
+			"description": "A routing diagram for handing work to a specialist. Select an agent to send a pulse along its path.",
+			"type": "registry:component",
+			"dependencies": [],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:component",
+					"path": "AgentRelay/AgentRelay.tsx"
+				}
+			]
+		},
+		{
+			"name": "RewriteDiff-JS-CSS",
+			"title": "RewriteDiff",
+			"description": "Review an AI rewrite word by word, accept or reject the changes and undo a decision.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12",
+				"@hugeicons/react@^1.1.10",
+				"@hugeicons/core-free-icons@^4.3.3"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:file",
+					"path": "RewriteDiff.css",
+					"target": "@components/RewriteDiff.css"
+				},
+				{
+					"type": "registry:component",
+					"path": "RewriteDiff.jsx"
+				}
+			]
+		},
+		{
+			"name": "RewriteDiff-JS-TW",
+			"title": "RewriteDiff",
+			"description": "Review an AI rewrite word by word, accept or reject the changes and undo a decision.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12",
+				"@hugeicons/react@^1.1.10",
+				"@hugeicons/core-free-icons@^4.3.3"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:component",
+					"path": "RewriteDiff/RewriteDiff.jsx"
+				}
+			]
+		},
+		{
+			"name": "RewriteDiff-TS-CSS",
+			"title": "RewriteDiff",
+			"description": "Review an AI rewrite word by word, accept or reject the changes and undo a decision.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12",
+				"@hugeicons/react@^1.1.10",
+				"@hugeicons/core-free-icons@^4.3.3"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:file",
+					"path": "RewriteDiff.css",
+					"target": "@components/RewriteDiff.css"
+				},
+				{
+					"type": "registry:component",
+					"path": "RewriteDiff.tsx"
+				}
+			]
+		},
+		{
+			"name": "RewriteDiff-TS-TW",
+			"title": "RewriteDiff",
+			"description": "Review an AI rewrite word by word, accept or reject the changes and undo a decision.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12",
+				"@hugeicons/react@^1.1.10",
+				"@hugeicons/core-free-icons@^4.3.3"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:component",
+					"path": "RewriteDiff/RewriteDiff.tsx"
+				}
+			]
+		},
+		{
+			"name": "ContextMeter-JS-CSS",
+			"title": "ContextMeter",
+			"description": "Explore how a conversation uses its token budget with an interactive context breakdown.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12",
+				"@hugeicons/react@^1.1.10",
+				"@hugeicons/core-free-icons@^4.3.3"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:file",
+					"path": "ContextMeter.css",
+					"target": "@components/ContextMeter.css"
+				},
+				{
+					"type": "registry:component",
+					"path": "ContextMeter.jsx"
+				}
+			]
+		},
+		{
+			"name": "ContextMeter-JS-TW",
+			"title": "ContextMeter",
+			"description": "Explore how a conversation uses its token budget with an interactive context breakdown.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12",
+				"@hugeicons/react@^1.1.10",
+				"@hugeicons/core-free-icons@^4.3.3"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:component",
+					"path": "ContextMeter/ContextMeter.jsx"
+				}
+			]
+		},
+		{
+			"name": "ContextMeter-TS-CSS",
+			"title": "ContextMeter",
+			"description": "Explore how a conversation uses its token budget with an interactive context breakdown.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12",
+				"@hugeicons/react@^1.1.10",
+				"@hugeicons/core-free-icons@^4.3.3"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:file",
+					"path": "ContextMeter.css",
+					"target": "@components/ContextMeter.css"
+				},
+				{
+					"type": "registry:component",
+					"path": "ContextMeter.tsx"
+				}
+			]
+		},
+		{
+			"name": "ContextMeter-TS-TW",
+			"title": "ContextMeter",
+			"description": "Explore how a conversation uses its token budget with an interactive context breakdown.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12",
+				"@hugeicons/react@^1.1.10",
+				"@hugeicons/core-free-icons@^4.3.3"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:component",
+					"path": "ContextMeter/ContextMeter.tsx"
+				}
+			]
+		},
+		{
+			"name": "SourceStack-JS-CSS",
+			"title": "SourceStack",
+			"description": "A compact stack of citations that opens into source previews and links.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12",
+				"@hugeicons/react@^1.1.10",
+				"@hugeicons/core-free-icons@^4.3.3"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:file",
+					"path": "SourceStack.css",
+					"target": "@components/SourceStack.css"
+				},
+				{
+					"type": "registry:component",
+					"path": "SourceStack.jsx"
+				}
+			]
+		},
+		{
+			"name": "SourceStack-JS-TW",
+			"title": "SourceStack",
+			"description": "A compact stack of citations that opens into source previews and links.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12",
+				"@hugeicons/react@^1.1.10",
+				"@hugeicons/core-free-icons@^4.3.3"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:component",
+					"path": "SourceStack/SourceStack.jsx"
+				}
+			]
+		},
+		{
+			"name": "SourceStack-TS-CSS",
+			"title": "SourceStack",
+			"description": "A compact stack of citations that opens into source previews and links.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12",
+				"@hugeicons/react@^1.1.10",
+				"@hugeicons/core-free-icons@^4.3.3"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:file",
+					"path": "SourceStack.css",
+					"target": "@components/SourceStack.css"
+				},
+				{
+					"type": "registry:component",
+					"path": "SourceStack.tsx"
+				}
+			]
+		},
+		{
+			"name": "SourceStack-TS-TW",
+			"title": "SourceStack",
+			"description": "A compact stack of citations that opens into source previews and links.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12",
+				"@hugeicons/react@^1.1.10",
+				"@hugeicons/core-free-icons@^4.3.3"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:component",
+					"path": "SourceStack/SourceStack.tsx"
+				}
+			]
+		},
+		{
+			"name": "AgentGate-JS-CSS",
+			"title": "AgentGate",
+			"description": "Review an agent’s request, choose its scope and allow or deny the action.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12",
+				"@hugeicons/react@^1.1.10",
+				"@hugeicons/core-free-icons@^4.3.3"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:file",
+					"path": "AgentGate.css",
+					"target": "@components/AgentGate.css"
+				},
+				{
+					"type": "registry:component",
+					"path": "AgentGate.jsx"
+				}
+			]
+		},
+		{
+			"name": "AgentGate-JS-TW",
+			"title": "AgentGate",
+			"description": "Review an agent’s request, choose its scope and allow or deny the action.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12",
+				"@hugeicons/react@^1.1.10",
+				"@hugeicons/core-free-icons@^4.3.3"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:component",
+					"path": "AgentGate/AgentGate.jsx"
+				}
+			]
+		},
+		{
+			"name": "AgentGate-TS-CSS",
+			"title": "AgentGate",
+			"description": "Review an agent’s request, choose its scope and allow or deny the action.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12",
+				"@hugeicons/react@^1.1.10",
+				"@hugeicons/core-free-icons@^4.3.3"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:file",
+					"path": "AgentGate.css",
+					"target": "@components/AgentGate.css"
+				},
+				{
+					"type": "registry:component",
+					"path": "AgentGate.tsx"
+				}
+			]
+		},
+		{
+			"name": "AgentGate-TS-TW",
+			"title": "AgentGate",
+			"description": "Review an agent’s request, choose its scope and allow or deny the action.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12",
+				"@hugeicons/react@^1.1.10",
+				"@hugeicons/core-free-icons@^4.3.3"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:component",
+					"path": "AgentGate/AgentGate.tsx"
+				}
+			]
+		},
+		{
+			"name": "GhostComplete-JS-CSS",
+			"title": "GhostComplete",
+			"description": "A reply composer with inline suggestions. Accept the next word or finish the draft with Tab.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12",
+				"@hugeicons/react@^1.1.10",
+				"@hugeicons/core-free-icons@^4.3.3"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:file",
+					"path": "GhostComplete.css",
+					"target": "@components/GhostComplete.css"
+				},
+				{
+					"type": "registry:component",
+					"path": "GhostComplete.jsx"
+				}
+			]
+		},
+		{
+			"name": "GhostComplete-JS-TW",
+			"title": "GhostComplete",
+			"description": "A reply composer with inline suggestions. Accept the next word or finish the draft with Tab.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12",
+				"@hugeicons/react@^1.1.10",
+				"@hugeicons/core-free-icons@^4.3.3"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:component",
+					"path": "GhostComplete/GhostComplete.jsx"
+				}
+			]
+		},
+		{
+			"name": "GhostComplete-TS-CSS",
+			"title": "GhostComplete",
+			"description": "A reply composer with inline suggestions. Accept the next word or finish the draft with Tab.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12",
+				"@hugeicons/react@^1.1.10",
+				"@hugeicons/core-free-icons@^4.3.3"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:file",
+					"path": "GhostComplete.css",
+					"target": "@components/GhostComplete.css"
+				},
+				{
+					"type": "registry:component",
+					"path": "GhostComplete.tsx"
+				}
+			]
+		},
+		{
+			"name": "GhostComplete-TS-TW",
+			"title": "GhostComplete",
+			"description": "A reply composer with inline suggestions. Accept the next word or finish the draft with Tab.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12",
+				"@hugeicons/react@^1.1.10",
+				"@hugeicons/core-free-icons@^4.3.3"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:component",
+					"path": "GhostComplete/GhostComplete.tsx"
+				}
+			]
+		},
+		{
+			"name": "MentionDeck-JS-CSS",
+			"title": "MentionDeck",
+			"description": "An inline mention picker for adding people, files and agents to a prompt.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12",
+				"@hugeicons/react@^1.1.10",
+				"@hugeicons/core-free-icons@^4.3.3"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:file",
+					"path": "MentionDeck.css",
+					"target": "@components/MentionDeck.css"
+				},
+				{
+					"type": "registry:component",
+					"path": "MentionDeck.jsx"
+				}
+			]
+		},
+		{
+			"name": "MentionDeck-JS-TW",
+			"title": "MentionDeck",
+			"description": "An inline mention picker for adding people, files and agents to a prompt.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12",
+				"@hugeicons/react@^1.1.10",
+				"@hugeicons/core-free-icons@^4.3.3"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:component",
+					"path": "MentionDeck/MentionDeck.jsx"
+				}
+			]
+		},
+		{
+			"name": "MentionDeck-TS-CSS",
+			"title": "MentionDeck",
+			"description": "An inline mention picker for adding people, files and agents to a prompt.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12",
+				"@hugeicons/react@^1.1.10",
+				"@hugeicons/core-free-icons@^4.3.3"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:file",
+					"path": "MentionDeck.css",
+					"target": "@components/MentionDeck.css"
+				},
+				{
+					"type": "registry:component",
+					"path": "MentionDeck.tsx"
+				}
+			]
+		},
+		{
+			"name": "MentionDeck-TS-TW",
+			"title": "MentionDeck",
+			"description": "An inline mention picker for adding people, files and agents to a prompt.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12",
+				"@hugeicons/react@^1.1.10",
+				"@hugeicons/core-free-icons@^4.3.3"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:component",
+					"path": "MentionDeck/MentionDeck.tsx"
+				}
+			]
+		},
+		{
+			"name": "FocusLens-JS-CSS",
+			"title": "FocusLens",
+			"description": "Inspect fine detail with a movable magnifier that bends the image near its rim.",
+			"type": "registry:component",
+			"dependencies": [],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:file",
+					"path": "FocusLens.css",
+					"target": "@components/FocusLens.css"
+				},
+				{
+					"type": "registry:component",
+					"path": "FocusLens.jsx"
+				}
+			]
+		},
+		{
+			"name": "FocusLens-JS-TW",
+			"title": "FocusLens",
+			"description": "Inspect fine detail with a movable magnifier that bends the image near its rim.",
+			"type": "registry:component",
+			"dependencies": [],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:component",
+					"path": "FocusLens/FocusLens.jsx"
+				}
+			]
+		},
+		{
+			"name": "FocusLens-TS-CSS",
+			"title": "FocusLens",
+			"description": "Inspect fine detail with a movable magnifier that bends the image near its rim.",
+			"type": "registry:component",
+			"dependencies": [],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:file",
+					"path": "FocusLens.css",
+					"target": "@components/FocusLens.css"
+				},
+				{
+					"type": "registry:component",
+					"path": "FocusLens.tsx"
+				}
+			]
+		},
+		{
+			"name": "FocusLens-TS-TW",
+			"title": "FocusLens",
+			"description": "Inspect fine detail with a movable magnifier that bends the image near its rim.",
+			"type": "registry:component",
+			"dependencies": [],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:component",
+					"path": "FocusLens/FocusLens.tsx"
+				}
+			]
+		},
+		{
+			"name": "ActivityRibbon-JS-CSS",
+			"title": "ActivityRibbon",
+			"description": "Scrub a line chart to read the value at each timestamp and compare it with the previous sample.",
+			"type": "registry:component",
+			"dependencies": [],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:file",
+					"path": "ActivityRibbon.css",
+					"target": "@components/ActivityRibbon.css"
+				},
+				{
+					"type": "registry:component",
+					"path": "ActivityRibbon.jsx"
+				}
+			]
+		},
+		{
+			"name": "ActivityRibbon-JS-TW",
+			"title": "ActivityRibbon",
+			"description": "Scrub a line chart to read the value at each timestamp and compare it with the previous sample.",
+			"type": "registry:component",
+			"dependencies": [],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:component",
+					"path": "ActivityRibbon/ActivityRibbon.jsx"
+				}
+			]
+		},
+		{
+			"name": "ActivityRibbon-TS-CSS",
+			"title": "ActivityRibbon",
+			"description": "Scrub a line chart to read the value at each timestamp and compare it with the previous sample.",
+			"type": "registry:component",
+			"dependencies": [],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:file",
+					"path": "ActivityRibbon.css",
+					"target": "@components/ActivityRibbon.css"
+				},
+				{
+					"type": "registry:component",
+					"path": "ActivityRibbon.tsx"
+				}
+			]
+		},
+		{
+			"name": "ActivityRibbon-TS-TW",
+			"title": "ActivityRibbon",
+			"description": "Scrub a line chart to read the value at each timestamp and compare it with the previous sample.",
+			"type": "registry:component",
+			"dependencies": [],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:component",
+					"path": "ActivityRibbon/ActivityRibbon.tsx"
+				}
+			]
+		},
+		{
+			"name": "TrimRange-JS-CSS",
+			"title": "TrimRange",
+			"description": "Trim a waveform, slide the selection, then cue and play the cut.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12",
+				"@hugeicons/react@^1.1.10",
+				"@hugeicons/core-free-icons@^4.3.3"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:file",
+					"path": "TrimRange.css",
+					"target": "@components/TrimRange.css"
+				},
+				{
+					"type": "registry:component",
+					"path": "TrimRange.jsx"
+				}
+			]
+		},
+		{
+			"name": "TrimRange-JS-TW",
+			"title": "TrimRange",
+			"description": "Trim a waveform, slide the selection, then cue and play the cut.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12",
+				"@hugeicons/react@^1.1.10",
+				"@hugeicons/core-free-icons@^4.3.3"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:component",
+					"path": "TrimRange/TrimRange.jsx"
+				}
+			]
+		},
+		{
+			"name": "TrimRange-TS-CSS",
+			"title": "TrimRange",
+			"description": "Trim a waveform, slide the selection, then cue and play the cut.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12",
+				"@hugeicons/react@^1.1.10",
+				"@hugeicons/core-free-icons@^4.3.3"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:file",
+					"path": "TrimRange.css",
+					"target": "@components/TrimRange.css"
+				},
+				{
+					"type": "registry:component",
+					"path": "TrimRange.tsx"
+				}
+			]
+		},
+		{
+			"name": "TrimRange-TS-TW",
+			"title": "TrimRange",
+			"description": "Trim a waveform, slide the selection, then cue and play the cut.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12",
+				"@hugeicons/react@^1.1.10",
+				"@hugeicons/core-free-icons@^4.3.3"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:component",
+					"path": "TrimRange/TrimRange.tsx"
+				}
+			]
+		},
+		{
+			"name": "ChapterRail-JS-CSS",
+			"title": "ChapterRail",
+			"description": "A chapter timeline with thumbnail previews that follow the playhead as you scrub.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:file",
+					"path": "ChapterRail.css",
+					"target": "@components/ChapterRail.css"
+				},
+				{
+					"type": "registry:component",
+					"path": "ChapterRail.jsx"
+				}
+			]
+		},
+		{
+			"name": "ChapterRail-JS-TW",
+			"title": "ChapterRail",
+			"description": "A chapter timeline with thumbnail previews that follow the playhead as you scrub.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:component",
+					"path": "ChapterRail/ChapterRail.jsx"
+				}
+			]
+		},
+		{
+			"name": "ChapterRail-TS-CSS",
+			"title": "ChapterRail",
+			"description": "A chapter timeline with thumbnail previews that follow the playhead as you scrub.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:file",
+					"path": "ChapterRail.css",
+					"target": "@components/ChapterRail.css"
+				},
+				{
+					"type": "registry:component",
+					"path": "ChapterRail.tsx"
+				}
+			]
+		},
+		{
+			"name": "ChapterRail-TS-TW",
+			"title": "ChapterRail",
+			"description": "A chapter timeline with thumbnail previews that follow the playhead as you scrub.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:component",
+					"path": "ChapterRail/ChapterRail.tsx"
+				}
+			]
+		},
+		{
+			"name": "TimeWheel-JS-CSS",
+			"title": "TimeWheel",
+			"description": "An inertial time picker with independently scrolling wheels and snap-to-row selection.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:file",
+					"path": "TimeWheel.css",
+					"target": "@components/TimeWheel.css"
+				},
+				{
+					"type": "registry:component",
+					"path": "TimeWheel.jsx"
+				}
+			]
+		},
+		{
+			"name": "TimeWheel-JS-TW",
+			"title": "TimeWheel",
+			"description": "An inertial time picker with independently scrolling wheels and snap-to-row selection.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:component",
+					"path": "TimeWheel/TimeWheel.jsx"
+				}
+			]
+		},
+		{
+			"name": "TimeWheel-TS-CSS",
+			"title": "TimeWheel",
+			"description": "An inertial time picker with independently scrolling wheels and snap-to-row selection.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:file",
+					"path": "TimeWheel.css",
+					"target": "@components/TimeWheel.css"
+				},
+				{
+					"type": "registry:component",
+					"path": "TimeWheel.tsx"
+				}
+			]
+		},
+		{
+			"name": "TimeWheel-TS-TW",
+			"title": "TimeWheel",
+			"description": "An inertial time picker with independently scrolling wheels and snap-to-row selection.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:component",
+					"path": "TimeWheel/TimeWheel.tsx"
+				}
+			]
+		},
+		{
+			"name": "PinCluster-JS-CSS",
+			"title": "PinCluster",
+			"description": "Explore a group of map pins and select a location to see its details.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12",
+				"@hugeicons/react@^1.1.10",
+				"@hugeicons/core-free-icons@^4.3.3"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:file",
+					"path": "PinCluster.css",
+					"target": "@components/PinCluster.css"
+				},
+				{
+					"type": "registry:component",
+					"path": "PinCluster.jsx"
+				}
+			]
+		},
+		{
+			"name": "PinCluster-JS-TW",
+			"title": "PinCluster",
+			"description": "Explore a group of map pins and select a location to see its details.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12",
+				"@hugeicons/react@^1.1.10",
+				"@hugeicons/core-free-icons@^4.3.3"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:component",
+					"path": "PinCluster/PinCluster.jsx"
+				}
+			]
+		},
+		{
+			"name": "PinCluster-TS-CSS",
+			"title": "PinCluster",
+			"description": "Explore a group of map pins and select a location to see its details.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12",
+				"@hugeicons/react@^1.1.10",
+				"@hugeicons/core-free-icons@^4.3.3"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:file",
+					"path": "PinCluster.css",
+					"target": "@components/PinCluster.css"
+				},
+				{
+					"type": "registry:component",
+					"path": "PinCluster.tsx"
+				}
+			]
+		},
+		{
+			"name": "PinCluster-TS-TW",
+			"title": "PinCluster",
+			"description": "Explore a group of map pins and select a location to see its details.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12",
+				"@hugeicons/react@^1.1.10",
+				"@hugeicons/core-free-icons@^4.3.3"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:component",
+					"path": "PinCluster/PinCluster.tsx"
+				}
+			]
+		},
+		{
+			"name": "KeyReveal-JS-CSS",
+			"title": "KeyReveal",
+			"description": "A masked value with a character-by-character reveal and a copy action.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12",
+				"@hugeicons/react@^1.1.10",
+				"@hugeicons/core-free-icons@^4.3.3"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:file",
+					"path": "KeyReveal.css",
+					"target": "@components/KeyReveal.css"
+				},
+				{
+					"type": "registry:component",
+					"path": "KeyReveal.jsx"
+				}
+			]
+		},
+		{
+			"name": "KeyReveal-JS-TW",
+			"title": "KeyReveal",
+			"description": "A masked value with a character-by-character reveal and a copy action.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12",
+				"@hugeicons/react@^1.1.10",
+				"@hugeicons/core-free-icons@^4.3.3"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:component",
+					"path": "KeyReveal/KeyReveal.jsx"
+				}
+			]
+		},
+		{
+			"name": "KeyReveal-TS-CSS",
+			"title": "KeyReveal",
+			"description": "A masked value with a character-by-character reveal and a copy action.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12",
+				"@hugeicons/react@^1.1.10",
+				"@hugeicons/core-free-icons@^4.3.3"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:file",
+					"path": "KeyReveal.css",
+					"target": "@components/KeyReveal.css"
+				},
+				{
+					"type": "registry:component",
+					"path": "KeyReveal.tsx"
+				}
+			]
+		},
+		{
+			"name": "KeyReveal-TS-TW",
+			"title": "KeyReveal",
+			"description": "A masked value with a character-by-character reveal and a copy action.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12",
+				"@hugeicons/react@^1.1.10",
+				"@hugeicons/core-free-icons@^4.3.3"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:component",
+					"path": "KeyReveal/KeyReveal.tsx"
+				}
+			]
+		},
+		{
+			"name": "FoldSend-JS-CSS",
+			"title": "FoldSend",
+			"description": "A send button that folds a paper plane, takes off on success and offers a retry if delivery fails.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:file",
+					"path": "FoldSend.css",
+					"target": "@components/FoldSend.css"
+				},
+				{
+					"type": "registry:component",
+					"path": "FoldSend.jsx"
+				}
+			]
+		},
+		{
+			"name": "FoldSend-JS-TW",
+			"title": "FoldSend",
+			"description": "A send button that folds a paper plane, takes off on success and offers a retry if delivery fails.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:component",
+					"path": "FoldSend/FoldSend.jsx"
+				}
+			]
+		},
+		{
+			"name": "FoldSend-TS-CSS",
+			"title": "FoldSend",
+			"description": "A send button that folds a paper plane, takes off on success and offers a retry if delivery fails.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:file",
+					"path": "FoldSend.css",
+					"target": "@components/FoldSend.css"
+				},
+				{
+					"type": "registry:component",
+					"path": "FoldSend.tsx"
+				}
+			]
+		},
+		{
+			"name": "FoldSend-TS-TW",
+			"title": "FoldSend",
+			"description": "A send button that folds a paper plane, takes off on success and offers a retry if delivery fails.",
+			"type": "registry:component",
+			"dependencies": [
+				"motion@^12.23.12"
+			],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:component",
+					"path": "FoldSend/FoldSend.tsx"
+				}
+			]
+		},
+		{
 			"name": "SquishSwitch-JS-CSS",
 			"title": "SquishSwitch",
 			"description": "Switch whose thumb stretches with speed and squashes against the end when you flick it.",
@@ -14638,7 +15862,7 @@
 		{
 			"name": "SloshGauge-JS-CSS",
 			"title": "SloshGauge",
-			"description": "Tank gauge whose liquid chases the value, tilts as it moves and splashes when it fills.",
+			"description": "A vertical level meter with a calibrated scale and a liquid surface that settles as you drag.",
 			"type": "registry:component",
 			"dependencies": [],
 			"registryDependencies": [],
@@ -14657,7 +15881,7 @@
 		{
 			"name": "SloshGauge-JS-TW",
 			"title": "SloshGauge",
-			"description": "Tank gauge whose liquid chases the value, tilts as it moves and splashes when it fills.",
+			"description": "A vertical level meter with a calibrated scale and a liquid surface that settles as you drag.",
 			"type": "registry:component",
 			"dependencies": [],
 			"registryDependencies": [],
@@ -14671,7 +15895,7 @@
 		{
 			"name": "SloshGauge-TS-CSS",
 			"title": "SloshGauge",
-			"description": "Tank gauge whose liquid chases the value, tilts as it moves and splashes when it fills.",
+			"description": "A vertical level meter with a calibrated scale and a liquid surface that settles as you drag.",
 			"type": "registry:component",
 			"dependencies": [],
 			"registryDependencies": [],
@@ -14690,7 +15914,7 @@
 		{
 			"name": "SloshGauge-TS-TW",
 			"title": "SloshGauge",
-			"description": "Tank gauge whose liquid chases the value, tilts as it moves and splashes when it fills.",
+			"description": "A vertical level meter with a calibrated scale and a liquid surface that settles as you drag.",
 			"type": "registry:component",
 			"dependencies": [],
 			"registryDependencies": [],

@@ -147,8 +147,11 @@ const LatticeLoader: React.FC<LatticeLoaderProps> = ({
   useEffect(() => {
     if (status === 'working') setAnnounce(`${label}, in progress`);
     else setAnnounce(`${status === 'done' ? doneLabel : errorLabel}${showTimer ? ` ${spoken(dsRef.current)}` : ''}`);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [status]);
+  }, [status, label, doneLabel, errorLabel, showTimer]);
+
+  useLayoutEffect(() => {
+    if (showTimer) paint(dsRef.current);
+  }, [showTimer]);
 
   return (
     <span
@@ -181,7 +184,7 @@ const LatticeLoader: React.FC<LatticeLoaderProps> = ({
               className="lattice-loader__cell"
               data-hole={unit == null ? '' : undefined}
               data-lit={pat.lit && pat.lit !== 0.62 ? Math.round(pat.lit * 100) : undefined}
-              style={unit == null ? undefined : { animationDelay: `${Math.round(unit * d)}ms` }}
+              style={unit == null ? undefined : { animationDelay: `${Math.round(unit * d) - cycle * 2}ms` }}
             />
           ))}
         </span>

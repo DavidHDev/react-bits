@@ -1,6 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { CATEGORY_SEO } from '../src/utils/seo.js';
 import { TOOLS } from '../src/constants/Tools.js';
-import { SHOWCASE_ITEMS } from '../src/constants/Showcase.js';
 import { getChangelogEntries } from '../src/utils/changelog.js';
 
 export const escapeHtml = value =>
@@ -55,8 +55,8 @@ const pageBody = page => {
         .join('')}</ol>`;
     case '/get-started/introduction':
       return `<h2>What is inside</h2>${categories()}
-        <h2>Four flavours of every component</h2>${paragraph('Each component comes in JavaScript or TypeScript, styled with plain CSS or Tailwind. The install name ends with the flavour: JS-CSS, JS-TW, TS-CSS or TS-TW.')}<pre><code>npx shadcn@latest add @react-bits/SplitText-TS-TW</code></pre>
-        <h2>Built for AI workflows</h2>${paragraph('Copy for AI on every component, Copy as Markdown on every docs page, MCP through the shadcn MCP server and an llms.txt map of the whole library.')}
+        <h2>Choose your stack</h2>${paragraph('Choose JavaScript or TypeScript with plain CSS or Tailwind. Your preferences apply to every Code tab and install command.')}<pre><code>npx shadcn@latest add @react-bits/SplitText-JS-CSS</code></pre>
+        <h2>Working with AI</h2>${paragraph('Copy a prompt, code or install command from a component page, or copy any docs page as Markdown.')}<p>${link('/get-started/mcp', 'Set up MCP')} to find and install components with your agent. ${link('/llms.txt', 'Open llms.txt')} for a plain-text index of the library.</p>
         <h2>Free tools</h2>${grid(TOOLS.map(tool => ({ name: tool.label, path: tool.path, description: tool.description })))}
         <h2>License</h2>${paragraph('Free for personal and commercial work under the MIT + Commons Clause license. Use the components in any app, website or product, but do not sell, sublicense or redistribute the components themselves.')}
         <h2>Official ports</h2><p>React Bits is also available for Vue, Svelte and Solid: ${link('https://vue-bits.dev/', 'Vue Bits')}, ${link('https://sveltebits.xyz/', 'Svelte Bits')} and ${link('https://solid-bits.dev/', 'Solid Bits')}.</p>
@@ -65,10 +65,21 @@ const pageBody = page => {
       return `<h2>Registry configuration</h2><pre><code>${escapeHtml(JSON.stringify({ registries: { '@react-bits': 'https://reactbits.dev/r/{name}.json' } }, null, 2))}</code></pre>
         ${paragraph('Add the registry to components.json. Follow the shadcn MCP setup for your coding client.')}
         ${link('https://ui.shadcn.com/docs/mcp', 'shadcn MCP documentation')}`;
-    case '/showcase':
-      return grid(SHOWCASE_ITEMS.map(item => ({ name: item.name, path: item.url, description: item.using })));
-    case '/pro':
-      return `<h2>Explore React Bits Pro</h2>${link('https://pro.reactbits.dev', 'Explore components, blocks, templates and plans')}`;
+    case '/pro': {
+      const { counts } = JSON.parse(
+        readFileSync(new URL('../src/constants/pro-summary.generated.json', import.meta.url), 'utf8')
+      );
+      const sections = [
+        ['components', counts.components, 'animated components'],
+        ['blocks', counts.blocks, 'marketing blocks'],
+        ['app-ui', counts.appUi, 'App UI blocks'],
+        ['templates', counts.templates, 'Next.js and Astro templates'],
+        ['agent-kit', counts.agentKit, 'Agent Kit items']
+      ];
+      return `<h2>The UI Library for Humans and AI Agents</h2>
+        ${grid(sections.map(([slug, count, label]) => ({ name: `${count} ${label}`, path: `https://pro.reactbits.dev/docs/${slug}` })))}
+        ${link('https://pro.reactbits.dev/#pricing', 'Compare plans')}`;
+    }
     case '/favorites':
       return paragraph('Enable JavaScript to view the components saved on this browser.');
     case '/sponsors':
@@ -78,10 +89,10 @@ const pageBody = page => {
   }
 };
 
-export const renderContent = page => `<div class="rb-static" data-prerendered="true">
+export const renderContent = (page, intro = '') => `${intro}<div class="rb-static" data-prerendered="true">
   <header>${link('/', 'React Bits')}<nav aria-label="Main navigation">
     ${link('/get-started/index', 'Components')}${link('/get-started/installation', 'Installation')}${link('/tools', 'Tools')}${link('/pro', 'Pro')}
   </nav></header>
-  <main><h1>${escapeHtml(page.heading)}</h1>${paragraph(page.intro ?? page.description)}${pageBody(page)}</main>
+  <main>${intro ? '' : `<h1>${escapeHtml(page.heading)}</h1>`}${paragraph(page.intro ?? page.description)}${pageBody(page)}</main>
   <footer>${link('/get-started/index', 'Browse all components')} · ${link('https://github.com/DavidHDev/react-bits', 'Source on GitHub')}</footer>
 </div>`;

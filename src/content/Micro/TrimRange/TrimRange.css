@@ -1,0 +1,171 @@
+.trim-range {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 412px;
+  user-select: none;
+  font-variant-numeric: tabular-nums;
+  font-family: inherit;
+  padding: 7px;
+  border-radius: 23px;
+  box-shadow:
+    inset 0 0 0 1px light-dark(#0001, transparent),
+    0 6px 18px #0001;
+  container-type: inline-size;
+}
+.trim-labels {
+  display: flex;
+  align-items: center;
+  min-height: 34px;
+  gap: clamp(7px, 3cqw, 12px);
+  padding: 5px 12px 12px 6px;
+  font-size: clamp(11px, 4cqw, 14px);
+  line-height: 1;
+  font-weight: 510;
+  letter-spacing: -0.025em;
+}
+.trim-play {
+  display: inline-grid;
+  flex-shrink: 0;
+  height: 34px;
+  width: 34px;
+  place-items: center;
+  border-radius: 50%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  cursor: pointer;
+}
+.trim-play:hover:enabled {
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+.trim-play:disabled {
+  cursor: not-allowed;
+}
+.trim-play:focus-visible {
+  outline: 1px solid color-mix(in srgb, currentColor 48%, transparent);
+  outline-offset: 2px;
+}
+.trim-stamps {
+  display: flex;
+  align-items: center;
+  gap: clamp(3px, 1.8cqw, 8px);
+}
+.trim-duration {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.94em;
+  font-weight: 550;
+  transform-origin: right;
+}
+.trim-bed {
+  border-radius: 16px;
+  padding-block: 12px;
+  box-shadow: inset 0 0 0 1px light-dark(#0001, transparent);
+}
+.trim-ruler {
+  position: relative;
+  height: 24px;
+  margin-bottom: 9px;
+  pointer-events: none;
+}
+.trim-tick {
+  position: absolute;
+  bottom: 0;
+  width: 1px;
+  background: currentColor;
+  translate: -50% 0;
+}
+.trim-tick-label {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  bottom: 13px;
+  font-size: clamp(9px, 2.9cqw, 11px);
+  line-height: 1;
+  font-weight: 470;
+  letter-spacing: -0.015em;
+}
+.trim-track {
+  position: relative;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+.trim-wave {
+  pointer-events: none;
+  position: absolute;
+  inset-inline: 0;
+  inset-block: 10%;
+  display: flex;
+  align-items: center;
+}
+.trim-window {
+  position: absolute;
+  inset-block: 0;
+  box-shadow:
+    inset 0 1.5px currentColor,
+    inset 0 -1.5px currentColor;
+}
+.trim-tint {
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+}
+.trim-thumb {
+  position: absolute;
+  inset-block: 0;
+  margin: 0;
+  display: flex;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: ew-resize;
+  border-radius: 8px;
+}
+.trim-thumb:disabled {
+  cursor: not-allowed;
+}
+.trim-thumb:focus-visible {
+  outline: none;
+}
+.trim-thumb:focus-visible .trim-grip {
+  outline: 1px solid color-mix(in srgb, currentColor 65%, transparent);
+  outline-offset: 2px;
+}
+.trim-grip {
+  display: grid;
+  height: 100%;
+  place-items: center;
+  background: currentColor;
+}
+.trim-notches {
+  display: block;
+  width: 3px;
+  border-radius: 999px;
+  opacity: 0.75;
+}
+.trim-playhead {
+  pointer-events: none;
+  position: absolute;
+  inset-block: -4px;
+  width: 2px;
+  translate: -50% 0;
+  border-radius: 999px;
+  background: currentColor;
+  box-shadow: 0 0 3px #0003;
+}
+.trim-flag {
+  position: absolute;
+  left: 50%;
+  top: -1px;
+  translate: -50% 0;
+  border-radius: 2px;
+  width: 9px;
+  height: 10px;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%);
+}

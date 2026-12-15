@@ -55,9 +55,9 @@ type Modifiers = { shiftKey: boolean; altKey: boolean };
 const SPRING_UI = { type: 'spring' as const, duration: 0.3, bounce: 0 };
 const LEAN = 4;
 const SIZES: Record<ScrubFieldSize, { height: number; font: number; radius: number; width: number }> = {
-  sm: { height: 28, font: 12, radius: 6, width: 104 },
-  md: { height: 34, font: 13, radius: 8, width: 128 },
-  lg: { height: 44, font: 16, radius: 10, width: 160 }
+  sm: { height: 28, font: 12, radius: 6, width: 122 },
+  md: { height: 34, font: 13, radius: 8, width: 144 },
+  lg: { height: 44, font: 15, radius: 12, width: 176 }
 };
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -157,7 +157,7 @@ const ScrubField: React.FC<ScrubFieldProps> = ({
   );
   const chipTransform = useMotionTemplate`translateX(${lean}px)`;
   const fill = useTransform(display, d => (clamp(d, min, max) - min) / Math.max(max - min, Number.EPSILON));
-  const fillTransform = useMotionTemplate`scaleX(${fill})`;
+  const fillWidth = useTransform(fill, v => `${v * 100}%`);
 
   const adopt = (next: number) => {
     valueRef.current = next;
@@ -302,7 +302,7 @@ const ScrubField: React.FC<ScrubFieldProps> = ({
   };
 
   const handleBlur = () => {
-    const n = draft === null ? NaN : parseFloat(draft.replace(/[^\d.-]/g, ''));
+    const n = !typingRef.current || draft === null ? NaN : parseFloat(draft.replace(/[^\d.-]/g, ''));
     if (!Number.isNaN(n)) {
       commit(n);
       onCommit?.(valueRef.current);
@@ -324,7 +324,7 @@ const ScrubField: React.FC<ScrubFieldProps> = ({
   return (
     <motion.div
       ref={chipRef}
-      className={`group relative inline-flex h-[var(--sf-h)] w-[var(--sf-w)] items-center gap-1 rounded-[var(--sf-r)] pl-1 pr-2 leading-none select-none isolate [font-family:inherit] [font-size:var(--sf-fs)] [background:var(--sf-chip)] [box-shadow:0_0_0_1px_transparent] cursor-ew-resize touch-pan-y data-[typing=true]:cursor-text data-[disabled=true]:cursor-default [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] [transition:background-color_200ms_ease,box-shadow_200ms_ease] data-[dirty=true]:[box-shadow:0_0_0_1px_color-mix(in_srgb,var(--sf-accent)_55%,transparent)] data-[dirty=true]:[transition-duration:0ms] data-[typing=true]:[background:color-mix(in_srgb,currentColor_7%,var(--sf-chip))] data-[disabled=true]:opacity-50${className ? ` ${className}` : ''}`}
+      className={`group relative inline-flex h-[var(--sf-h)] w-[var(--sf-w)] items-center gap-1 rounded-[var(--sf-r)] box-border pl-[5px] pr-3 [color:var(--sf-accent)] leading-none select-none isolate [font-family:inherit] [font-size:var(--sf-fs)] [background:var(--sf-chip)] shadow-[inset_0_0_0_1px_light-dark(color-mix(in_srgb,var(--sf-accent)_7%,transparent),transparent),0_2px_6px_rgb(0_0_0/6%)] data-[typing=true]:[outline:1px_solid_color-mix(in_srgb,var(--sf-accent)_45%,transparent)] data-[typing=true]:outline-offset-2 cursor-ew-resize touch-pan-y data-[typing=true]:cursor-text data-[disabled=true]:cursor-default [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] [transition:background-color_200ms_ease,box-shadow_200ms_ease] data-[dirty=true]:[box-shadow:0_0_0_1px_color-mix(in_srgb,var(--sf-accent)_55%,transparent)] data-[dirty=true]:[transition-duration:0ms] data-[typing=true]:[background:color-mix(in_srgb,currentColor_7%,var(--sf-chip))] data-[disabled=true]:opacity-50 ${className}`}
       data-dirty={dirty ? 'true' : 'false'}
       data-dragging={dragging ? 'true' : 'false'}
       data-typing={draft !== null ? 'true' : 'false'}
@@ -351,22 +351,30 @@ const ScrubField: React.FC<ScrubFieldProps> = ({
     >
       {showFill ? (
         <span
-          className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit]"
+          className="pointer-events-none absolute inset-[3px] -z-10 overflow-hidden rounded-[calc(var(--sf-r)-3px)]"
           aria-hidden="true"
         >
           <motion.span
-            className="absolute inset-0 origin-left [background:color-mix(in_srgb,var(--sf-accent)_16%,transparent)]"
-            style={{ transform: fillTransform }}
+            className="absolute inset-0 rounded-[inherit] [background:color-mix(in_srgb,var(--sf-accent)_16%,transparent)]"
+            style={{ width: fillWidth }}
           />
         </span>
       ) : null}
       <label
         htmlFor={id}
-        className="inline-flex h-full cursor-[inherit] items-center whitespace-nowrap rounded-[calc(var(--sf-r)-2px)] px-1.5 font-medium [color:color-mix(in_srgb,currentColor_55%,transparent)] [transition:color_120ms_ease,transform_160ms_var(--sf-ease-out)] [@media(hover:hover)_and_(pointer:fine)]:group-data-[disabled=false]:group-hover:[color:color-mix(in_srgb,currentColor_85%,transparent)] group-data-[disabled=false]:group-data-[typing=false]:group-active:[transform:scale(0.96)] group-data-[disabled=false]:group-data-[typing=false]:group-active:[color:currentColor] group-data-[dragging=true]:[transform:scale(0.96)] group-data-[dragging=true]:[color:currentColor] motion-reduce:[transition:color_120ms_ease] motion-reduce:group-data-[dragging=true]:[transform:none] motion-reduce:group-data-[disabled=false]:group-data-[typing=false]:group-active:[transform:none]"
+        className="inline-flex h-full cursor-[inherit] items-center whitespace-nowrap rounded-[calc(var(--sf-r)-2px)] gap-[7px] px-1.5 font-medium [color:color-mix(in_srgb,currentColor_73%,transparent)] [transition:color_120ms_ease,transform_160ms_var(--sf-ease-out)] [@media(hover:hover)_and_(pointer:fine)]:group-data-[disabled=false]:group-hover:[color:color-mix(in_srgb,currentColor_85%,transparent)] group-data-[disabled=false]:group-data-[typing=false]:group-active:[transform:scale(0.96)] group-data-[disabled=false]:group-data-[typing=false]:group-active:[color:currentColor] group-data-[dragging=true]:[transform:scale(0.96)] group-data-[dragging=true]:[color:currentColor] motion-reduce:[transition:color_120ms_ease] motion-reduce:group-data-[dragging=true]:[transform:none] motion-reduce:group-data-[disabled=false]:group-data-[typing=false]:group-active:[transform:none]"
         onClick={e => {
           if (movedRef.current) e.preventDefault();
         }}
       >
+        <svg width="9" height="14" viewBox="0 0 9 14" fill="currentColor" aria-hidden="true">
+          {[2, 7, 12].map(y => (
+            <g key={y}>
+              <circle cx={2} cy={y} r={1.25} />
+              <circle cx={7} cy={y} r={1.25} />
+            </g>
+          ))}
+        </svg>
         {label}
       </label>
       <input
@@ -383,19 +391,22 @@ const ScrubField: React.FC<ScrubFieldProps> = ({
         defaultValue={fmt(value)}
         disabled={disabled}
         onFocus={handleFocus}
-        onChange={e => setDraft(e.target.value)}
+        onChange={e => {
+          typingRef.current = true;
+          setDraft(e.target.value);
+        }}
         onKeyDown={handleKeyDown}
         onBlur={handleBlur}
       />
       {suffix ? (
-        <span className="font-medium [color:color-mix(in_srgb,currentColor_45%,transparent)]" aria-hidden="true">
+        <span className="font-medium [color:color-mix(in_srgb,currentColor_60%,transparent)]" aria-hidden="true">
           {suffix}
         </span>
       ) : null}
       {showDelta ? (
         <span
           ref={ghostRef}
-          className="pointer-events-none absolute -top-1.5 left-0 origin-bottom whitespace-nowrap rounded-full px-1.5 py-0.5 text-[11px] leading-[1.4] font-semibold tabular-nums opacity-0 [color:var(--sf-ghost-ink)] [translate:0_-100%] [scale:0.95] [background:var(--sf-accent)] [transition:opacity_125ms_var(--sf-ease-out),scale_125ms_var(--sf-ease-out)] group-data-[dragging=true]:opacity-100 group-data-[dragging=true]:[scale:1] motion-reduce:[scale:1] motion-reduce:[transition:opacity_200ms_ease]"
+          className="pointer-events-none absolute -top-1.5 left-0 origin-bottom whitespace-nowrap rounded-full px-2 py-1 shadow-[0_2px_6px_rgb(0_0_0/10%)] text-[11px] leading-[1.4] font-semibold tabular-nums opacity-0 [color:var(--sf-ghost-ink)] [translate:0_-100%] [scale:0.95] [background:var(--sf-accent)] [transition:opacity_125ms_var(--sf-ease-out),scale_125ms_var(--sf-ease-out)] group-data-[dragging=true]:opacity-100 group-data-[dragging=true]:[scale:1] motion-reduce:[scale:1] motion-reduce:[transition:opacity_200ms_ease]"
           aria-hidden="true"
         />
       ) : null}

@@ -1,0 +1,89 @@
+.fold-send {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  outline-offset: 3px;
+  appearance: none;
+  font-family: inherit;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  user-select: none;
+  touch-action: manipulation;
+  isolation: isolate;
+}
+.fold-send:focus-visible {
+  outline: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+}
+.fold-send__surface {
+  position: absolute;
+  height: 100%;
+  max-width: 100%;
+  pointer-events: none;
+  box-shadow:
+    0 1px 2px #0000000a,
+    0 0 0 1px light-dark(#0000000e, transparent);
+}
+.fold-send__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  max-width: 100%;
+  pointer-events: none;
+}
+.fold-send__tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  perspective: 160px;
+}
+.fold-send__plane {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform-style: preserve-3d;
+}
+.fold-send__paper {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.fold-send__trail {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.fold-send__label {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+}
+.fold-send__text {
+  display: block;
+  padding-left: 9px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.4;
+}
+.fold-send__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

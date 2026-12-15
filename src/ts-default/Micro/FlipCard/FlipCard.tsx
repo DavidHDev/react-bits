@@ -98,7 +98,7 @@ const FlipCard: React.FC<FlipCardProps> = ({
   width = 300,
   height = 400,
   radius = 22,
-  background = '#27272a',
+  background = '#1c1c1e',
   color = '#f5f5f5',
   shadow = true,
   shadowColor = '#000000',
@@ -124,8 +124,8 @@ const FlipCard: React.FC<FlipCardProps> = ({
   const tiltY = useSpring(0, TILT_SPRING);
   const lift = useSpring(1, LIFT_SPRING);
   const sheen = useSpring(0, LIFT_SPRING);
-  const gx = useMotionValue(50);
-  const gy = useMotionValue(50);
+  const gx = useSpring(50, TILT_SPRING);
+  const gy = useSpring(50, TILT_SPRING);
 
   const sumX = useTransform([turn, tiltX], ([t, x]: number[]) => t + x);
   const sumY = useTransform([turn, tiltY], ([t, y]: number[]) => t + y);
@@ -149,7 +149,7 @@ const FlipCard: React.FC<FlipCardProps> = ({
     onFlipChange?.(next);
   };
   const flip = (instant: boolean) => {
-    const base = snap(turn.get());
+    const base = target.current;
     settle(isBack(base) ? base - 180 : base + 180, 0, instant);
   };
   const rest = () => {
@@ -170,9 +170,9 @@ const FlipCard: React.FC<FlipCardProps> = ({
   }, [flipped]);
   useEffect(() => () => spin.current?.stop(), []);
   useEffect(() => {
-    if (disabled) rest();
+    if (disabled || reduce || !tilt) rest();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [disabled]);
+  }, [disabled, reduce, tilt]);
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
     if (disabled || e.button !== 0 || grip.current) return;
@@ -189,7 +189,7 @@ const FlipCard: React.FC<FlipCardProps> = ({
       slop: e.pointerType === 'touch' ? SLOP.coarse : SLOP.fine,
       hist: []
     };
-    if (!reduce) lift.set(hoverScale);
+    if (!reduce) lift.set(0.985);
   };
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
     const g = grip.current;
@@ -199,11 +199,13 @@ const FlipCard: React.FC<FlipCardProps> = ({
         if (Math.abs(d) < g.slop || !draggable || reduce) return;
         g.moved = true;
         setDragging(true);
+        lift.set(hoverScale);
         tiltX.set(0);
         tiltY.set(0);
         sheen.set(0);
       }
-      const span = dragDistance > 0 ? dragDistance : axis === 'x' ? height : width;
+      const bounds = e.currentTarget.getBoundingClientRect();
+      const span = dragDistance > 0 ? dragDistance : Math.max(1, axis === 'x' ? bounds.height : bounds.width);
       const deg = g.base + (axis === 'x' ? -1 : 1) * (d / span) * 180;
       turn.set(deg);
       const now = performance.now();
@@ -230,6 +232,7 @@ const FlipCard: React.FC<FlipCardProps> = ({
     } catch {}
     setDragging(false);
     if (e.pointerType === 'touch' || !rootRef.current?.matches(':hover')) rest();
+    else if (!reduce) lift.set(hoverScale);
     if (!g.moved) {
       if (!cancelled && flipOnClick) flip(false);
       else settle(target.current, 0, false);
@@ -241,16 +244,16 @@ const FlipCard: React.FC<FlipCardProps> = ({
     const b = g.hist[g.hist.length - 1];
     if (!cancelled && a && b && b.t > a.t && performance.now() - b.t < 60)
       velocity = ((b.v - a.v) / (b.t - a.t)) * 1000;
-    const to = cancelled ? snap(g.base) : clamp(snap(here + velocity * FLING), snap(here) - 180, snap(here) + 180);
+    const to = cancelled ? target.current : clamp(snap(here + velocity * FLING), snap(here) - 180, snap(here) + 180);
     settle(to, velocity, false);
   };
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (disabled || (e.key !== 'Enter' && e.key !== ' ')) return;
     e.preventDefault();
-    if (!e.repeat) flip(true);
+    if (!e.repeat) flip(false);
   };
   const onClick = (e: MouseEvent<HTMLDivElement>) => {
-    if (!disabled && e.detail === 0) flip(true);
+    if (!disabled && e.detail === 0) flip(false);
   };
 
   const rotorStyle = {

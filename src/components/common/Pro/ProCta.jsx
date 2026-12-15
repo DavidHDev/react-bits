@@ -15,7 +15,7 @@ const ProCta = ({ title, description, placement, secondary, trackParams, showSha
           <div className="pro-cta-bg" aria-hidden="true">
             <HeroBand
               className="pro-cta-band"
-              color="#A855F7"
+              color="#a1a1aa"
               speed={0.2}
               frequency={1}
               noise={0.15}

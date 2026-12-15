@@ -7,8 +7,8 @@
   --tl-settle: 350ms;
   --tl-blur: 2px;
   --tl-shimmer: 1.8s;
-  --tl-done: 0.75;
-  --tl-timer: 0.55;
+  --tl-done: 0.8;
+  --tl-timer: 0.75;
 
   display: inline-flex;
   flex-direction: column;
@@ -21,6 +21,7 @@
 }
 
 .thought-line__head {
+  border-radius: 6px;
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -95,15 +96,14 @@
 .thought-line[data-working] .thought-line__breath[data-shimmer] {
   background: linear-gradient(
     100deg,
-    color-mix(in srgb, var(--tl-color) 50%, transparent) 30%,
+    color-mix(in srgb, var(--tl-color) 64%, transparent) 30%,
     var(--tl-color) 50%,
-    color-mix(in srgb, var(--tl-color) 50%, transparent) 70%
+    color-mix(in srgb, var(--tl-color) 64%, transparent) 70%
   );
   background-size: 250% 100%;
   background-position: 125% 0;
   -webkit-background-clip: text;
   background-clip: text;
-  color: transparent;
   -webkit-text-fill-color: transparent;
   animation: thought-line-shimmer var(--tl-shimmer) linear infinite;
 }
@@ -115,6 +115,11 @@
 }
 
 .thought-line__timer {
+  padding: 0 0.48em;
+  font-size: 0.75em;
+  line-height: 1.65;
+  border-radius: 0.5em;
+  background: color-mix(in srgb, var(--tl-color) 7%, transparent);
   font-variant-numeric: tabular-nums;
   opacity: var(--tl-timer);
   transition:
@@ -132,6 +137,7 @@
   opacity: 0;
   transition:
     opacity 200ms ease,
+    translate var(--tl-settle) var(--tl-ease-in-out),
     transform 200ms var(--tl-ease-out);
 }
 
@@ -173,10 +179,10 @@
 .thought-line__steps {
   display: flex;
   flex-direction: column;
-  gap: 0.45em;
+  gap: 0.65em;
   width: max-content;
-  padding: 0.6em 0 0.2em 1.6em;
-  font-size: 0.875em;
+  padding: 0.75em 0 0.2em 0.15em;
+  font-size: 0.85em;
   font-weight: 400;
   white-space: nowrap;
 }
@@ -200,15 +206,17 @@
 }
 
 .thought-line__mark {
+  position: relative;
   display: inline-grid;
   flex: none;
   place-items: center;
   width: 1em;
   height: 1em;
-  opacity: 0.55;
+  opacity: 0.8;
 }
 
 .thought-line__pulse {
+  box-shadow: 0 0 0 0.22em color-mix(in srgb, currentColor 12%, transparent);
   display: block;
   width: 0.4em;
   height: 0.4em;
@@ -233,7 +241,22 @@
 }
 
 .thought-line__step[data-done] .thought-line__step-text {
-  opacity: 0.55;
+  opacity: 0.65;
+}
+
+.thought-line__head:focus-visible {
+  outline: 1px solid color-mix(in srgb, var(--tl-color) 40%, transparent);
+  outline-offset: 3px;
+}
+
+.thought-line__step:not(:last-child) .thought-line__mark::after {
+  content: '';
+  position: absolute;
+  top: 110%;
+  height: 0.65em;
+  width: 1px;
+  background: currentColor;
+  opacity: 0.2;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -242,6 +265,7 @@
     transition: opacity var(--tl-settle) ease;
   }
 
+  .thought-line__chevron,
   .thought-line__timer {
     transition: opacity var(--tl-settle) ease;
   }
@@ -252,6 +276,6 @@
   }
 
   .thought-line__pulse {
-    animation-duration: 2.4s;
+    animation: none;
   }
 }

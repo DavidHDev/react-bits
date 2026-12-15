@@ -1,3 +1,4 @@
+import { DARK_DEMO_BG } from '../../constants/demoColors.js';
 import { useMemo } from 'react';
 import { Box, Flex } from '@chakra-ui/react';
 
@@ -26,7 +27,7 @@ const DEFAULT_PROPS = {
   preset: 'swell',
   color: '#A855F7',
   glintColor: '#ffffff',
-  backgroundColor: '#120f17',
+  backgroundColor: DARK_DEMO_BG,
   slatWidth: 10,
   slatHeight: 25,
   gap: 3,

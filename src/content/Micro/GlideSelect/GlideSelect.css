@@ -1,12 +1,12 @@
 .glide-select {
   --gs-accent: #f5f5f5;
-  --gs-surface: #27272a;
-  --gs-highlight: #3f3f46;
+  --gs-surface: #1c1c1f;
+  --gs-highlight: #303033;
   --gs-text: #f5f5f5;
-  --gs-radius: 10px;
-  --gs-inner-radius: 6px;
-  --gs-chip: 32px;
-  --gs-row: 30px;
+  --gs-radius: 12px;
+  --gs-inner-radius: 8px;
+  --gs-chip: 38px;
+  --gs-row: 34px;
   --gs-font: 13px;
   --gs-menu-w: 176px;
   --gs-pop: 180ms;
@@ -27,12 +27,19 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  justify-content: space-between;
+  min-width: min(148px, var(--gs-menu-w));
   height: var(--gs-chip);
+  box-shadow:
+    inset 0 0 0 1px light-dark(color-mix(in srgb, var(--gs-text) 8%, transparent), transparent),
+    inset 0 2px 1px -1px light-dark(#ffffff12, transparent),
+    0 1px 2px #00000014,
+    0 3px 8px #0000000a;
   margin: 0;
-  padding: 0 8px 0 10px;
+  padding: 0 12px 0 14px;
   border: 0;
-  border-radius: var(--gs-inner-radius);
+  border-radius: var(--gs-radius);
   background: var(--gs-surface);
   color: var(--gs-text);
   font-family: inherit;
@@ -48,6 +55,11 @@
   transition:
     background-color 100ms ease,
     transform 160ms var(--gs-ease-out);
+}
+
+.glide-select__trigger:focus-visible {
+  outline: 1.5px solid color-mix(in srgb, var(--gs-text) 45%, transparent);
+  outline-offset: 3px;
 }
 
 .glide-select__trigger:disabled {
@@ -85,7 +97,7 @@
 
 .glide-select__chevron {
   display: inline-flex;
-  color: color-mix(in srgb, var(--gs-text) 55%, transparent);
+  color: color-mix(in srgb, var(--gs-text) 68%, transparent);
   transition: transform 200ms var(--gs-ease-out);
 }
 
@@ -101,7 +113,12 @@
   padding: 4px;
   border-radius: var(--gs-radius);
   background: var(--gs-surface);
-  box-shadow: 0 4px 16px color-mix(in srgb, #000 22%, transparent);
+  box-sizing: border-box;
+  box-shadow:
+    inset 0 0 0 1px light-dark(color-mix(in srgb, var(--gs-text) 8%, transparent), transparent),
+    inset 0 2px 1px -1px light-dark(#ffffff12, transparent),
+    0 2px 4px #0000000f,
+    0 8px 24px -6px #00000030;
   transform-origin: var(--gs-origin);
   opacity: 0;
   transform: scale(0.95);
@@ -194,8 +211,12 @@
 }
 
 .glide-select__tag {
+  background: color-mix(in srgb, var(--gs-text) 6%, transparent);
+  border-radius: 5px;
+  padding: 3px 5px;
+  line-height: 1.2;
   flex-shrink: 0;
-  color: color-mix(in srgb, var(--gs-text) 55%, transparent);
+  color: color-mix(in srgb, var(--gs-text) 68%, transparent);
   font-size: calc(var(--gs-font) - 2px);
 }
 

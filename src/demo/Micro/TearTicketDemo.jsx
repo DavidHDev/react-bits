@@ -41,7 +41,7 @@ const DEFAULT_PROPS = {
   tiltReach: 260,
   parallax: 6,
   perspective: 1000,
-  background: '#27272a',
+  background: '#1c1c1e',
   color: '#f5f5f5',
   border: true,
   borderColor: '',
@@ -59,82 +59,78 @@ const SIZES = {
   vertical: { width: 300, height: 440, stubSize: 130 }
 };
 
-const PAD = 24;
-
 const Face = () => (
   <div
     style={{
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'space-between',
-      gap: 14,
+      gap: 8,
       height: '100%',
-      paddingTop: 'calc(var(--tt-body-h) * var(--tt-span) - var(--tt-inset))',
-      paddingRight: PAD,
-      paddingLeft: PAD,
-      boxSizing: 'border-box'
+      padding: 'calc(var(--tt-body-h) * var(--tt-span) - var(--tt-inset)) 20px 0',
+      boxSizing: 'border-box',
+      lineHeight: 1
     }}
   >
-    <span style={{ fontSize: 15, fontWeight: 500, lineHeight: 1, letterSpacing: '-0.01em' }}>Spectrum</span>
-    <span style={{ fontSize: 13, lineHeight: 1, opacity: 0.45 }}>14 Nov</span>
+    <span style={{ fontSize: 18, fontWeight: 550, letterSpacing: '-0.04em' }}>Spectrum</span>
+    <span style={{ fontSize: 12, opacity: 0.72, fontVariantNumeric: 'tabular-nums' }}>14 Nov</span>
   </div>
 );
 
-const Details = () => (
-  <div style={{ display: 'flex', flexDirection: 'column' }}>
-    <span style={{ fontSize: 17, fontWeight: 500, lineHeight: 1.2, letterSpacing: '-0.01em' }}>Admit one</span>
-    <span style={{ marginTop: 8, fontSize: 12, lineHeight: 1.55, opacity: 0.5 }}>
-      Rooftop gallery
-      <br />
-      Until 30 Nov
-    </span>
-  </div>
-);
-
-const Stub = ({ vertical }) =>
-  vertical ? (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-        height: '100%',
-        paddingTop: 32,
-        paddingRight: PAD,
-        paddingBottom: 30,
-        paddingLeft: PAD,
-        boxSizing: 'border-box',
-        textAlign: 'left'
-      }}
-    >
-      <span style={{ fontSize: 17, fontWeight: 500, lineHeight: 1, letterSpacing: '-0.01em' }}>Admit one</span>
-      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 14 }}>
-        <span style={{ fontSize: 12, lineHeight: 1, opacity: 0.5 }}>Rooftop gallery · Until 30 Nov</span>
-        <span style={{ fontSize: 13, lineHeight: 1, opacity: 0.45, fontVariantNumeric: 'tabular-nums' }}>
-          No. 284619
-        </span>
-      </div>
-    </div>
-  ) : (
-    <div style={{ position: 'relative', height: '100%', textAlign: 'left' }}>
-      <div style={{ padding: '30px 20px 0 26px' }}>
-        <Details />
-      </div>
-      <span
+const Stub = ({ vertical }) => (
+  <div
+    style={{
+      display: 'flex',
+      flexDirection: vertical ? 'row' : 'column',
+      justifyContent: 'space-between',
+      alignItems: vertical ? 'center' : 'stretch',
+      height: '100%',
+      padding: vertical ? '10px 24px' : '24px clamp(10px, calc(var(--tt-stub) * 0.15), 24px)',
+      boxSizing: 'border-box',
+      textAlign: 'left'
+    }}
+  >
+    <div>
+      <div
         style={{
-          position: 'absolute',
-          bottom: 30,
-          left: 26,
-          lineHeight: 1,
-          fontSize: 13,
-          opacity: 0.45,
-          fontVariantNumeric: 'tabular-nums'
+          fontSize: 'clamp(14px, var(--tt-stub) * 0.12, 18px)',
+          fontWeight: 550,
+          lineHeight: 1.15,
+          letterSpacing: '-0.035em'
         }}
       >
-        No. 284619
-      </span>
+        Admit one
+      </div>
+      <div style={{ marginTop: 6, fontSize: 12, lineHeight: 1.45, opacity: 0.68 }}>
+        Rooftop Gallery
+        <br />
+        Until 30 Nov
+      </div>
     </div>
-  );
+    <div style={{ width: vertical ? 100 : '100%', opacity: 0.84 }}>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 100 36"
+        preserveAspectRatio="none"
+        style={{ display: 'block', width: '100%', height: 36 }}
+        fill="currentColor"
+      >
+        <path d="M0 0h2v36H0zM4 0h1v36H4zM7 0h3v36H7zM11 0h1v36h-1zM15 0h4v36h-4zM21 0h2v36h-2zM24 0h1v36h-1zM28 0h1v36h-1zM30 0h3v36h-3zM34 0h2v36h-2zM38 0h1v36h-1zM42 0h3v36h-3zM46 0h1v36h-1zM49 0h4v36h-4zM56 0h1v36h-1zM58 0h2v36h-2zM62 0h1v36h-1zM66 0h2v36h-2zM69 0h4v36h-4zM74 0h1v36h-1zM78 0h3v36h-3zM83 0h1v36h-1zM86 0h1v36h-1zM88 0h3v36h-3zM94 0h2v36h-2zM98 0h2v36h-2z" />
+      </svg>
+      <div
+        style={{
+          marginTop: 6,
+          textAlign: 'center',
+          font: '11px/1.1 ui-monospace, monospace',
+          letterSpacing: '0.32em',
+          paddingLeft: '0.32em'
+        }}
+      >
+        284619
+      </div>
+    </div>
+  </div>
+);
 
 const TearTicketDemo = () => {
   const { props, updateProp, resetProps, hasChanges } = useComponentProps(DEFAULT_PROPS);
@@ -294,7 +290,7 @@ const TearTicketDemo = () => {
       {
         name: 'background',
         type: 'string',
-        default: '"#27272a"',
+        default: '"#1c1c1e"',
         description: 'Paper colour, also used by the fibres.'
       },
       { name: 'color', type: 'string', default: '"#f5f5f5"', description: 'Text colour.' },

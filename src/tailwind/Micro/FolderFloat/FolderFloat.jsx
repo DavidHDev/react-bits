@@ -61,8 +61,8 @@ export default function FolderFloat({
   drift = 0.5,
   onSelect,
   onOpenChange,
-  folderColor = '#3f3f46',
-  frontColor = '#52525b',
+  folderColor = '#303034',
+  frontColor = '#414145',
   paperColor = '#f5f5f5',
   itemColor = '#f5f5f5',
   itemTextColor = '#18181b',
@@ -81,6 +81,10 @@ export default function FolderFloat({
   className = ''
 }) {
   const [open, setOpen] = useState(defaultOpen);
+  const [reduce, setReduce] = useState(false);
+  const openRef = useRef(defaultOpen);
+  const dragged = useRef(false);
+  const buttonRef = useRef(null);
   const [popped, setPopped] = useState(-1);
   const [live, setLive] = useState(false);
   const [sizes, setSizes] = useState([]);
@@ -98,7 +102,7 @@ export default function FolderFloat({
     live: false
   });
   const latest = useRef({});
-  latest.current = { onSelect, onOpenChange, drift, reduce: false };
+  latest.current = { onSelect, onOpenChange, drift };
   const popTimer = useRef(undefined);
   const liveTimer = useRef(undefined);
   const list = items.map(item => (typeof item === 'string' ? { label: item, value: item } : item));
@@ -117,7 +121,6 @@ export default function FolderFloat({
     };
     measure();
     document.fonts?.ready.then(measure);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [n, labelsKey]);
 
   const stopPhysics = useCallback(() => {
@@ -221,31 +224,29 @@ export default function FolderFloat({
 
   const set = useCallback(
     next => {
+      if (openRef.current === next) return;
+      openRef.current = next;
       if (!next) stopPhysics();
-      setOpen(prev => {
-        if (prev === next) return prev;
-        latest.current.onOpenChange?.(next);
-        return next;
-      });
+      setOpen(next);
+      latest.current.onOpenChange?.(next);
     },
     [stopPhysics]
   );
 
   useEffect(() => {
     clearTimeout(liveTimer.current);
-    if (!open || !physics || latest.current.reduce) {
-      if (!open) stopPhysics();
-      else if (!physics) stopPhysics();
-      return undefined;
+    if (!open || !physics || reduce || !n) {
+      stopPhysics();
+      return;
     }
     liveTimer.current = setTimeout(startPhysics, openDuration + (n - 1) * stagger + 80);
     return () => clearTimeout(liveTimer.current);
-  }, [open, physics, openDuration, stagger, n, startPhysics, stopPhysics]);
+  }, [open, physics, reduce, openDuration, stagger, n, startPhysics, stopPhysics]);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     const sync = () => {
-      latest.current.reduce = mq.matches;
+      setReduce(mq.matches);
     };
     sync();
     mq.addEventListener('change', sync);
@@ -265,7 +266,10 @@ export default function FolderFloat({
     clearTimeout(popTimer.current);
     setPopped(i);
     popTimer.current = setTimeout(() => setPopped(-1), 320);
-    if (closeOnSelect) set(false);
+    if (closeOnSelect) {
+      buttonRef.current?.focus({ preventScroll: true });
+      set(false);
+    }
   };
 
   const pointerAt = e => {
@@ -274,7 +278,9 @@ export default function FolderFloat({
   };
   const down = (e, i) => {
     const w = world.current;
-    if (!w.live || e.button !== 0) return;
+    if (!e.isPrimary || e.button !== 0) return;
+    dragged.current = false;
+    if (!w.live) return;
     const b = w.bodies[i];
     if (!b) return;
     const p = pointerAt(e);
@@ -297,6 +303,7 @@ export default function FolderFloat({
     if (!d || d.i !== i || d.id !== e.pointerId) return;
     if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) >= DRAG_MIN) {
       d.moved = true;
+      dragged.current = true;
       e.currentTarget.setAttribute('data-drag', '');
     }
     if (!d.moved) return;
@@ -309,7 +316,7 @@ export default function FolderFloat({
     Body.setVelocity(b, { x: (x - b.position.x) * 0.6, y: (y - b.position.y) * 0.6 });
     Body.setPosition(b, { x, y });
   };
-  const up = (e, i, item) => {
+  const up = (e, i) => {
     const w = world.current;
     const d = w.drag;
     if (!d || d.i !== i || d.id !== e.pointerId) return;
@@ -318,30 +325,47 @@ export default function FolderFloat({
     try {
       e.currentTarget.releasePointerCapture(e.pointerId);
     } catch {}
-    if (!d.moved && e.type === 'pointerup') pick(item, i);
   };
 
   const hover = trigger === 'hover';
 
   return (
     <div
-      className={`group relative inline-block text-[13px] leading-none font-medium [width:var(--ff-w)] [padding-top:var(--ff-tab)] [font-family:inherit]${className ? ` ${className}` : ''}`}
+      className={`group relative inline-block text-[13px] leading-none font-medium [width:var(--ff-w)] [padding-top:var(--ff-tab)] [font-family:inherit] ${className}`}
       data-open={open ? '' : undefined}
       data-live={live ? '' : undefined}
       data-physics={physics ? '' : undefined}
       data-trigger={trigger}
-      onPointerEnter={hover ? () => set(true) : undefined}
-      onPointerLeave={
+      onPointerEnter={
         hover
-          ? () => {
-              if (!world.current.drag) set(false);
+          ? e => {
+              if (e.pointerType === 'mouse') set(true);
             }
           : undefined
       }
+      onPointerLeave={
+        hover
+          ? e => {
+              if (e.pointerType === 'mouse' && !world.current.drag && !e.currentTarget.querySelector(':focus-visible'))
+                set(false);
+            }
+          : undefined
+      }
+      onBlur={e => {
+        if (!e.currentTarget.contains(e.relatedTarget) && !e.currentTarget.matches(':hover')) set(false);
+      }}
       onKeyDown={e => {
         if (e.key === 'Escape' && open) {
           e.stopPropagation();
+          buttonRef.current?.focus({ preventScroll: true });
           set(false);
+        }
+        if (n && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+          e.preventDefault();
+          const i = pillRefs.current.findIndex(el => el === e.target);
+          const next = e.key === 'ArrowDown' ? i + 1 : i < 0 ? n - 1 : i - 1;
+          set(true);
+          pillRefs.current[(next + n) % n]?.focus({ preventScroll: true });
         }
       }}
       style={{
@@ -368,6 +392,31 @@ export default function FolderFloat({
       }}
     >
       <style>{STYLE}</style>
+      <div className="relative [width:var(--ff-w)] [height:var(--ff-h)]">
+        <span
+          className="absolute inset-0 z-0 shadow-[0_8px_18px_-5px_rgb(0_0_0/0.24)] [border-radius:var(--ff-r)] [background:var(--ff-back)] [transform:perspective(600px)_rotateX(8deg)] [transform-origin:50%_100%] before:absolute before:top-[calc(-1*var(--ff-tab))] before:left-0 before:h-[calc(var(--ff-tab)+var(--ff-r))] before:w-[42%] before:[border-radius:var(--ff-r)_var(--ff-r)_0_0] before:[background:inherit] before:content-['']"
+          aria-hidden="true"
+        />
+        <span
+          className="absolute top-[10%] right-[8%] left-[8%] z-[1] h-1/2 rounded-[9px] [background:var(--ff-paper)] shadow-[0_-1px_4px_rgb(0_0_0/0.12)] [transform:translateY(4px)_rotate(-3deg)] [transition:transform_var(--ff-close)_var(--ff-ease-out)] group-data-[open]:[transform:translateY(-8px)_rotate(-5deg)] group-data-[open]:[transition-duration:var(--ff-open)] before:absolute before:inset-0 before:rounded-[inherit] before:[background:var(--ff-paper)] before:[transform:translateY(5px)_rotate(6deg)] before:shadow-[0_-1px_5px_rgb(0_0_0/0.18)] after:absolute after:top-3 after:left-3 after:h-[3px] after:w-2/5 after:rounded-full after:bg-black/15 after:[transform:rotate(6deg)] motion-reduce:[transform:none]! motion-reduce:transition-none!"
+          aria-hidden="true"
+        />
+        <span
+          className="absolute right-0 bottom-0 left-0 z-[2] box-border flex h-[76%] flex-col justify-end gap-[5px] px-4 py-3.5 [border-radius:var(--ff-r)] [background:linear-gradient(180deg,color-mix(in_srgb,var(--ff-front)_92%,#fff),var(--ff-front)_60%)] [color:var(--ff-label)] shadow-[inset_0_1px_0_light-dark(rgb(255_255_255/0.18),transparent),inset_0_0_0_1px_light-dark(rgb(0_0_0/0.06),transparent),0_-5px_12px_rgb(0_0_0/0.14),0_2px_3px_rgb(0_0_0/0.12)] [transform:perspective(600px)_rotateX(calc(-1*var(--ff-rest)))] [transform-origin:50%_100%] [transition:transform_var(--ff-open)_var(--ff-ease-out)] group-data-[open]:[transform:perspective(600px)_rotateX(calc(-1*var(--ff-angle)))] motion-reduce:group-data-[open]:[transform:perspective(600px)_rotateX(calc(-1*var(--ff-rest)))] motion-reduce:[transition:opacity_200ms_ease]"
+          aria-hidden="true"
+        >
+          <span className="truncate text-[14px] font-medium tracking-[-0.02em]">{label}</span>
+          <span className="truncate text-[12px] opacity-70">{sub}</span>
+        </span>
+        <button
+          type="button"
+          className="absolute right-0 bottom-0 left-0 z-[3] m-0 h-full cursor-pointer border-0 bg-transparent p-0 outline-none focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-current/50 [border-radius:var(--ff-r)] [-webkit-tap-highlight-color:transparent]"
+          ref={buttonRef}
+          aria-expanded={open}
+          aria-label={`${label}, ${sub}`}
+          onClick={() => set(!open)}
+        />
+      </div>
       <div
         ref={anchorRef}
         className="absolute top-[var(--ff-tab)] left-1/2 z-[1] h-0 w-0 group-data-[open]:before:absolute group-data-[open]:before:top-[calc(-1*(var(--ff-lift)+120px))] group-data-[open]:before:left-[calc(-1*(var(--ff-spread)+100px))] group-data-[open]:before:h-[calc(var(--ff-lift)+120px)] group-data-[open]:before:w-[calc(2*var(--ff-spread)+200px)] group-data-[open]:before:content-['']"
@@ -381,7 +430,7 @@ export default function FolderFloat({
                 pillRefs.current[i] = el;
               }}
               type="button"
-              className="pointer-events-none absolute top-0 left-1/2 m-0 h-[34px] cursor-pointer rounded-[17px] border-0 px-3.5 whitespace-nowrap opacity-0 shadow-[0_4px_12px_rgba(0,0,0,0.14)] outline-none [background:var(--ff-item)] [color:var(--ff-item-ink)] [font:inherit] [transform:translate(-50%,44px)_scale(0.6)] [transform-origin:50%_50%] [-webkit-tap-highlight-color:transparent] [transition:transform_var(--ff-close)_var(--ff-ease-out)_calc((var(--ff-n)-1-var(--i))*var(--ff-stagger)*0.5),opacity_160ms_ease_calc((var(--ff-n)-1-var(--i))*var(--ff-stagger)*0.5+var(--ff-close)*0.45),scale_160ms_var(--ff-ease-out)] group-data-[open]:pointer-events-auto group-data-[open]:opacity-100 group-data-[open]:[transform:translate(calc(-50%+var(--x)),var(--y))_rotate(var(--r))_scale(1)] group-data-[open]:[transition:transform_var(--ff-open)_var(--ff-spring)_calc(var(--i)*var(--ff-stagger)),opacity_160ms_ease_calc(var(--i)*var(--ff-stagger)),scale_160ms_var(--ff-ease-out)] group-data-[live]:cursor-grab group-data-[live]:[transition:scale_160ms_var(--ff-ease-out)] data-[drag]:cursor-grabbing! group-data-[open]:hover:[scale:1.05] group-data-[open]:active:[scale:0.97] data-[pop]:[animation:folder-float-pop_320ms_var(--ff-ease-out)] motion-reduce:[transition:opacity_200ms_ease] motion-reduce:group-data-[open]:[transition:opacity_200ms_ease_calc(var(--i)*var(--ff-stagger))]"
+              className="pointer-events-none absolute top-0 left-1/2 m-0 h-[34px] cursor-pointer rounded-[11px] focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-current/60 group-data-[live]:touch-none border-0 px-3.5 whitespace-nowrap opacity-0 shadow-[0_4px_12px_rgba(0,0,0,0.14)] outline-none [background:var(--ff-item)] [color:var(--ff-item-ink)] [font:inherit] [transform:translate(-50%,44px)_scale(0.6)] [transform-origin:50%_50%] [-webkit-tap-highlight-color:transparent] [transition:transform_var(--ff-close)_var(--ff-ease-out)_calc((var(--ff-n)-1-var(--i))*var(--ff-stagger)*0.5),opacity_160ms_ease_calc((var(--ff-n)-1-var(--i))*var(--ff-stagger)*0.5+var(--ff-close)*0.45),scale_160ms_var(--ff-ease-out)] group-data-[open]:pointer-events-auto group-data-[open]:opacity-100 group-data-[open]:[transform:translate(calc(-50%+var(--x)),var(--y))_rotate(var(--r))_scale(1)] group-data-[open]:[transition:transform_var(--ff-open)_var(--ff-spring)_calc(var(--i)*var(--ff-stagger)),opacity_160ms_ease_calc(var(--i)*var(--ff-stagger)),scale_160ms_var(--ff-ease-out)] group-data-[live]:cursor-grab group-data-[live]:[transition:scale_160ms_var(--ff-ease-out)] data-[drag]:cursor-grabbing! group-data-[open]:hover:[scale:1.05] group-data-[open]:active:[scale:0.97] motion-safe:data-[pop]:[animation:folder-float-pop_320ms_var(--ff-ease-out)] motion-reduce:[transition:opacity_200ms_ease] motion-reduce:group-data-[open]:[transition:opacity_200ms_ease_calc(var(--i)*var(--ff-stagger))]"
               tabIndex={open ? 0 : -1}
               aria-hidden={!open}
               data-pop={popped === i ? '' : undefined}
@@ -393,10 +442,11 @@ export default function FolderFloat({
               }}
               onPointerDown={e => down(e, i)}
               onPointerMove={e => move(e, i)}
-              onPointerUp={e => up(e, i, item)}
-              onPointerCancel={e => up(e, i, item)}
+              onPointerUp={e => up(e, i)}
+              onPointerCancel={e => up(e, i)}
+              onLostPointerCapture={e => up(e, i)}
               onClick={e => {
-                if (!world.current.live || e.detail === 0) pick(item, i);
+                if (!dragged.current || e.detail === 0) pick(item, i);
               }}
             >
               <span className="block [animation:folder-float-drift_3.2s_ease-in-out_infinite] [animation-delay:calc(var(--i)*-0.7s)] [animation-play-state:paused] group-data-[open]:[animation-play-state:running] group-data-[physics]:[animation:none] group-data-[live]:[animation:none] motion-reduce:[animation:none]">
@@ -405,30 +455,6 @@ export default function FolderFloat({
             </button>
           );
         })}
-      </div>
-      <div className="relative [width:var(--ff-w)] [height:var(--ff-h)]">
-        <span
-          className="absolute inset-0 z-0 [border-radius:var(--ff-r)] [background:var(--ff-back)] [transform:perspective(600px)_rotateX(8deg)] [transform-origin:50%_100%] before:absolute before:top-[calc(-1*var(--ff-tab))] before:left-0 before:h-[calc(var(--ff-tab)+var(--ff-r))] before:w-[42%] before:[border-radius:var(--ff-r)_var(--ff-r)_0_0] before:[background:inherit] before:content-['']"
-          aria-hidden="true"
-        />
-        <span
-          className="absolute top-[10%] right-[8%] left-[8%] z-[1] h-1/2 rounded-md opacity-0 [background:var(--ff-paper)] [transform:translateY(10px)] [transition:transform_var(--ff-close)_var(--ff-ease-out),opacity_var(--ff-close)_ease] group-data-[open]:opacity-100 group-data-[open]:[transform:translateY(0)] group-data-[open]:[transition:transform_var(--ff-open)_var(--ff-ease-out),opacity_200ms_ease] motion-reduce:[transform:none]! motion-reduce:[transition:opacity_200ms_ease]"
-          aria-hidden="true"
-        />
-        <span
-          className="absolute right-0 bottom-0 left-0 z-[2] box-border flex h-[76%] flex-col justify-end gap-[5px] px-4 py-3.5 [border-radius:var(--ff-r)] [background:linear-gradient(180deg,color-mix(in_srgb,var(--ff-front)_92%,#fff),var(--ff-front)_60%)] [color:var(--ff-label)] shadow-[0_-10px_24px_rgba(0,0,0,0.28)] [transform:perspective(600px)_rotateX(calc(-1*var(--ff-rest)))] [transform-origin:50%_100%] [transition:transform_var(--ff-open)_var(--ff-ease-out)] group-data-[open]:[transform:perspective(600px)_rotateX(calc(-1*var(--ff-angle)))] motion-reduce:group-data-[open]:[transform:perspective(600px)_rotateX(calc(-1*var(--ff-rest)))] motion-reduce:[transition:opacity_200ms_ease]"
-          aria-hidden="true"
-        >
-          <span className="text-[13px] font-medium">{label}</span>
-          <span className="text-[11px] opacity-55">{sub}</span>
-        </span>
-        <button
-          type="button"
-          className="absolute right-0 bottom-0 left-0 z-[3] m-0 h-[76%] cursor-pointer border-0 bg-transparent p-0 outline-none [border-radius:var(--ff-r)] [-webkit-tap-highlight-color:transparent]"
-          aria-expanded={open}
-          aria-label={`${label}, ${sub}`}
-          onClick={() => set(!open)}
-        />
       </div>
     </div>
   );

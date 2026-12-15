@@ -934,6 +934,8 @@ const Shredder = <T extends ShredderItem>({
     }
     const slit = slitRef.current;
     if (slit) {
+      const near = s.drag?.phase === 'drag' && s.drag.ry + s.drag.H > m.lip - 36;
+      slit.toggleAttribute('data-hot', pulling || near);
       slit.style.transform = pulling ? `translate(${Math.sin(s.t * 140) * 0.5}px, ${Math.cos(s.t * 97) * 0.35}px)` : '';
     }
     if (s.drag || s.feeds.length || moving) {
@@ -1039,7 +1041,10 @@ const Shredder = <T extends ShredderItem>({
       if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
     } catch {}
     const m = metrics();
-    if (d.ry + d.H > m.lip + 0.5) {
+    if (e.type !== 'pointerup') {
+      d.j = d.from;
+      drop(d);
+    } else if (d.ry + d.H > m.lip + 0.5) {
       grab(d, m);
     } else {
       drop(d);
@@ -1188,6 +1193,7 @@ const Shredder = <T extends ShredderItem>({
               className="shredder__item"
               tabIndex={disabled ? -1 : 0}
               aria-disabled={disabled || undefined}
+              aria-keyshortcuts="Delete Backspace"
               onPointerDown={e => onDown(e, item)}
               onPointerMove={onMove}
               onPointerUp={onUp}

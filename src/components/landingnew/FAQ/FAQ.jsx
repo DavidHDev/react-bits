@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { LuPlus } from 'react-icons/lu';
 
 import { TOTAL_COMPONENTS } from '../../../constants/Categories';
+import { TOOLS } from '../../../constants/Tools';
 import { PRO_COUNTS, PRO_TIERS } from '../../../constants/Pro';
 import { proLinkProps } from '../../../utils/pro';
 import './FAQ.css';
@@ -16,9 +17,8 @@ const QUESTIONS = [
     q: 'What is included in the free library?',
     a: (
       <>
-        All {TOTAL_COMPONENTS} components and backgrounds on this site, across five categories: Text Animations,
-        Animations, Components, Micro and Backgrounds. The three creative tools are free too. You can use all of it in
-        personal and commercial projects, and it stays free.
+        All {TOTAL_COMPONENTS} components across Text Animations, Animations, Components, Micro and Backgrounds are free
+        for personal and commercial projects. All {TOOLS.length} creative tools are free too.
       </>
     )
   },
@@ -27,8 +27,8 @@ const QUESTIONS = [
     a: (
       <>
         {PRO_COUNTS.components} more animated components, {PRO_COUNTS.blocks} page sections, {PRO_COUNTS.appUi} app UI
-        blocks, {PRO_COUNTS.templates} complete Next.js templates and {PRO_COUNTS.agentKit} agent skills for AI coding
-        tools. Like the free library, everything installs as source you own.
+        blocks and {PRO_COUNTS.templates} complete templates in both Next.js and Astro. You also get the Landing Builder
+        and an Agent Kit with {PRO_COUNTS.agentKit} items, including design skills, page prompts and recipes.
       </>
     )
   },
@@ -85,7 +85,7 @@ const QUESTIONS = [
           pro.reactbits.dev
         </a>
         . Plans start at ${ANNUAL_FROM} a year, or ${LIFETIME_FROM} once for lifetime access with every future update.
-        You can browse the whole catalogue before you buy, and one template and one agent skill are free.
+        You can browse the whole catalogue before you buy, and the Portfolio template and Terminal Dark skill are free.
       </>
     )
   },
@@ -114,8 +114,8 @@ const QUESTIONS = [
     a: (
       <>
         Yes. Every component has a Copy for AI menu, docs pages export to Markdown, llms.txt maps the whole library and
-        the shadcn MCP server lets your agent install components for you. Pro adds agent skills that teach Claude Code,
-        Cursor and Copilot to build pages that look designed.
+        the shadcn MCP server lets your agent install components. With Pro, run <code>npx react-bits-pro init</code> to
+        connect Claude Code, Cursor or Codex to the Pro registry and MCP server.
       </>
     )
   }
@@ -129,7 +129,7 @@ const FAQ = () => {
       <div className="ln-faq-inner prox-faq-layout">
         <div className="prox-faq-aside">
           <h2 className="ln-faq-title">Questions, answered</h2>
-          <p className="ln-faq-sub">What&apos;s free, what&apos;s in Pro and how the pieces fit together.</p>
+          <p className="ln-faq-sub">What&apos;s free and what Pro adds.</p>
         </div>
 
         <div className="prox-faq">

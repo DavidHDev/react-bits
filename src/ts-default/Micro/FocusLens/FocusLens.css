@@ -1,0 +1,78 @@
+.focus-lens {
+  display: block;
+  position: relative;
+  max-width: 100%;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: light-dark(#f2f2f4, #19191b);
+  color: white;
+  touch-action: none;
+  cursor: crosshair;
+  -webkit-tap-highlight-color: transparent;
+}
+.focus-lens[aria-pressed='true'] {
+  cursor: zoom-out;
+}
+.focus-lens:focus-visible {
+  outline: 1px solid #8889;
+  outline-offset: 3px;
+}
+.focus-lens__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  pointer-events: none;
+}
+.focus-lens__glass {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  aspect-ratio: 1;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: 50%;
+  box-shadow:
+    0 6px 24px #0005,
+    0 1px 5px #0004,
+    0 0 0 1px #fff6;
+  scale: var(--fl-scale);
+  opacity: 0;
+}
+.focus-lens[data-visible='true'] .focus-lens__glass {
+  opacity: 1;
+}
+.focus-lens__canvas {
+  width: 100%;
+  height: 100%;
+  vertical-align: top;
+}
+.focus-lens__badge {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 9px;
+  border-radius: 10px;
+  background: #121214b3;
+  backdrop-filter: blur(12px);
+  font-family: inherit;
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 16px;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .focus-lens__glass {
+    transition:
+      scale 0.3s cubic-bezier(0.2, 0.8, 0.2, 1.15),
+      opacity 0.16s ease;
+  }
+}

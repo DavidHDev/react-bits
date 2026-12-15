@@ -1,7 +1,7 @@
 .peek-rating {
-  --pr-active: #f5b400;
+  --pr-active: #ffb627;
   --pr-idle: #52525b;
-  --pr-tip: #27272a;
+  --pr-tip: #202023;
   --pr-tip-text: #f5f5f5;
   --pr-size: 28px;
   --pr-gap: 6px;
@@ -60,7 +60,7 @@
 }
 
 .peek-rating__star:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--pr-active) 70%, transparent);
+  outline: 1.5px solid color-mix(in srgb, currentColor 45%, transparent);
   outline-offset: 2px;
   border-radius: 6px;
 }
@@ -88,6 +88,7 @@
 
 .peek-rating__glyph[data-lit='true'] {
   color: var(--pr-active);
+  filter: drop-shadow(0 2px 4px color-mix(in srgb, var(--pr-active) 16%, transparent));
 }
 
 .peek-rating__tip {
@@ -96,17 +97,20 @@
   left: 0;
   display: inline-flex;
   align-items: center;
-  height: calc(var(--pr-size) * 0.6);
-  padding: 0 calc(var(--pr-size) * 0.3);
-  border-radius: 999px;
+  height: var(--pr-tip-height, 25px);
+  padding: 0 10px;
+  border-radius: 9px;
   background: var(--pr-tip);
   color: var(--pr-tip-text);
-  font-size: calc(var(--pr-size) * 0.38);
-  font-weight: 600;
+  font-size: clamp(12px, var(--pr-size) * 0.38, 14px);
+  font-weight: 500;
   line-height: 1;
-  letter-spacing: 0.01em;
+  letter-spacing: -0.015em;
   white-space: nowrap;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+  box-shadow:
+    inset 0 0 0 1px light-dark(color-mix(in srgb, currentColor 8%, transparent), transparent),
+    0 2px 3px #00000014,
+    0 5px 12px -3px #00000026;
   opacity: 0;
   pointer-events: none;
   transition:

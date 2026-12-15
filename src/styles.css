@@ -7,13 +7,9 @@
 @import './css/fonts.css';
 @import './css/variables.css';
 @import './css/misc.css';
-@import './css/sidebar.css';
-@import './css/category.css';
 @import './css/landing.css';
-@import './css/docs.css';
 @import './css/pro.css';
 @import './css/transitions.css';
-@import './css/not-found.css';
 
 *,
 *::before,
@@ -37,14 +33,14 @@ html {
 }
 
 ::selection {
-  background: rgba(168, 85, 247, 0.42);
-  color: #ffffff;
+  background: color-mix(in srgb, var(--text-primary) 22%, transparent);
+  color: var(--text-primary);
   text-shadow: none;
 }
 
-:root[data-theme='light'] ::selection {
-  background: rgba(143, 54, 232, 0.22);
-  color: #18181b;
+:where(:focus-visible):not(:where(.demo-container *, .rb-static *)) {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
 }
 
 input[type='color'] {
@@ -74,8 +70,8 @@ input[type='color']::-moz-color-swatch {
 }
 
 .chakra-select:focus-visible {
-  border-color: var(--color-primary) !important;
-  box-shadow: 0 0 0 1px rgba(0, 216, 255, 0.5) !important;
+  border-color: var(--focus-color) !important;
+  box-shadow: none !important;
 }
 
 a {
@@ -101,13 +97,7 @@ body {
   background: var(--bg-body);
   min-height: 100vh;
   display: flex;
-  padding: 0 2em;
-}
-
-@media only screen and (max-width: 967px) {
-  .app-container {
-    padding: 0 1em;
-  }
+  padding-inline: var(--docs-inline-gutter);
 }
 
 .back-to-top {

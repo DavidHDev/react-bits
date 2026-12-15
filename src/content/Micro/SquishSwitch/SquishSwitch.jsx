@@ -18,7 +18,7 @@ export default function SquishSwitch({
   onChange,
   label = '',
   disabled = false,
-  trackColor = '#27272a',
+  trackColor = '#252528',
   trackOnColor = '#f5f5f5',
   thumbColor = '',
   thumbOnColor = '',
@@ -78,8 +78,8 @@ export default function SquishSwitch({
     }
     const controls = animate(x, target, {
       type: 'spring',
-      stiffness: 170 - (50 - clamp(speed, 0, 100)) * 1.1,
-      damping: 21.5,
+      stiffness: 320 - (50 - clamp(speed, 0, 100)) * 3.2,
+      damping: 29,
       mass: 0.9,
       restDelta: 0.001,
       restSpeed: 0.01
@@ -98,7 +98,7 @@ export default function SquishSwitch({
     if (disabled || grip.current || e.button !== 0) return;
     grip.current = {
       id: e.pointerId,
-      grab: null,
+      grab: localX(e.clientX) - x.get(),
       moved: false,
       startX: e.clientX,
       onAtPress: onRef.current,
@@ -107,16 +107,13 @@ export default function SquishSwitch({
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {}
+    if (!reduce) swell.set(1.09);
     setDragging(true);
   };
   const move = e => {
     const g = grip.current;
     if (!g || g.id !== e.pointerId) return;
     const lx = localX(e.clientX);
-    if (g.grab === null) {
-      g.grab = lx - x.get();
-      return;
-    }
     if (!g.moved && Math.abs(e.clientX - g.startX) > g.slop) g.moved = true;
     if (!g.moved) return;
     const nx = clamp(lx - g.grab, min, max);
@@ -136,6 +133,7 @@ export default function SquishSwitch({
     setTimeout(() => {
       skipClick.current = false;
     }, 0);
+    swell.set(!reduce && trackRef.current?.matches(':hover') ? hoverScale : 1);
     setDragging(false);
   };
   const click = () => {
@@ -154,7 +152,8 @@ export default function SquishSwitch({
         role="switch"
         aria-checked={on}
         aria-disabled={disabled || undefined}
-        aria-label={ariaLabel}
+        aria-label={ariaLabel ?? (label ? undefined : 'Toggle')}
+        disabled={disabled}
         className="squish-switch"
         data-on={on ? '' : undefined}
         data-held={dragging ? '' : undefined}
@@ -167,7 +166,7 @@ export default function SquishSwitch({
           '--ss-thumb-r': `${thumbRadius}px`,
           '--ss-track': trackColor,
           '--ss-track-on': trackOnColor,
-          '--ss-thumb-color': thumbColor || `color-mix(in srgb, ${trackOnColor} 19%, ${trackColor})`,
+          '--ss-thumb-color': thumbColor || `color-mix(in srgb, ${trackOnColor} 65%, ${trackColor})`,
           '--ss-thumb-on': thumbOnColor || trackColor,
           '--ss-fade': `${colorDuration}ms`
         }}
@@ -175,8 +174,9 @@ export default function SquishSwitch({
         onPointerMove={move}
         onPointerUp={e => up(e, false)}
         onPointerCancel={e => up(e, true)}
+        onLostPointerCapture={e => up(e, true)}
         onPointerEnter={e => {
-          if (e.pointerType === 'mouse' && !disabled) swell.set(hoverScale);
+          if (e.pointerType === 'mouse' && !disabled && !reduce) swell.set(hoverScale);
         }}
         onPointerLeave={() => swell.set(1)}
         onKeyDown={e => {

@@ -1,307 +1,360 @@
 .ln-how-section {
-  --how-ink: #f6f4f9;
-  --how-muted: rgba(246, 244, 249, 0.6);
-  --how-faint: rgba(246, 244, 249, 0.38);
-  --how-kw: rgba(246, 244, 249, 0.42);
-  --how-str: rgba(246, 244, 249, 0.62);
-  --how-edit: rgba(255, 255, 255, 0.05);
-  --how-hover: rgba(255, 255, 255, 0.06);
   position: relative;
   z-index: 4;
-  width: 100%;
-  padding: 112px 0;
-  background: #0e0b13;
-  font-family: 'Geist', sans-serif;
 }
-
 .ln-how-inner {
   display: grid;
   max-width: 1324px;
-  align-items: center;
-  margin: 0 auto;
-  padding: 0 24px;
-  gap: 64px;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  margin: auto;
+  padding-inline: 24px;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: clamp(32px, 5vw, 76px);
 }
-
+.ln-how-copy-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
 .ln-how-title {
   margin: 0;
-  color: var(--how-ink);
-  text-wrap: balance;
 }
-
 .ln-how-sub {
-  max-width: 44ch;
-  margin: 18px 0 0;
-  color: rgba(255, 255, 255, 0.5);
-  font-size: 15px;
-  line-height: 1.65;
+  max-width: 49ch;
+  margin: 17px 0 0;
+  color: var(--landing-muted);
+  font:
+    400 16px/1.58 'Geist',
+    sans-serif;
+  letter-spacing: -0.01em;
   text-wrap: pretty;
 }
-
-.ln-how-btn {
+.ln-how-links {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+  margin: 23px 0 32px;
+}
+.ln-how-links a,
+.ln-how-controls a,
+.ln-how-mode {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 46px;
-  margin-top: 30px;
-  padding: 0 17px 0 21px;
-  border-radius: 13px;
-  background: #221e29;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04);
-  color: var(--how-ink);
-  font-size: 15px;
-  font-weight: 500;
+  font:
+    500 14px/1.5 'Geist',
+    sans-serif;
   letter-spacing: -0.01em;
-  text-decoration: none;
-  transition:
-    background var(--transition-fast),
-    transform var(--dur-press) var(--ease-out);
+  color: var(--landing-ink);
 }
-
-.ln-how-btn:hover {
-  background: #2b2633;
-  color: var(--how-ink);
+.ln-how-links a:first-child {
+  background: var(--landing-soft);
+  padding: 10px 16px;
+  border-radius: 10px;
 }
-
-.ln-how-btn:active {
-  transform: scale(0.97);
+.ln-how-links a:first-child:hover {
+  background: var(--surface-ghost-hover);
 }
-
-.ln-how-btn svg {
-  transition: transform 260ms var(--ease-out);
+.ln-how-links svg,
+.ln-how-controls a svg {
+  transition: transform 0.28s var(--ease-out);
 }
-
-.ln-how-btn:hover svg {
+.ln-how-links a:hover svg,
+.ln-how-controls a:hover svg {
   transform: translateX(2px);
 }
-
-.ln-how-visual {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+.ln-how-section button {
+  cursor: pointer;
 }
-
+.ln-how-section :is(button, a):focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
 .ln-how-window {
+  margin-top: auto;
+  width: 100%;
+  padding: 6px;
+  border-radius: 20px;
+  background: var(--landing-surface);
+  container-type: inline-size;
+  scroll-margin-top: 94px;
+}
+.ln-how-methods {
   display: flex;
-  flex-direction: column;
-  padding: 0 6px 6px;
-  border-radius: 18px;
-  background: var(--ln-shell);
-  box-shadow:
-    var(--ln-shell-shadow),
-    inset 0 0 0 1px var(--ln-shell-edge),
-    inset 0 1px 0 var(--ln-shell-highlight);
-  -webkit-backdrop-filter: blur(24px) saturate(1.5);
-  backdrop-filter: blur(24px) saturate(1.5);
+  gap: 3px;
+  margin-bottom: 6px;
 }
-
-.ln-how-terminal {
-  width: 62%;
-  align-self: flex-start;
-}
-
-.ln-how-editor {
-  width: 86%;
-  align-self: flex-end;
-}
-
-.ln-how-bar {
-  position: relative;
+.ln-how-methods button {
   display: flex;
-  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  height: 36px;
-  padding-top: 2px;
-  color: var(--how-faint);
-  font-size: 12.5px;
-  font-weight: 500;
-}
-
-.ln-how-copy {
-  position: absolute;
-  top: 6px;
-  right: 0;
-  display: grid;
-  width: 26px;
-  height: 26px;
-  padding: 0;
-  border: 0;
-  border-radius: 12px;
-  background: transparent;
-  color: var(--how-faint);
-  cursor: pointer;
-  place-items: center;
+  flex: 1;
+  gap: 8px;
+  height: 40px;
+  color: var(--landing-muted);
+  border-radius: 14px;
+  font:
+    500 13px/1 'Geist',
+    sans-serif;
+  white-space: nowrap;
+  letter-spacing: -0.012em;
   transition:
-    background var(--transition-fast),
-    color var(--transition-fast);
+    background 0.22s,
+    color 0.22s;
 }
-
-.ln-how-copy:hover {
-  background: var(--how-hover);
-  color: var(--how-ink);
+.ln-how-methods button:nth-child(2) {
+  flex: 1.2;
 }
-
-.ln-how-well {
-  position: relative;
-  margin: 0;
-  border-radius: 12px;
-  background: var(--ln-well);
-  box-shadow: inset 0 0 0 1px var(--ln-well-edge);
+.ln-how-methods button:is(:hover, [aria-pressed='true']) {
+  color: var(--landing-ink);
+  background: var(--landing-soft);
 }
-
-.ln-how-code {
-  padding: 16px 20px 18px 0;
-  overflow: hidden;
-  color: var(--how-ink);
-  font-family: 'Geist Mono', ui-monospace, monospace;
-  font-size: 13.5px;
-  line-height: 1.75;
-  counter-reset: how-line;
+.ln-how-methods button[aria-pressed='true'] {
+  background: var(--landing-bg);
 }
-
-.ln-how-line {
-  position: relative;
-  display: block;
-  padding-left: 52px;
-  white-space: pre;
-  counter-increment: how-line;
+.ln-how-methods button > :first-child {
+  scale: 0.88;
 }
-
-.ln-how-line::before {
-  position: absolute;
-  left: 0;
-  width: 32px;
-  color: var(--how-faint);
-  content: counter(how-line);
-  text-align: right;
+.ln-how-methods [data-agent='Claude Code'] i {
+  color: #eb8453;
 }
-
-.ln-how-line.is-edited {
-  background: var(--how-edit);
+.ln-how-methods [data-agent='Codex'] svg {
+  color: #6ca4ff;
 }
-
 .ln-how-term {
-  padding: 12px 16px 13px;
-  color: var(--how-ink);
-  font-family: 'Geist Mono', ui-monospace, monospace;
-  font-size: 12px;
-  line-height: 1.8;
+  padding: 13px 15px 16px 18px;
+  border-radius: 14px;
+  background: var(--landing-bg);
+  font:
+    400 clamp(11px, 2.52cqw, 13px) / 1.6 'Geist Mono',
+    monospace;
 }
-
-.ln-how-term-line {
-  white-space: pre;
+.ln-how-input {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: 10px;
 }
-
-.ln-how-t-kw {
-  color: var(--how-kw);
+.ln-how-input code {
+  min-width: 0;
+  min-height: 3.2em;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+  font: inherit;
 }
-
-.ln-how-t-str {
-  color: var(--how-str);
+.ln-how-input > span {
+  color: var(--landing-muted);
 }
-
-.ln-how-t-attr,
-.ln-how-t-muted {
-  color: var(--how-muted);
+.ln-how-copy {
+  display: grid;
+  place-items: center;
+  background: var(--landing-soft);
+  color: var(--landing-muted);
+  border-radius: 8px;
+  width: 30px;
+  height: 30px;
 }
-
-.ln-how-t-punc {
-  color: var(--how-faint);
+.ln-how-copy:hover {
+  background: var(--surface-ghost-hover);
+  color: var(--landing-ink);
 }
-
-.ln-how-t-ink {
-  color: var(--how-ink);
+.ln-how-output {
+  margin-top: 9px;
+  display: grid;
+  gap: 4px;
+  color: var(--landing-muted);
 }
-
-@media (max-width: 1000px) {
-  .ln-how-inner {
-    align-items: start;
-    gap: 48px;
-    grid-template-columns: minmax(0, 1fr);
+.ln-how-output span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.ln-how-output svg {
+  color: #42b885;
+  flex-shrink: 0;
+}
+.ln-how-visual {
+  --frame-radius: 22px;
+  --frame-inset: 6px;
+  border-radius: var(--frame-radius);
+  padding: var(--frame-inset);
+  display: flex;
+  flex-direction: column;
+  background: var(--landing-surface);
+  container-type: inline-size;
+}
+.ln-how-stage {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  background: var(--landing-bg);
+  overflow: hidden;
+  isolation: isolate;
+  position: relative;
+  border-radius: calc(var(--frame-radius) - var(--frame-inset));
+  min-height: clamp(296px, 52cqw, 390px);
+}
+.ln-how-preview {
+  position: absolute;
+  inset: 0;
+}
+.ln-how-controls {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 12px var(--frame-inset) var(--frame-inset) 15px;
+}
+.ln-how-colors {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.ln-how-colors button {
+  padding: 3px;
+  border-radius: 50%;
+  border: 1.5px solid transparent;
+  transition: border-color 0.2s;
+}
+.ln-how-colors button:hover {
+  border-color: var(--landing-muted);
+}
+.ln-how-colors button[aria-pressed='true'] {
+  border-color: var(--landing-ink);
+}
+.ln-how-colors button span {
+  display: block;
+  width: 21px;
+  height: 21px;
+  border-radius: inherit;
+}
+.ln-how-mode {
+  justify-content: center;
+  background: var(--landing-bg);
+  height: 34px;
+  width: 91px;
+  border-radius: calc(var(--frame-radius) - 2 * var(--frame-inset));
+  font-size: 13px;
+}
+.ln-how-source {
+  position: absolute;
+  inset: 0;
+  background: var(--landing-bg);
+  display: grid;
+  align-items: center;
+}
+.ln-how-source pre {
+  padding: clamp(10px, 4cqw, 24px);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font:
+    clamp(11px, 2.24cqw, 14px) / 1.6 'Geist Mono',
+    monospace;
+}
+.ln-how-source .ln-how-copy {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ln-how-output span {
+    animation: ln-how-check 0.36s 0.2s var(--ease-out) backwards;
+  }
+  .ln-how-output span:nth-child(2) {
+    animation-delay: 0.58s;
+  }
+  @keyframes ln-how-check {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
   }
 }
-
-@media (max-width: 600px) {
-  .ln-how-section {
-    padding: 80px 0;
-  }
-
-  .ln-how-inner {
-    padding: 0 16px;
-  }
-
-  .ln-how-btn {
-    display: flex;
-    justify-content: center;
-    height: 48px;
-  }
-
-  .ln-how-visual {
-    gap: 10px;
-  }
-
-  .ln-how-editor,
-  .ln-how-terminal {
-    width: 100%;
-  }
-
-  .ln-how-code {
+@container (width < 420px) {
+  .ln-how-methods button {
+    gap: 4px;
     font-size: 12px;
   }
-
-  .ln-how-line {
-    padding-left: 40px;
+  .ln-how-methods button:nth-child(2) {
+    flex: 1.35;
   }
-
-  .ln-how-line::before {
-    width: 24px;
+  .ln-how-methods button > :first-child {
+    scale: 0.74;
   }
-
-  .ln-how-term-line {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
+  .ln-how-term {
+    padding: 13px;
+  }
+  .ln-how-input code {
+    min-height: 4.8em;
+  }
+  .ln-how-source pre {
+    line-height: 1.42;
+  }
+  .ln-how-input {
+    gap: 6px;
+  }
+  .ln-how-output span {
+    gap: 6px;
+  }
+  .ln-how-controls {
+    gap: 9px;
+    padding-left: 7px;
+  }
+  .ln-how-mode {
+    width: 34px;
+  }
+  .ln-how-mode span {
+    display: none;
+  }
+  .ln-how-colors {
+    gap: 0;
+  }
+  .ln-how-colors button span {
+    width: 17px;
+    height: 17px;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .ln-how-btn,
-  .ln-how-btn svg,
-  .ln-how-copy {
-    transition: none;
+@container (width < 345px) {
+  .ln-how-methods button {
+    flex-direction: column;
+    gap: 3px;
+    height: 50px;
+    font-size: 11px;
   }
-
-  .ln-how-btn:active,
-  .ln-how-btn:hover svg {
-    transform: none;
+  .ln-how-term {
+    font-size: 10px;
+    padding-inline: 10px;
+  }
+  .ln-how-output span {
+    gap: 4px;
+  }
+  .ln-how-source pre {
+    font-size: 10px;
   }
 }
-
-:root[data-theme='light'] .ln-how-section {
-  --how-ink: #17151c;
-  --how-muted: #5b5866;
-  --how-faint: #9b98a4;
-  --how-kw: rgba(23, 21, 28, 0.42);
-  --how-str: rgba(23, 21, 28, 0.62);
-  --how-edit: rgba(24, 24, 27, 0.045);
-  --how-hover: rgba(24, 24, 27, 0.045);
-  background: #fff;
+@media (max-width: 950px) {
+  .ln-how-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .ln-how-sub {
+    max-width: 60ch;
+  }
+  .ln-how-stage {
+    min-height: max(240px, 54cqw);
+  }
 }
-
-:root[data-theme='light'] .ln-how-sub {
-  color: #71717a;
-}
-
-:root[data-theme='light'] .ln-how-btn {
-  background: #fff;
-  box-shadow:
-    inset 0 0 0 1px rgba(24, 24, 27, 0.07),
-    0 1px 2px rgba(24, 24, 27, 0.04);
-}
-
-:root[data-theme='light'] .ln-how-btn:hover {
-  background: #fafafa;
+@media (max-width: 600px) {
+  .ln-how-inner {
+    padding-inline: 16px;
+  }
+  .ln-how-links {
+    gap: 14px;
+  }
+  .ln-how-links a {
+    font-size: 13px;
+  }
+  .ln-how-links a:first-child {
+    padding-inline: 12px;
+  }
 }

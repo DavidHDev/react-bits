@@ -1,13 +1,13 @@
 .ln-footer {
-  --footer-ink: #f4f0f8;
-  --footer-muted: #96909f;
-  --footer-accent: #c6a2ef;
-  --footer-card: #17141d;
+  --footer-ink: #fafafa;
+  --footer-muted: #a1a1a6;
+  --footer-accent: #fafafa;
+  --footer-card: #151517;
   --footer-card-edge: inset 0 1px 0 rgba(255, 255, 255, 0.05), inset 0 0 0 1px rgba(255, 255, 255, 0.035);
   width: 100%;
   overflow: clip;
   padding: 0 0 24px;
-  background: #120f17;
+  background: var(--bg-body);
   color: var(--footer-muted);
   font-family: 'Geist', sans-serif;
 }
@@ -107,7 +107,7 @@
   transition: color 180ms ease;
 }
 .ln-footer-top a:focus-visible {
-  outline: 2px solid var(--footer-accent);
+  outline: var(--focus-ring);
   outline-offset: 5px;
   border-radius: 3px;
 }
@@ -208,9 +208,9 @@
 }
 
 :root[data-theme='light'] .ln-footer {
-  --footer-ink: #221d29;
-  --footer-muted: #726c7c;
-  --footer-accent: #8252b5;
+  --footer-ink: #18181b;
+  --footer-muted: #6a6a72;
+  --footer-accent: #151517;
   --footer-card: #f6f6f7;
   --footer-card-edge: inset 0 0 0 1px rgba(24, 24, 27, 0.05);
   background: #fff;

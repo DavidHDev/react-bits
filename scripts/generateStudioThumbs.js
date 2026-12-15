@@ -6,6 +6,7 @@ import os from 'os';
 import path from 'path';
 import process from 'process';
 import { fileURLToPath } from 'url';
+import { DEMO_PAGE_FILL as FILL } from '../src/constants/demoColors.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_DIR = path.join(ROOT, 'public/assets/studio');
@@ -13,6 +14,7 @@ const MANIFEST = path.join(OUT_DIR, 'thumbs.json');
 const REGISTRY = path.join(ROOT, 'src/tools/background-studio/backgrounds/index.js');
 const LIGHT_PROPS = path.join(ROOT, 'src/constants/backgroundThemeProps.js');
 const FRAME_FILES = [
+  path.join(ROOT, 'src/constants/demoColors.js'),
   path.join(ROOT, 'src/tools/background-studio/frame/clock.js'),
   path.join(ROOT, 'src/tools/background-studio/frame/main.jsx'),
   path.join(ROOT, 'scripts/generateStudioThumbs.js')
@@ -21,7 +23,6 @@ const LAYOUT = { width: 960, height: 600 };
 const OUTPUT = { width: 480, height: 300 };
 const MOMENT = 4.2;
 const TABS = 3;
-const FILL = { dark: '#120f17', light: '#ffffff' };
 const THEMES = ['dark', 'light'];
 const OVERRIDES = { noise: { blendMode: 'normal', opacity: 0.32 } };
 
@@ -35,11 +36,15 @@ const CHROME_CANDIDATES = [
 ];
 
 const parseArgs = argv => {
-  const options = { force: false, only: null, site: null };
+  const options = { force: false, only: null, site: null, themes: THEMES };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--force') options.force = true;
-    else if (arg === '--only') options.only = new Set(argv[++i].split(',').map(value => value.trim()));
+    else if (arg === '--mode') {
+      const mode = argv[++i];
+      if (mode !== 'both' && !THEMES.includes(mode)) throw new Error('Expected --mode dark, light or both.');
+      options.themes = mode === 'both' ? THEMES : [mode];
+    } else if (arg === '--only') options.only = new Set(argv[++i].split(',').map(value => value.trim()));
     else if (arg === '--site') options.site = argv[++i].replace(/\/$/, '');
   }
   return options;
@@ -243,13 +248,16 @@ const main = async () => {
   const entries = (await readEntries()).filter(entry => !options.only || options.only.has(entry.id));
 
   const work = entries
-    .map(entry => ({ entry, hash: hashFor(entry, entry.lightProps) }))
-    .filter(
-      ({ entry, hash }) =>
-        options.force ||
-        manifest[entry.id] !== hash ||
-        THEMES.some(theme => !fs.existsSync(path.join(OUT_DIR, `${entry.id}-${theme}.webp`)))
-    );
+    .map(entry => {
+      const hash = hashFor(entry, entry.lightProps);
+      const previous = manifest[entry.id];
+      const themes = options.themes.filter(theme => {
+        const last = typeof previous === 'string' ? previous : previous?.[theme];
+        return options.force || last !== hash || !fs.existsSync(path.join(OUT_DIR, `${entry.id}-${theme}.webp`));
+      });
+      return { entry, hash, themes };
+    })
+    .filter(job => job.themes.length);
 
   if (!work.length) {
     console.log('Studio thumbnails are up to date.');
@@ -318,10 +326,15 @@ const main = async () => {
     const queue = work.slice();
     const runner = async () => {
       while (queue.length) {
-        const { entry, hash } = queue.shift();
-        const results = [];
-        for (const theme of THEMES) results.push(await renderOne(entry, theme));
-        if (results.every(Boolean)) manifest[entry.id] = hash;
+        const { entry, hash, themes } = queue.shift();
+        const previous = manifest[entry.id];
+        const hashes = typeof previous === 'string' ? { dark: previous, light: previous } : { ...previous };
+        for (const theme of themes) {
+          if (await renderOne(entry, theme)) hashes[theme] = hash;
+        }
+        if (themes.some(theme => hashes[theme] === hash)) {
+          manifest[entry.id] = THEMES.every(theme => hashes[theme] === hash) ? hash : hashes;
+        }
         process.stdout.write('.');
       }
     };

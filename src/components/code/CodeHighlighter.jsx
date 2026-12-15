@@ -1,4 +1,6 @@
-import { TbCopy, TbCheck, TbMoodSad } from 'react-icons/tb';
+import { TbMoodSad } from 'react-icons/tb';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { ArrowDown01Icon, Copy01Icon, Tick02Icon } from '@hugeicons/core-free-icons';
 import { Box, Flex, Icon, Text } from '@chakra-ui/react';
 import { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -41,7 +43,7 @@ export const CodeCopyButton = ({ codeString }) => {
       title={copied ? 'Copied!' : 'Copy to clipboard'}
       aria-label={copied ? 'Code copied to clipboard' : 'Copy code to clipboard'}
     >
-      {copied ? <TbCheck /> : <TbCopy />}
+      <HugeiconsIcon icon={copied ? Tick02Icon : Copy01Icon} size={15} strokeWidth={1.7} aria-hidden="true" />
     </button>
   );
 };
@@ -94,8 +96,14 @@ const CodeHighlighter = ({
         )}
 
         {shouldCollapse && (
-          <button className="docs-expand-button" onClick={() => setExpanded(prev => !prev)}>
-            {expanded ? 'Collapse Snippet' : 'Expand Snippet'}
+          <button
+            type="button"
+            className="docs-expand-button"
+            aria-expanded={expanded}
+            onClick={() => setExpanded(prev => !prev)}
+          >
+            {expanded ? 'Collapse snippet' : 'Expand snippet'}
+            <HugeiconsIcon icon={ArrowDown01Icon} size={14} strokeWidth={1.8} aria-hidden="true" />
           </button>
         )}
       </Box>

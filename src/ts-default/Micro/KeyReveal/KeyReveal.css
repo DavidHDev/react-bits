@@ -1,0 +1,115 @@
+.key-reveal {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 7px 7px 7px 16px;
+  box-sizing: border-box;
+  gap: 5px;
+  max-width: 100%;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1;
+  box-shadow:
+    0 2px 6px #0000000a,
+    0 0 0 1px light-dark(#00000010, transparent);
+}
+.key-reveal[data-disabled='true'] {
+  opacity: 0.5;
+}
+.key-reveal__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+.key-reveal__text {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+  flex: 1;
+  padding: 6px;
+  line-height: 20px;
+  letter-spacing: 0;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 14px;
+  user-select: none;
+}
+.key-reveal__cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.04ch;
+  height: 20px;
+}
+.key-reveal__digit {
+  display: block;
+}
+.key-reveal__dot {
+  display: block;
+  width: 4px;
+  height: 4px;
+  background: currentColor;
+  border-radius: 999px;
+  opacity: 0.63;
+}
+.key-reveal__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.key-reveal__button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  outline-offset: 3px;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  transition: background 0.15s;
+  border: 0;
+  border-radius: var(--kr-button);
+  color: inherit;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.key-reveal__button:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.key-reveal__button:active {
+  background: color-mix(in srgb, currentColor 17%, transparent);
+}
+.key-reveal__button:focus-visible {
+  outline: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+}
+.key-reveal__timer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.7;
+}
+.key-reveal__feedback {
+  display: flex;
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 7px);
+  pointer-events: none;
+}
+.key-reveal__bubble {
+  display: block;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 500;
+  box-shadow: 0 4px 14px #00000012;
+}

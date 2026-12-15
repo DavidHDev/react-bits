@@ -1,24 +1,26 @@
 :root {
   /* Background colors */
-  --bg-body: #120f17;
-  --bg-card: #1b1722;
-  --bg-elevated: #1b1722;
-  --bg-hover: #373044;
+  --bg-body: #0b0b0c;
+  --bg-card: #151517;
+  --bg-elevated: #1b1b1e;
+  --bg-hover: #252528;
 
   /* Border colors */
-  --border-primary: #2f293a;
-  --border-secondary: #2f293a;
-  --border-subtle: #2f293a;
+  --border-primary: #353538;
+  --border-secondary: #2b2b2f;
+  --border-subtle: #222225;
+  --focus-color: #6d6d75;
+  --focus-ring: 1px solid var(--focus-color);
 
   /* Brand colors */
-  --color-primary: #a855f7;
-  --color-accent: #b497cf;
-  --color-accent-muted: #b497cf;
+  --color-primary: var(--text-primary);
+  --color-accent: var(--text-primary);
+  --color-accent-muted: var(--text-muted);
 
   /* Text colors */
-  --text-primary: #fff;
+  --text-primary: #fafafa;
   --text-secondary: #f5f5f5;
-  --text-muted: #aaaaaa;
+  --text-muted: #a4a4ab;
   --text-dimmed: #a1a1aa;
   --text-link: #ffffff;
   --section-heading: #f4f4f5;
@@ -32,9 +34,15 @@
 
   /* Shadows */
   --shadow-dropdown: 0 8px 32px rgba(0, 0, 0, 0.4);
-  --shadow-primary: 0 2px 8px rgba(82, 39, 255, 0.4);
+  --shadow-primary: none;
 
-  --docs-header-height: 60px;
+  --nav-max-width: 1920px;
+  --nav-gutter: 20px;
+  --docs-header-height: 64px;
+  --docs-gutter: 16px;
+  --docs-rail-gutter: var(--docs-gutter);
+  --docs-inline-gutter: var(--docs-rail-gutter);
+  --docs-rail-width: 300px;
 
   --docs-content-max-width: 675px;
 
@@ -53,65 +61,65 @@
   --transition-slow: 0.3s var(--ease-out);
 
   /* Shared gradient for section titles */
-  --gradient-title: linear-gradient(135deg, #fff 0%, #8660fa 20%, #a855f7 40%, #8400ff 60%, #a855f7 80%, #fff 100%);
+  --gradient-title: linear-gradient(var(--text-primary), var(--text-muted));
 
-  --surface-ghost: rgba(255, 255, 255, 0.07);
-  --surface-ghost-hover: rgba(255, 255, 255, 0.12);
-  --surface-ghost-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --surface-ghost: rgb(255 255 255 / 0.065);
+  --surface-ghost-hover: rgb(255 255 255 / 0.11);
+  --surface-ghost-highlight: none;
   --surface-ghost-blur: blur(32px) saturate(1.3);
-  --surface-ghost-track: rgba(255, 255, 255, 0.04);
-  --action-control-bg: var(--surface-ghost-track);
+  --surface-ghost-track: var(--bg-card);
+  --action-control-bg: var(--bg-card);
   --action-control-border: transparent;
-  --action-control-hover: var(--surface-ghost-hover);
+  --action-control-hover: var(--bg-hover);
   --action-control-selected: var(--surface-ghost);
   --action-control-selected-border: transparent;
-  --action-control-shadow: var(--surface-ghost-highlight);
+  --action-control-shadow: none;
 
-  --shell-panel: rgba(18, 15, 23, 0.82);
-  --shell-panel-solid: #120f17;
-  --shell-border: rgba(255, 255, 255, 0.07);
+  --shell-panel: rgb(11 11 12 / 0.86);
+  --shell-panel-solid: var(--bg-body);
+  --shell-border: rgb(255 255 255 / 0.075);
   --shell-border-strong: rgba(255, 255, 255, 0.1);
-  --shell-fade-rgb: 18, 15, 23;
-  --field-bg: #120f17;
-  --text-on-accent: #fff;
+  --shell-fade-rgb: 11, 11, 12;
+  --field-bg: var(--bg-body);
+  --text-on-accent: var(--bg-body);
   --inset-border: rgba(255, 255, 255, 0.055);
   --preview-border: rgba(255, 255, 255, 0.05);
   --inset-divider: rgba(255, 255, 255, 0.045);
   --row-hover: rgba(255, 255, 255, 0.022);
-  --code-name: rgba(216, 180, 254, 0.9);
-  --code-type: rgba(215, 205, 226, 0.68);
-  --code-value: rgba(220, 214, 229, 0.86);
+  --code-name: #d6d6dc;
+  --code-type: #ababaf;
+  --code-value: #e4e4e7;
   --code-chip: rgba(255, 255, 255, 0.055);
-  --skeleton-base: #1b1722;
-  --skeleton-shine: #2a2335;
+  --skeleton-base: var(--bg-card);
+  --skeleton-shine: var(--bg-hover);
   --shadow-elevated: 0 14px 40px rgba(0, 0, 0, 0.14);
   --shadow-elevated-hover: 0 18px 42px rgba(0, 0, 0, 0.18);
   --shadow-menu: 0 10px 30px rgba(0, 0, 0, 0.5);
   --slider-thumb: rgba(255, 255, 255, 0.9);
   --slider-fill: rgba(255, 255, 255, 0.06);
-  --switch-track: #37313f;
+  --switch-track: #38383d;
   --switch-track-checked: #d4d4d8;
   --switch-knob: #a1a1aa;
-  --switch-knob-checked: #27222e;
-  --floating-control-bg: rgba(18, 15, 23, 0.72);
-  --floating-control-hover: rgba(36, 30, 44, 0.94);
-  --code-bg: #120f17;
-  --code-bg-accent: #1b1722;
-  --new-badge-text: #e2c9ff;
-  --new-badge-bg: rgba(168, 85, 247, 0.32);
+  --switch-knob-checked: #27272a;
+  --floating-control-bg: rgb(11 11 12 / 0.85);
+  --floating-control-hover: var(--bg-hover);
+  --code-bg: var(--bg-body);
+  --code-bg-accent: var(--bg-card);
+  --new-badge-text: var(--text-primary);
+  --new-badge-bg: var(--surface-ghost-hover);
   --tool-track: rgba(255, 255, 255, 0.045);
   --tool-track-hover: rgba(255, 255, 255, 0.08);
   --tool-hover: rgba(255, 255, 255, 0.06);
   --tool-raised: rgba(255, 255, 255, 0.1);
-  --tool-raised-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 1px 2px rgba(0, 0, 0, 0.35);
+  --tool-raised-shadow: none;
   --tool-muted: rgba(244, 244, 245, 0.58);
-  --tool-float: rgba(38, 33, 46, 0.62);
-  --tool-float-hover: rgba(52, 46, 62, 0.78);
+  --tool-float: rgb(38 38 41 / 0.84);
+  --tool-float-hover: rgb(52 52 56 / 0.92);
   --tool-float-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 0 0 1px rgba(255, 255, 255, 0.04);
-  --tool-tooltip: #1e1a25;
+  --tool-tooltip: #212124;
   --tool-tooltip-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.06);
-  --menu-bg: #1a1720;
-  --menu-bg-rgb: 26, 23, 32;
+  --menu-bg: var(--bg-elevated);
+  --menu-bg-rgb: 27, 27, 30;
   --menu-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 18px 44px -12px rgba(0, 0, 0, 0.7),
     0 6px 14px -6px rgba(0, 0, 0, 0.45);
@@ -119,49 +127,61 @@
   --menu-label: rgba(244, 244, 245, 0.42);
 }
 
+@media (min-width: 640px) {
+  :root {
+    --nav-gutter: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --nav-gutter: 28px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --docs-rail-gutter: var(--nav-gutter);
+    /* Only the horizontal inset grows beyond the navbar's maximum width. */
+    --docs-inline-gutter: calc(var(--docs-rail-gutter) + max(0px, (100% - var(--nav-max-width)) / 2));
+  }
+}
+
 :root[data-theme='light'] {
   color-scheme: light;
   --bg-body: #ffffff;
-  --bg-card: #ffffff;
-  --bg-elevated: #f1f1f2;
+  --bg-card: #f5f5f6;
+  --bg-elevated: #f1f1f3;
   --bg-hover: #e9e9eb;
   --border-primary: #d1d1d4;
   --border-secondary: #dedee1;
   --border-subtle: #e7e7e9;
-  --color-primary: #8f36e8;
-  --color-accent: #7e3db8;
-  --color-accent-muted: #8a719d;
-  --text-primary: #18181b;
+  --focus-color: #85858e;
+  --text-primary: #111113;
   --text-secondary: #2f2f33;
-  --text-muted: #52525b;
+  --text-muted: #63636b;
   --text-dimmed: #71717a;
   --text-link: #27272a;
   --section-heading: #3f3f46;
   --shadow-dropdown: 0 16px 42px rgba(24, 24, 27, 0.12);
-  --shadow-primary: 0 4px 18px rgba(143, 54, 232, 0.2);
-  --surface-ghost: rgba(24, 24, 27, 0.07);
-  --surface-ghost-hover: rgba(24, 24, 27, 0.11);
-  --surface-ghost-highlight: 0 1px 2px rgba(24, 24, 27, 0.05);
-  --surface-ghost-track: rgba(24, 24, 27, 0.055);
-  --action-control-bg: #ffffff;
-  --action-control-border: var(--border-subtle);
-  --action-control-hover: #f8f8f9;
+  --shadow-panel: 0 1px 2px rgb(24 24 27 / 0.05), 0 5px 16px -6px rgb(24 24 27 / 0.11);
+  --shadow-frame: 0 0 0 1px rgb(24 24 27 / 0.075), var(--shadow-panel);
+  --shadow-control: 0 0 0 1px rgb(24 24 27 / 0.08), 0 1px 2px rgb(24 24 27 / 0.055);
+  --shadow-inset: inset 0 0 0 1px rgb(24 24 27 / 0.06);
+  --surface-ghost: rgb(0 0 0 / 0.055);
+  --surface-ghost-hover: rgb(0 0 0 / 0.11);
   --action-control-selected: #ffffff;
-  --action-control-selected-border: var(--border-primary);
-  --action-control-shadow: none;
-  --shell-panel: rgba(255, 255, 255, 0.86);
-  --shell-panel-solid: #ffffff;
-  --shell-border: rgba(24, 24, 27, 0.09);
+  --shell-panel: rgb(255 255 255 / 0.86);
+  --shell-border: rgb(0 0 0 / 0.075);
   --shell-border-strong: rgba(24, 24, 27, 0.14);
   --shell-fade-rgb: 255, 255, 255;
-  --field-bg: #ffffff;
   --inset-border: rgba(24, 24, 27, 0.14);
   --preview-border: rgba(24, 24, 27, 0.055);
   --inset-divider: rgba(24, 24, 27, 0.1);
   --row-hover: rgba(24, 24, 27, 0.035);
-  --code-name: #7c25b4;
-  --code-type: #554c5e;
-  --code-value: #332a3a;
+  --code-name: #343439;
+  --code-type: #52525b;
+  --code-value: #2d2d31;
   --code-chip: rgba(24, 24, 27, 0.06);
   --skeleton-base: #e7e7e9;
   --skeleton-shine: #f4f4f5;
@@ -174,32 +194,35 @@
   --switch-track-checked: #52525b;
   --switch-knob: #ffffff;
   --switch-knob-checked: #ffffff;
-  --floating-control-bg: rgba(255, 255, 255, 0.92);
+  --floating-control-bg: rgb(255 255 255 / 0.92);
   --floating-control-hover: #fff;
-  --code-bg: #ffffff;
-  --code-bg-accent: #ececee;
-  --new-badge-text: #6f249d;
-  --new-badge-bg: #eee1f7;
   --tool-track: rgba(24, 24, 27, 0.045);
   --tool-track-hover: rgba(24, 24, 27, 0.075);
   --tool-hover: rgba(24, 24, 27, 0.045);
   --tool-raised: #ffffff;
-  --tool-raised-shadow: 0 1px 2px rgba(24, 24, 27, 0.08), 0 0 0 1px rgba(24, 24, 27, 0.05);
-  --tool-muted: rgba(39, 39, 42, 0.6);
+  --tool-raised-shadow: 0 0 0 1px rgb(24 24 27 / 0.09), 0 2px 3px rgb(24 24 27 / 0.08);
+  --tool-muted: rgba(39, 39, 42, 0.72);
   --tool-float: rgba(255, 255, 255, 0.86);
-  --tool-float-hover: #ffffff;
+  --tool-float-hover: #fff;
   --tool-float-shadow: 0 1px 3px rgba(24, 24, 27, 0.08), 0 0 0 1px rgba(24, 24, 27, 0.06);
-  --tool-tooltip: #ffffff;
+  --tool-tooltip: #fff;
   --tool-tooltip-shadow: 0 8px 20px rgba(24, 24, 27, 0.12), 0 0 0 1px rgba(24, 24, 27, 0.07);
-  --menu-bg: #ffffff;
+  --menu-bg: #fff;
   --menu-bg-rgb: 255, 255, 255;
   --menu-shadow:
     0 0 0 1px rgba(24, 24, 27, 0.07), 0 18px 44px -14px rgba(24, 24, 27, 0.2), 0 6px 14px -8px rgba(24, 24, 27, 0.1);
   --menu-highlight: rgba(24, 24, 27, 0.05);
   --menu-label: rgba(39, 39, 42, 0.46);
-  --gradient-title: linear-gradient(135deg, #24192d 0%, #7550c8 25%, #9138df 50%, #7340bd 75%, #24192d 100%);
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
+}
+
+@media (prefers-contrast: more), (forced-colors: active) {
+  :root,
+  :root[data-theme='light'] {
+    --focus-color: CanvasText;
+    --focus-ring: 2px solid var(--focus-color);
+  }
 }

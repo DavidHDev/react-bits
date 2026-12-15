@@ -33,9 +33,9 @@ export interface SlideCommitProps {
 }
 
 type Sample = [number, number];
-type Grip = { id: number; grab: number | null; moved: boolean; hist: Sample[] };
+type Grip = { id: number; grab: number; moved: boolean; hist: Sample[] };
 type MoveEvent = { pointerId: number; clientX: number; timeStamp: number };
-type UpEvent = { pointerId: number };
+type UpEvent = { pointerId: number; type: string };
 
 const PAD = 4;
 const SQUASH_MAX = 0.08;
@@ -245,8 +245,9 @@ const SlideCommit: React.FC<SlideCommitProps> = ({
 
   const down = (e: React.PointerEvent<HTMLDivElement>) => {
     if (disabled || grip.current || phase === 'pending' || phase === 'done' || e.button !== 0) return;
+    capsuleRef.current?.focus({ preventScroll: true });
     x.stop();
-    grip.current = { id: e.pointerId, grab: null, moved: false, hist: [] };
+    grip.current = { id: e.pointerId, grab: local(e.clientX) - x.get(), moved: false, hist: [] };
     setHeld(true);
     try {
       trackRef.current?.setPointerCapture(e.pointerId);
@@ -269,10 +270,6 @@ const SlideCommit: React.FC<SlideCommitProps> = ({
     const g = grip.current;
     if (!g || g.id !== e.pointerId) return;
     const at = local(e.clientX);
-    if (g.grab === null) {
-      g.grab = at - x.get();
-      return;
-    }
     const next = clamp(at - g.grab, 0, TRAVEL);
     if (Math.abs(next - x.get()) > 0.5) g.moved = true;
     g.hist.push([e.timeStamp, next]);
@@ -289,13 +286,15 @@ const SlideCommit: React.FC<SlideCommitProps> = ({
       trackRef.current?.releasePointerCapture(e.pointerId);
     } catch {}
     setHeld(false);
-    if (x.get() >= TRAVEL) commit(false);
+    if (disabled || e.type === 'pointercancel') goHome(0);
+    else if (x.get() >= TRAVEL && g.moved) commit(false);
     else if (g.moved) goHome(velocityOf(g.hist));
   };
   live.current = { move, up };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (disabled || phase === 'pending' || phase === 'done') return;
+    if (grip.current && e.key !== 'Escape' && e.key !== 'Home') return;
     const step = TRAVEL / 10;
     if (e.key === 'End') {
       e.preventDefault();
@@ -310,7 +309,7 @@ const SlideCommit: React.FC<SlideCommitProps> = ({
       x.set(Math.max(0, x.get() - step));
     } else if (e.key === 'Home' || e.key === 'Escape') {
       e.preventDefault();
-      if (grip.current) up({ pointerId: grip.current.id });
+      if (grip.current) up({ pointerId: grip.current.id, type: 'pointercancel' });
       else x.set(0);
     }
   };
@@ -346,13 +345,38 @@ const SlideCommit: React.FC<SlideCommitProps> = ({
       <motion.div
         ref={trackRef}
         className="slide-commit__track"
-        style={{ transform: trackTransform }}
+        style={{
+          transform: trackTransform,
+          boxShadow:
+            'inset 0 0 0 1px light-dark(color-mix(in srgb, var(--sc-ink) 8%, transparent), transparent), inset 0 2px 4px #0000000a, 0 1px 2px #0000000a'
+        }}
         onPointerDown={down}
       >
         <motion.span className="slide-commit__label" style={{ opacity: say }} aria-hidden="true">
           <span className="slide-commit__text slide-commit__text--plain">{label}</span>
           <span className="slide-commit__text slide-commit__text--error">{errorLabel}</span>
         </motion.span>
+        <motion.svg
+          width={iconSize}
+          height={iconSize}
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          fill="none"
+          stroke={handleColor}
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          style={{
+            position: 'absolute',
+            right: (height - iconSize) / 2,
+            top: (height - iconSize) / 2,
+            opacity: say,
+            pointerEvents: 'none'
+          }}
+        >
+          <path d="m6 6 6 6-6 6" opacity=".24" />
+          <path d="m13 6 6 6-6 6" opacity=".54" />
+        </motion.svg>
         <motion.div
           ref={capsuleRef}
           role="slider"

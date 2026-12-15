@@ -66,6 +66,16 @@ test('prerendered content is readable and escaped', () => {
   assert.match(renderContent({ heading: '<script>alert(1)</script>', description: 'Safe & sound' }), /&lt;script&gt;/);
 });
 
+test('the static home intro supplies the only heading and keeps the catalog links', () => {
+  const page = pages.find(page => page.kind === 'home');
+  const intro = '<header><h1 class="lh-title">React Bits</h1></header>';
+  const html = renderContent(page, intro);
+  assert.ok(html.startsWith(intro));
+  assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
+  assert.match(html, /data-prerendered="true"/);
+  assert.ok(html.includes('href="/get-started/index"'));
+});
+
 test('removed guides are absent from routes and prerendered navigation', () => {
   assert.ok(pages.every(page => !page.path.startsWith('/guides')));
   for (const page of pages) assert.ok(!renderContent(page).includes('href="/guides'), page.path);

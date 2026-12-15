@@ -172,9 +172,7 @@
 
 .cst-slot[data-over] {
   background: var(--tool-raised);
-  box-shadow:
-    var(--tool-raised-shadow),
-    inset 0 0 0 1.5px color-mix(in srgb, var(--text-primary) 30%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text-primary) 30%, transparent);
 }
 
 .cst-slot-thumb {
@@ -212,7 +210,7 @@
 
 .cst-slot-thumb:focus-visible,
 .cst-slot-text:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: var(--focus-ring);
   outline-offset: 1px;
 }
 
@@ -361,7 +359,7 @@
 }
 
 .cst-swatch:focus-visible::after {
-  box-shadow: 0 0 0 2px var(--color-accent);
+  box-shadow: 0 0 0 1px var(--focus-color);
 }
 
 .cst-swatch-custom .scrubber-color-chip {
@@ -453,6 +451,16 @@
   }
 }
 
+@media (max-width: 360px) {
+  .cst-aspect-menu.lab-menu {
+    left: -44px;
+  }
+
+  .cst-aspect-button .cst-aspect-shape {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cst-chevron,
   .cst-swatch {
@@ -503,7 +511,7 @@
 }
 
 .cst-more-toggle:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: var(--focus-ring);
   outline-offset: -2px;
 }
 
@@ -574,7 +582,7 @@
 }
 
 .cst-chip:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: var(--focus-ring);
   outline-offset: -2px;
 }
 
@@ -707,9 +715,12 @@
 }
 
 .cst-surface:hover::after,
-.cst-surface:focus-visible::after,
 .cst-surface[data-over]::after {
   box-shadow: inset 0 0 0 1.5px rgb(236, 72, 153);
+}
+
+.cst-surface:focus-visible::after {
+  box-shadow: inset 0 0 0 1px var(--focus-color);
 }
 
 .cst-surface:focus-visible {
@@ -800,7 +811,7 @@
 }
 
 .cst-backdrop:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: var(--focus-ring);
   outline-offset: -2px;
 }
 
@@ -877,7 +888,7 @@
 }
 
 .cst-trim-done:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: var(--focus-ring);
   outline-offset: 1px;
 }
 
@@ -932,7 +943,7 @@
 
 .cst-capture-lead strong {
   color: var(--text-primary);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .cst-capture-primary.bs-export {
@@ -992,7 +1003,7 @@
 }
 
 .cst-capture-option:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: var(--focus-ring);
   outline-offset: -2px;
 }
 
@@ -1038,7 +1049,7 @@
 }
 
 .cst-snippet-copy:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: var(--focus-ring);
   outline-offset: 1px;
 }
 
@@ -1078,7 +1089,7 @@
   margin: 0;
   color: var(--text-primary);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .cst-trust-title svg {
@@ -1140,7 +1151,7 @@
 
 .cst-trust-link:focus-visible {
   border-radius: 4px;
-  outline: 2px solid var(--color-accent);
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -1222,7 +1233,7 @@
 }
 
 .cst-hud-button:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: var(--focus-ring);
   outline-offset: 1px;
 }
 

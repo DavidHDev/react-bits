@@ -3,6 +3,7 @@
 import React, {
   isValidElement,
   useCallback,
+  useId,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -23,11 +24,9 @@ import {
   ChartLineData01Icon,
   File02Icon,
   Globe02Icon,
-  HelpCircleIcon,
   Mail01Icon,
   Mic01Icon,
   PlusSignIcon,
-  SparklesIcon,
   Tick02Icon
 } from '@hugeicons/core-free-icons';
 export interface PromptBarSource {
@@ -95,16 +94,6 @@ type Row = {
 };
 type Token = { kind: 'at' | 'slash'; query: string; start: number };
 type Latest = Pick<PromptBarProps, 'onSend' | 'onStop' | 'onAttach' | 'onDictate' | 'onEffortChange'>;
-type Spark = {
-  x: number;
-  y: number;
-  r: number;
-  vy: number;
-  sway: number;
-  phase: number;
-  life: number;
-  span: number;
-};
 
 interface SendGlyphProps {
   busy: boolean;
@@ -113,11 +102,11 @@ interface SendGlyphProps {
   tilt: number;
 }
 
-const ARROW_UP = [12, 4.5, 18.5, 11, 14.25, 11, 14.25, 19.5, 9.75, 19.5, 9.75, 11, 5.5, 11];
+const ARROW_UP = [12, 4, 19, 11, 12.35, 4.35, 12.35, 20, 11.65, 20, 11.65, 4.35, 5, 11];
 const SQUARE = [12, 6, 18, 6, 18, 12, 18, 18, 6, 18, 6, 12, 6, 6];
 const EASE_IN_OUT: [number, number, number, number] = [0.77, 0, 0.175, 1];
 const LINE = 22;
-const EDGE = 11;
+const LIGHT_DURATION = 340;
 
 const DEFAULT_SOURCES: PromptBarSource[] = [
   {
@@ -165,6 +154,49 @@ const parseToken = (draft: string): Token | null => {
 const renderIcon = (icon: ReactNode | IconSvgElement, size: number) =>
   isValidElement(icon) ? icon : <HugeiconsIcon icon={icon as IconSvgElement} size={size} strokeWidth={1.8} />;
 
+const VERTEX = `#version 300 es
+out vec2 uv;
+void main(){
+  vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+  uv = p;
+  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}`;
+
+const FRAGMENT = `#version 300 es
+precision highp float;
+in vec2 uv;
+uniform float time;
+uniform float power;
+uniform vec3 accent;
+out vec4 fragColor;
+
+float grain(vec2 p) {
+  return fract(52.982 * fract(dot(p, vec2(0.06711,0.00584))));
+}
+
+void main(){
+  float t = time * 0.75;
+  float x = uv.x;
+  float y = uv.y;
+  float edge = pow(abs(x * 2.0 - 1.0), 3.0);
+  float z = y / (0.27 + edge * 0.5 + power * 0.10);
+  float flute = fract(uv.x * 64.0 + y * (2.9 * x - 1.45)) - 0.5;
+  float lens = flute / sqrt(0.35 - flute * flute);
+  float a = x * 7.0 + 1.25 * sin(x * 3.2 + t) + 0.15 * lens;
+  float v = z * 2.3 - a - 0.95 * sin(1.7 * a - t - z) + sin(t) * 2.2;
+  float f = 0.5 + 0.5 * cos(v * 2.0);
+  float shine = pow(f, 7.0) * (0.4 + 0.3 * cos(a + 1.6 * t));
+  float light = 0.23 + f * 0.72 + shine + 0.085 * lens;
+  light *= exp(-z * 1.72) * (1.4 + power * 0.84);
+  float bloom = smoothstep(0.64, 2.1, light);
+  vec3 c = mix(accent * vec3(0.58,0.32,0.9), accent, smoothstep(0.0,0.6,light));
+  c = mix(c, vec3(0.88,0.82,1.0), bloom);
+  float alpha = (1.0 - exp(-light * 1.35)) * (1.0 - smoothstep(0.18, 0.79, y));
+  alpha *= 1.0 - 0.56 * smoothstep(0.055, 0.25, y);
+  alpha += (grain(gl_FragCoord.xy)-0.5) * 0.12 * smoothstep(0.0,0.18,alpha);
+  fragColor = vec4(c, clamp(alpha,0.0,1.0));
+}`;
+
 function SendGlyph({ busy, morphDuration, squash, tilt }: SendGlyphProps) {
   const reduce = useReducedMotion();
   const svgRef = useRef<SVGSVGElement>(null);
@@ -196,7 +228,7 @@ function SendGlyph({ busy, morphDuration, squash, tilt }: SendGlyphProps) {
   return (
     <svg
       ref={svgRef}
-      className="block h-4 w-4 origin-center"
+      className="block size-5 origin-center"
       viewBox="0 0 24 24"
       aria-hidden="true"
       fill="currentColor"
@@ -211,6 +243,9 @@ function SendGlyph({ busy, morphDuration, squash, tilt }: SendGlyphProps) {
 
 const STYLE = `
 @keyframes prompt-bar-pop { from { opacity: 0; transform: translateY(4px) scale(0.98); } }
+@keyframes prompt-bar-tide {
+  to { background-position: 100% 50%; }
+}
 @keyframes prompt-bar-eq { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
 `;
 
@@ -228,13 +263,13 @@ const PromptBar: React.FC<PromptBarProps> = ({
   onStop,
   onAttach,
   onDictate,
-  background = '#27272a',
-  color = '#f5f5f5',
-  menuBackground = '#323236',
-  sparkColor = '#b39dff',
+  background = '#19191b',
+  color = '#fafafa',
+  menuBackground = '#19191b',
+  sparkColor = '#905bff',
   sparkBoost = 1,
-  width = 400,
-  radius = 16,
+  width = 448,
+  radius = 22,
   maxRows = 5,
   morphDuration = 240,
   squash = 0.12,
@@ -246,10 +281,8 @@ const PromptBar: React.FC<PromptBarProps> = ({
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const glowRef = useRef<HTMLSpanElement>(null);
-  const sparkRef = useRef<HTMLCanvasElement>(null);
-  const typing = useRef({ energy: 0, strokes: 0 });
-  const boost = useRef(sparkBoost);
-  boost.current = sparkBoost;
+  const lightRef = useRef<HTMLCanvasElement>(null);
+  const charge = useRef(0);
   const rowRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const lastOpen = useRef<string | null>(null);
   const dictation = useRef(0);
@@ -262,7 +295,7 @@ const PromptBar: React.FC<PromptBarProps> = ({
   const [plusOpen, setPlusOpen] = useState(false);
   const [modelOpen, setModelOpen] = useState(false);
   const [effortOpen, setEffortOpen] = useState(false);
-  const [effortIndex, setEffortIndex] = useState(() => {
+  const [selection, setEffortIndex] = useState(() => {
     const i = efforts.indexOf(defaultEffort);
     return i >= 0 ? i : Math.max(0, Math.floor((efforts.length - 1) / 2));
   });
@@ -272,8 +305,11 @@ const PromptBar: React.FC<PromptBarProps> = ({
   const [pressed, setPressed] = useState(false);
 
   const model = models.find(m => m.key === modelKey) ?? models[0];
-  const token = dismissed ? null : parseToken(draft);
-  const open = plusOpen ? 'at' : (token?.kind ?? (modelOpen ? 'model' : effortOpen ? 'effort' : null));
+  const menuId = useId();
+  const token = dismissed || modelOpen || effortOpen ? null : parseToken(draft);
+  const open = plusOpen
+    ? 'at'
+    : (token?.kind ?? (modelOpen ? 'model' : effortOpen && efforts.length ? 'effort' : null));
   const query = plusOpen ? '' : (token?.query ?? '');
   const list = useMemo<Row[]>(() => {
     if (open === 'at') return sources.filter(s => s.name.toLowerCase().includes(query));
@@ -284,8 +320,21 @@ const PromptBar: React.FC<PromptBarProps> = ({
   const cursor = Math.min(active, Math.max(0, list.length - 1));
   const canSend = draft.trim().length > 0 || attachments.length > 0;
   const armed = busy || canSend;
+  const effortIndex = Math.min(selection, Math.max(0, efforts.length - 1));
   const level = efforts[effortIndex] ?? '';
+  const fraction = effortIndex / Math.max(1, efforts.length - 1);
   const maxed = efforts.length > 1 && effortIndex === efforts.length - 1;
+
+  const [illuminated, setIlluminated] = useState(maxed);
+  useEffect(() => {
+    if (illuminated === maxed) return;
+    if (maxed || reduce) {
+      setIlluminated(maxed);
+      return;
+    }
+    const timer = setTimeout(() => setIlluminated(false), LIGHT_DURATION);
+    return () => clearTimeout(timer);
+  }, [illuminated, maxed, reduce]);
 
   const focusInput = () => inputRef.current?.focus({ preventScroll: true });
   const closeMenus = useCallback(() => {
@@ -295,6 +344,10 @@ const PromptBar: React.FC<PromptBarProps> = ({
   }, []);
 
   useLayoutEffect(() => {
+    if (open === 'effort') {
+      rootRef.current?.querySelector<HTMLElement>('[role="slider"]')?.focus({ preventScroll: true });
+      return;
+    }
     const glow = glowRef.current;
     if (!glow || !open) return;
     const row = rowRefs.current[cursor];
@@ -305,6 +358,12 @@ const PromptBar: React.FC<PromptBarProps> = ({
     const fresh = lastOpen.current !== open;
     lastOpen.current = open;
     if (fresh) glow.style.transition = 'none';
+    const menu = row.parentElement;
+    if (menu) {
+      if (row.offsetTop < menu.scrollTop) menu.scrollTop = row.offsetTop;
+      if (row.offsetTop + row.offsetHeight > menu.scrollTop + menu.clientHeight)
+        menu.scrollTop = row.offsetTop + row.offsetHeight - menu.clientHeight;
+    }
     glow.style.top = `${row.offsetTop}px`;
     glow.style.height = `${row.offsetHeight}px`;
     glow.style.opacity = '1';
@@ -318,13 +377,16 @@ const PromptBar: React.FC<PromptBarProps> = ({
   }, [open]);
 
   useEffect(() => {
-    if (!plusOpen && !modelOpen && !effortOpen) return undefined;
+    if (!open) return undefined;
     const onDown = (e: globalThis.PointerEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) closeMenus();
+      if (!rootRef.current?.contains(e.target as Node)) {
+        closeMenus();
+        setDismissed(true);
+      }
     };
     document.addEventListener('pointerdown', onDown);
     return () => document.removeEventListener('pointerdown', onDown);
-  }, [plusOpen, modelOpen, effortOpen, closeMenus]);
+  }, [open, closeMenus]);
 
   useLayoutEffect(() => {
     const el = inputRef.current;
@@ -343,108 +405,86 @@ const PromptBar: React.FC<PromptBarProps> = ({
   );
 
   useEffect(() => {
-    const canvas = sparkRef.current;
-    if (!maxed || reduce || !canvas) return undefined;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return undefined;
-    typing.current.strokes = 0;
-    let raf = 0;
-    let last = performance.now();
-    let w = 0;
-    let h = 0;
-    let due = 0;
-    let speed = 1;
-    let pulse = 0;
-    const parts: Spark[] = [];
-    let resizePending = false;
-    const resize = () => {
-      const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      w = rect.width;
-      h = rect.height;
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    const spawn = (burst: boolean) => {
-      parts.push({
-        x: Math.random() * w,
-        y: burst ? h * (0.2 + Math.random() * 0.8) : h + 3,
-        r: 0.9 + Math.random() * 1.1,
-        vy: -(7 + Math.random() * 9),
-        sway: (Math.random() - 0.5) * 10,
-        phase: Math.random() * Math.PI * 2,
-        life: burst ? Math.random() * 1.2 : 0,
-        span: 2.4 + Math.random() * 2.4
-      });
-    };
-    const tick = (now: number) => {
-      if (resizePending) {
-        resizePending = false;
-        resize();
-      }
-      const dt = Math.min(0.05, (now - last) / 1000);
+    const canvas = lightRef.current;
+    if (!canvas || !illuminated) return;
+    const gl = canvas.getContext('webgl2', { premultipliedAlpha: false, antialias: false, depth: false });
+    if (!gl) return;
+    const still = reduce || sparkBoost <= 0;
+    let frame = 0;
+    let last = 0;
+    let t = 0;
+    let energy = 0;
+    let visible = false;
+    let program: WebGLProgram | null = null;
+    let time: WebGLUniformLocation | null = null;
+    let power: WebGLUniformLocation | null = null;
+    charge.current = still ? 0 : 1;
+
+    const draw = (now: number) => {
+      const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
       last = now;
-      const typed = typing.current;
-      const gain = boost.current;
-      typed.energy *= Math.exp(-dt / 0.8);
-      pulse *= Math.exp(-dt / 0.16);
-      if (typed.strokes > 0) {
-        typed.strokes = 0;
-        if (gain > 0) pulse = 1;
-      }
-      const energy = typed.energy * gain;
-      speed += (1 + energy * 6 - speed) * (1 - Math.exp(-dt / 0.15));
-      due += dt;
-      while (due > 0.14) {
-        due -= 0.14;
-        if (parts.length < 30) spawn(false);
-      }
-      ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = sparkColor;
-      ctx.shadowColor = sparkColor;
-      ctx.shadowBlur = 6 + energy * 10 + pulse * 6;
-      for (let i = parts.length - 1; i >= 0; i -= 1) {
-        const p = parts[i];
-        p.life += dt;
-        if (p.life > p.span) {
-          parts.splice(i, 1);
-          continue;
-        }
-        const k = p.life / p.span;
-        const twinkle = 0.7 + 0.3 * Math.sin((now / 160) * (1 + energy) + p.phase);
-        p.y += p.vy * dt * speed;
-        if (p.y < -4) {
-          p.y = h + 3;
-          p.x = Math.random() * w;
-        }
-        const edge = Math.min(1, Math.max(0, p.y / 14), Math.max(0, (h - p.y) / 14));
-        ctx.globalAlpha = Math.min(1, Math.sin(k * Math.PI) * (0.9 + energy * 0.25) * twinkle) * edge;
-        ctx.beginPath();
-        ctx.arc(
-          p.x + Math.sin((now / 900) * (1 + energy * 0.8) + p.phase) * p.sway,
-          p.y,
-          p.r * twinkle * (1 + energy * 0.35),
-          0,
-          Math.PI * 2
-        );
-        ctx.fill();
-      }
-      raf = requestAnimationFrame(tick);
+      charge.current *= Math.exp(-3.2 * dt);
+      energy += (charge.current - energy) * (1 - Math.exp(-12 * dt));
+      t += dt * (0.52 + energy * 0.82);
+      gl.uniform1f(time, t);
+      gl.uniform1f(power, energy);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (!still) frame = requestAnimationFrame(draw);
     };
-    resize();
-    for (let i = 0; i < 26; i += 1) spawn(true);
-    const ro = new ResizeObserver(() => {
-      resizePending = true;
+    const sync = () => {
+      cancelAnimationFrame(frame);
+      last = 0;
+      if (visible && program) draw(performance.now());
+    };
+    const init = () => {
+      const next = gl.createProgram();
+      if (!next) return;
+      const attach = (type: number, source: string) => {
+        const shader = gl.createShader(type);
+        if (!shader) return;
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        gl.attachShader(next, shader);
+        gl.deleteShader(shader);
+      };
+      attach(gl.VERTEX_SHADER, VERTEX);
+      attach(gl.FRAGMENT_SHADER, FRAGMENT);
+      gl.linkProgram(next);
+      if (!gl.getProgramParameter(next, gl.LINK_STATUS)) {
+        gl.deleteProgram(next);
+        return;
+      }
+      program = next;
+      gl.useProgram(program);
+      time = gl.getUniformLocation(program, 'time');
+      power = gl.getUniformLocation(program, 'power');
+      const rgb = getComputedStyle(canvas).color.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      const [r, g, b] = rgb ? rgb.slice(1).map(Number) : [144, 91, 255];
+      gl.uniform3f(gl.getUniformLocation(program, 'accent'), r / 255, g / 255, b / 255);
+      sync();
+    };
+    const lost = (event: Event) => {
+      event.preventDefault();
+      cancelAnimationFrame(frame);
+      program = null;
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
     });
-    ro.observe(canvas);
-    raf = requestAnimationFrame(tick);
+    observer.observe(canvas);
+    canvas.addEventListener('webglcontextlost', lost);
+    canvas.addEventListener('webglcontextrestored', init);
+    init();
     return () => {
-      cancelAnimationFrame(raf);
-      ro.disconnect();
-      ctx.clearRect(0, 0, w, h);
+      observer.disconnect();
+      canvas.removeEventListener('webglcontextlost', lost);
+      canvas.removeEventListener('webglcontextrestored', init);
+      cancelAnimationFrame(frame);
+      gl.useProgram(null);
+      gl.deleteProgram(program);
     };
-  }, [maxed, reduce, sparkColor]);
+  }, [illuminated, reduce, sparkBoost, sparkColor]);
 
   const setEffort = (i: number) => {
     const next = Math.max(0, Math.min(efforts.length - 1, i));
@@ -454,8 +494,10 @@ const PromptBar: React.FC<PromptBarProps> = ({
   };
   const effortFromPointer = (e: PointerEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const k = (e.clientX - rect.left - EDGE) / Math.max(1, rect.width - 2 * EDGE);
-    setEffort(Math.round(k * (efforts.length - 1)));
+    const k = (e.clientX - rect.left - 14) / Math.max(1, rect.width - 28);
+    const position = efforts.length > 1 ? Math.min(1, Math.max(0, k)) : 0;
+    e.currentTarget.style.setProperty('--pb-drag', String(position));
+    setEffort(Math.round(position * (efforts.length - 1)));
   };
   const onEffortKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const step =
@@ -469,13 +511,13 @@ const PromptBar: React.FC<PromptBarProps> = ({
     } else if (e.key === 'End') {
       e.preventDefault();
       setEffort(efforts.length - 1);
-    } else if (e.key === 'Escape') {
+    } else if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      setDismissed(true);
       setEffortOpen(false);
       focusInput();
     }
   };
-  const stepAt = (i: number) => `calc(${EDGE}px + (100% - ${EDGE * 2}px) * ${i / Math.max(1, efforts.length - 1)})`;
-  const fillAt = (i: number) => (i === efforts.length - 1 ? '100%' : `calc(${stepAt(i)} + 7px)`);
 
   const pick = (row: Row) => {
     if (open === 'model') {
@@ -512,6 +554,8 @@ const PromptBar: React.FC<PromptBarProps> = ({
   };
 
   const toggleListen = () => {
+    closeMenus();
+    setDismissed(true);
     if (listening) {
       dictation.current += 1;
       setListening(false);
@@ -533,13 +577,14 @@ const PromptBar: React.FC<PromptBarProps> = ({
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.nativeEvent.isComposing) return;
     if (open && list.length) {
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault();
         setActive((cursor + (e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length);
         return;
       }
-      if ((e.key === 'Enter' && !e.shiftKey) || e.key === 'Tab') {
+      if ((e.key === 'Enter' && !e.shiftKey) || (e.key === 'Tab' && !e.shiftKey)) {
         e.preventDefault();
         pick(list[cursor]);
         return;
@@ -553,7 +598,7 @@ const PromptBar: React.FC<PromptBarProps> = ({
       }
       return;
     }
-    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+    if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       send();
     }
@@ -568,9 +613,14 @@ const PromptBar: React.FC<PromptBarProps> = ({
   return (
     <div
       ref={rootRef}
-      className={`group relative text-[14px] leading-[22px] [width:min(var(--pb-w),100%)] [color:var(--pb-ink)]${className ? ` ${className}` : ''}`}
+      onBlur={e => {
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) {
+          closeMenus();
+          setDismissed(true);
+        }
+      }}
+      className={`group @container/prompt relative [--pb-inner:clamp(4px,calc(var(--pb-radius)-10px),18px)] text-[14px] leading-[22px] [width:min(var(--pb-w),100%)] [color:var(--pb-ink)] ${className}`}
       data-busy={busy ? '' : undefined}
-      data-max={maxed ? '' : undefined}
       style={
         {
           '--pb-bg': background,
@@ -579,6 +629,10 @@ const PromptBar: React.FC<PromptBarProps> = ({
           '--pb-w': `${width}px`,
           '--pb-radius': `${radius}px`,
           '--pb-spark': sparkColor,
+          '--pb-accent': maxed ? 'color-mix(in srgb, var(--pb-spark) 62%, var(--pb-ink))' : color,
+          '--pb-fade': `${LIGHT_DURATION}ms cubic-bezier(0.32, 0, 0.18, 1)`,
+          '--pb-fill':
+            'linear-gradient(110deg, color-mix(in srgb, var(--pb-spark) 72%, #221153), var(--pb-spark) 40%, color-mix(in srgb, var(--pb-spark) 75%, white) 60%, var(--pb-spark) 75%, color-mix(in srgb, var(--pb-spark) 68%, #221153))',
           '--pb-press': pressScale
         } as CSSProperties
       }
@@ -586,8 +640,10 @@ const PromptBar: React.FC<PromptBarProps> = ({
       <style>{STYLE}</style>
       {open ? (
         <div
-          className="absolute inset-x-0 bottom-[calc(100%+8px)] z-[2] origin-bottom rounded-xl p-1 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.35),0_1px_2px_rgba(0,0,0,0.08)] [animation:prompt-bar-pop_180ms_cubic-bezier(0.23,1,0.32,1)_both] [background:var(--pb-menu)] data-[kind=model]:right-auto data-[kind=model]:w-[200px] data-[kind=model]:origin-bottom-left data-[kind=effort]:right-auto data-[kind=effort]:w-[248px] data-[kind=effort]:origin-bottom-left data-[kind=effort]:px-3.5 data-[kind=effort]:pt-3 data-[kind=effort]:pb-3.5 motion-reduce:[animation:none]"
-          role={open === 'effort' ? 'dialog' : 'listbox'}
+          className="absolute inset-x-0 bottom-[calc(100%+10px)] z-[2] origin-bottom box-border overflow-auto [scrollbar-width:thin] max-h-[min(50dvh,calc(var(--pb-bounds,500px)-100%))] rounded-[18px] p-1.5 shadow-[inset_0_0_0_1px_light-dark(color-mix(in_srgb,var(--pb-ink)_8%,transparent),transparent),inset_0_1px_0_light-dark(rgb(255_255_255/5%),transparent),0_1px_2px_rgb(0_0_0/8%),0_6px_16px_-6px_rgb(0_0_0/16%)] [animation:prompt-bar-pop_180ms_cubic-bezier(0.23,1,0.32,1)_both] [background:var(--pb-menu)] data-[kind=model]:right-auto data-[kind=model]:w-[min(232px,100%)] data-[kind=model]:origin-bottom-left data-[kind=effort]:mx-auto data-[kind=effort]:w-[min(268px,100%)] data-[kind=effort]:px-3 data-[kind=effort]:pt-3 data-[kind=effort]:pb-1 motion-reduce:[animation:none]"
+          key={open}
+          id={menuId}
+          role={open === 'effort' ? 'dialog' : list.length ? 'listbox' : 'status'}
           aria-label={
             open === 'at' ? 'Sources' : open === 'slash' ? 'Commands' : open === 'model' ? 'Models' : 'Effort'
           }
@@ -595,61 +651,55 @@ const PromptBar: React.FC<PromptBarProps> = ({
         >
           {open === 'effort' ? (
             <>
-              <div className="flex items-center gap-2 text-[13px] leading-[18px]">
-                <span className="[color:color-mix(in_srgb,var(--pb-ink)_55%,transparent)]">Effort</span>
-                <span className="font-medium">{level}</span>
-                <span
-                  className="ml-auto inline-flex [color:color-mix(in_srgb,var(--pb-ink)_55%,transparent)]"
-                  title="Higher effort thinks longer before answering"
-                >
-                  <HugeiconsIcon icon={HelpCircleIcon} size={14} strokeWidth={1.8} />
-                </span>
-              </div>
-              <div className="mt-3 flex justify-between text-[12px] leading-4 [color:color-mix(in_srgb,var(--pb-ink)_55%,transparent)]">
-                <span>Faster</span>
-                <span>Smarter</span>
+              <div className="truncate text-center text-[15px] font-[550] leading-[21px] tracking-[-0.02em] [color:var(--pb-accent)] motion-safe:[transition:color_var(--pb-fade)] [&>span]:block motion-safe:[&>span]:[animation:prompt-bar-pop_150ms_cubic-bezier(0.23,1,0.32,1)_both]">
+                <span key={level}>{level}</span>
               </div>
               <div
-                className="relative mt-2 h-[22px] cursor-pointer touch-none rounded-[11px] outline-none select-none [background:color-mix(in_srgb,var(--pb-ink)_8%,transparent)]"
+                className="group/track relative h-11 mt-1 cursor-pointer outline-none touch-none select-none [-webkit-tap-highlight-color:transparent]"
                 role="slider"
                 tabIndex={0}
-                aria-label="Effort"
+                aria-label="Reasoning effort"
                 aria-valuemin={0}
                 aria-valuemax={efforts.length - 1}
                 aria-valuenow={effortIndex}
                 aria-valuetext={level}
-                style={
-                  { '--pb-effort-x': stepAt(effortIndex), '--pb-effort-fill': fillAt(effortIndex) } as CSSProperties
-                }
+                style={{ '--pb-position': `var(--pb-drag, ${fraction})` } as CSSProperties}
                 onPointerDown={e => {
-                  if (e.button !== 0) return;
-                  try {
-                    e.currentTarget.setPointerCapture(e.pointerId);
-                  } catch {}
+                  if (e.button !== 0 || !e.isPrimary) return;
+                  e.currentTarget.setPointerCapture(e.pointerId);
                   e.currentTarget.focus({ preventScroll: true });
                   effortFromPointer(e);
                 }}
                 onPointerMove={e => {
-                  if (e.buttons & 1) effortFromPointer(e);
+                  if (e.currentTarget.hasPointerCapture(e.pointerId)) effortFromPointer(e);
                 }}
+                onLostPointerCapture={e => e.currentTarget.style.removeProperty('--pb-drag')}
                 onKeyDown={onEffortKey}
               >
-                <span className="absolute inset-y-0 left-0 rounded-[11px] [width:var(--pb-effort-fill)] [background:color-mix(in_srgb,var(--pb-ink)_18%,transparent)] [transition:width_220ms_cubic-bezier(0.23,1,0.32,1),background-color_300ms_ease] group-data-[max]:[background:color-mix(in_srgb,var(--pb-spark)_35%,transparent)] motion-reduce:[transition:background-color_300ms_ease]" />
-                {efforts.map((label, i) => (
-                  <i
-                    key={label}
-                    className="absolute top-1/2 -mt-0.5 -ml-0.5 h-1 w-1 rounded-full [background:color-mix(in_srgb,var(--pb-ink)_30%,transparent)]"
-                    style={{ left: stepAt(i) }}
-                  />
-                ))}
-                <span className="absolute -top-[3px] -ml-[7px] h-7 w-3.5 rounded-[7px] shadow-[0_2px_6px_rgba(0,0,0,0.25)] [left:var(--pb-effort-x)] [background:var(--pb-ink)] [transition:left_220ms_cubic-bezier(0.23,1,0.32,1),background-color_300ms_ease] group-data-[max]:[background:var(--pb-spark)] motion-reduce:[transition:background-color_300ms_ease]" />
+                <span className="absolute inset-y-2 inset-x-3.5 pointer-events-none before:absolute before:inset-y-0 before:-inset-x-3.5 before:rounded-full before:[background:color-mix(in_srgb,var(--pb-ink)_9%,transparent)] group-focus-visible/track:before:[outline:1px_solid_color-mix(in_srgb,var(--pb-ink)_25%,transparent)] group-focus-visible/track:before:[outline-offset:2px]">
+                  <span className="absolute inset-y-0 -inset-x-3.5 rounded-full [background:color-mix(in_srgb,var(--pb-ink)_20%,transparent)] [clip-path:inset(0_calc((1-var(--pb-position))*(100%-28px))_0_0_round_14px)] motion-safe:[transition:clip-path_200ms_cubic-bezier(0.23,1,0.32,1)] group-active/track:transition-none">
+                    <span
+                      className="absolute inset-0 rounded-full [background:var(--pb-fill)] [background-size:160%_100%] opacity-0 data-[max]:opacity-100 motion-safe:[transition:opacity_var(--pb-fade)] motion-safe:[animation:prompt-bar-tide_3.4s_ease-in-out_infinite_alternate] motion-safe:[animation-play-state:paused] motion-safe:data-[max]:[animation-play-state:running]"
+                      data-max={maxed ? '' : undefined}
+                    />
+                  </span>
+                  {efforts.map((label, i) => (
+                    <span
+                      key={label}
+                      className="absolute top-1/2 size-1 -mt-0.5 -ml-0.5 rounded-full [background:color-mix(in_srgb,var(--pb-ink)_30%,transparent)] data-[on]:[background:rgb(255_255_255/62%)]"
+                      data-on={i <= effortIndex ? '' : undefined}
+                      style={{ left: (100 * i) / Math.max(1, efforts.length - 1) + '%' }}
+                    />
+                  ))}
+                  <span className="absolute top-1/2 [left:calc(100%*var(--pb-position))] size-[22px] -mt-[11px] -ml-[11px] rounded-full bg-white [box-shadow:0_1px_3px_rgb(0_0_0/14%),0_3px_8px_rgb(0_0_0/12%)] motion-safe:[transition:left_200ms_cubic-bezier(0.23,1,0.32,1)] group-active/track:transition-none" />
+                </span>
               </div>
             </>
           ) : (
             <>
               <span
                 ref={glowRef}
-                className="pointer-events-none absolute inset-x-1 rounded-lg opacity-0 [background:color-mix(in_srgb,var(--pb-ink)_8%,transparent)] [transition:top_220ms_cubic-bezier(0.23,1,0.32,1),height_220ms_cubic-bezier(0.23,1,0.32,1),opacity_150ms_ease] motion-reduce:[transition:opacity_150ms_ease]"
+                className="pointer-events-none absolute inset-x-1.5 rounded-xl opacity-0 [background:color-mix(in_srgb,var(--pb-ink)_8%,transparent)] [transition:top_220ms_cubic-bezier(0.23,1,0.32,1),height_220ms_cubic-bezier(0.23,1,0.32,1),opacity_150ms_ease] motion-reduce:[transition:opacity_150ms_ease]"
                 aria-hidden="true"
               />
               {list.map((row, i) => (
@@ -660,10 +710,14 @@ const PromptBar: React.FC<PromptBarProps> = ({
                   }}
                   type="button"
                   role="option"
+                  tabIndex={-1}
+                  id={`${menuId}-${i}`}
                   aria-selected={i === cursor}
-                  className="relative z-[1] flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg border-0 bg-transparent px-2 text-left text-inherit outline-none [font:inherit] [-webkit-tap-highlight-color:transparent]"
+                  className="relative z-[1] flex box-border h-[38px] w-full cursor-pointer items-center gap-2.5 rounded-lg border-0 bg-transparent px-3 text-left text-inherit outline-none [font:inherit] [-webkit-tap-highlight-color:transparent]"
                   onMouseDown={e => e.preventDefault()}
-                  onPointerEnter={() => setActive(i)}
+                  onPointerMove={e => {
+                    if (e.pointerType === 'mouse') setActive(i);
+                  }}
                   onClick={() => pick(row)}
                 >
                   {open === 'at' ? (
@@ -673,13 +727,13 @@ const PromptBar: React.FC<PromptBarProps> = ({
                   ) : null}
                   <span className="flex-none text-[13px] font-medium">{row.name}</span>
                   {row.description ? (
-                    <span className="min-w-0 flex-auto truncate text-[12px] [color:color-mix(in_srgb,var(--pb-ink)_55%,transparent)]">
+                    <span className="min-w-0 flex-auto truncate text-[12px] [color:color-mix(in_srgb,var(--pb-ink)_65%,transparent)]">
                       {row.description}
                     </span>
                   ) : null}
                   {open === 'model' ? (
                     <>
-                      <span className="ml-auto flex-none text-[11px] [color:color-mix(in_srgb,var(--pb-ink)_55%,transparent)]">
+                      <span className="ml-auto flex-none text-[11px] [color:color-mix(in_srgb,var(--pb-ink)_65%,transparent)]">
                         {row.tag}
                       </span>
                       <span
@@ -693,7 +747,7 @@ const PromptBar: React.FC<PromptBarProps> = ({
                 </button>
               ))}
               {list.length === 0 ? (
-                <div className="flex h-9 items-center px-2 text-[12px] [color:color-mix(in_srgb,var(--pb-ink)_55%,transparent)]">
+                <div className="flex h-[38px] items-center px-3 text-[12px] [color:color-mix(in_srgb,var(--pb-ink)_65%,transparent)]">
                   No matches for “{query}”
                 </div>
               ) : null}
@@ -703,17 +757,21 @@ const PromptBar: React.FC<PromptBarProps> = ({
       ) : null}
 
       <div
-        className="relative isolate flex cursor-text flex-col gap-2 p-3 [background:var(--pb-bg)] [border-radius:var(--pb-radius)] before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:opacity-0 before:content-[''] before:[background:radial-gradient(140%_120%_at_0%_100%,color-mix(in_srgb,var(--pb-spark)_26%,transparent),transparent_62%)] before:[transition:opacity_500ms_ease] data-[max]:before:opacity-100"
+        className="relative isolate flex cursor-text flex-col gap-[18px] px-2.5 pt-4 pb-2.5 shadow-[inset_0_0_0_1px_light-dark(color-mix(in_srgb,var(--pb-ink)_8%,transparent),transparent),inset_0_1px_0_light-dark(rgb(255_255_255/5%),transparent),0_1px_2px_rgb(0_0_0/8%),0_6px_16px_-6px_rgb(0_0_0/16%)] has-[textarea:focus-visible]:[outline:1px_solid_color-mix(in_srgb,var(--pb-ink)_10%,transparent)] has-[textarea:focus-visible]:-outline-offset-1 [background:var(--pb-bg)] [border-radius:var(--pb-radius)]"
         role="presentation"
-        data-max={maxed ? '' : undefined}
         onPointerDown={e => {
           if (e.target === e.currentTarget || e.target === inputRef.current) closeMenus();
         }}
-        onClick={focusInput}
+        onClick={e => {
+          if (!(e.target as Element).closest('button')) focusInput();
+        }}
       >
         <canvas
-          ref={sparkRef}
-          className="pointer-events-none absolute inset-0 -z-10 h-full w-full rounded-[inherit]"
+          ref={lightRef}
+          width={896}
+          height={200}
+          className="absolute -z-10 w-full h-[100px] left-0 bottom-0 rounded-[inherit] [color:var(--pb-spark)] opacity-0 pointer-events-none motion-safe:[transition:opacity_var(--pb-fade)] data-[on]:opacity-100 [background:linear-gradient(transparent_60%,color-mix(in_srgb,var(--pb-spark)_18%,transparent))]"
+          data-on={maxed ? '' : undefined}
           aria-hidden="true"
         />
         {attachments.length > 0 ? (
@@ -727,9 +785,12 @@ const PromptBar: React.FC<PromptBarProps> = ({
                 <span className="max-w-[144px] truncate">{file}</span>
                 <button
                   type="button"
-                  className="inline-grid h-[18px] w-[18px] cursor-pointer place-items-center rounded-[5px] border-0 bg-transparent p-0 text-inherit opacity-60 outline-none [transition:opacity_120ms_ease,background-color_120ms_ease] hover:opacity-100 hover:[background:color-mix(in_srgb,var(--pb-ink)_10%,transparent)]"
+                  className="inline-grid h-[18px] w-[18px] cursor-pointer place-items-center rounded-[5px] border-0 bg-transparent p-0 text-inherit opacity-60 outline-none focus-visible:[outline:1px_solid_color-mix(in_srgb,var(--pb-ink)_40%,transparent)] focus-visible:[outline-offset:1px] [transition:opacity_120ms_ease,background-color_120ms_ease] hover:opacity-100 hover:[background:color-mix(in_srgb,var(--pb-ink)_10%,transparent)]"
                   aria-label={`Remove ${file}`}
-                  onClick={() => setAttachments(a => a.filter((_, j) => j !== i))}
+                  onClick={() => {
+                    setAttachments(a => a.filter((_, j) => j !== i));
+                    focusInput();
+                  }}
                 >
                   <HugeiconsIcon icon={Cancel01Icon} size={10} strokeWidth={2.5} />
                 </button>
@@ -740,32 +801,35 @@ const PromptBar: React.FC<PromptBarProps> = ({
 
         <textarea
           ref={inputRef}
-          className="block w-full resize-none border-0 bg-transparent p-0 text-[14px] leading-[22px] text-inherit outline-none [font:inherit] [overflow-wrap:anywhere] placeholder:[color:color-mix(in_srgb,var(--pb-ink)_45%,transparent)] [@media(pointer:coarse)]:text-[16px]"
+          className="block box-border w-full resize-none border-0 bg-transparent px-2 py-0 text-[15px] tracking-[-0.015em] leading-[22px] text-inherit outline-none [font-family:inherit] [overflow-wrap:anywhere] placeholder:[color:color-mix(in_srgb,var(--pb-ink)_58%,transparent)] [@media(pointer:coarse)]:text-[16px]"
           rows={1}
           value={draft}
           placeholder={listening ? 'Listening…' : placeholder}
           aria-label="Prompt"
+          aria-autocomplete="list"
+          aria-controls={open ? menuId : undefined}
+          aria-activedescendant={open && list.length ? `${menuId}-${cursor}` : undefined}
           onChange={e => {
             setDraft(e.target.value);
-            typing.current.energy = Math.min(1.6, typing.current.energy + 0.22);
-            typing.current.strokes = Math.min(4, typing.current.strokes + 1);
+            if (maxed && !reduce && sparkBoost > 0) charge.current = Math.min(1, charge.current + 0.38 * sparkBoost);
             setDismissed(false);
             closeMenus();
             setActive(0);
           }}
-          onFocus={closeMenus}
           onKeyDown={onKeyDown}
         />
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1.5 @max-[328px]/prompt:gap-0.5">
           <button
             type="button"
-            className="inline-grid h-7 w-7 flex-none cursor-pointer touch-manipulation place-items-center rounded-lg border-0 bg-transparent p-0 outline-none select-none [color:color-mix(in_srgb,var(--pb-ink)_60%,transparent)] [font:inherit] [-webkit-tap-highlight-color:transparent] [transition:background-color_150ms_ease,color_150ms_ease,transform_160ms_cubic-bezier(0.23,1,0.32,1)] active:[transform:scale(0.94)] data-[on]:[background:color-mix(in_srgb,var(--pb-ink)_8%,transparent)] data-[on]:[color:var(--pb-ink)] motion-reduce:active:[transform:none] [@media(hover:hover)_and_(pointer:fine)]:hover:[background:color-mix(in_srgb,var(--pb-ink)_8%,transparent)] [@media(hover:hover)_and_(pointer:fine)]:hover:[color:var(--pb-ink)]"
+            className="inline-grid size-9 flex-none @max-[328px]/prompt:size-[34px] motion-safe:[&>svg]:transition-transform data-[on]:[&>svg]:[transform:rotate(45deg)] [&:not(:hover):not([data-on])]:[background:color-mix(in_srgb,var(--pb-ink)_6%,transparent)] focus-visible:[outline:1px_solid_color-mix(in_srgb,var(--pb-ink)_40%,transparent)] focus-visible:[outline-offset:1px] cursor-pointer touch-manipulation place-items-center rounded-[var(--pb-inner)] border-0 bg-transparent p-0 outline-none select-none [color:color-mix(in_srgb,var(--pb-ink)_75%,transparent)] [font:inherit] [-webkit-tap-highlight-color:transparent] [transition:background-color_150ms_ease,color_150ms_ease,transform_160ms_cubic-bezier(0.23,1,0.32,1)] active:[transform:scale(0.94)] data-[on]:[background:color-mix(in_srgb,var(--pb-ink)_8%,transparent)] data-[on]:[color:var(--pb-ink)] motion-reduce:active:[transform:none] [@media(hover:hover)_and_(pointer:fine)]:hover:[background:color-mix(in_srgb,var(--pb-ink)_8%,transparent)] [@media(hover:hover)_and_(pointer:fine)]:hover:[color:var(--pb-ink)]"
             aria-label="Add files and sources"
+            aria-haspopup="listbox"
             aria-expanded={plusOpen}
             data-on={plusOpen ? '' : undefined}
             onMouseDown={e => e.preventDefault()}
             onClick={() => {
+              setDismissed(true);
               setModelOpen(false);
               setEffortOpen(false);
               setActive(0);
@@ -773,17 +837,21 @@ const PromptBar: React.FC<PromptBarProps> = ({
               focusInput();
             }}
           >
-            <HugeiconsIcon icon={PlusSignIcon} size={16} strokeWidth={2} />
+            <HugeiconsIcon icon={PlusSignIcon} size={20} strokeWidth={2} />
           </button>
           {models.length > 0 ? (
             <button
               type="button"
-              className="inline-flex h-7 flex-none cursor-pointer touch-manipulation items-center gap-1 rounded-lg border-0 bg-transparent px-2 text-[12px] font-medium outline-none select-none [color:color-mix(in_srgb,var(--pb-ink)_70%,transparent)] [font:inherit] [-webkit-tap-highlight-color:transparent] [transition:background-color_150ms_ease,color_150ms_ease] data-[on]:[background:color-mix(in_srgb,var(--pb-ink)_8%,transparent)] data-[on]:[color:var(--pb-ink)] [@media(hover:hover)_and_(pointer:fine)]:hover:[background:color-mix(in_srgb,var(--pb-ink)_8%,transparent)] [@media(hover:hover)_and_(pointer:fine)]:hover:[color:var(--pb-ink)] data-[max]:[color:var(--pb-spark)]! "
+              className="inline-flex h-9 min-w-0 cursor-pointer @max-[328px]/prompt:h-[34px] @max-[328px]/prompt:gap-1 @max-[328px]/prompt:px-1.5 [&>span]:truncate [&>svg]:shrink-0 focus-visible:[outline:1px_solid_color-mix(in_srgb,var(--pb-ink)_40%,transparent)] focus-visible:[outline-offset:1px] touch-manipulation items-center gap-1.5 rounded-[var(--pb-inner)] border-0 bg-transparent px-[9px] text-[13px] tracking-[-0.015em] font-medium outline-none select-none [color:color-mix(in_srgb,var(--pb-ink)_84%,transparent)] [font-family:inherit] [-webkit-tap-highlight-color:transparent] motion-safe:[transition:background-color_150ms_ease,color_150ms_ease] data-[on]:[background:color-mix(in_srgb,var(--pb-ink)_8%,transparent)] data-[on]:[color:var(--pb-ink)] [@media(hover:hover)_and_(pointer:fine)]:hover:[background:color-mix(in_srgb,var(--pb-ink)_8%,transparent)] [@media(hover:hover)_and_(pointer:fine)]:hover:[color:var(--pb-ink)] motion-safe:[&>svg]:transition-transform [&[aria-haspopup=listbox]>svg]:opacity-70 data-[on]:[&[aria-haspopup=listbox]>svg]:[transform:rotate(180deg)]"
               aria-label="Choose model"
+              aria-description={model.name}
+              title={model.name}
+              aria-haspopup="listbox"
               aria-expanded={modelOpen}
               data-on={modelOpen ? '' : undefined}
               onMouseDown={e => e.preventDefault()}
               onClick={() => {
+                setDismissed(true);
                 setPlusOpen(false);
                 setEffortOpen(false);
                 setActive(Math.max(0, models.indexOf(model)));
@@ -792,26 +860,28 @@ const PromptBar: React.FC<PromptBarProps> = ({
               }}
             >
               <span>{model.name}</span>
-              <HugeiconsIcon icon={ArrowDown01Icon} size={12} strokeWidth={2.4} />
+              <HugeiconsIcon icon={ArrowDown01Icon} size={14} strokeWidth={2} />
             </button>
           ) : null}
           {efforts.length > 0 ? (
             <button
               type="button"
-              className="inline-flex h-7 flex-none cursor-pointer touch-manipulation items-center gap-1 rounded-lg border-0 bg-transparent px-2 text-[12px] font-medium outline-none select-none [color:color-mix(in_srgb,var(--pb-ink)_70%,transparent)] [font:inherit] [-webkit-tap-highlight-color:transparent] [transition:background-color_150ms_ease,color_150ms_ease] data-[on]:[background:color-mix(in_srgb,var(--pb-ink)_8%,transparent)] data-[on]:[color:var(--pb-ink)] [@media(hover:hover)_and_(pointer:fine)]:hover:[background:color-mix(in_srgb,var(--pb-ink)_8%,transparent)] [@media(hover:hover)_and_(pointer:fine)]:hover:[color:var(--pb-ink)] data-[max]:[color:var(--pb-spark)]! "
+              className="inline-flex h-9 min-w-0 cursor-pointer @max-[328px]/prompt:h-[34px] @max-[328px]/prompt:gap-1 @max-[328px]/prompt:px-1.5 [&>span]:truncate [&>svg]:shrink-0 focus-visible:[outline:1px_solid_color-mix(in_srgb,var(--pb-ink)_40%,transparent)] focus-visible:[outline-offset:1px] touch-manipulation items-center gap-1.5 rounded-[var(--pb-inner)] border-0 bg-transparent px-[9px] text-[13px] tracking-[-0.015em] font-medium outline-none select-none [color:color-mix(in_srgb,var(--pb-ink)_84%,transparent)] [font-family:inherit] [-webkit-tap-highlight-color:transparent] motion-safe:[transition:background-color_var(--pb-fade),color_var(--pb-fade)] data-[on]:[background:color-mix(in_srgb,var(--pb-ink)_8%,transparent)] data-[on]:[color:var(--pb-ink)] [@media(hover:hover)_and_(pointer:fine)]:hover:[background:color-mix(in_srgb,var(--pb-ink)_8%,transparent)] [@media(hover:hover)_and_(pointer:fine)]:hover:[color:var(--pb-ink)] motion-safe:[&>svg]:transition-transform [&[aria-haspopup=listbox]>svg]:opacity-70 data-[on]:[&[aria-haspopup=listbox]>svg]:[transform:rotate(180deg)] [&[aria-haspopup=dialog]]:min-w-[54px] justify-center [&[aria-haspopup=dialog][data-max]]:[color:color-mix(in_srgb,var(--pb-spark)_18%,var(--pb-ink))] [&[aria-haspopup=dialog][data-max]]:bg-transparent [&[aria-haspopup=dialog][data-max]]:[text-shadow:0_1px_4px_var(--pb-bg)]"
               aria-label="Choose effort"
-              aria-expanded={effortOpen}
-              data-on={effortOpen ? '' : undefined}
+              aria-description={level}
               data-max={maxed ? '' : undefined}
-              onMouseDown={e => e.preventDefault()}
+              aria-haspopup="dialog"
+              aria-expanded={effortOpen}
+              aria-controls={effortOpen ? menuId : undefined}
+              data-on={effortOpen ? '' : undefined}
               onClick={() => {
+                setDismissed(true);
                 setPlusOpen(false);
                 setModelOpen(false);
                 setEffortOpen(v => !v);
-                focusInput();
+                if (effortOpen) focusInput();
               }}
             >
-              <HugeiconsIcon icon={SparklesIcon} size={13} strokeWidth={2} />
               <span>{level}</span>
             </button>
           ) : null}
@@ -819,7 +889,7 @@ const PromptBar: React.FC<PromptBarProps> = ({
           {onDictate ? (
             <button
               type="button"
-              className="inline-grid h-7 w-7 flex-none cursor-pointer touch-manipulation place-items-center rounded-lg border-0 bg-transparent p-0 outline-none select-none [color:color-mix(in_srgb,var(--pb-ink)_60%,transparent)] [font:inherit] [-webkit-tap-highlight-color:transparent] [transition:background-color_150ms_ease,color_150ms_ease,transform_160ms_cubic-bezier(0.23,1,0.32,1)] active:[transform:scale(0.94)] data-[on]:[background:color-mix(in_srgb,var(--pb-ink)_8%,transparent)] data-[on]:[color:var(--pb-ink)] motion-reduce:active:[transform:none] [@media(hover:hover)_and_(pointer:fine)]:hover:[background:color-mix(in_srgb,var(--pb-ink)_8%,transparent)] [@media(hover:hover)_and_(pointer:fine)]:hover:[color:var(--pb-ink)]"
+              className="inline-grid size-9 flex-none @max-[328px]/prompt:size-[34px] focus-visible:[outline:1px_solid_color-mix(in_srgb,var(--pb-ink)_40%,transparent)] focus-visible:[outline-offset:1px] cursor-pointer touch-manipulation place-items-center rounded-[var(--pb-inner)] border-0 bg-transparent p-0 outline-none select-none [color:color-mix(in_srgb,var(--pb-ink)_75%,transparent)] [font:inherit] [-webkit-tap-highlight-color:transparent] [transition:background-color_150ms_ease,color_150ms_ease,transform_160ms_cubic-bezier(0.23,1,0.32,1)] active:[transform:scale(0.94)] data-[on]:[background:color-mix(in_srgb,var(--pb-ink)_8%,transparent)] data-[on]:[color:var(--pb-ink)] motion-reduce:active:[transform:none] [@media(hover:hover)_and_(pointer:fine)]:hover:[background:color-mix(in_srgb,var(--pb-ink)_8%,transparent)] [@media(hover:hover)_and_(pointer:fine)]:hover:[color:var(--pb-ink)]"
               aria-label={listening ? 'Stop dictation' : 'Dictate'}
               aria-pressed={listening}
               data-on={listening ? '' : undefined}
@@ -828,7 +898,7 @@ const PromptBar: React.FC<PromptBarProps> = ({
             >
               {listening ? (
                 <span
-                  className="flex h-3.5 items-center gap-[2.5px] [&>i]:block [&>i]:h-full [&>i]:w-[2.5px] [&>i]:origin-center [&>i]:rounded-full [&>i]:bg-current [&>i]:[animation:prompt-bar-eq_900ms_ease-in-out_infinite] [&>i:nth-child(2)]:[animation-delay:150ms] [&>i:nth-child(3)]:[animation-delay:300ms]"
+                  className="flex h-3.5 items-center gap-[2.5px] [&>i]:block [&>i]:h-full [&>i]:w-[2.5px] [&>i]:origin-center [&>i]:rounded-full [&>i]:bg-current motion-safe:[&>i]:[animation:prompt-bar-eq_900ms_ease-in-out_infinite] [&>i:nth-child(2)]:[animation-delay:150ms] [&>i:nth-child(3)]:[animation-delay:300ms]"
                   aria-hidden="true"
                 >
                   <i />
@@ -836,13 +906,13 @@ const PromptBar: React.FC<PromptBarProps> = ({
                   <i />
                 </span>
               ) : (
-                <HugeiconsIcon icon={Mic01Icon} size={15} strokeWidth={2} />
+                <HugeiconsIcon icon={Mic01Icon} size={19} strokeWidth={2} />
               )}
             </button>
           ) : null}
           <button
             type="button"
-            className="relative inline-grid h-7 w-7 flex-none cursor-pointer touch-manipulation place-items-center rounded-lg border-0 p-0 outline-none select-none [background:color-mix(in_srgb,var(--pb-ink)_12%,var(--pb-bg))] [color:color-mix(in_srgb,var(--pb-ink)_55%,var(--pb-bg))] [font:inherit] [-webkit-tap-highlight-color:transparent] [transition:background-color_200ms_ease,color_200ms_ease,transform_160ms_cubic-bezier(0.23,1,0.32,1)] disabled:cursor-default data-[armed]:[background:var(--pb-ink)] data-[armed]:[color:var(--pb-bg)] data-[pressed]:[transform:scale(var(--pb-press))] motion-reduce:data-[pressed]:[transform:none]"
+            className="relative inline-grid size-9 flex-none @max-[328px]/prompt:size-[34px] focus-visible:[outline:1px_solid_color-mix(in_srgb,var(--pb-ink)_40%,transparent)] focus-visible:[outline-offset:1px] cursor-pointer touch-manipulation place-items-center rounded-[var(--pb-inner)] border-0 p-0 outline-none select-none [background:color-mix(in_srgb,var(--pb-ink)_10%,var(--pb-bg))] [color:color-mix(in_srgb,var(--pb-ink)_54%,var(--pb-bg))] [font:inherit] [-webkit-tap-highlight-color:transparent] motion-safe:[transition:background-color_200ms_ease,color_200ms_ease,transform_160ms_cubic-bezier(0.23,1,0.32,1)] disabled:cursor-default data-[armed]:[background:color-mix(in_srgb,var(--pb-ink)_18%,var(--pb-bg))] data-[armed]:[color:var(--pb-ink)] data-[pressed]:[transform:scale(var(--pb-press))] motion-reduce:data-[pressed]:[transform:none]"
             disabled={!armed}
             aria-label={busy ? 'Stop' : 'Send'}
             data-armed={armed ? '' : undefined}

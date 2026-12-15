@@ -534,7 +534,7 @@ export default function CenterStage({ toolSelector }) {
     }
     if (live.released) return;
     if (!result) {
-      toast(`Nothing changed in the ${surfaceLabel(live).toLowerCase()} while recording.`);
+      toast.info(`Nothing changed in the ${surfaceLabel(live).toLowerCase()} while recording.`);
       resumeCapture(live);
       return;
     }
@@ -615,7 +615,7 @@ export default function CenterStage({ toolSelector }) {
     });
     live.release();
     if (captureRef.current?.media === live) setCapture(null);
-    toast(`Full page captured, ${still.screens.toFixed(1)} screens tall`);
+    toast.success(`Full page captured, ${still.screens.toFixed(1)} screens tall`);
   };
 
   const cancelPage = () => {

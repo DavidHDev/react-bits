@@ -30,6 +30,7 @@
 
 .sling-button__well {
   fill: var(--sl-well);
+  stroke: color-mix(in srgb, var(--sl-pad) 9%, transparent);
   transition: fill 200ms ease;
 }
 
@@ -57,7 +58,7 @@
   fill: none;
   stroke: var(--sl-accent);
   stroke-width: var(--sl-stroke);
-  stroke-linecap: butt;
+  stroke-linecap: round;
   transition: stroke-width 160ms var(--sl-ease-out);
 }
 
@@ -89,6 +90,11 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+.sling-button__pad:focus-visible {
+  outline: 1px solid color-mix(in srgb, var(--sl-pad) 50%, transparent);
+  outline-offset: 10px;
+}
+
 .sling-button__pad::after {
   content: '';
   position: absolute;
@@ -113,6 +119,11 @@
   height: 100%;
   border-radius: 50%;
   background: var(--sl-pad);
+  box-shadow:
+    inset 0 1px 0 light-dark(#ffffff24, transparent),
+    inset 0 -1px 0 light-dark(#0000001c, transparent),
+    0 1px 3px #0003,
+    0 5px 12px -4px #0004;
   color: var(--sl-icon);
   transition: transform 160ms var(--sl-ease-out);
 }

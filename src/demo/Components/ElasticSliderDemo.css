@@ -1,8 +1,8 @@
 .esd-scene {
-  --esd-surface: linear-gradient(180deg, #1c1a22 0%, #141218 100%);
+  --esd-surface: var(--demo-surface);
   --esd-surface-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   --esd-surface-drop: 0 30px 60px -36px rgba(0, 0, 0, 0.9);
-  --esd-tile: linear-gradient(180deg, #3a3644 0%, #27242f 100%);
+  --esd-tile: var(--demo-tile);
   --esd-tile-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.12);
   --esd-ink: #f4f4f5;
   --esd-muted: rgba(244, 244, 245, 0.58);
@@ -10,7 +10,7 @@
   --esd-track: rgba(244, 244, 245, 0.16);
   --esd-fill: #f4f4f5;
   --esd-hover: rgba(255, 255, 255, 0.06);
-  --esd-panel: linear-gradient(180deg, #1c1a22 0%, #141218 100%);
+  --esd-panel: var(--demo-surface);
   --esd-well: rgba(255, 255, 255, 0.08);
   --esd-pill-fill: #f4f4f5;
   --esd-pill-ink: rgba(244, 244, 245, 0.74);
@@ -82,7 +82,7 @@
 }
 
 .esd-icon-button:focus-visible {
-  outline: 2px solid currentColor;
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -217,7 +217,7 @@
 }
 
 .esd-cc__toggle:focus-visible {
-  outline: 2px solid currentColor;
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
 

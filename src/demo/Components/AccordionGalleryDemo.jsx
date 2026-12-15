@@ -1,3 +1,4 @@
+import { DARK_DEMO_BG } from '../../constants/demoColors.js';
 import { Box } from '@chakra-ui/react';
 import { useMemo } from 'react';
 import { CodeTab, PreviewTab, TabsLayout } from '../../components/common/TabsLayout';
@@ -10,6 +11,7 @@ import PreviewSelect from '../../components/common/Preview/PreviewSelect';
 import PreviewSwitch from '../../components/common/Preview/PreviewSwitch';
 import PreviewColorPickerCustom from '../../components/common/Preview/PreviewColorPickerCustom';
 import PropTable from '../../components/common/Preview/PropTable';
+import useThemedProps from '../../hooks/useThemedProps';
 import useComponentProps from '../../hooks/useComponentProps';
 import { ComponentPropsProvider } from '../../components/context/ComponentPropsContext';
 
@@ -64,7 +66,8 @@ const orientationOptions = [
 ];
 
 const AccordionGalleryDemo = () => {
-  const { props, updateProp, resetProps, hasChanges } = useComponentProps(DEFAULT_PROPS);
+  const { props: settings, updateProp, resetProps, hasChanges } = useComponentProps(DEFAULT_PROPS);
+  const props = useThemedProps(settings, DEFAULT_PROPS, {}, { overlayColor: DARK_DEMO_BG });
   const {
     defaultIndex,
     accentColor,

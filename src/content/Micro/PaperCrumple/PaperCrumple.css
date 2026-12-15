@@ -39,34 +39,21 @@
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
   cursor: grab;
-  outline: none !important;
-  box-shadow: none !important;
+  outline: none;
+  box-shadow: none;
 }
 
 .paper-crumple-hit[data-held='true'] {
   cursor: grabbing;
 }
 
-.paper-crumple-hit:focus,
-.paper-crumple-hit:focus-visible {
+.paper-crumple-hit[data-pointer='true']:focus {
   outline: none !important;
-  box-shadow: none !important;
 }
 
-.paper-crumple-focus {
-  position: absolute;
-  bottom: 24px;
-  left: calc(50% - 2px);
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.paper-crumple-hit:not([data-pointer='true']):focus-visible + .paper-crumple-focus {
-  opacity: 0.55;
+.paper-crumple-hit:focus-visible {
+  outline: 1px solid color-mix(in srgb, currentColor 50%, transparent);
+  outline-offset: 4px;
 }
 
 .paper-crumple-hit:disabled {

@@ -1,170 +1,178 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { m } from 'motion/react';
-import { HugeiconsIcon } from '@hugeicons/react';
-import { ArrowRight02Icon, Copy01Icon, Tick02Icon } from '@hugeicons/core-free-icons';
+import { ArrowRight, ArrowUpRight, Check, CodeXml, Eye, Terminal } from 'lucide-react';
+import useNearOnce from '../../../hooks/useNearOnce';
+import useReducedMotion from '../../../hooks/useReducedMotion';
+import { PRESETS } from '../../../demo/Backgrounds/presets/Grainient';
+import { registryUrl } from '../../../utils/aiExport';
+import AgentIcon from '../Agents/AgentIcon';
+import CopyAction from '../CopyAction';
 import './HowItWorks.css';
 
-const COMMAND = 'npx shadcn@latest add @react-bits/Aurora-TS-TW';
+const Grainient = lazy(() => import('../../../content/Backgrounds/Grainient/Grainient'));
+const METHODS = ['Terminal', 'Claude Code', 'Cursor', 'Codex'];
+const PALETTES = ['Ember', 'Lagoon', 'Dusk', 'Satin'];
+const COMMAND = 'npx shadcn@latest add @react-bits/Grainient-TS-TW';
 
-const OUTPUT = ['✔ Checking registry.', '✔ Created 1 file:', '  - components/Aurora.tsx'];
-
-const CODE = [
-  [
-    ["'use client'", 'str'],
-    [';', 'punc']
-  ],
-  [],
-  [
-    ['import', 'kw'],
-    [' { useEffect, useRef } ', 'ink'],
-    ['from', 'kw'],
-    [" 'react'", 'str'],
-    [';', 'punc']
-  ],
-  [],
-  [
-    ['const', 'kw'],
-    [' Aurora ', 'ink'],
-    ['= ({', 'punc']
-  ],
-  [
-    ['  colorStops', 'attr'],
-    [' = [', 'punc'],
-    ["'#5227FF'", 'str'],
-    [', ', 'punc'],
-    ["'#7cff67'", 'str'],
-    [', ', 'punc'],
-    ["'#5227FF'", 'str'],
-    ['],', 'punc']
-  ],
-  [
-    ['  amplitude', 'attr'],
-    [' = ', 'punc'],
-    ['1', 'ink'],
-    [',', 'punc']
-  ],
-  [
-    ['  blend', 'attr'],
-    [' = ', 'punc'],
-    ['0.5', 'ink'],
-    [',', 'punc']
-  ],
-  [
-    ['  speed', 'attr'],
-    [' = ', 'punc'],
-    ['0.6', 'ink'],
-    [',', 'punc']
-  ],
-  [
-    ['}: ', 'punc'],
-    ['AuroraProps', 'ink'],
-    [') => {', 'punc']
-  ],
-  [
-    ['  const', 'kw'],
-    [' containerRef ', 'ink'],
-    ['= ', 'punc'],
-    ['useRef', 'ink'],
-    ['<HTMLDivElement>(', 'punc'],
-    ['null', 'kw'],
-    [');', 'punc']
-  ]
-];
-
-const EDITED_LINE = 8;
-const EASE = [0.21, 0.47, 0.32, 0.98];
-
-function CopyCommand() {
-  const [copied, setCopied] = useState(false);
-  const timer = useRef(0);
-
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  const copy = () => {
-    navigator.clipboard?.writeText(COMMAND);
-    setCopied(true);
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setCopied(false), 1400);
-  };
-
+function InstallPanel({ palette, usage }) {
+  const [method, setMethod] = useState('Terminal');
+  const cli = method === 'Terminal';
+  const request = 'Add the React Bits Grainient background to my hero section using the ' + palette + ' palette.';
+  const prompt = [
+    request,
+    'Install the TypeScript and Tailwind version with ' + COMMAND + '.',
+    'Registry source and dependencies: ' + registryUrl('Grainient', 'TS', 'TW'),
+    'Apply these settings behind the existing hero content and keep the text readable.',
+    usage
+  ].join('\n\n');
   return (
-    <button type="button" className="ln-how-copy" onClick={copy} aria-label="Copy install command">
-      <HugeiconsIcon icon={copied ? Tick02Icon : Copy01Icon} size={13} strokeWidth={1.8} />
-    </button>
+    <div className="ln-how-window" id="agents">
+      <div className="ln-how-methods" role="group" aria-label="Installation method">
+        {METHODS.map(name => (
+          <button
+            type="button"
+            key={name}
+            data-agent={name}
+            aria-pressed={name === method}
+            onClick={() => setMethod(name)}
+          >
+            {name === 'Terminal' ? <Terminal size={17} aria-hidden="true" /> : <AgentIcon name={name} />}
+            <span>{name}</span>
+          </button>
+        ))}
+      </div>
+      <div className="ln-how-term">
+        <div className="ln-how-input">
+          <span aria-hidden="true">{cli ? '$' : '›'}</span>
+          <code>{cli ? COMMAND : request}</code>
+          <CopyAction
+            key={cli ? 'cli' : prompt}
+            label={cli ? 'Copy install command' : 'Copy prompt for ' + method}
+            text={cli ? COMMAND : prompt}
+            className="ln-how-copy"
+            size={15}
+          />
+        </div>
+        <div className="ln-how-output" key={method} aria-label="Example output">
+          <span>
+            <Check size={14} aria-hidden="true" />
+            {cli ? 'Checked registry' : 'Installed Grainient.tsx'}
+          </span>
+          <span>
+            <Check size={14} aria-hidden="true" />
+            {cli ? 'Created components/Grainient.tsx' : 'Applied the ' + palette + ' palette'}
+          </span>
+        </div>
+      </div>
+    </div>
   );
 }
 
-const HowItWorks = () => (
-  <section className="ln-how-section">
-    <div className="ln-how-inner">
-      <m.div
-        className="ln-how-copy-block"
-        initial={{ opacity: 0, y: 24 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: '-60px' }}
-        transition={{ duration: 0.5, ease: EASE }}
-      >
-        <h2 className="ln-how-title">One command, and the code is yours.</h2>
-        <p className="ln-how-sub">
-          The CLI copies the component&apos;s source into your Vite, Next.js, Astro or Remix project. No wrapper
-          library, no runtime dependency, nothing to lock you in.
-        </p>
-        <Link to="/get-started/installation" className="ln-how-btn">
-          Installation guide
-          <HugeiconsIcon icon={ArrowRight02Icon} size={17} strokeWidth={1.8} />
-        </Link>
-      </m.div>
-
-      <m.div
-        className="ln-how-visual"
-        initial={{ opacity: 0, y: 24 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: '-60px' }}
-        transition={{ duration: 0.5, delay: 0.07, ease: EASE }}
-      >
-        <div className="ln-how-window ln-how-terminal">
-          <div className="ln-how-bar">
-            Terminal
-            <CopyCommand />
-          </div>
-          <div className="ln-how-well ln-how-term">
-            <div className="ln-how-term-line">
-              <span className="ln-how-t-punc">$</span> {COMMAND}
-            </div>
-            {OUTPUT.map(line => (
-              <div className="ln-how-term-line ln-how-t-muted" key={line}>
-                {line}
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div
-          className="ln-how-window ln-how-editor"
-          role="img"
-          aria-label="Aurora.tsx open in your editor as plain source"
-        >
-          <div className="ln-how-bar">Aurora.tsx</div>
-          <pre className="ln-how-well ln-how-code">
-            <code>
-              {CODE.map((line, index) => (
-                <span className={`ln-how-line${index === EDITED_LINE ? ' is-edited' : ''}`} key={index}>
-                  {line.length
-                    ? line.map(([text, kind], part) => (
-                        <span className={`ln-how-t-${kind}`} key={part}>
-                          {text}
-                        </span>
-                      ))
-                    : ' '}
-                </span>
-              ))}
-            </code>
-          </pre>
-        </div>
-      </m.div>
+function GrainientPreview({ settings }) {
+  const [ref, near] = useNearOnce('240px 0px');
+  const reduced = useReducedMotion();
+  const lite = document.documentElement.hasAttribute('data-lite');
+  return (
+    <div
+      className="ln-how-preview"
+      ref={ref}
+      role="img"
+      aria-label="Grainient background preview"
+      style={{ background: 'linear-gradient(45deg,' + settings.colors.join(',') + ')' }}
+    >
+      {near && !reduced && (
+        <Suspense fallback={null}>
+          <Grainient {...settings} intro={false} dpr={lite ? 0.8 : Math.min(window.devicePixelRatio || 1, 1.15)} />
+        </Suspense>
+      )}
     </div>
-  </section>
-);
+  );
+}
 
-export default HowItWorks;
+export default function HowItWorks() {
+  const [palette, setPalette] = useState(PALETTES[0]);
+  const [showCode, setShowCode] = useState(false);
+  const settings = PRESETS[palette.toLowerCase()];
+  const usage = [
+    "import Grainient from './Grainient';",
+    '',
+    '<Grainient',
+    "  colors={['" + settings.colors.join("', '") + "']}",
+    '  angle={' + settings.angle + '}',
+    '  flow={' + settings.flow + '}',
+    '  bands={' + settings.bands + '}',
+    '  silk={' + settings.silk + '}',
+    '  softness={' + settings.softness + '}',
+    '  intro={false}',
+    '/>'
+  ].join('\n');
+  return (
+    <section className="ln-how-section" aria-labelledby="ln-how-title">
+      <div className="ln-how-inner">
+        <div className="ln-how-copy-block">
+          <h2 className="ln-how-title" id="ln-how-title">
+            One command. Your code.
+          </h2>
+          <p className="ln-how-sub">
+            Install a component from your terminal or copy a prompt for your coding agent. The source goes straight into
+            your project.
+          </p>
+          <div className="ln-how-links">
+            <Link to="/get-started/installation">
+              Installation guide <ArrowRight size={15} />
+            </Link>
+            <Link to="/get-started/mcp">
+              Set up MCP <ArrowRight size={15} />
+            </Link>
+          </div>
+          <InstallPanel palette={palette} usage={usage} />
+        </div>
+        <div className="ln-how-visual">
+          <div className="ln-how-stage">
+            {showCode ? (
+              <div className="ln-how-source">
+                <CopyAction className="ln-how-copy" text={usage} label="Copy usage code" size={16} />
+                <pre>
+                  <code>{usage}</code>
+                </pre>
+              </div>
+            ) : (
+              <GrainientPreview settings={settings} />
+            )}
+          </div>
+          <div className="ln-how-controls">
+            <Link to="/backgrounds/grainient">
+              Grainient <ArrowUpRight size={15} />
+            </Link>
+            <div className="ln-how-colors" role="group" aria-label="Grainient palette">
+              {PALETTES.map(name => (
+                <button
+                  key={name}
+                  type="button"
+                  aria-label={name}
+                  aria-pressed={name === palette}
+                  onClick={() => setPalette(name)}
+                >
+                  <span
+                    style={{
+                      background: 'linear-gradient(45deg,' + PRESETS[name.toLowerCase()].colors.join(',') + ')'
+                    }}
+                  />
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              className="ln-how-mode"
+              aria-label={showCode ? 'Show preview' : 'Show code'}
+              onClick={() => setShowCode(!showCode)}
+            >
+              {showCode ? <Eye size={16} /> : <CodeXml size={16} />}
+              <span>{showCode ? 'Preview' : 'Code'}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

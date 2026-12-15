@@ -39,31 +39,31 @@
   --bgc-ink: #ffffff;
   --bgc-ink-soft: rgba(255, 255, 255, 0.72);
   --bgc-ink-faint: rgba(255, 255, 255, 0.7);
-  --bgc-scrim: 18 15 23;
+  --bgc-scrim: 11 11 12;
   --bgc-veil: 0.42;
-  --bgc-surface: 18 15 23;
+  --bgc-surface: var(--bgc-scrim);
   --bgc-fade: 0.9;
   --bgc-hairline: rgba(255, 255, 255, 0.1);
   --bgc-title-shadow: 0 0 26px rgba(255, 255, 255, 0.12), 0 1px 14px rgba(0, 0, 0, 0.25);
   --bgc-text-shadow: 0 1px 12px rgba(0, 0, 0, 0.3);
   --bgc-primary-fill: linear-gradient(to bottom, #ffffff, #ecebf0);
-  --bgc-primary-ink: #120f17;
+  --bgc-primary-ink: var(--bg-body);
   --bgc-primary-shadow:
-    inset 0 1px 0 #ffffff, inset 0 -1px 0 rgba(18, 15, 23, 0.1), 0 1px 2px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 #ffffff, inset 0 -1px 0 rgba(11, 11, 12, 0.1), 0 1px 2px rgba(0, 0, 0, 0.3),
     0 10px 24px -10px rgba(0, 0, 0, 0.6);
   --bgc-ghost-fill: rgba(255, 255, 255, 0.1);
   --bgc-ghost-ink: #ffffff;
   --bgc-ghost-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
   --bgc-logo-filter: none;
-  --bgc-bar-fill: #1a1720;
+  --bgc-bar-fill: var(--bg-elevated);
   --bgc-bar-line: rgba(255, 255, 255, 0.05);
-  --bgc-rim: #2a2631;
+  --bgc-rim: var(--border-secondary);
   --bgc-dot: rgba(255, 255, 255, 0.16);
   --bgc-url-fill: rgba(255, 255, 255, 0.05);
   --bgc-url-ink: rgba(255, 255, 255, 0.42);
   --bgc-shell-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.85), 0 14px 30px -18px rgba(0, 0, 0, 0.55);
   --bgc-shell-fill: rgba(255, 255, 255, 0.035);
-  --bgc-bezel: linear-gradient(150deg, #2c2933, #141218 55%, #1f1c25);
+  --bgc-bezel: linear-gradient(150deg, var(--border-secondary), var(--bg-card) 55%, var(--bg-elevated));
   position: absolute;
   inset: 0;
   z-index: 4;
@@ -748,7 +748,7 @@
 }
 
 .bgc-switch-button:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: var(--focus-ring);
   outline-offset: 1px;
 }
 

@@ -569,6 +569,7 @@ export default function GradientWaves({
     };
 
     const onMove = event => {
+      if (!state.visible) return;
       const point = local(event);
       const was = state.inside;
       state.inside = point.inside;
@@ -583,7 +584,7 @@ export default function GradientWaves({
 
     const onDown = event => {
       const s = settingsRef.current;
-      if (!s.swellOnClick || event.button !== 0 || prefersReduced()) return;
+      if (!state.visible || !s.swellOnClick || event.button !== 0 || prefersReduced()) return;
       if (
         event.target instanceof Element &&
         event.target.closest('a, button, input, textarea, select, label, [role="button"]')
@@ -600,6 +601,7 @@ export default function GradientWaves({
 
     const visibility = new IntersectionObserver(entries => {
       state.visible = entries.some(entry => entry.isIntersecting);
+      if (!state.visible) state.inside = false;
       wake();
     });
     visibility.observe(container);

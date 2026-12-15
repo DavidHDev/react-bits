@@ -1,5 +1,8 @@
 import { findComponentBySlug } from '../src/utils/routeMatch.js';
 import { serveAdvent } from './advent.js';
+import { serveActiveUsers } from './activeUsers.js';
+
+export { ActiveUsers } from './activeUsers.js';
 
 const RESERVED_PREFIXES = new Set(['tools', 'guides', 'c', 'r', 'assets', 'og', 'advent', 'api']);
 
@@ -35,6 +38,7 @@ const adventPage = async (request, env, day) => {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === '/api/active-users') return serveActiveUsers(request, env);
     const segments = url.pathname.split('/').filter(Boolean);
     if (segments[0] === 'api' && segments[1] === 'advent') {
       return serveAdvent(request, env, segments.slice(2));

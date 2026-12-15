@@ -1,3 +1,4 @@
+import { DARK_DEMO_BG, DEMO_PAGE_FILL as PAGE_FILL } from '../../../constants/demoColors.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Copy01Icon, Download04Icon, Video01Icon } from '@hugeicons/core-free-icons';
@@ -20,7 +21,6 @@ import { canvasToBlob, downloadBlob } from '../utils/download';
 import { recall, remember } from '../utils/remember';
 import { Icon, Tip, Track } from './ui';
 
-const PAGE_FILL = { dark: '#120f17', light: '#ffffff' };
 const PREVIEW_BOX = { width: 560, height: 360 };
 const PREVIEW_LIMIT = 8;
 
@@ -68,13 +68,13 @@ const QUALITIES = [
 const SIZE_OPTIONS = SIZE_PRESETS.map(preset => ({ value: preset.value, label: sizeLabel(preset) }));
 
 const DEFAULTS = {
-  image: { size: 'desktop', scale: 2, format: 'png', fill: 'page', color: '#120f17', moment: 2 },
+  image: { size: 'desktop', scale: 2, format: 'png', fill: 'page', color: DARK_DEMO_BG, moment: 2 },
   video: {
     size: 'desktop',
     scale: 1,
     format: 'mp4',
     fill: 'page',
-    color: '#120f17',
+    color: DARK_DEMO_BG,
     duration: 10,
     fps: 30,
     quality: 'standard',

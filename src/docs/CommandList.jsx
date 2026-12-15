@@ -38,8 +38,16 @@ const CommandList = ({ items }) => (
           {item.label}
         </span>
         <span className={`docs-cmd-line${item.command.includes('\n') ? ' is-block' : ''}`}>
-          <code className="docs-cmd-code">{item.command}</code>
-          <CopyButton text={item.command} />
+          <code className="docs-cmd-code">
+            {item.command}
+            {item.target && (
+              <>
+                {' '}
+                <span className="docs-cmd-target">{item.target}</span>
+              </>
+            )}
+          </code>
+          <CopyButton text={item.target ? `${item.command} ${item.target}` : item.command} />
         </span>
         {item.note && <span className="docs-cmd-note">{item.note}</span>}
       </li>

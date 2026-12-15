@@ -8,15 +8,15 @@ export const warmTooltip = {
   dependencies: `motion`,
   usage: `import WarmTooltip, { WarmTooltipGroup } from './WarmTooltip';
 
-<WarmTooltipGroup delay={400} warmWindow={300} travel={320} lean={0}>
+<WarmTooltipGroup delay={400} warmWindow={300} travel={320} lean={8}>
   <WarmTooltip
     content="Bold"
     shortcut="⌘B"
     side="top"
-    surfaceColor="#f5f5f5"
-    inkColor="#18181b"
+    surfaceColor="light-dark(#fff, #252528)"
+    inkColor="light-dark(#18181b, #fafafa)"
     size="md"
-    radius={8}
+    radius={10}
     gap={8}
     arrow
     popDuration={160}

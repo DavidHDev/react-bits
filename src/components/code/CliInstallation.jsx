@@ -1,12 +1,7 @@
-import {
-  Code,
-  HStack,
-  Flex,
-  Tooltip,
-  Menu,
-  Portal,
-} from '@chakra-ui/react';
-import { TbCheck, TbChevronDown } from 'react-icons/tb';
+import { Code, HStack, Flex, Tooltip, Menu, Portal } from '@chakra-ui/react';
+import { HugeiconsIcon } from '@hugeicons/react';
+import { ArrowDown01Icon, Tick02Icon } from '@hugeicons/core-free-icons';
+import FluidMenuContent from '../common/FluidMenuContent';
 import { useActiveRoute } from '../../hooks/useActiveRoute';
 import { useOptions } from '../context/OptionsContext/useOptions';
 import { useMemo, useState, useEffect, useRef, useCallback } from 'react';
@@ -19,15 +14,7 @@ import { CodeCopyButton } from './CodeHighlighter';
 const PKG_MANAGERS = ['pnpm', 'npm', 'yarn', 'bun'];
 const CLI_TOOLS = ['shadcn', 'jsrepo'];
 
-const CliCodeSection = ({
-  command,
-  codeRef,
-  scrollMeta,
-  dragging,
-  trackRef,
-  onScroll,
-  onScrollbarMouseDown,
-}) => (
+const CliCodeSection = ({ command, codeRef, scrollMeta, dragging, trackRef, onScroll, onScrollbarMouseDown }) => (
   <div className="code-wrapper" style={{ position: 'relative' }}>
     <Code ref={codeRef} whiteSpace="pre" w="100%" onScroll={onScroll}>
       {command}
@@ -101,10 +88,28 @@ const CliModeSwitch = ({ mode, hasManual, setMode }) => (
   </Flex>
 );
 
+const InstallOptionGroup = ({ label, options, value, onChange }) => (
+  <Menu.RadioItemGroup className="docs-menu-group" value={value} onValueChange={({ value }) => onChange(value)}>
+    <Menu.ItemGroupLabel className="docs-menu-label">{label}</Menu.ItemGroupLabel>
+    {options.map(option => (
+      <Menu.RadioItem key={option} value={option} className="docs-menu-item">
+        {option}
+        <Menu.ItemIndicator>
+          <HugeiconsIcon icon={Tick02Icon} size={15} strokeWidth={1.8} aria-hidden="true" />
+        </Menu.ItemIndicator>
+      </Menu.RadioItem>
+    ))}
+  </Menu.RadioItemGroup>
+);
+
 const InstallOptionsMenu = ({ pkg, setPkg, cliLib, setCliLib, showRegistry }) => (
-  <Menu.Root positioning={{ placement: 'bottom-start', gutter: 8 }}>
+  <Menu.Root positioning={{ placement: 'bottom-end', gutter: 8 }}>
     <Menu.Trigger asChild>
-      <button type="button" className="install-options-trigger" aria-label="Choose installation options">
+      <button
+        type="button"
+        className="docs-choice-trigger install-options-trigger"
+        aria-label="Choose installation options"
+      >
         <span>{pkg}</span>
         {showRegistry && (
           <>
@@ -114,42 +119,17 @@ const InstallOptionsMenu = ({ pkg, setPkg, cliLib, setCliLib, showRegistry }) =>
             <span>{cliLib}</span>
           </>
         )}
-        <TbChevronDown aria-hidden="true" />
+        <HugeiconsIcon icon={ArrowDown01Icon} size={14} strokeWidth={1.8} aria-hidden="true" />
       </button>
     </Menu.Trigger>
     <Portal>
       <Menu.Positioner>
-        <Menu.Content className="install-options-menu">
-          <div className="install-options-label">Package manager</div>
-          {PKG_MANAGERS.map(manager => (
-            <Menu.Item
-              key={manager}
-              value={`package-${manager}`}
-              className="install-options-item"
-              onSelect={() => setPkg(manager)}
-            >
-              <span>{manager}</span>
-              {pkg === manager && <TbCheck aria-hidden="true" />}
-            </Menu.Item>
-          ))}
+        <FluidMenuContent className="docs-choice-menu" minW="180px" zIndex={1600}>
+          <InstallOptionGroup label="Package manager" options={PKG_MANAGERS} value={pkg} onChange={setPkg} />
           {showRegistry && (
-            <>
-              <Menu.Separator className="install-options-separator" />
-              <div className="install-options-label">Registry</div>
-              {CLI_TOOLS.map(tool => (
-                <Menu.Item
-                  key={tool}
-                  value={`registry-${tool}`}
-                  className="install-options-item"
-                  onSelect={() => setCliLib(tool)}
-                >
-                  <span>{tool}</span>
-                  {cliLib === tool && <TbCheck aria-hidden="true" />}
-                </Menu.Item>
-              ))}
-            </>
+            <InstallOptionGroup label="Registry" options={CLI_TOOLS} value={cliLib} onChange={setCliLib} />
           )}
-        </Menu.Content>
+        </FluidMenuContent>
       </Menu.Positioner>
     </Portal>
   </Menu.Root>
@@ -180,8 +160,6 @@ const CliInstallation = ({ deps }) => {
       setMode('cli');
     }
   }, [hasManual, mode, setMode]);
-
-
 
   const codeRef = useRef(null);
   const [scrollMeta, setScrollMeta] = useState({ w: 0, l: 0, show: false });

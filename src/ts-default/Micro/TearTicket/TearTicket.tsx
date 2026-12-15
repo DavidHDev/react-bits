@@ -235,7 +235,7 @@ const TearTicket: React.FC<TearTicketProps> = ({
   tiltReach = 260,
   parallax = 6,
   perspective = 1000,
-  background = '#27272a',
+  background = '#1c1c1e',
   color = '#f5f5f5',
   border = true,
   borderColor = '',
@@ -470,6 +470,9 @@ const TearTicket: React.FC<TearTicketProps> = ({
         s.thetaV = 0;
         s.sx = 0;
         s.sy = 0;
+        s.snapped = [];
+        s.snapAt = [];
+        s.span = [];
         s.phase = 'idle';
       }
     }
@@ -553,6 +556,7 @@ const TearTicket: React.FC<TearTicketProps> = ({
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {}
+    if (s.phase === 'return' && s.snapped.some(Boolean)) reset();
     const p = local(e);
     s.id = e.pointerId;
     s.start = p;
@@ -579,7 +583,7 @@ const TearTicket: React.FC<TearTicketProps> = ({
     tiltX.set(0);
     tiltY.set(0);
     setGrabbing(true);
-    run();
+    if (!cfg.current.reduce) run();
   };
   const onStubMove = (e: PointerEvent<HTMLDivElement>) => {
     const s = sim.current;
@@ -591,11 +595,6 @@ const TearTicket: React.FC<TearTicketProps> = ({
     s.pvy += ((p.y - s.point.y) / dt - s.pvy) * 0.35;
     s.pt = now;
     s.point = p;
-    if (cfg.current.reduce && Math.hypot(p.x - s.start.x, p.y - s.start.y) > 28) {
-      s.id = null;
-      setGrabbing(false);
-      tearNow();
-    }
   };
   const onStubUp = (e: PointerEvent<HTMLDivElement>) => {
     const s = sim.current;
@@ -605,7 +604,14 @@ const TearTicket: React.FC<TearTicketProps> = ({
       if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
     } catch {}
     setGrabbing(false);
-    if (s.phase === 'free') {
+    if (cfg.current.reduce) {
+      if (e.type === 'pointerup' && Math.hypot(s.point.x - s.start.x, s.point.y - s.start.y) > 28) tearNow();
+      else reset();
+      return;
+    }
+    if (s.phase === 'free' && e.type !== 'pointerup') {
+      s.phase = 'return';
+    } else if (s.phase === 'free') {
       const still = performance.now() - s.pt > 80;
       s.vx = still ? 0 : clamp(s.pvx, -1600, 1600);
       s.vy = still ? 0 : clamp(s.pvy, -1600, 1200);
@@ -618,24 +624,54 @@ const TearTicket: React.FC<TearTicketProps> = ({
     run();
   };
   const onStubKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (disabled || used || (e.key !== 'Enter' && e.key !== ' ')) return;
+    const s = sim.current;
+    if (e.key === 'Escape' && s.id !== null) {
+      e.stopPropagation();
+      const id = s.id;
+      s.id = null;
+      if (e.currentTarget.hasPointerCapture(id)) e.currentTarget.releasePointerCapture(id);
+      setGrabbing(false);
+      if (cfg.current.reduce) reset();
+      else {
+        s.phase = 'return';
+        run();
+      }
+      return;
+    }
+    if (disabled || used || s.id !== null || s.phase === 'drop' || (e.key !== 'Enter' && e.key !== ' ')) return;
     e.preventDefault();
     if (!e.repeat) tearNow();
   };
 
   useEffect(() => {
-    if (!tilt || reduce || disabled) return undefined;
+    const reset = () => {
+      tiltX.set(0);
+      tiltY.set(0);
+    };
+    if (!tilt || reduce || disabled) {
+      reset();
+      return;
+    }
     const move = (e: globalThis.PointerEvent) => {
       const el = rootRef.current;
       if (!el || e.pointerType === 'touch' || sim.current.id !== null) return;
       const r = el.getBoundingClientRect();
-      const nx = clamp((e.clientX - (r.left + r.width / 2)) / (r.width / 2 + tiltReach), -1, 1);
-      const ny = clamp((e.clientY - (r.top + r.height / 2)) / (r.height / 2 + tiltReach), -1, 1);
-      tiltY.set(nx * tiltMax);
-      tiltX.set(-ny * tiltMax);
+      const dx = e.clientX - r.left - r.width / 2;
+      const dy = e.clientY - r.top - r.height / 2;
+      const distance = Math.hypot(Math.max(0, Math.abs(dx) - r.width / 2), Math.max(0, Math.abs(dy) - r.height / 2));
+      const proximity = 1 - clamp(distance / Math.max(1, tiltReach), 0, 1);
+      const strength = tiltMax * proximity * proximity * (3 - 2 * proximity);
+      tiltY.set(clamp(dx / (r.width / 2 + tiltReach * 0.4), -1, 1) * strength);
+      tiltX.set(-clamp(dy / (r.height / 2 + tiltReach * 0.4), -1, 1) * strength);
     };
     window.addEventListener('pointermove', move);
-    return () => window.removeEventListener('pointermove', move);
+    document.addEventListener('pointerleave', reset);
+    window.addEventListener('blur', reset);
+    return () => {
+      window.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerleave', reset);
+      window.removeEventListener('blur', reset);
+    };
   }, [tilt, reduce, disabled, tiltMax, tiltReach, tiltX, tiltY]);
 
   return (

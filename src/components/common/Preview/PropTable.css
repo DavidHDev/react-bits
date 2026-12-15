@@ -4,18 +4,9 @@
 
 .prop-table-frame {
   --prop-inset-background: var(--bg-body);
-  padding: 4px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-lg);
-  background: var(--surface-ghost-track);
-  box-shadow: var(--surface-ghost-highlight);
-}
-
-:root[data-theme='light'] .prop-table-frame {
-  --prop-inset-background: #ffffff;
-  border-color: var(--border-subtle);
-  background: #fafafa;
-  box-shadow: none;
+  padding: 6px;
+  border-radius: 22px;
+  background: var(--bg-card);
 }
 
 .prop-table-heading {
@@ -23,15 +14,15 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.55rem 0.75rem 0.7rem;
+  padding: 10px 14px 14px;
 }
 
 .prop-table-heading h2 {
   margin: 0;
   color: var(--section-heading);
-  font-size: 0.875rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
 }
 
 .prop-table-heading > span {
@@ -41,13 +32,12 @@
 }
 
 .prop-table-wrap {
-  border-radius: calc(var(--radius-lg) - 5px);
+  border-radius: 16px;
 }
 
 .prop-table-surface {
   overflow: hidden;
-  border: 1px solid var(--inset-border);
-  border-radius: calc(var(--radius-lg) - 5px);
+  border-radius: 16px;
   background: var(--prop-inset-background);
 }
 

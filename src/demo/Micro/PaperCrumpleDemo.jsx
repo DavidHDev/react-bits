@@ -30,7 +30,7 @@ const DEFAULT_PROPS = {
   creaseStrength: 0.18,
   paperColor: '#f4f0e8',
   roughness: 0.92,
-  paperTexture: 0.08,
+  paperTexture: 0.24,
   lightIntensity: 1.8,
   lightAngle: -35,
   shadow: true,
@@ -39,7 +39,7 @@ const DEFAULT_PROPS = {
   dragRotation: 10,
   dragRadius: 180,
   returnToOrigin: true,
-  rotation: 0,
+  rotation: -4,
   seed: 7,
   detail: 64,
   disabled: false
@@ -166,7 +166,7 @@ const PaperCrumpleDemo = () => {
         name: 'paperTexture',
         type: 'number',
         default: '0.08',
-        description: 'Fine paper-grain bump strength, from 0 to 1.'
+        description: 'Paper grain, warmth and edge curl, from 0 to 1.'
       },
       {
         name: 'lightIntensity',
@@ -268,13 +268,7 @@ const PaperCrumpleDemo = () => {
     <ComponentPropsProvider props={props} defaultProps={DEFAULT_PROPS} resetProps={resetDemo} hasChanges={hasChanges}>
       <TabsLayout>
         <PreviewTab>
-          <Box
-            className="demo-container"
-            h={500}
-            overflow="hidden"
-            p={0}
-            style={{ background: 'transparent' }}
-          >
+          <Box className="demo-container" h={500} overflow="hidden" p={0} style={{ background: 'transparent' }}>
             <PaperCrumple {...props} src={IMAGE} alt="A handwritten poem on paper" resetKey={resetKey} />
           </Box>
 

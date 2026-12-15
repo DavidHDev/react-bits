@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { LuArrowRight } from 'react-icons/lu';
 
 import useProImpression from '../../hooks/useProImpression';
-import { PRO_UPSELLS } from '../../constants/Pro';
+import { PRO_COUNTS, PRO_UPSELLS } from '../../constants/Pro';
 import { proComponentPreview, proLinkProps } from '../../utils/pro';
 import ProMedia from './Pro/ProMedia';
 import './ProCardMobile.css';
@@ -47,7 +47,7 @@ const ProCardMobile = () => {
         </span>
         <span className="pro-mobile-bar-text">
           <span className="pro-mobile-bar-label">
-            Components, blocks, app UI, templates, Agent Kit &amp; page builders
+            {PRO_COUNTS.total.toLocaleString('en-US')} items for humans and AI agents
           </span>
           <strong>{ctaLabel}</strong>
         </span>

@@ -54,7 +54,7 @@ const WakeSliderDemo = () => {
   const [value, setValue] = useState(50);
 
   const renderedFill = useColorModeValue(fillColor === DEFAULT_PROPS.fillColor ? '#18181b' : fillColor, fillColor);
-  const renderedTrack = useColorModeValue(trackColor === DEFAULT_PROPS.trackColor ? '#f6f6f6' : trackColor, trackColor);
+  const renderedTrack = useColorModeValue(trackColor === DEFAULT_PROPS.trackColor ? '#e4e4e7' : trackColor, trackColor);
 
   const propData = useMemo(
     () => [

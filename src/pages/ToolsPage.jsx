@@ -48,9 +48,9 @@ export default function ToolsPage() {
       <Navbar showDocs />
 
       <Box
-        px={{ base: 3, md: 6 }}
-        pt="80px"
-        pb={{ base: 3, md: 6 }}
+        px="var(--docs-gutter)"
+        pt="var(--docs-header-height)"
+        pb="var(--docs-gutter)"
         h="100%"
         overflow="hidden"
         display="flex"

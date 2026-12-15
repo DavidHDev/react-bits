@@ -5,11 +5,29 @@ import safeParser from 'postcss-safe-parser';
 
 import { fileURLToPath } from 'url';
 import { defineConfig } from 'vite';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { StaticRouter } from 'react-router-dom/server.js';
+import HeroIntro from './src/components/landingnew/Hero/HeroIntro.jsx';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+const homeIntro = {
+  name: 'home-intro',
+  apply: 'build',
+  transformIndexHtml(html, { filename }) {
+    if (filename !== path.resolve(__dirname, 'index.html')) return html;
+    const intro = renderToStaticMarkup(createElement(StaticRouter, { location: '/' }, createElement(HeroIntro)));
+    return html.replace(
+      '<div id="root"></div>',
+      () =>
+        `<div id="root"><!--rb-intro--><div class="landing-wrapper rb-intro"><div class="lh"><div class="lh-inner">${intro}</div></div></div><!--/rb-intro--></div>`
+    );
+  }
+};
+
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), homeIntro],
   server: {
     hmr: true,
     watch: {

@@ -1,11 +1,17 @@
 .call-chip {
+  max-width: 100%;
+  box-shadow:
+    inset 0 0 0 1px light-dark(color-mix(in srgb, var(--cc-color) 8%, transparent), transparent),
+    inset 0 1px 0 light-dark(rgb(255 255 255 / 5%), transparent),
+    0 1px 2px rgb(0 0 0 / 8%),
+    0 6px 16px -6px rgb(0 0 0 / 16%);
   --cc-size: 34px;
   --cc-font: 13px;
   --cc-pad: 12px;
   --cc-gap: 7px;
   --cc-radius: 10px;
   --cc-color: currentColor;
-  --cc-surface: #27272a;
+  --cc-surface: #1c1c1e;
   --cc-progress: currentColor;
   --cc-progress-pct: 8%;
   --cc-done: #22c55e;
@@ -20,7 +26,7 @@
   gap: var(--cc-gap);
   box-sizing: border-box;
   height: var(--cc-size);
-  padding: 0 var(--cc-pad);
+  padding: 0 var(--cc-pad) 0 4px;
   border-radius: var(--cc-radius);
   overflow: hidden;
   background: var(--cc-surface);
@@ -32,10 +38,6 @@
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   transition: transform 160ms var(--cc-ease-out);
-}
-
-.call-chip[data-status='error'] {
-  cursor: pointer;
 }
 
 .call-chip[data-pressed] {
@@ -67,7 +69,9 @@
 
 .call-chip[data-status='error'] .call-chip__fill {
   background: color-mix(in srgb, var(--cc-error) var(--cc-wash-pct), transparent);
-  transition: background-color 200ms ease;
+  transition:
+    transform var(--cc-expected) linear,
+    background-color 200ms ease;
 }
 
 .call-chip:not([data-mounted]) .call-chip__fill,
@@ -76,10 +80,12 @@
 }
 
 .call-chip__slot {
+  border-radius: max(2px, calc(var(--cc-radius) - 4px));
+  background: color-mix(in srgb, var(--cc-color) 7%, transparent);
   position: relative;
   flex: none;
-  width: calc(var(--cc-font) + 2px);
-  height: calc(var(--cc-font) + 2px);
+  width: calc(var(--cc-size) - 8px);
+  height: calc(var(--cc-size) - 8px);
   overflow: hidden;
 }
 
@@ -130,19 +136,23 @@
 }
 
 .call-chip__arg {
-  opacity: 0.72;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.75;
 }
 
 .call-chip__timer {
-  min-width: 6ch;
+  min-width: 7ch;
+  font-size: 0.9em;
   font-variant-numeric: tabular-nums;
   text-align: right;
-  opacity: 0.5;
+  opacity: 0.65;
 }
 
 .call-chip__retry {
   position: absolute;
-  inset: -5px;
+  inset: 0;
+  transition: background-color 150ms ease;
   margin: 0;
   padding: 0;
   border: 0;
@@ -162,6 +172,17 @@
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+.call-chip__retry:focus-visible {
+  outline: 1px solid color-mix(in srgb, var(--cc-color) 40%, transparent);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .call-chip__retry:hover {
+    background: color-mix(in srgb, var(--cc-error) 7%, transparent);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

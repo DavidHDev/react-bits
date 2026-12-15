@@ -58,7 +58,7 @@
 }
 
 .bs-search:focus-within {
-  border-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
+  border-color: var(--focus-color);
   color: var(--text-muted);
 }
 
@@ -131,7 +131,7 @@
 }
 
 .bs-item:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: var(--focus-ring);
   outline-offset: -2px;
 }
 
@@ -176,17 +176,15 @@
   padding: 0 5px;
   border-radius: 4px;
   background: var(--surface-ghost);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045);
   color: var(--text-muted);
   font-size: 9.5px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1;
 }
 
 .bs-tag--new {
-  background: linear-gradient(180deg, rgba(181, 112, 255, 0.2), rgba(151, 80, 230, 0.14));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
-  color: rgba(226, 203, 255, 0.9);
+  background: var(--tool-raised);
+  color: var(--text-primary);
 }
 
 .bs-empty {
@@ -274,7 +272,7 @@
 
 .bs-track .docs-segment:focus-visible,
 .bs-actions .docs-segment:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: var(--focus-ring);
   outline-offset: 1px;
 }
 
@@ -298,12 +296,8 @@
   padding: 0 15px 0 13px;
   border: 0;
   border-radius: 11px;
-  background: linear-gradient(to bottom, #ffffff, #ecebf0);
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    inset 0 -1px 0 rgba(18, 15, 23, 0.1),
-    0 1px 2px rgba(0, 0, 0, 0.3);
-  color: #120f17;
+  background: var(--text-primary);
+  color: var(--bg-body);
   cursor: pointer;
   font: inherit;
   font-size: 14px;
@@ -311,13 +305,12 @@
   letter-spacing: -0.01em;
   white-space: nowrap;
   transition:
-    filter var(--dur-menu) var(--ease-out),
     transform var(--dur-press) var(--ease-out),
     opacity var(--dur-menu) var(--ease-out);
 }
 
 .bs-export:hover {
-  filter: brightness(0.96);
+  opacity: 0.88;
 }
 
 .bs-export:active {
@@ -330,7 +323,7 @@
 }
 
 .bs-export:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -516,7 +509,7 @@
   overflow: hidden;
   color: var(--text-primary);
   font-size: 20px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -0.025em;
   line-height: 1.2;
   text-overflow: ellipsis;
@@ -562,7 +555,7 @@
 }
 
 .bs-icon-button:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: var(--focus-ring);
   outline-offset: 1px;
 }
 
@@ -696,7 +689,7 @@
 }
 
 .bs-more:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -792,7 +785,7 @@
 }
 
 .bs-preset:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: var(--focus-ring);
   outline-offset: -2px;
 }
 
@@ -890,7 +883,7 @@
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: rgba(8, 6, 12, 0.56);
+  background: rgb(0 0 0 / 56%);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   animation: bs-fade 140ms var(--ease-out);
@@ -902,7 +895,7 @@
   max-height: min(820px, calc(100dvh - 48px));
   flex-direction: column;
   overflow: hidden;
-  border-radius: 18px;
+  border-radius: 22px;
   background: var(--menu-bg);
   box-shadow: var(--menu-shadow);
   outline: none;
@@ -929,7 +922,7 @@
   overflow: hidden;
   color: var(--text-primary);
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -0.015em;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1210,28 +1203,6 @@
   background: #fff;
 }
 
-:root[data-theme='light'] .bs-export {
-  background: linear-gradient(to bottom, #2a2730, #17151c);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 1px 2px rgba(24, 24, 27, 0.25);
-  color: #fff;
-}
-
-:root[data-theme='light'] .bs-export:hover {
-  filter: brightness(1.18);
-}
-
-:root[data-theme='light'] .bs-tag {
-  box-shadow: none;
-}
-
-:root[data-theme='light'] .bs-tag--new {
-  border: 1px solid rgba(143, 54, 232, 0.16);
-  background: rgba(168, 85, 247, 0.055);
-  color: #7e3db8;
-}
-
 :root[data-theme='light'] .bs-thumb {
   background: #f4f4f5;
 }
@@ -1320,7 +1291,7 @@
     inset: 0;
     z-index: 1550;
     display: block;
-    background: rgba(8, 6, 12, 0.56);
+    background: rgb(0 0 0 / 56%);
     -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
     animation: bs-fade 140ms var(--ease-out);
@@ -1375,6 +1346,16 @@
 
   .bs-code-bar {
     flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 348px) {
+  .bs-toolbar .docs-track {
+    gap: 1px;
+  }
+
+  .bs-toolbar .docs-segment--icon {
+    width: 26px;
   }
 }
 

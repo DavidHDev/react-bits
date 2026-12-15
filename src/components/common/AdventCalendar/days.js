@@ -48,11 +48,12 @@ export const spanOf = (layout, day) => {
   return { cols, rows };
 };
 
-export const currentDay = () => {
+export const currentDay = ({ previewAll = true } = {}) => {
   if (import.meta.env.DEV && typeof window !== 'undefined') {
     const param = new URLSearchParams(window.location.search).get('advent');
-    const forced = param === null || param === '' ? 25 : Number(param);
-    if (Number.isFinite(forced) && forced >= 0) return Math.min(25, forced);
+    if (!param && previewAll) return DAYS + 1;
+    const forced = param ? Number(param) : NaN;
+    if (Number.isFinite(forced) && forced >= 0) return Math.min(DAYS + 1, forced);
   }
   const now = new Date();
   if (now.getFullYear() < YEAR || (now.getFullYear() === YEAR && now.getMonth() < 11)) return 0;

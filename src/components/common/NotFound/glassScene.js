@@ -184,11 +184,9 @@ export const createGlassScene = (container, theme) => {
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = NoToneMapping;
   renderer.transmissionResolutionScale = 0.75;
-  renderer.setClearColor(light ? '#ffffff' : '#120f17', 1);
   renderer.domElement.className = 'nf-glass-canvas';
   container.appendChild(renderer.domElement);
   const scene = new Scene();
-  scene.background = new Color(light ? '#ffffff' : '#120f17');
   const environment = createEnvironment(renderer, light);
   scene.environment = environment.texture;
 
@@ -400,6 +398,11 @@ export const createGlassScene = (container, theme) => {
       }
     },
     render(time, pointer, dt, introTime = 3) {
+      // The theme provider applies the new CSS variables after the child effects run.
+      if (!scene.background) {
+        scene.background = new Color(getComputedStyle(container).getPropertyValue('--bg-body').trim());
+        renderer.setClearColor(scene.background, 1);
+      }
       glassIntroTime.value = introTime;
       const preview = glassPreview.value;
       const clump = 1 - preview * 0.1;

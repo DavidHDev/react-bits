@@ -78,6 +78,8 @@ export default function CometDial({
 
   const range = Math.max(1e-9, max - min);
   const gap = 360 - sweep;
+  const steps = Math.max(10, Math.round(sweep / 40) * 5);
+  const gripRadius = clamp(thickness * 1.7, 7, 11);
   const start = 90 + gap / 2;
   const end = start + sweep;
   const decimals = decimalsOf(step);
@@ -146,8 +148,7 @@ export default function CometDial({
     if (litRef.current) litRef.current.setAttribute('d', f > 0.0005 ? arcPath(start, ang) : '');
     if (headRef.current) {
       const [cx, cy] = pointAt(ang);
-      headRef.current.setAttribute('cx', cx.toFixed(3));
-      headRef.current.setAttribute('cy', cy.toFixed(3));
+      headRef.current.setAttribute('transform', `translate(${cx.toFixed(3)} ${cy.toFixed(3)})`);
     }
     const seg = (cometReach * s) / K;
     for (let j = 0; j < K; j++) {
@@ -298,10 +299,8 @@ export default function CometDial({
     }
     e.preventDefault();
     to = snap(to);
-    reading.stop();
-    reading.jump(to);
     commit(to, true);
-    wake();
+    launch(to, tapBounce, 0);
   };
 
   useLayoutEffect(() => {
@@ -309,7 +308,6 @@ export default function CometDial({
     L.text = '';
     L.valueText = '';
     paintRef.current?.(performance.now());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [min, max, step, sweep, thickness, cometReach, cometWidth, unit]);
   useEffect(() => {
     if (value === undefined || grip.current) return;
@@ -355,6 +353,23 @@ export default function CometDial({
         onPointerDown={down}
         onKeyDown={key}
       >
+        <g stroke="currentColor" strokeLinecap="round" aria-hidden="true">
+          {Array.from({ length: steps + 1 }, (_, i) => {
+            const major = i % 5 === 0;
+            return (
+              <line
+                key={i}
+                transform={`rotate(${start + (sweep * i) / steps} 100 100)`}
+                x1={major ? 159 : 163}
+                x2={166}
+                y1={100}
+                y2={100}
+                strokeWidth={major ? 1.6 : 1}
+                opacity={major ? 0.48 : 0.21}
+              />
+            );
+          })}
+        </g>
         <path className="comet-dial__track" d={arcPath(start, end)} strokeWidth={thickness} />
         <path ref={litRef} className="comet-dial__lit" strokeWidth={thickness} />
         <g className="comet-dial__comet">
@@ -368,7 +383,20 @@ export default function CometDial({
             />
           ))}
         </g>
-        <circle ref={headRef} className="comet-dial__head" r={thickness * 1.8} />
+        <g ref={headRef}>
+          <circle
+            r={gripRadius * 1.75}
+            fill={accent}
+            opacity={dragging ? 0.19 : 0.09}
+            style={{ transition: 'opacity 140ms ease' }}
+          />
+          <circle
+            r={gripRadius}
+            fill={accent}
+            stroke="light-dark(rgb(128 128 128 / 25%), transparent)"
+            strokeWidth="1"
+          />
+        </g>
       </svg>
       <div className="comet-dial__readout" aria-hidden="true">
         <span className="comet-dial__value">

@@ -1,0 +1,6 @@
+.ln-waves[data-fallback],
+.ln-waves:has(.gradient-waves-container:empty) {
+  background:
+    radial-gradient(ellipse 75% 48% at 20% 106%, var(--wave), transparent),
+    radial-gradient(ellipse 75% 50% at 75% 98%, var(--horizon), transparent);
+}

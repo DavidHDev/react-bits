@@ -1,18 +1,19 @@
 {
   "counts": {
-    "components": 255,
+    "components": 260,
     "blocks": 400,
     "blockCategories": 31,
-    "appUi": 300,
-    "appUiCategories": 38,
-    "templates": 18,
+    "appUi": 400,
+    "appUiCategories": 47,
+    "templates": 20,
     "agentKit": 35,
-    "total": 1008
+    "total": 1115
   },
   "newCounts": {
-    "components": 25,
+    "components": 30,
     "blocks": 100,
-    "templates": 3,
+    "appUi": 100,
+    "templates": 2,
     "agentKit": 15
   },
   "assets": {
@@ -24,7 +25,7 @@
       "id": "starter",
       "name": "Starter",
       "lifetime": 129,
-      "annual": 79,
+      "annual": 99,
       "popular": false,
       "ctaText": "Get Starter"
     },
@@ -54,112 +55,112 @@
       "agentKit": 1
     },
     "starter": {
-      "components": 255,
+      "components": 260,
       "blocks": 0,
       "appUi": 0,
       "templates": 1,
       "agentKit": 2
     },
     "pro": {
-      "components": 255,
+      "components": 260,
       "blocks": 400,
-      "appUi": 300,
+      "appUi": 400,
       "templates": 1,
       "agentKit": 35
     },
     "ultimate": {
-      "components": 255,
+      "components": 260,
       "blocks": 400,
-      "appUi": 300,
-      "templates": 18,
+      "appUi": 400,
+      "templates": 20,
       "agentKit": 35
     }
   },
   "showcase": {
     "components": [
       {
-        "name": "Glowing Ridges",
-        "slug": "glowing-ridges",
-        "href": "https://pro.reactbits.dev/docs/components/glowing-ridges",
-        "image": "/assets/pro/showcase/components/glowing-ridges-dark.webp",
-        "imageLight": "/assets/pro/showcase/components/glowing-ridges-light.webp"
+        "name": "Glass Keys",
+        "slug": "glass-keys",
+        "href": "https://pro.reactbits.dev/docs/components/glass-keys",
+        "image": "/rbp/components/glass-keys-dark.webp",
+        "imageLight": "/rbp/components/glass-keys-light.webp"
       },
       {
-        "name": "Long Exposure",
-        "slug": "long-exposure",
-        "href": "https://pro.reactbits.dev/docs/components/long-exposure",
-        "image": "/assets/pro/showcase/components/long-exposure-dark.webp",
-        "imageLight": "/assets/pro/showcase/components/long-exposure-light.webp"
+        "name": "Metallic Swirl",
+        "slug": "metallic-swirl",
+        "href": "https://pro.reactbits.dev/docs/components/metallic-swirl",
+        "image": "/rbp/components/metallic-swirl-dark.webp",
+        "imageLight": "/rbp/components/metallic-swirl-light.webp"
       },
       {
-        "name": "Prismatic Slats",
-        "slug": "prismatic-slats",
-        "href": "https://pro.reactbits.dev/docs/components/prismatic-slats",
-        "image": "/assets/pro/showcase/components/prismatic-slats-dark.webp",
-        "imageLight": "/assets/pro/showcase/components/prismatic-slats-light.webp"
+        "name": "Morphing Dock",
+        "slug": "morphing-dock",
+        "href": "https://pro.reactbits.dev/docs/components/morphing-dock",
+        "image": "/rbp/components/morphing-dock-dark.webp",
+        "imageLight": "/rbp/components/morphing-dock-light.webp"
       },
       {
         "name": "Astral Shell",
         "slug": "astral-shell",
         "href": "https://pro.reactbits.dev/docs/components/astral-shell",
-        "image": "/assets/pro/showcase/components/astral-shell-dark.webp",
-        "imageLight": "/assets/pro/showcase/components/astral-shell-light.webp"
+        "image": "/rbp/components/astral-shell-dark.webp",
+        "imageLight": "/rbp/components/astral-shell-light.webp"
       },
       {
-        "name": "Glyph Tide",
-        "slug": "glyph-tide",
-        "href": "https://pro.reactbits.dev/docs/components/glyph-tide",
-        "image": "/assets/pro/showcase/components/glyph-tide-dark.webp",
-        "imageLight": "/assets/pro/showcase/components/glyph-tide-light.webp"
+        "name": "Depth Image",
+        "slug": "depth-image",
+        "href": "https://pro.reactbits.dev/docs/components/depth-image",
+        "image": "/rbp/components/depth-image-dark.webp",
+        "imageLight": "/rbp/components/depth-image-light.webp"
       },
       {
         "name": "Vapor Type",
         "slug": "vapor-type",
         "href": "https://pro.reactbits.dev/docs/components/vapor-type",
-        "image": "/assets/pro/showcase/components/vapor-type-dark.webp",
-        "imageLight": "/assets/pro/showcase/components/vapor-type-light.webp"
+        "image": "/rbp/components/vapor-type-dark.webp",
+        "imageLight": "/rbp/components/vapor-type-light.webp"
       },
       {
         "name": "Radial Liquid",
         "slug": "radial-liquid",
         "href": "https://pro.reactbits.dev/docs/components/radial-liquid",
-        "image": "/assets/pro/showcase/components/radial-liquid-dark.webp",
-        "imageLight": "/assets/pro/showcase/components/radial-liquid-light.webp"
+        "image": "/rbp/components/radial-liquid-dark.webp",
+        "imageLight": "/rbp/components/radial-liquid-light.webp"
       },
       {
-        "name": "Synaptic Shift",
-        "slug": "synaptic-shift",
-        "href": "https://pro.reactbits.dev/docs/components/synaptic-shift",
-        "image": "/assets/pro/showcase/components/synaptic-shift-dark.webp",
-        "imageLight": "/assets/pro/showcase/components/synaptic-shift-light.webp"
+        "name": "Grid Rise",
+        "slug": "grid-rise",
+        "href": "https://pro.reactbits.dev/docs/components/grid-rise",
+        "image": "/rbp/components/grid-rise-dark.webp",
+        "imageLight": "/rbp/components/grid-rise-light.webp"
       },
       {
         "name": "Glass Tiles",
         "slug": "glass-tiles",
         "href": "https://pro.reactbits.dev/docs/components/glass-tiles",
-        "image": "/assets/pro/showcase/components/glass-tiles-dark.webp",
-        "imageLight": "/assets/pro/showcase/components/glass-tiles-light.webp"
+        "image": "/rbp/components/glass-tiles-dark.webp",
+        "imageLight": "/rbp/components/glass-tiles-light.webp"
       },
       {
-        "name": "Dither Wave",
-        "slug": "dither-wave",
-        "href": "https://pro.reactbits.dev/docs/components/dither-wave",
-        "image": "/assets/pro/showcase/components/dither-wave-dark.webp",
-        "imageLight": "/assets/pro/showcase/components/dither-wave-light.webp"
+        "name": "Glowing Ridges",
+        "slug": "glowing-ridges",
+        "href": "https://pro.reactbits.dev/docs/components/glowing-ridges",
+        "image": "/rbp/components/glowing-ridges-dark.webp",
+        "imageLight": "/rbp/components/glowing-ridges-light.webp"
       },
       {
-        "name": "Passage Gallery",
-        "slug": "passage-gallery",
-        "href": "https://pro.reactbits.dev/docs/components/passage-gallery",
-        "image": "/assets/pro/showcase/components/passage-gallery-dark.webp",
-        "imageLight": "/assets/pro/showcase/components/passage-gallery-light.webp"
+        "name": "Magic Transform",
+        "slug": "magic-transform",
+        "href": "https://pro.reactbits.dev/docs/components/magic-transform",
+        "image": "/rbp/components/magic-transform-dark.webp",
+        "imageLight": "/rbp/components/magic-transform-light.webp"
       },
       {
-        "name": "Orbit Reel",
-        "slug": "orbit-reel",
-        "href": "https://pro.reactbits.dev/docs/components/orbit-reel",
-        "image": "/assets/pro/showcase/components/orbit-reel-dark.webp",
-        "imageLight": "/assets/pro/showcase/components/orbit-reel-light.webp"
+        "name": "Halftone Vortex",
+        "slug": "halftone-vortex",
+        "href": "https://pro.reactbits.dev/docs/components/halftone-vortex",
+        "image": "/rbp/components/halftone-vortex-dark.webp",
+        "imageLight": "/rbp/components/halftone-vortex-light.webp"
       }
     ],
     "blocks": [
@@ -250,6 +251,20 @@
     ],
     "app-ui": [
       {
+        "name": "Agent Approval 7",
+        "slug": "agent-approval-7",
+        "href": "https://pro.reactbits.dev/docs/app-ui/agent-approval/agent-approval-7",
+        "image": "/assets/pro/showcase/app-ui/agent-approval-7-dark.webp",
+        "imageLight": "/assets/pro/showcase/app-ui/agent-approval-7-light.webp"
+      },
+      {
+        "name": "Agent Activity 8",
+        "slug": "agent-activity-8",
+        "href": "https://pro.reactbits.dev/docs/app-ui/agent-activity/agent-activity-8",
+        "image": "/assets/pro/showcase/app-ui/agent-activity-8-dark.webp",
+        "imageLight": "/assets/pro/showcase/app-ui/agent-activity-8-light.webp"
+      },
+      {
         "name": "App UI block 1",
         "slug": "app-ui-01",
         "href": "https://pro.reactbits.dev/docs/app-ui",
@@ -318,23 +333,23 @@
         "href": "https://pro.reactbits.dev/docs/app-ui",
         "image": "/assets/pro/showcase/app-ui/10-dark.webp",
         "imageLight": "/assets/pro/showcase/app-ui/10-light.webp"
-      },
-      {
-        "name": "App UI block 11",
-        "slug": "app-ui-11",
-        "href": "https://pro.reactbits.dev/docs/app-ui",
-        "image": "/assets/pro/showcase/app-ui/11-dark.webp",
-        "imageLight": "/assets/pro/showcase/app-ui/11-light.webp"
-      },
-      {
-        "name": "App UI block 12",
-        "slug": "app-ui-12",
-        "href": "https://pro.reactbits.dev/docs/app-ui",
-        "image": "/assets/pro/showcase/app-ui/12-dark.webp",
-        "imageLight": "/assets/pro/showcase/app-ui/12-light.webp"
       }
     ],
     "templates": [
+      {
+        "name": "Humantouch",
+        "slug": "humantouch-template",
+        "href": "https://pro.reactbits.dev/docs/templates/humantouch-template",
+        "image": "/assets/pro/showcase/templates/humantouch-template-dark.webp",
+        "imageLight": "/assets/pro/showcase/templates/humantouch-template-light.webp"
+      },
+      {
+        "name": "Softfocus",
+        "slug": "softfocus-template",
+        "href": "https://pro.reactbits.dev/docs/templates/softfocus-template",
+        "image": "/assets/pro/showcase/templates/softfocus-template-dark.webp",
+        "imageLight": "/assets/pro/showcase/templates/softfocus-template-light.webp"
+      },
       {
         "name": "Template 1",
         "slug": "templates-01",
@@ -404,20 +419,6 @@
         "href": "https://pro.reactbits.dev/docs/templates",
         "image": "/assets/pro/showcase/templates/10-dark.webp",
         "imageLight": "/assets/pro/showcase/templates/10-light.webp"
-      },
-      {
-        "name": "Template 11",
-        "slug": "templates-11",
-        "href": "https://pro.reactbits.dev/docs/templates",
-        "image": "/assets/pro/showcase/templates/11-dark.webp",
-        "imageLight": "/assets/pro/showcase/templates/11-light.webp"
-      },
-      {
-        "name": "Template 12",
-        "slug": "templates-12",
-        "href": "https://pro.reactbits.dev/docs/templates",
-        "image": "/assets/pro/showcase/templates/12-dark.webp",
-        "imageLight": "/assets/pro/showcase/templates/12-light.webp"
       }
     ],
     "agent-kit": [
@@ -503,25 +504,36 @@
       "path": "/docs/components?category=Backgrounds",
       "items": [
         {
-          "name": "Spectral Tiles",
-          "slug": "spectral-tiles",
-          "href": "https://pro.reactbits.dev/docs/components/spectral-tiles",
+          "name": "Glowing Ridges",
+          "slug": "glowing-ridges",
+          "href": "https://pro.reactbits.dev/docs/components/glowing-ridges",
           "media": {
-            "animated": "/rbp/showcase/components/spectral-tiles.webp",
-            "poster": "/rbp/showcase/components/spectral-tiles-poster.webp",
-            "light": "/rbp/components/spectral-tiles-light.webp",
-            "dark": "/rbp/components/spectral-tiles-dark.webp"
+            "animated": "/rbp/showcase/components/glowing-ridges.webp",
+            "poster": "/rbp/showcase/components/glowing-ridges-poster.webp",
+            "light": "/rbp/components/glowing-ridges-light.webp",
+            "dark": "/rbp/components/glowing-ridges-dark.webp"
           }
         },
         {
-          "name": "Glass Keys",
-          "slug": "glass-keys",
-          "href": "https://pro.reactbits.dev/docs/components/glass-keys",
+          "name": "Long Exposure",
+          "slug": "long-exposure",
+          "href": "https://pro.reactbits.dev/docs/components/long-exposure",
           "media": {
-            "animated": "/rbp/showcase/components/glass-keys.webp",
-            "poster": "/rbp/showcase/components/glass-keys-poster.webp",
-            "light": "/rbp/components/glass-keys-light.webp",
-            "dark": "/rbp/components/glass-keys-dark.webp"
+            "animated": "/rbp/showcase/components/long-exposure.webp",
+            "poster": "/rbp/showcase/components/long-exposure-poster.webp",
+            "light": "/rbp/components/long-exposure-light.webp",
+            "dark": "/rbp/components/long-exposure-dark.webp"
+          }
+        },
+        {
+          "name": "Grid Rise",
+          "slug": "grid-rise",
+          "href": "https://pro.reactbits.dev/docs/components/grid-rise",
+          "media": {
+            "animated": "/rbp/showcase/components/grid-rise.webp",
+            "poster": "/rbp/showcase/components/grid-rise-poster.webp",
+            "light": "/rbp/components/grid-rise-light.webp",
+            "dark": "/rbp/components/grid-rise-dark.webp"
           }
         },
         {
@@ -534,46 +546,35 @@
             "light": "/rbp/components/circuit-flash-light.webp",
             "dark": "/rbp/components/circuit-flash-dark.webp"
           }
-        },
-        {
-          "name": "ASCII Stream",
-          "slug": "ascii-stream",
-          "href": "https://pro.reactbits.dev/docs/components/ascii-stream",
-          "media": {
-            "animated": "/rbp/showcase/components/ascii-stream.webp",
-            "poster": "/rbp/showcase/components/ascii-stream-poster.webp",
-            "light": "/rbp/components/ascii-stream-light.webp",
-            "dark": "/rbp/components/ascii-stream-dark.webp"
-          }
         }
       ]
     },
     "text-animations": {
-      "count": 32,
+      "count": 34,
       "noun": "text animations",
       "pitch": "Scroll reveals, 3D type and glitch effects for headlines that need to land.",
       "path": "/docs/components?category=Text",
       "items": [
         {
-          "name": "Orbital Type",
-          "slug": "orbital-type",
-          "href": "https://pro.reactbits.dev/docs/components/orbital-type",
+          "name": "Cursor Text",
+          "slug": "cursor-text",
+          "href": "https://pro.reactbits.dev/docs/components/cursor-text",
           "media": {
-            "animated": "/rbp/showcase/components/orbital-type.webp",
-            "poster": "/rbp/showcase/components/orbital-type-poster.webp",
-            "light": "/rbp/components/orbital-type-light.webp",
-            "dark": "/rbp/components/orbital-type-dark.webp"
+            "animated": "/rbp/showcase/components/cursor-text.webp",
+            "poster": "/rbp/showcase/components/cursor-text-poster.webp",
+            "light": "/rbp/components/cursor-text-light.webp",
+            "dark": "/rbp/components/cursor-text-dark.webp"
           }
         },
         {
-          "name": "Shatter Type",
-          "slug": "shatter-type",
-          "href": "https://pro.reactbits.dev/docs/components/shatter-type",
+          "name": "Sticker Text",
+          "slug": "sticker-text",
+          "href": "https://pro.reactbits.dev/docs/components/sticker-text",
           "media": {
-            "animated": "/rbp/showcase/components/shatter-type.webp",
-            "poster": "/rbp/showcase/components/shatter-type-poster.webp",
-            "light": "/rbp/components/shatter-type-light.webp",
-            "dark": "/rbp/components/shatter-type-dark.webp"
+            "animated": "/rbp/showcase/components/sticker-text.webp",
+            "poster": "/rbp/showcase/components/sticker-text-poster.webp",
+            "light": "/rbp/components/sticker-text-light.webp",
+            "dark": "/rbp/components/sticker-text-dark.webp"
           }
         },
         {
@@ -653,12 +654,45 @@
       ]
     },
     "components": {
-      "count": 255,
+      "count": 260,
       "noun": "components",
       "pitch": "Galleries, cards and interactive pieces for pages that need more than the basics.",
       "path": "/docs/components",
       "items": [
         {
+          "name": "Morphing Dock",
+          "slug": "morphing-dock",
+          "href": "https://pro.reactbits.dev/docs/components/morphing-dock",
+          "media": {
+            "animated": "/rbp/showcase/components/morphing-dock.webp",
+            "poster": "/rbp/showcase/components/morphing-dock-poster.webp",
+            "light": "/rbp/components/morphing-dock-light.webp",
+            "dark": "/rbp/components/morphing-dock-dark.webp"
+          }
+        },
+        {
+          "name": "Flow Gallery",
+          "slug": "flow-gallery",
+          "href": "https://pro.reactbits.dev/docs/components/flow-gallery",
+          "media": {
+            "animated": "/rbp/showcase/components/flow-gallery.webp",
+            "poster": "/rbp/showcase/components/flow-gallery-poster.webp",
+            "light": "/rbp/components/flow-gallery-light.webp",
+            "dark": "/rbp/components/flow-gallery-dark.webp"
+          }
+        },
+        {
+          "name": "Chrome Orbit",
+          "slug": "chrome-orbit",
+          "href": "https://pro.reactbits.dev/docs/components/chrome-orbit",
+          "media": {
+            "animated": "/rbp/showcase/components/chrome-orbit.webp",
+            "poster": "/rbp/showcase/components/chrome-orbit-poster.webp",
+            "light": "/rbp/components/chrome-orbit-light.webp",
+            "dark": "/rbp/components/chrome-orbit-dark.webp"
+          }
+        },
+        {
           "name": "Browser Window",
           "slug": "browser-window",
           "href": "https://pro.reactbits.dev/docs/components/browser-window",
@@ -667,91 +701,58 @@
             "poster": "/rbp/showcase/components/browser-window-poster.webp",
             "light": "/rbp/components/browser-window-light.webp",
             "dark": "/rbp/components/browser-window-dark.webp"
-          }
-        },
-        {
-          "name": "Keycaps",
-          "slug": "keycaps",
-          "href": "https://pro.reactbits.dev/docs/components/keycaps",
-          "media": {
-            "animated": "/rbp/showcase/components/keycaps.webp",
-            "poster": "/rbp/showcase/components/keycaps-poster.webp",
-            "light": "/rbp/components/keycaps-light.webp",
-            "dark": "/rbp/components/keycaps-dark.webp"
-          }
-        },
-        {
-          "name": "Liquid Circles",
-          "slug": "liquid-circles",
-          "href": "https://pro.reactbits.dev/docs/components/liquid-circles",
-          "media": {
-            "animated": "/rbp/showcase/components/liquid-circles.webp",
-            "poster": "/rbp/showcase/components/liquid-circles-poster.webp",
-            "light": "/rbp/components/liquid-circles-light.webp",
-            "dark": "/rbp/components/liquid-circles-dark.webp"
-          }
-        },
-        {
-          "name": "Particle Chart",
-          "slug": "particle-chart",
-          "href": "https://pro.reactbits.dev/docs/components/particle-chart",
-          "media": {
-            "animated": "/rbp/showcase/components/particle-chart.webp",
-            "poster": "/rbp/showcase/components/particle-chart-poster.webp",
-            "light": "/rbp/components/particle-chart-light.webp",
-            "dark": "/rbp/components/particle-chart-dark.webp"
           }
         }
       ]
     },
     "default": {
-      "count": 255,
+      "count": 260,
       "noun": "components",
       "pitch": "Components, page blocks, app UI and templates, built to work together.",
       "path": "/",
       "items": [
         {
-          "name": "Spectral Tiles",
-          "slug": "spectral-tiles",
-          "href": "https://pro.reactbits.dev/docs/components/spectral-tiles",
+          "name": "Flow Gallery",
+          "slug": "flow-gallery",
+          "href": "https://pro.reactbits.dev/docs/components/flow-gallery",
           "media": {
-            "animated": "/rbp/showcase/components/spectral-tiles.webp",
-            "poster": "/rbp/showcase/components/spectral-tiles-poster.webp",
-            "light": "/rbp/components/spectral-tiles-light.webp",
-            "dark": "/rbp/components/spectral-tiles-dark.webp"
+            "animated": "/rbp/showcase/components/flow-gallery.webp",
+            "poster": "/rbp/showcase/components/flow-gallery-poster.webp",
+            "light": "/rbp/components/flow-gallery-light.webp",
+            "dark": "/rbp/components/flow-gallery-dark.webp"
           }
         },
         {
-          "name": "Browser Window",
-          "slug": "browser-window",
-          "href": "https://pro.reactbits.dev/docs/components/browser-window",
+          "name": "Morphing Dock",
+          "slug": "morphing-dock",
+          "href": "https://pro.reactbits.dev/docs/components/morphing-dock",
           "media": {
-            "animated": "/rbp/showcase/components/browser-window.webp",
-            "poster": "/rbp/showcase/components/browser-window-poster.webp",
-            "light": "/rbp/components/browser-window-light.webp",
-            "dark": "/rbp/components/browser-window-dark.webp"
+            "animated": "/rbp/showcase/components/morphing-dock.webp",
+            "poster": "/rbp/showcase/components/morphing-dock-poster.webp",
+            "light": "/rbp/components/morphing-dock-light.webp",
+            "dark": "/rbp/components/morphing-dock-dark.webp"
           }
         },
         {
-          "name": "Keycaps",
-          "slug": "keycaps",
-          "href": "https://pro.reactbits.dev/docs/components/keycaps",
+          "name": "Cursor Text",
+          "slug": "cursor-text",
+          "href": "https://pro.reactbits.dev/docs/components/cursor-text",
           "media": {
-            "animated": "/rbp/showcase/components/keycaps.webp",
-            "poster": "/rbp/showcase/components/keycaps-poster.webp",
-            "light": "/rbp/components/keycaps-light.webp",
-            "dark": "/rbp/components/keycaps-dark.webp"
+            "animated": "/rbp/showcase/components/cursor-text.webp",
+            "poster": "/rbp/showcase/components/cursor-text-poster.webp",
+            "light": "/rbp/components/cursor-text-light.webp",
+            "dark": "/rbp/components/cursor-text-dark.webp"
           }
         },
         {
-          "name": "Circuit Flash",
-          "slug": "circuit-flash",
-          "href": "https://pro.reactbits.dev/docs/components/circuit-flash",
+          "name": "Grid Rise",
+          "slug": "grid-rise",
+          "href": "https://pro.reactbits.dev/docs/components/grid-rise",
           "media": {
-            "animated": "/rbp/showcase/components/circuit-flash.webp",
-            "poster": "/rbp/showcase/components/circuit-flash-poster.webp",
-            "light": "/rbp/components/circuit-flash-light.webp",
-            "dark": "/rbp/components/circuit-flash-dark.webp"
+            "animated": "/rbp/showcase/components/grid-rise.webp",
+            "poster": "/rbp/showcase/components/grid-rise-poster.webp",
+            "light": "/rbp/components/grid-rise-light.webp",
+            "dark": "/rbp/components/grid-rise-dark.webp"
           }
         }
       ]

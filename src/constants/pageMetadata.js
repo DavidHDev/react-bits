@@ -39,12 +39,6 @@ export const PAGE_METADATA = {
     imageAlt:
       'Background Studio, Shape Magic, Texture Lab, Center Stage and Sound Lab, free creative tools by React Bits.'
   },
-  '/showcase': {
-    title: 'React Bits - Showcase',
-    heading: 'Showcase',
-    description: 'See how developers around the world are using React Bits components in their projects.',
-    intro: 'See how developers around the world are using React Bits in their projects.'
-  },
   '/sponsors': {
     title: 'React Bits - Sponsors',
     heading: 'Sponsors',
@@ -53,12 +47,12 @@ export const PAGE_METADATA = {
     intro: 'Support the open-source React Bits component library.'
   },
   '/pro': {
-    title: 'React Bits Pro - Components, Blocks, App UI & Templates',
+    title: 'React Bits Pro - The UI Library for Humans and AI Agents',
     heading: 'React Bits Pro',
     description:
-      'See everything that ships with React Bits Pro: animated components, marketing blocks, app UI blocks, complete Next.js templates and an Agent Kit for AI coding tools. Lifetime or annual, full source, yours to edit.',
+      'Browse React Bits Pro components, marketing blocks, App UI, Next.js and Astro templates, and the Agent Kit. Install source with the CLI or your AI agent.',
     intro:
-      'Animated components, marketing blocks, app UI blocks, complete Next.js templates and an Agent Kit for AI coding tools.',
+      'Animated React components, marketing blocks, App UI, Next.js and Astro templates, and the Agent Kit for Claude Code, Cursor and Codex.',
     image: '/og/pro.jpg',
     imageAlt:
       'React Bits Pro logo with the line “The React library for memorable UI”, surrounded by previews of Pro components, blocks and templates.'

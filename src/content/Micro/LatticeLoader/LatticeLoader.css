@@ -11,7 +11,7 @@
   --ll-peak: 1;
   --ll-cycle: 864ms;
   --ll-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ll-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ll-ease-in-out: cubic-bezier(0.4, 0, 0.3, 1);
 
   position: relative;
   display: inline-flex;
@@ -116,15 +116,14 @@
 }
 
 .lattice-loader__label {
-  position: relative;
-  display: inline-block;
+  display: inline-grid;
   font-weight: 500;
+  letter-spacing: -0.015em;
 }
 
 .lattice-loader__text {
-  position: absolute;
-  top: 0;
-  left: 0;
+  grid-area: 1 / 1;
+  align-self: center;
   white-space: nowrap;
   opacity: 0;
   filter: blur(2px);
@@ -134,16 +133,19 @@
 }
 
 .lattice-loader__text[data-active] {
-  position: static;
   opacity: 1;
   filter: blur(0);
 }
 
 .lattice-loader__timer {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: calc(var(--ll-font) * 0.875);
+  font-size: calc(var(--ll-font) * 0.84);
   font-variant-numeric: tabular-nums;
-  opacity: 0.6;
+  opacity: 0.75;
+  white-space: nowrap;
+  padding: 0.32em 0.5em;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  border-radius: 6px;
 }
 
 .lattice-loader__sr {
@@ -162,15 +164,18 @@
   0%,
   100% {
     opacity: var(--ll-idle);
+    transform: scale(0.78);
   }
 
   18%,
   42% {
     opacity: var(--ll-peak);
+    transform: scale(1);
   }
 
   62% {
     opacity: var(--ll-idle);
+    transform: scale(0.78);
   }
 }
 
@@ -178,15 +183,18 @@
   0%,
   100% {
     opacity: var(--ll-idle);
+    transform: scale(0.78);
   }
 
   13%,
   31% {
     opacity: var(--ll-peak);
+    transform: scale(1);
   }
 
   45% {
     opacity: var(--ll-idle);
+    transform: scale(0.78);
   }
 }
 
@@ -194,15 +202,18 @@
   0%,
   100% {
     opacity: var(--ll-idle);
+    transform: scale(0.78);
   }
 
   10%,
   24% {
     opacity: var(--ll-peak);
+    transform: scale(1);
   }
 
   35% {
     opacity: var(--ll-idle);
+    transform: scale(0.78);
   }
 }
 
@@ -210,26 +221,29 @@
   0%,
   100% {
     opacity: var(--ll-idle);
+    transform: scale(0.78);
   }
 
   7%,
   17% {
     opacity: var(--ll-peak);
+    transform: scale(1);
   }
 
   25% {
     opacity: var(--ll-idle);
+    transform: scale(0.78);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lattice-loader__run {
-    --ll-peak: 0.7;
+  .lattice-loader span {
+    transition: none;
   }
 
   .lattice-loader__run .lattice-loader__cell {
-    animation-delay: 0ms !important;
-    animation-duration: 1400ms !important;
+    animation: none;
+    opacity: 0.7;
   }
 
   .lattice-loader .lattice-loader__mark {

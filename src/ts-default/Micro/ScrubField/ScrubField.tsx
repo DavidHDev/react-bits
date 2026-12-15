@@ -57,9 +57,9 @@ type Modifiers = { shiftKey: boolean; altKey: boolean };
 const SPRING_UI = { type: 'spring' as const, duration: 0.3, bounce: 0 };
 const LEAN = 4;
 const SIZES: Record<ScrubFieldSize, { height: number; font: number; radius: number; width: number }> = {
-  sm: { height: 28, font: 12, radius: 6, width: 104 },
-  md: { height: 34, font: 13, radius: 8, width: 128 },
-  lg: { height: 44, font: 16, radius: 10, width: 160 }
+  sm: { height: 28, font: 12, radius: 6, width: 122 },
+  md: { height: 34, font: 13, radius: 8, width: 144 },
+  lg: { height: 44, font: 15, radius: 12, width: 176 }
 };
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -159,7 +159,7 @@ const ScrubField: React.FC<ScrubFieldProps> = ({
   );
   const chipTransform = useMotionTemplate`translateX(${lean}px)`;
   const fill = useTransform(display, d => (clamp(d, min, max) - min) / Math.max(max - min, Number.EPSILON));
-  const fillTransform = useMotionTemplate`scaleX(${fill})`;
+  const fillWidth = useTransform(fill, v => `${v * 100}%`);
 
   const adopt = (next: number) => {
     valueRef.current = next;
@@ -304,7 +304,7 @@ const ScrubField: React.FC<ScrubFieldProps> = ({
   };
 
   const handleBlur = () => {
-    const n = draft === null ? NaN : parseFloat(draft.replace(/[^\d.-]/g, ''));
+    const n = !typingRef.current || draft === null ? NaN : parseFloat(draft.replace(/[^\d.-]/g, ''));
     if (!Number.isNaN(n)) {
       commit(n);
       onCommit?.(valueRef.current);
@@ -352,7 +352,7 @@ const ScrubField: React.FC<ScrubFieldProps> = ({
     >
       {showFill ? (
         <span className="scrub-field__track" aria-hidden="true">
-          <motion.span className="scrub-field__fill" style={{ transform: fillTransform }} />
+          <motion.span className="scrub-field__fill" style={{ width: fillWidth }} />
         </span>
       ) : null}
       <label
@@ -362,6 +362,14 @@ const ScrubField: React.FC<ScrubFieldProps> = ({
           if (movedRef.current) e.preventDefault();
         }}
       >
+        <svg width="9" height="14" viewBox="0 0 9 14" fill="currentColor" aria-hidden="true">
+          {[2, 7, 12].map(y => (
+            <g key={y}>
+              <circle cx={2} cy={y} r={1.25} />
+              <circle cx={7} cy={y} r={1.25} />
+            </g>
+          ))}
+        </svg>
         {label}
       </label>
       <input
@@ -378,7 +386,10 @@ const ScrubField: React.FC<ScrubFieldProps> = ({
         defaultValue={fmt(value)}
         disabled={disabled}
         onFocus={handleFocus}
-        onChange={e => setDraft(e.target.value)}
+        onChange={e => {
+          typingRef.current = true;
+          setDraft(e.target.value);
+        }}
         onKeyDown={handleKeyDown}
         onBlur={handleBlur}
       />

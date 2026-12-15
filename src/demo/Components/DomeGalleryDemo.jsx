@@ -1,3 +1,4 @@
+import { DARK_DEMO_BG } from '../../constants/demoColors.js';
 import { useMemo } from 'react';
 import { CodeTab, PreviewTab, TabsLayout } from '../../components/common/TabsLayout';
 import { Box, Text } from '@chakra-ui/react';
@@ -30,7 +31,7 @@ const DEFAULT_PROPS = {
 const DomeGalleryDemo = () => {
   const { props, updateProp, resetProps, hasChanges } = useComponentProps(DEFAULT_PROPS);
   const { fit, minRadius, maxVerticalRotationDeg, segments, dragDampening, grayscale } = props;
-  const overlayBlurColor = useColorModeValue('#ffffff', '#120F17');
+  const overlayBlurColor = useColorModeValue('#ffffff', DARK_DEMO_BG);
 
   const propData = useMemo(
     () => [

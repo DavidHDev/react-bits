@@ -57,6 +57,7 @@
 }
 
 .browse-card {
+  background-color: var(--bg-card);
   transition:
     background-color var(--transition-base),
     border-color var(--transition-base),
@@ -66,18 +67,12 @@
 }
 
 :root[data-theme='light'] .browse-card {
-  background-color: #fff !important;
-  border-color: var(--border-subtle) !important;
-  box-shadow: none !important;
+  box-shadow: var(--shadow-frame);
 }
 
 .browse-card-well {
   position: relative;
-  background-color: #120f17;
-}
-
-:root[data-theme='light'] .browse-card-well {
-  background-color: #ffffff;
+  background-color: var(--bg-body);
 }
 
 .browse-card-well::after {
@@ -98,58 +93,28 @@
   pointer-events: none;
 }
 
+/* Keep the whole chart in view when the grid switches to a wide single column. */
+.browse-card[data-item-key='Micro/ActivityRibbon'] .browse-card-video {
+  max-width: 320px;
+  margin-inline: auto;
+}
+
 .browse-card-empty {
-  background:
-    radial-gradient(120% 100% at 50% 0%, rgba(255, 255, 255, 0.05), transparent 70%),
-    linear-gradient(180deg, rgba(168, 85, 247, 0.06), transparent 60%);
+  background: var(--bg-body);
 }
 
-.browse-card:active {
-  transform: scale(0.97);
-  transition-duration: var(--dur-press);
+.browse-card:focus-visible {
+  outline-offset: -2px;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .browse-card:hover {
-    background-color: var(--surface-ghost);
-    box-shadow:
-      0 4px 26px rgba(168, 85, 247, 0.16),
-      var(--surface-ghost-highlight);
-  }
+.browse-card:is(:hover, :focus-visible) {
+  background-color: color-mix(in srgb, var(--bg-card), var(--text-primary) 4%);
+}
 
-  .browse-card .browse-card-title {
-    transition: color var(--transition-base);
-  }
-
-  .browse-card:hover .browse-card-title {
-    color: var(--color-accent);
-  }
-
+@media (prefers-reduced-motion: no-preference) {
   .browse-card:active {
-    transform: scale(0.97);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-  }
-
-  :root[data-theme='light'] .browse-card:hover {
-    background-color: #fff !important;
-    border-color: var(--border-primary) !important;
-    box-shadow: 0 8px 24px rgba(24, 24, 27, 0.055) !important;
-  }
-
-  :root[data-theme='light'] .browse-card:active {
-    box-shadow: 0 3px 12px rgba(24, 24, 27, 0.045) !important;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .browse-card {
-    transition:
-      background-color var(--transition-base),
-      box-shadow var(--transition-base);
-  }
-
-  .browse-card:active {
-    transform: none;
+    transform: scale(0.985);
+    transition-duration: var(--dur-press);
   }
 }
 
@@ -158,7 +123,7 @@
 }
 
 :root[data-input-mode='keyboard'] [data-scope='menu'][data-part='trigger']:focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
 

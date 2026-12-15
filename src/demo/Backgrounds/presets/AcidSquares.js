@@ -1,3 +1,5 @@
+import { DARK_DEMO_BG } from '../../../constants/demoColors.js';
+
 export const LOOK = {
   accentColor: '#ff4fb8',
   secondaryColor: '#3b6bff',
@@ -26,7 +28,7 @@ export const LOOK = {
 
 export const DEFAULT_PROPS = {
   preset: 'neon',
-  color: '#120f17',
+  color: DARK_DEMO_BG,
   ...LOOK,
   depth: 10,
   fade: 0,

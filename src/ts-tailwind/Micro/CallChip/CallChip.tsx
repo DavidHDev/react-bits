@@ -61,7 +61,7 @@ const CallChip: React.FC<CallChipProps> = ({
   size = 34,
   radius = 10,
   color = 'currentColor',
-  surfaceColor = '#27272a',
+  surfaceColor = '#1c1c1e',
   progressColor = 'currentColor',
   progressOpacity = 0.08,
   doneColor = '#22c55e',
@@ -76,12 +76,10 @@ const CallChip: React.FC<CallChipProps> = ({
   const rootRef = useRef<HTMLSpanElement>(null);
   const fillRef = useRef<HTMLSpanElement>(null);
   const timerRef = useRef<HTMLSpanElement>(null);
-  const mountedRef = useRef(false);
+  const hasApplied = useRef(false);
   const fraction = useRef(0);
   const clock = useRef({ ms: 0 });
   const shakeAnim = useRef<Animation | null>(null);
-  const statusRef = useRef(status);
-  statusRef.current = status;
   const [mounted, setMounted] = useState(false);
   const [pressed, setPressed] = useState(false);
   const [announce, setAnnounce] = useState('');
@@ -120,21 +118,20 @@ const CallChip: React.FC<CallChipProps> = ({
   };
 
   useEffect(() => {
-    mountedRef.current = true;
     setMounted(true);
-    apply(statusRef.current, statusRef.current === 'running');
     return () => {
-      mountedRef.current = false;
       shakeAnim.current?.cancel();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useLayoutEffect(() => {
-    if (mountedRef.current) apply(status, true);
+    if (!mounted) return;
+    apply(status, hasApplied.current || status === 'running');
+    hasApplied.current = true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [status]);
+  }, [mounted, status]);
 
   useEffect(() => {
+    if (!mounted) return;
     const write = (ms: number) => {
       clock.current.ms = ms;
       if (timerRef.current) timerRef.current.textContent = fmt(ms);
@@ -145,24 +142,12 @@ const CallChip: React.FC<CallChipProps> = ({
     }
     const startedAt = performance.now();
     write(0);
-    if (reduceMotion()) {
-      const id = setInterval(() => write(performance.now() - startedAt), 100);
-      return () => {
-        clearInterval(id);
-        write(performance.now() - startedAt);
-      };
-    }
-    let raf = 0;
-    const tick = () => {
-      write(performance.now() - startedAt);
-      raf = requestAnimationFrame(tick);
-    };
-    tick();
+    const id = setInterval(() => write(performance.now() - startedAt), reduceMotion() ? 200 : 50);
     return () => {
-      cancelAnimationFrame(raf);
+      clearInterval(id);
       write(performance.now() - startedAt);
     };
-  }, [status]);
+  }, [mounted, status]);
   useEffect(() => {
     const ms = showTimer && clock.current.ms ? Math.round(clock.current.ms) : 0;
     const when = status === 'done' && ms ? ` in ${ms} ms` : status === 'error' && ms ? ` after ${ms} ms` : '';
@@ -183,7 +168,7 @@ const CallChip: React.FC<CallChipProps> = ({
       data-status={status}
       data-mounted={mounted ? '' : undefined}
       data-pressed={pressed ? '' : undefined}
-      className={`group relative box-border inline-flex items-center overflow-hidden leading-none whitespace-nowrap select-none [-webkit-touch-callout:none] [height:var(--cc-size)] [padding:0_var(--cc-pad)] [gap:var(--cc-gap)] [border-radius:var(--cc-radius)] [background:var(--cc-surface)] [color:var(--cc-color)] [font-size:var(--cc-font)] [transition:transform_160ms_cubic-bezier(0.23,1,0.32,1)] data-[status=error]:cursor-pointer data-[pressed]:scale-[0.97] motion-reduce:data-[pressed]:scale-100${className ? ` ${className}` : ''}`}
+      className={`group relative box-border inline-flex max-w-full items-center shadow-[inset_0_0_0_1px_light-dark(color-mix(in_srgb,var(--cc-color)_8%,transparent),transparent),inset_0_1px_0_light-dark(rgb(255_255_255/5%),transparent),0_1px_2px_rgb(0_0_0/8%),0_6px_16px_-6px_rgb(0_0_0/16%)] overflow-hidden leading-none whitespace-nowrap select-none [-webkit-touch-callout:none] [height:var(--cc-size)] [padding:0_var(--cc-pad)_0_4px] [gap:var(--cc-gap)] [border-radius:var(--cc-radius)] [background:var(--cc-surface)] [color:var(--cc-color)] [font-size:var(--cc-font)] [transition:transform_160ms_cubic-bezier(0.23,1,0.32,1)] data-[pressed]:scale-[0.97] motion-reduce:data-[pressed]:scale-100 ${className}`}
       style={
         {
           '--cc-size': `${size}px`,
@@ -205,11 +190,11 @@ const CallChip: React.FC<CallChipProps> = ({
     >
       <span
         ref={fillRef}
-        className="pointer-events-none absolute inset-0 origin-left scale-x-0 [clip-path:inset(0_0_0_0)] [background:color-mix(in_srgb,var(--cc-progress)_var(--cc-progress-pct),transparent)] group-data-[status=running]:[transition:transform_var(--cc-expected)_linear] group-data-[status=done]:[clip-path:inset(100%_0_0_0)] group-data-[status=done]:[background:color-mix(in_srgb,var(--cc-done)_var(--cc-wash-pct),transparent)] group-data-[status=done]:[transition:transform_200ms_cubic-bezier(0.23,1,0.32,1),background-color_120ms_ease,clip-path_400ms_cubic-bezier(0.23,1,0.32,1)_200ms] group-data-[status=error]:[background:color-mix(in_srgb,var(--cc-error)_var(--cc-wash-pct),transparent)] group-data-[status=error]:[transition:background-color_200ms_ease] motion-reduce:group-data-[status=done]:[clip-path:inset(0_0_0_0)] motion-reduce:group-data-[status=done]:[transition:background-color_120ms_ease] group-not-data-[mounted]:transition-none!"
+        className="pointer-events-none absolute inset-0 origin-left [transform:scaleX(0)] [clip-path:inset(0_0_0_0)] [background:color-mix(in_srgb,var(--cc-progress)_var(--cc-progress-pct),transparent)] group-data-[status=running]:[transition:transform_var(--cc-expected)_linear] group-data-[status=done]:[clip-path:inset(100%_0_0_0)] group-data-[status=done]:[background:color-mix(in_srgb,var(--cc-done)_var(--cc-wash-pct),transparent)] group-data-[status=done]:[transition:transform_200ms_cubic-bezier(0.23,1,0.32,1),background-color_120ms_ease,clip-path_400ms_cubic-bezier(0.23,1,0.32,1)_200ms] group-data-[status=error]:[background:color-mix(in_srgb,var(--cc-error)_var(--cc-wash-pct),transparent)] group-data-[status=error]:[transition:transform_var(--cc-expected)_linear,background-color_200ms_ease] motion-reduce:group-data-[status=done]:[clip-path:inset(0_0_0_0)] motion-reduce:group-data-[status=done]:[transition:background-color_120ms_ease] group-not-data-[mounted]:transition-none!"
         aria-hidden="true"
       />
       <span
-        className="relative flex-none overflow-hidden [width:calc(var(--cc-font)+2px)] [height:calc(var(--cc-font)+2px)]"
+        className="relative flex-none overflow-hidden size-[calc(var(--cc-size)-8px)] rounded-[max(2px,calc(var(--cc-radius)-4px))] bg-[color-mix(in_srgb,var(--cc-color)_7%,transparent)]"
         aria-hidden="true"
       >
         <span
@@ -234,21 +219,27 @@ const CallChip: React.FC<CallChipProps> = ({
       <span className="relative font-medium" aria-hidden="true">
         {name}
       </span>
-      <span className="relative opacity-[0.72]" aria-hidden="true">
+      <span className="relative truncate opacity-75" aria-hidden="true">
         {argument}
       </span>
-      {showTimer ? (
-        <span ref={timerRef} className="relative min-w-[6ch] text-right tabular-nums opacity-50" aria-hidden="true">
-          0 ms
-        </span>
-      ) : null}
+      <span
+        hidden={!showTimer}
+        ref={timerRef}
+        className="relative min-w-[7ch] text-[0.9em] text-right tabular-nums opacity-65"
+        aria-hidden="true"
+      >
+        0 ms
+      </span>
       {status === 'error' && onRetry ? (
         <button
           type="button"
-          className="absolute -inset-[5px] m-0 cursor-pointer touch-manipulation appearance-none border-0 bg-transparent p-0 outline-none [border-radius:var(--cc-radius)] [-webkit-tap-highlight-color:transparent]"
+          className="absolute inset-0 focus-visible:[outline:1px_solid_color-mix(in_srgb,var(--cc-color)_40%,transparent)] focus-visible:[outline-offset:-2px] hover:bg-[color-mix(in_srgb,var(--cc-error)_7%,transparent)] transition-colors m-0 cursor-pointer touch-manipulation appearance-none border-0 bg-transparent p-0 outline-none [border-radius:var(--cc-radius)] [-webkit-tap-highlight-color:transparent]"
           aria-label={`Retry ${name} ${argument}`}
           onClick={() => onRetry()}
-          onPointerDown={() => setPressed(true)}
+          onPointerDown={e => {
+            e.currentTarget.setPointerCapture(e.pointerId);
+            setPressed(true);
+          }}
           onPointerUp={() => setPressed(false)}
           onPointerCancel={() => setPressed(false)}
         />

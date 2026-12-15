@@ -1,43 +1,39 @@
-import { lazy, Suspense, useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { useReducedMotion } from 'motion/react';
+import useReducedMotion from '../../../hooks/useReducedMotion';
 import { FiArrowRight } from 'react-icons/fi';
 import { useColorModeValue } from '../../setup/color-mode';
 import { LOOK, presetProps } from '../../../demo/Backgrounds/presets/GradientWaves';
 import useProImpression from '../../../hooks/useProImpression';
 import useNearOnce from '../../../hooks/useNearOnce';
+import useInView from '../../../hooks/useInView';
+import useAdaptiveQuality from '../../../hooks/useAdaptiveQuality';
 import { proLinkProps } from '../../../utils/pro';
+import LandingWaves from '../Hero/LandingWaves';
 import './CTA.css';
-
-const GradientWaves = lazy(() => import('../../../content/Backgrounds/GradientWaves/GradientWaves'));
 
 const CTA = () => {
   const prefersReducedMotion = useReducedMotion();
   const impressionRef = useProImpression('landing-final-cta');
   const light = useColorModeValue(true, false);
-  const [nearRef, near] = useNearOnce();
-  const lite = typeof document !== 'undefined' && document.documentElement.hasAttribute('data-lite');
+  const [nearRef, near] = useNearOnce('180px');
+  const [viewRef, visible] = useInView('0px');
+  const step = useAdaptiveQuality(visible && !prefersReducedMotion);
+  const values = useMemo(() => ({ ...presetProps('silk', { light, defaults: LOOK }), tilt: 58 }), [light]);
   const setRefs = useCallback(
     node => {
       impressionRef.current = node;
       nearRef.current = node;
+      viewRef.current = node;
     },
-    [impressionRef, nearRef]
+    [impressionRef, nearRef, viewRef]
   );
 
   return (
     <div className="ln-cta-card" ref={setRefs}>
       {near && !prefersReducedMotion && (
         <div className="ln-cta-bg" aria-hidden="true">
-          <Suspense fallback={null}>
-            <GradientWaves
-              {...presetProps('dusk', { light, defaults: LOOK })}
-              tilt={58}
-              dpr={lite ? 0.75 : 1.25}
-              quality={lite ? 'low' : 'medium'}
-              intro
-            />
-          </Suspense>
+          <LandingWaves values={values} step={step} visible={visible} />
         </div>
       )}
       <h2 className="ln-cta-headline">Build something people remember.</h2>

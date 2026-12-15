@@ -47,7 +47,7 @@
   }
 
   .pro-mobile-bar:focus-visible {
-    outline: 2px solid currentColor;
+    outline: var(--focus-ring);
     outline-offset: -4px;
   }
 

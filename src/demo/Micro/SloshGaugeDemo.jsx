@@ -21,22 +21,22 @@ const DEFAULT_PROPS = {
   interactive: true,
   showValue: true,
   disabled: false,
-  liquidColor: '#f5f5f5',
-  glassColor: '#27272a',
-  width: 88,
-  height: 180,
-  radius: 20,
-  ticks: 4,
-  viscosity: 0.15,
-  tilt: 0.45,
-  splash: 0.42
+  liquidColor: '#566d89',
+  glassColor: '#1d1d20',
+  width: 112,
+  height: 220,
+  radius: 24,
+  ticks: 5,
+  viscosity: 0.35,
+  tilt: 0.3,
+  splash: 0.2
 };
 
 const PRESETS = [
-  { label: 'Empty', value: 0 },
+  { label: '0%', value: 0 },
   { label: '25%', value: 25 },
   { label: '60%', value: 60 },
-  { label: 'Full', value: 100 }
+  { label: '100%', value: 100 }
 ];
 
 const SloshGaugeDemo = () => {
@@ -58,10 +58,10 @@ const SloshGaugeDemo = () => {
   } = props;
 
   const renderedLiquid = useColorModeValue(
-    liquidColor === DEFAULT_PROPS.liquidColor ? '#18181b' : liquidColor,
+    liquidColor === DEFAULT_PROPS.liquidColor ? '#adc3dc' : liquidColor,
     liquidColor
   );
-  const renderedGlass = useColorModeValue(glassColor === DEFAULT_PROPS.glassColor ? '#f6f6f6' : glassColor, glassColor);
+  const renderedGlass = useColorModeValue(glassColor === DEFAULT_PROPS.glassColor ? '#eeeff1' : glassColor, glassColor);
 
   const propData = useMemo(
     () => [
@@ -69,7 +69,7 @@ const SloshGaugeDemo = () => {
         name: 'value',
         type: 'number',
         default: 'undefined',
-        description: 'The level, 0 to 100, controlled. Every change launches the liquid toward it.'
+        description: 'The level, 0 to 100, controlled. The liquid settles at this value.'
       },
       { name: 'defaultValue', type: 'number', default: '60', description: 'The starting level when uncontrolled.' },
       {
@@ -82,13 +82,13 @@ const SloshGaugeDemo = () => {
         name: 'interactive',
         type: 'boolean',
         default: 'false',
-        description: 'Press or drag the tank to set the level, arrows to step. A marker appears at the level.'
+        description: 'Press or drag the tank to set the level, arrows to step. Hold Shift for larger steps.'
       },
       {
         name: 'showValue',
         type: 'boolean',
         default: 'true',
-        description: 'A readout whose colour flips at the surface.'
+        description: 'Shows the target level with tabular digits.'
       },
       {
         name: 'disabled',
@@ -99,41 +99,42 @@ const SloshGaugeDemo = () => {
       {
         name: 'liquidColor',
         type: 'string',
-        default: '"#f5f5f5"',
-        description: 'The liquid. The readout over it picks dark or light by itself.'
+        default: '"#566d89"',
+        description: 'Liquid color in hex. The readout switches between dark and light for contrast.'
       },
-      { name: 'glassColor', type: 'string', default: '"#27272a"', description: 'The tank.' },
-      { name: 'width', type: 'number', default: '88', description: 'Tank width in px. The readout scales with it.' },
-      { name: 'height', type: 'number', default: '180', description: 'Tank height in px.' },
+      { name: 'glassColor', type: 'string', default: '"#1d1d20"', description: 'Background color in hex.' },
+      { name: 'width', type: 'number', default: '112', description: 'Tank width in px. The readout scales with it.' },
+      { name: 'height', type: 'number', default: '220', description: 'Tank height in px.' },
       {
         name: 'radius',
         type: 'number',
-        default: '20',
+        default: '24',
         description: 'Corner radius in px, capped at half the smaller side.'
       },
       {
         name: 'ticks',
         type: 'number',
-        default: '4',
-        description: 'Lines etched on the right of the glass. 0 hides them.'
+        default: '5',
+        description: 'Major divisions on the scale. Each has five subdivisions. Set to 0 to hide the scale.'
       },
       {
         name: 'viscosity',
         type: 'number',
-        default: '0.15',
-        description: '0 is a rigid gauge. Higher is slower to answer, longer to settle, and overshoots more.'
+        default: '0.35',
+        description: 'Controls how quickly the liquid settles. Set to 0 for an immediate response.'
       },
       {
         name: 'tilt',
         type: 'number',
-        default: '0.45',
-        description: 'How far the surface leans per unit of speed. 0 keeps it flat.'
+        default: '0.3',
+        description:
+          'Sets the height of the rolling waves and how far the surface tilts when you drag. Set to 0 for a flat surface.'
       },
       {
         name: 'splash',
         type: 'number',
-        default: '0.42',
-        description: 'How much of a slam the top and bottom give back. 0 swallows it, 0.8 nearly bounces.'
+        default: '0.2',
+        description: 'Sets the strength of the ripples and the rebound at either end.'
       },
       { name: 'unit', type: 'string', default: '"%"', description: 'Readout suffix.' },
       { name: 'ariaLabel', type: 'string', default: '"Level"', description: 'Accessible name of the meter or slider.' },
@@ -147,7 +148,7 @@ const SloshGaugeDemo = () => {
       <TabsLayout>
         <PreviewTab>
           <Box position="relative" className="demo-container" h={400} overflow="hidden">
-            <Box mb="36px">
+            <Box mb="44px">
               <SloshGauge
                 value={value}
                 onChange={v => updateProp('value', v)}
@@ -165,15 +166,34 @@ const SloshGaugeDemo = () => {
                 splash={splash}
               />
             </Box>
-            <Flex position="absolute" bottom="24px" left="50%" transform="translateX(-50%)" gap="6px">
+            <Flex
+              position="absolute"
+              bottom="22px"
+              role="group"
+              aria-label="Set level"
+              left="50%"
+              transform="translateX(-50%)"
+              gap="3px"
+              p="4px"
+              bg="var(--bg-card)"
+              borderRadius="14px"
+            >
               {PRESETS.map(p => (
                 <Button
                   key={p.label}
                   size="sm"
+                  h="30px"
+                  w="48px"
+                  px="0"
+                  fontVariantNumeric="tabular-nums"
                   variant="ghost"
-                  fontSize="13px"
+                  fontSize="12px"
+                  aria-pressed={p.value === value}
+                  bg={p.value === value ? 'var(--bg-hover)' : 'transparent'}
+                  color={p.value === value ? 'var(--text-primary)' : 'var(--text-muted)'}
+                  _hover={{ bg: 'var(--bg-hover)', color: 'var(--text-primary)' }}
                   fontWeight={500}
-                  rounded="full"
+                  rounded="10px"
                   onClick={() => updateProp('value', p.value)}
                 >
                   {p.label}

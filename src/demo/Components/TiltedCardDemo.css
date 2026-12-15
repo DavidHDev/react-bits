@@ -1,6 +1,6 @@
 .tcd-scene {
-  --tcd-surface: linear-gradient(180deg, #1c1a22 0%, #131217 100%);
-  --tcd-tile: linear-gradient(180deg, #3a3644 0%, #27242f 100%);
+  --tcd-surface: var(--demo-surface);
+  --tcd-tile: var(--demo-tile);
   --tcd-tile-rim: inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.12);
   --tcd-ink: #f4f4f5;
   --tcd-muted: rgba(244, 244, 245, 0.6);

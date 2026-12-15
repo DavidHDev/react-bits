@@ -1,3 +1,4 @@
+import { DARK_DEMO_BG } from '../../constants/demoColors.js';
 import { useMemo } from 'react';
 import { Box } from '@chakra-ui/react';
 
@@ -211,7 +212,7 @@ const HalftoneRevealDemo = () => {
   const theme = useColorModeValue('light', 'dark');
 
   const ink = theme === 'dark' && inkColor === DEFAULT_PROPS.inkColor ? '#f4f1ea' : inkColor;
-  const paper = theme === 'dark' && paperColor === DEFAULT_PROPS.paperColor ? '#120f17' : paperColor;
+  const paper = theme === 'dark' && paperColor === DEFAULT_PROPS.paperColor ? DARK_DEMO_BG : paperColor;
 
   const computedProps = useMemo(() => ({ inkColor: ink, paperColor: paper, accentColor }), [ink, paper, accentColor]);
 

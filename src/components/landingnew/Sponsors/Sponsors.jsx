@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { m } from 'motion/react';
+import Reveal from '../Reveal';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { diamondSponsors, platinumSponsors, silverSponsors } from '../../../constants/Sponsors';
 import { useColorModeValue } from '../../setup/color-mode';
@@ -33,7 +33,7 @@ const SponsorCard = ({ sponsor, tier, label, detailed, start }) => {
       href={buildSponsorUrl(sponsor.url, tier)}
       target="_blank"
       rel="noopener noreferrer"
-      className={`browse-card ln-sp-card ln-sp-card--${tier}`}
+      className={`ln-sp-card ln-sp-card--${tier}${detailed ? ' browse-card' : ''}`}
       data-start={start}
     >
       <span className="ln-sp-well">
@@ -79,13 +79,7 @@ export const SponsorGrid = ({ detailed = false }) => (
 
 const Sponsors = () => (
   <section className="ln-sp-section">
-    <m.div
-      className="ln-sp-inner"
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-80px' }}
-      transition={{ duration: 0.5, ease: [0.21, 0.47, 0.32, 0.98] }}
-    >
+    <Reveal className="ln-sp-inner">
       <header className="ln-sp-header">
         <div className="ln-sp-copy">
           <h2 className="ln-sp-title">Sponsors</h2>
@@ -97,7 +91,7 @@ const Sponsors = () => (
       </header>
 
       <SponsorGrid />
-    </m.div>
+    </Reveal>
   </section>
 );
 

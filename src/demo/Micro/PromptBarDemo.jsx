@@ -19,13 +19,13 @@ import { promptBar } from '../../constants/code/Micro/promptBarCode';
 
 const DEFAULT_PROPS = {
   placeholder: 'Ask anything',
-  background: '#27272a',
-  color: '#f5f5f5',
-  menuBackground: '#323236',
-  sparkColor: '#b39dff',
+  background: '#19191b',
+  color: '#fafafa',
+  menuBackground: '#19191b',
+  sparkColor: '#905bff',
   sparkBoost: 1,
-  width: 400,
-  radius: 16,
+  width: 448,
+  radius: 22,
   maxRows: 5,
   morphDuration: 240,
   squash: 0.12,
@@ -65,7 +65,7 @@ const PromptBarDemo = () => {
   } = props;
 
   const renderedBackground = useColorModeValue(
-    background === DEFAULT_PROPS.background ? '#f6f6f6' : background,
+    background === DEFAULT_PROPS.background ? '#f5f5f6' : background,
     background
   );
   const renderedColor = useColorModeValue(color === DEFAULT_PROPS.color ? '#18181b' : color, color);
@@ -123,13 +123,13 @@ const PromptBarDemo = () => {
         type: 'string[]',
         default: 'DEFAULT_EFFORTS',
         description:
-          'Steps of the effort slider, low to high. The last step turns the field to the spark colour with drifting sparks. An empty list hides the control.'
+          'Steps of the effort slider, low to high. At the highest level, the slider turns purple and a fluted glass shader responds to typing. An empty list hides the control.'
       },
       {
         name: 'defaultEffort',
         type: 'string',
         default: '""',
-        description: 'The step selected at first. Empty picks the middle.'
+        description: 'Initial level. Leave empty to use the middle step.'
       },
       { name: 'onEffortChange', type: '(effort) => void', default: '-', description: 'The slider moved.' },
       {
@@ -167,31 +167,30 @@ const PromptBarDemo = () => {
       {
         name: 'background',
         type: 'string',
-        default: '"#27272a"',
+        default: '"#19191b"',
         description: 'The field surface, and the glyph on an armed tile.'
       },
-      { name: 'color', type: 'string', default: '"#f5f5f5"', description: 'The ink: text, icons, and the armed tile.' },
+      { name: 'color', type: 'string', default: '"#fafafa"', description: 'The ink: text, icons, and the armed tile.' },
       {
         name: 'menuBackground',
         type: 'string',
-        default: '"#323236"',
+        default: '"#19191b"',
         description: 'The surface of the menus and the effort popover.'
       },
       {
         name: 'sparkColor',
         type: 'string',
-        default: '"#b39dff"',
-        description: 'The wash, the sparks and the slider at the top effort.'
+        default: '"#905bff"',
+        description: 'Accent for the slider and composer at maximum effort.'
       },
       {
         name: 'sparkBoost',
         type: 'number',
         default: '1',
-        description:
-          'How strongly typing drives the sparks at the top effort: they rise faster, grow and glow brighter with typing speed, and flash on each keystroke. No sparks are added. 0 keeps them calm.'
+        description: 'How strongly the light responds to typing at maximum effort. Set to 0 for a still background.'
       },
-      { name: 'width', type: 'number', default: '400', description: 'Field width in px, capped at the parent.' },
-      { name: 'radius', type: 'number', default: '16', description: 'Field corner radius in px.' },
+      { name: 'width', type: 'number', default: '448', description: 'Field width in px, capped at the parent.' },
+      { name: 'radius', type: 'number', default: '22', description: 'Field corner radius in px.' },
       { name: 'maxRows', type: 'number', default: '5', description: 'Rows the field grows to before it scrolls.' },
       { name: 'morphDuration', type: 'number', default: '240', description: 'Arrow to square and back, in ms.' },
       {
@@ -225,9 +224,10 @@ const PromptBarDemo = () => {
             position="relative"
             className="demo-container"
             h={400}
+            style={{ '--pb-bounds': '344px' }}
             overflow="hidden"
             alignItems="flex-end"
-            pb="32px"
+            pb="34px"
             px="16px"
           >
             <PromptBar
@@ -273,12 +273,12 @@ const PromptBarDemo = () => {
               onChange={val => updateProp('menuBackground', val)}
             />
             <PreviewColorPickerCustom
-              title="Spark"
+              title="Effort Accent"
               color={sparkColor}
               onChange={val => updateProp('sparkColor', val)}
             />
             <PreviewSlider
-              title="Spark Boost"
+              title="Typing Response"
               min={0}
               max={2}
               step={0.1}

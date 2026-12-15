@@ -70,6 +70,7 @@ Flags:
   - `crossfade`: ambient motion; the end blends into the start.
   - `replay`: one-shot animations. The clip starts on the finished state (so the poster shows it), dips to the background and replays.
   - `cut`: interactions that end where they started.
+- `posterTime` selects the frame for the still preview in seconds from the start of the encoded loop. It defaults to 0.1. Set it when a component needs an interaction before its effect becomes visible.
 - `frame` options:
   - `full`
   - `auto`: zooms in on where content appears.

@@ -23,7 +23,7 @@
   </url>
   <url>
     <loc>https://reactbits.dev/text-animations/tech-text</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-11-10</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/text-animations/text-loop</loc>
@@ -154,6 +154,10 @@
     <lastmod>2026-10-13</lastmod>
   </url>
   <url>
+    <loc>https://reactbits.dev/animations/neon-logo</loc>
+    <lastmod>2026-11-24</lastmod>
+  </url>
+  <url>
     <loc>https://reactbits.dev/animations/crystalized-ball</loc>
     <lastmod>2026-11-08</lastmod>
   </url>
@@ -183,7 +187,7 @@
   </url>
   <url>
     <loc>https://reactbits.dev/animations/swarm-cursor</loc>
-    <lastmod>2026-10-12</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/animations/halftone-reveal</loc>
@@ -195,7 +199,7 @@
   </url>
   <url>
     <loc>https://reactbits.dev/animations/cursor-grid</loc>
-    <lastmod>2026-10-12</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/animations/animated-content</loc>
@@ -231,11 +235,11 @@
   </url>
   <url>
     <loc>https://reactbits.dev/animations/laser-flow</loc>
-    <lastmod>2026-10-09</lastmod>
+    <lastmod>2026-11-10</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/animations/ghost-cursor</loc>
-    <lastmod>2026-10-12</lastmod>
+    <lastmod>2026-11-10</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/animations/gradual-blur</loc>
@@ -255,7 +259,7 @@
   </url>
   <url>
     <loc>https://reactbits.dev/animations/sticker-peel</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/animations/pixel-trail</loc>
@@ -267,7 +271,7 @@
   </url>
   <url>
     <loc>https://reactbits.dev/animations/metallic-paint</loc>
-    <lastmod>2026-10-10</lastmod>
+    <lastmod>2026-11-10</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/animations/noise</loc>
@@ -287,11 +291,11 @@
   </url>
   <url>
     <loc>https://reactbits.dev/animations/ribbons</loc>
-    <lastmod>2026-10-10</lastmod>
+    <lastmod>2026-11-10</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/animations/splash-cursor</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-11-10</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/animations/meta-balls</loc>
@@ -339,7 +343,7 @@
   </url>
   <url>
     <loc>https://reactbits.dev/components/specular-button</loc>
-    <lastmod>2026-10-10</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/components/option-wheel</loc>
@@ -371,7 +375,7 @@
   </url>
   <url>
     <loc>https://reactbits.dev/components/circular-gallery</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/components/reflective-card</loc>
@@ -403,7 +407,7 @@
   </url>
   <url>
     <loc>https://reactbits.dev/components/glass-surface</loc>
-    <lastmod>2026-10-10</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/components/dome-gallery</loc>
@@ -498,148 +502,228 @@
     <lastmod>2026-10-08</lastmod>
   </url>
   <url>
+    <loc>https://reactbits.dev/micro/signal-orb</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://reactbits.dev/micro/agent-relay</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://reactbits.dev/micro/rewrite-diff</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://reactbits.dev/micro/context-meter</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://reactbits.dev/micro/source-stack</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://reactbits.dev/micro/agent-gate</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://reactbits.dev/micro/ghost-complete</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://reactbits.dev/micro/mention-deck</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://reactbits.dev/micro/focus-lens</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://reactbits.dev/micro/activity-ribbon</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://reactbits.dev/micro/trim-range</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://reactbits.dev/micro/chapter-rail</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://reactbits.dev/micro/time-wheel</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://reactbits.dev/micro/pin-cluster</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://reactbits.dev/micro/key-reveal</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://reactbits.dev/micro/fold-send</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
     <loc>https://reactbits.dev/micro/shredder</loc>
-    <lastmod>2026-09-22</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/micro/paper-crumple</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/micro/tear-ticket</loc>
-    <lastmod>2026-09-19</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/micro/flip-card</loc>
-    <lastmod>2026-09-19</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/micro/branched-menu</loc>
-    <lastmod>2026-09-18</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/micro/folder-float</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/micro/refine-frame</loc>
-    <lastmod>2026-09-18</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/micro/thought-line</loc>
-    <lastmod>2026-09-18</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/micro/voice-pill</loc>
-    <lastmod>2026-09-18</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/micro/slosh-gauge</loc>
-    <lastmod>2026-09-18</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/micro/prompt-bar</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/micro/swipe-toast</loc>
-    <lastmod>2026-09-18</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/micro/sling-button</loc>
-    <lastmod>2026-09-18</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/micro/bell-toggle</loc>
-    <lastmod>2026-09-18</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/micro/call-chip</loc>
-    <lastmod>2026-09-18</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/micro/status-mark</loc>
-    <lastmod>2026-09-18</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/micro/glide-select</loc>
-    <lastmod>2026-09-18</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/micro/swipe-row</loc>
-    <lastmod>2026-09-18</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/micro/jelly-radio</loc>
-    <lastmod>2026-09-18</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/micro/comet-dial</loc>
-    <lastmod>2026-09-18</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/micro/wake-slider</loc>
-    <lastmod>2026-09-18</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/micro/code-slots</loc>
-    <lastmod>2026-09-18</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/micro/dodge-field</loc>
-    <lastmod>2026-09-18</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/micro/lattice-loader</loc>
-    <lastmod>2026-09-18</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/micro/scrub-field</loc>
-    <lastmod>2026-09-18</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/micro/fuse-button</loc>
-    <lastmod>2026-09-18</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/micro/warm-tooltip</loc>
-    <lastmod>2026-09-18</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/micro/slide-commit</loc>
-    <lastmod>2026-09-18</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/micro/rubber-segment</loc>
-    <lastmod>2026-09-18</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/micro/pulse-heart</loc>
-    <lastmod>2026-09-18</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/micro/spring-check</loc>
-    <lastmod>2026-09-18</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/micro/peek-rating</loc>
-    <lastmod>2026-09-18</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/micro/hold-button</loc>
-    <lastmod>2026-09-18</lastmod>
+    <lastmod>2026-12-13</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/micro/squish-switch</loc>
-    <lastmod>2026-09-18</lastmod>
+    <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://reactbits.dev/backgrounds/heatwave</loc>
+    <lastmod>2026-12-02</lastmod>
+  </url>
+  <url>
+    <loc>https://reactbits.dev/backgrounds/line-spiral</loc>
+    <lastmod>2026-11-30</lastmod>
+  </url>
+  <url>
+    <loc>https://reactbits.dev/backgrounds/neon-glyphs</loc>
+    <lastmod>2026-11-24</lastmod>
+  </url>
+  <url>
+    <loc>https://reactbits.dev/backgrounds/holo-mosaic</loc>
+    <lastmod>2026-11-16</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/gradient-ascii</loc>
-    <lastmod>2026-10-15</lastmod>
+    <lastmod>2026-11-10</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/flux-lines</loc>
-    <lastmod>2026-10-11</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/pattern-waves</loc>
@@ -655,7 +739,7 @@
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/aero-shards</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-11-10</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/ghost-fibers</loc>
@@ -679,11 +763,11 @@
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/topography</loc>
-    <lastmod>2026-10-12</lastmod>
+    <lastmod>2026-11-10</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/light-tunnel</loc>
-    <lastmod>2026-10-11</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/sliced-waves</loc>
@@ -695,15 +779,15 @@
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/scanner</loc>
-    <lastmod>2026-10-12</lastmod>
+    <lastmod>2026-11-13</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/ferrofluid</loc>
-    <lastmod>2026-10-11</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/lightfall</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/liquid-ether</loc>
@@ -711,27 +795,27 @@
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/prism</loc>
-    <lastmod>2026-10-12</lastmod>
+    <lastmod>2026-11-10</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/dark-veil</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/light-pillar</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/antigravity</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-11-10</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/silk</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/floating-lines</loc>
-    <lastmod>2026-10-11</lastmod>
+    <lastmod>2026-11-10</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/side-rays</loc>
@@ -743,11 +827,11 @@
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/pixel-blast</loc>
-    <lastmod>2026-10-12</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/color-bends</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-11-10</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/line-waves</loc>
@@ -755,7 +839,7 @@
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/radar</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/soft-aurora</loc>
@@ -763,43 +847,43 @@
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/magic-rings</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-11-10</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/aurora</loc>
-    <lastmod>2026-10-11</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/plasma</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/plasma-wave</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/particles</loc>
-    <lastmod>2026-10-11</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/gradient-blinds</loc>
-    <lastmod>2026-10-12</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/grainient</loc>
-    <lastmod>2026-10-12</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/grid-scan</loc>
-    <lastmod>2026-10-12</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/beams</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/pixel-snow</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/lightning</loc>
@@ -807,23 +891,23 @@
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/prismatic-burst</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/galaxy</loc>
-    <lastmod>2026-10-11</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/dither</loc>
-    <lastmod>2026-10-11</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/faulty-terminal</loc>
-    <lastmod>2026-10-12</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/ripple-grid</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/dot-field</loc>
@@ -847,11 +931,11 @@
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/waves</loc>
-    <lastmod>2026-10-11</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/magnet-lines</loc>
-    <lastmod>2026-10-12</lastmod>
+    <lastmod>2026-11-10</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/grid-distortion</loc>
@@ -859,15 +943,15 @@
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/ballpit</loc>
-    <lastmod>2026-10-12</lastmod>
+    <lastmod>2026-11-10</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/orb</loc>
-    <lastmod>2026-10-11</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/letter-glitch</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-11-14</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/grid-motion</loc>
@@ -899,9 +983,6 @@
   </url>
   <url>
     <loc>https://reactbits.dev/tools</loc>
-  </url>
-  <url>
-    <loc>https://reactbits.dev/showcase</loc>
   </url>
   <url>
     <loc>https://reactbits.dev/sponsors</loc>

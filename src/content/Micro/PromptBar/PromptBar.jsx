@@ -1,6 +1,6 @@
 'use client';
 
-import { isValidElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { isValidElement, useCallback, useId, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { animate, useMotionValue, useMotionValueEvent, useReducedMotion } from 'motion/react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
@@ -11,20 +11,18 @@ import {
   ChartLineData01Icon,
   File02Icon,
   Globe02Icon,
-  HelpCircleIcon,
   Mail01Icon,
   Mic01Icon,
   PlusSignIcon,
-  SparklesIcon,
   Tick02Icon
 } from '@hugeicons/core-free-icons';
 import './PromptBar.css';
 
-const ARROW_UP = [12, 4.5, 18.5, 11, 14.25, 11, 14.25, 19.5, 9.75, 19.5, 9.75, 11, 5.5, 11];
+const ARROW_UP = [12, 4, 19, 11, 12.35, 4.35, 12.35, 20, 11.65, 20, 11.65, 4.35, 5, 11];
 const SQUARE = [12, 6, 18, 6, 18, 12, 18, 18, 6, 18, 6, 12, 6, 6];
 const EASE_IN_OUT = [0.77, 0, 0.175, 1];
 const LINE = 22;
-const EDGE = 11;
+const LIGHT_DURATION = 340;
 
 const DEFAULT_SOURCES = [
   {
@@ -71,6 +69,49 @@ const parseToken = draft => {
 
 const renderIcon = (icon, size) =>
   isValidElement(icon) ? icon : <HugeiconsIcon icon={icon} size={size} strokeWidth={1.8} />;
+
+const VERTEX = `#version 300 es
+out vec2 uv;
+void main(){
+  vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+  uv = p;
+  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}`;
+
+const FRAGMENT = `#version 300 es
+precision highp float;
+in vec2 uv;
+uniform float time;
+uniform float power;
+uniform vec3 accent;
+out vec4 fragColor;
+
+float grain(vec2 p) {
+  return fract(52.982 * fract(dot(p, vec2(0.06711,0.00584))));
+}
+
+void main(){
+  float t = time * 0.75;
+  float x = uv.x;
+  float y = uv.y;
+  float edge = pow(abs(x * 2.0 - 1.0), 3.0);
+  float z = y / (0.27 + edge * 0.5 + power * 0.10);
+  float flute = fract(uv.x * 64.0 + y * (2.9 * x - 1.45)) - 0.5;
+  float lens = flute / sqrt(0.35 - flute * flute);
+  float a = x * 7.0 + 1.25 * sin(x * 3.2 + t) + 0.15 * lens;
+  float v = z * 2.3 - a - 0.95 * sin(1.7 * a - t - z) + sin(t) * 2.2;
+  float f = 0.5 + 0.5 * cos(v * 2.0);
+  float shine = pow(f, 7.0) * (0.4 + 0.3 * cos(a + 1.6 * t));
+  float light = 0.23 + f * 0.72 + shine + 0.085 * lens;
+  light *= exp(-z * 1.72) * (1.4 + power * 0.84);
+  float bloom = smoothstep(0.64, 2.1, light);
+  vec3 c = mix(accent * vec3(0.58,0.32,0.9), accent, smoothstep(0.0,0.6,light));
+  c = mix(c, vec3(0.88,0.82,1.0), bloom);
+  float alpha = (1.0 - exp(-light * 1.35)) * (1.0 - smoothstep(0.18, 0.79, y));
+  alpha *= 1.0 - 0.56 * smoothstep(0.055, 0.25, y);
+  alpha += (grain(gl_FragCoord.xy)-0.5) * 0.12 * smoothstep(0.0,0.18,alpha);
+  fragColor = vec4(c, clamp(alpha,0.0,1.0));
+}`;
 
 function SendGlyph({ busy, morphDuration, squash, tilt }) {
   const reduce = useReducedMotion();
@@ -130,13 +171,13 @@ export default function PromptBar({
   onStop,
   onAttach,
   onDictate,
-  background = '#27272a',
-  color = '#f5f5f5',
-  menuBackground = '#323236',
-  sparkColor = '#b39dff',
+  background = '#19191b',
+  color = '#fafafa',
+  menuBackground = '#19191b',
+  sparkColor = '#905bff',
   sparkBoost = 1,
-  width = 400,
-  radius = 16,
+  width = 448,
+  radius = 22,
   maxRows = 5,
   morphDuration = 240,
   squash = 0.12,
@@ -148,10 +189,8 @@ export default function PromptBar({
   const rootRef = useRef(null);
   const inputRef = useRef(null);
   const glowRef = useRef(null);
-  const sparkRef = useRef(null);
-  const typing = useRef({ energy: 0, strokes: 0 });
-  const boost = useRef(sparkBoost);
-  boost.current = sparkBoost;
+  const lightRef = useRef(null);
+  const charge = useRef(0);
   const rowRefs = useRef([]);
   const lastOpen = useRef(null);
   const dictation = useRef(0);
@@ -164,7 +203,7 @@ export default function PromptBar({
   const [plusOpen, setPlusOpen] = useState(false);
   const [modelOpen, setModelOpen] = useState(false);
   const [effortOpen, setEffortOpen] = useState(false);
-  const [effortIndex, setEffortIndex] = useState(() => {
+  const [selection, setEffortIndex] = useState(() => {
     const i = efforts.indexOf(defaultEffort);
     return i >= 0 ? i : Math.max(0, Math.floor((efforts.length - 1) / 2));
   });
@@ -174,8 +213,11 @@ export default function PromptBar({
   const [pressed, setPressed] = useState(false);
 
   const model = models.find(m => m.key === modelKey) ?? models[0];
-  const token = dismissed ? null : parseToken(draft);
-  const open = plusOpen ? 'at' : (token?.kind ?? (modelOpen ? 'model' : effortOpen ? 'effort' : null));
+  const menuId = useId();
+  const token = dismissed || modelOpen || effortOpen ? null : parseToken(draft);
+  const open = plusOpen
+    ? 'at'
+    : (token?.kind ?? (modelOpen ? 'model' : effortOpen && efforts.length ? 'effort' : null));
   const query = plusOpen ? '' : (token?.query ?? '');
   const list = useMemo(() => {
     if (open === 'at') return sources.filter(s => s.name.toLowerCase().includes(query));
@@ -186,8 +228,21 @@ export default function PromptBar({
   const cursor = Math.min(active, Math.max(0, list.length - 1));
   const canSend = draft.trim().length > 0 || attachments.length > 0;
   const armed = busy || canSend;
+  const effortIndex = Math.min(selection, Math.max(0, efforts.length - 1));
   const level = efforts[effortIndex] ?? '';
+  const fraction = effortIndex / Math.max(1, efforts.length - 1);
   const maxed = efforts.length > 1 && effortIndex === efforts.length - 1;
+
+  const [illuminated, setIlluminated] = useState(maxed);
+  useEffect(() => {
+    if (illuminated === maxed) return;
+    if (maxed || reduce) {
+      setIlluminated(maxed);
+      return;
+    }
+    const timer = setTimeout(() => setIlluminated(false), LIGHT_DURATION);
+    return () => clearTimeout(timer);
+  }, [illuminated, maxed, reduce]);
 
   const focusInput = () => inputRef.current?.focus({ preventScroll: true });
   const closeMenus = useCallback(() => {
@@ -197,6 +252,10 @@ export default function PromptBar({
   }, []);
 
   useLayoutEffect(() => {
+    if (open === 'effort') {
+      rootRef.current?.querySelector('[role="slider"]')?.focus({ preventScroll: true });
+      return;
+    }
     const glow = glowRef.current;
     if (!glow || !open) return;
     const row = rowRefs.current[cursor];
@@ -207,6 +266,12 @@ export default function PromptBar({
     const fresh = lastOpen.current !== open;
     lastOpen.current = open;
     if (fresh) glow.style.transition = 'none';
+    const menu = row.parentElement;
+    if (menu) {
+      if (row.offsetTop < menu.scrollTop) menu.scrollTop = row.offsetTop;
+      if (row.offsetTop + row.offsetHeight > menu.scrollTop + menu.clientHeight)
+        menu.scrollTop = row.offsetTop + row.offsetHeight - menu.clientHeight;
+    }
     glow.style.top = `${row.offsetTop}px`;
     glow.style.height = `${row.offsetHeight}px`;
     glow.style.opacity = '1';
@@ -220,13 +285,16 @@ export default function PromptBar({
   }, [open]);
 
   useEffect(() => {
-    if (!plusOpen && !modelOpen && !effortOpen) return undefined;
+    if (!open) return undefined;
     const onDown = e => {
-      if (!rootRef.current?.contains(e.target)) closeMenus();
+      if (!rootRef.current?.contains(e.target)) {
+        closeMenus();
+        setDismissed(true);
+      }
     };
     document.addEventListener('pointerdown', onDown);
     return () => document.removeEventListener('pointerdown', onDown);
-  }, [plusOpen, modelOpen, effortOpen, closeMenus]);
+  }, [open, closeMenus]);
 
   useLayoutEffect(() => {
     const el = inputRef.current;
@@ -245,108 +313,86 @@ export default function PromptBar({
   );
 
   useEffect(() => {
-    const canvas = sparkRef.current;
-    if (!maxed || reduce || !canvas) return undefined;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return undefined;
-    typing.current.strokes = 0;
-    let raf = 0;
-    let last = performance.now();
-    let w = 0;
-    let h = 0;
-    let due = 0;
-    let speed = 1;
-    let pulse = 0;
-    const parts = [];
-    let resizePending = false;
-    const resize = () => {
-      const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      w = rect.width;
-      h = rect.height;
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    const spawn = burst => {
-      parts.push({
-        x: Math.random() * w,
-        y: burst ? h * (0.2 + Math.random() * 0.8) : h + 3,
-        r: 0.9 + Math.random() * 1.1,
-        vy: -(7 + Math.random() * 9),
-        sway: (Math.random() - 0.5) * 10,
-        phase: Math.random() * Math.PI * 2,
-        life: burst ? Math.random() * 1.2 : 0,
-        span: 2.4 + Math.random() * 2.4
-      });
-    };
-    const tick = now => {
-      if (resizePending) {
-        resizePending = false;
-        resize();
-      }
-      const dt = Math.min(0.05, (now - last) / 1000);
+    const canvas = lightRef.current;
+    if (!canvas || !illuminated) return;
+    const gl = canvas.getContext('webgl2', { premultipliedAlpha: false, antialias: false, depth: false });
+    if (!gl) return;
+    const still = reduce || sparkBoost <= 0;
+    let frame = 0;
+    let last = 0;
+    let t = 0;
+    let energy = 0;
+    let visible = false;
+    let program = null;
+    let time = null;
+    let power = null;
+    charge.current = still ? 0 : 1;
+
+    const draw = now => {
+      const dt = last ? Math.min((now - last) / 1000, 0.05) : 0;
       last = now;
-      const typed = typing.current;
-      const gain = boost.current;
-      typed.energy *= Math.exp(-dt / 0.8);
-      pulse *= Math.exp(-dt / 0.16);
-      if (typed.strokes > 0) {
-        typed.strokes = 0;
-        if (gain > 0) pulse = 1;
-      }
-      const energy = typed.energy * gain;
-      speed += (1 + energy * 6 - speed) * (1 - Math.exp(-dt / 0.15));
-      due += dt;
-      while (due > 0.14) {
-        due -= 0.14;
-        if (parts.length < 30) spawn(false);
-      }
-      ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = sparkColor;
-      ctx.shadowColor = sparkColor;
-      ctx.shadowBlur = 6 + energy * 10 + pulse * 6;
-      for (let i = parts.length - 1; i >= 0; i -= 1) {
-        const p = parts[i];
-        p.life += dt;
-        if (p.life > p.span) {
-          parts.splice(i, 1);
-          continue;
-        }
-        const k = p.life / p.span;
-        const twinkle = 0.7 + 0.3 * Math.sin((now / 160) * (1 + energy) + p.phase);
-        p.y += p.vy * dt * speed;
-        if (p.y < -4) {
-          p.y = h + 3;
-          p.x = Math.random() * w;
-        }
-        const edge = Math.min(1, Math.max(0, p.y / 14), Math.max(0, (h - p.y) / 14));
-        ctx.globalAlpha = Math.min(1, Math.sin(k * Math.PI) * (0.9 + energy * 0.25) * twinkle) * edge;
-        ctx.beginPath();
-        ctx.arc(
-          p.x + Math.sin((now / 900) * (1 + energy * 0.8) + p.phase) * p.sway,
-          p.y,
-          p.r * twinkle * (1 + energy * 0.35),
-          0,
-          Math.PI * 2
-        );
-        ctx.fill();
-      }
-      raf = requestAnimationFrame(tick);
+      charge.current *= Math.exp(-3.2 * dt);
+      energy += (charge.current - energy) * (1 - Math.exp(-12 * dt));
+      t += dt * (0.52 + energy * 0.82);
+      gl.uniform1f(time, t);
+      gl.uniform1f(power, energy);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (!still) frame = requestAnimationFrame(draw);
     };
-    resize();
-    for (let i = 0; i < 26; i += 1) spawn(true);
-    const ro = new ResizeObserver(() => {
-      resizePending = true;
+    const sync = () => {
+      cancelAnimationFrame(frame);
+      last = 0;
+      if (visible && program) draw(performance.now());
+    };
+    const init = () => {
+      const next = gl.createProgram();
+      if (!next) return;
+      const attach = (type, source) => {
+        const shader = gl.createShader(type);
+        if (!shader) return;
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        gl.attachShader(next, shader);
+        gl.deleteShader(shader);
+      };
+      attach(gl.VERTEX_SHADER, VERTEX);
+      attach(gl.FRAGMENT_SHADER, FRAGMENT);
+      gl.linkProgram(next);
+      if (!gl.getProgramParameter(next, gl.LINK_STATUS)) {
+        gl.deleteProgram(next);
+        return;
+      }
+      program = next;
+      gl.useProgram(program);
+      time = gl.getUniformLocation(program, 'time');
+      power = gl.getUniformLocation(program, 'power');
+      const rgb = getComputedStyle(canvas).color.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      const [r, g, b] = rgb ? rgb.slice(1).map(Number) : [144, 91, 255];
+      gl.uniform3f(gl.getUniformLocation(program, 'accent'), r / 255, g / 255, b / 255);
+      sync();
+    };
+    const lost = event => {
+      event.preventDefault();
+      cancelAnimationFrame(frame);
+      program = null;
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
     });
-    ro.observe(canvas);
-    raf = requestAnimationFrame(tick);
+    observer.observe(canvas);
+    canvas.addEventListener('webglcontextlost', lost);
+    canvas.addEventListener('webglcontextrestored', init);
+    init();
     return () => {
-      cancelAnimationFrame(raf);
-      ro.disconnect();
-      ctx.clearRect(0, 0, w, h);
+      observer.disconnect();
+      canvas.removeEventListener('webglcontextlost', lost);
+      canvas.removeEventListener('webglcontextrestored', init);
+      cancelAnimationFrame(frame);
+      gl.useProgram(null);
+      gl.deleteProgram(program);
     };
-  }, [maxed, reduce, sparkColor]);
+  }, [illuminated, reduce, sparkBoost, sparkColor]);
 
   const setEffort = i => {
     const next = Math.max(0, Math.min(efforts.length - 1, i));
@@ -356,8 +402,10 @@ export default function PromptBar({
   };
   const effortFromPointer = e => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const k = (e.clientX - rect.left - EDGE) / Math.max(1, rect.width - 2 * EDGE);
-    setEffort(Math.round(k * (efforts.length - 1)));
+    const k = (e.clientX - rect.left - 14) / Math.max(1, rect.width - 28);
+    const position = efforts.length > 1 ? Math.min(1, Math.max(0, k)) : 0;
+    e.currentTarget.style.setProperty('--pb-drag', String(position));
+    setEffort(Math.round(position * (efforts.length - 1)));
   };
   const onEffortKey = e => {
     const step =
@@ -371,13 +419,13 @@ export default function PromptBar({
     } else if (e.key === 'End') {
       e.preventDefault();
       setEffort(efforts.length - 1);
-    } else if (e.key === 'Escape') {
+    } else if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      setDismissed(true);
       setEffortOpen(false);
       focusInput();
     }
   };
-  const stepAt = i => `calc(${EDGE}px + (100% - ${EDGE * 2}px) * ${i / Math.max(1, efforts.length - 1)})`;
-  const fillAt = i => (i === efforts.length - 1 ? '100%' : `calc(${stepAt(i)} + 7px)`);
 
   const pick = row => {
     if (open === 'model') {
@@ -414,6 +462,8 @@ export default function PromptBar({
   };
 
   const toggleListen = () => {
+    closeMenus();
+    setDismissed(true);
     if (listening) {
       dictation.current += 1;
       setListening(false);
@@ -435,13 +485,14 @@ export default function PromptBar({
   };
 
   const onKeyDown = e => {
+    if (e.nativeEvent.isComposing) return;
     if (open && list.length) {
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault();
         setActive((cursor + (e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length);
         return;
       }
-      if ((e.key === 'Enter' && !e.shiftKey) || e.key === 'Tab') {
+      if ((e.key === 'Enter' && !e.shiftKey) || (e.key === 'Tab' && !e.shiftKey)) {
         e.preventDefault();
         pick(list[cursor]);
         return;
@@ -455,7 +506,7 @@ export default function PromptBar({
       }
       return;
     }
-    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+    if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       send();
     }
@@ -470,9 +521,14 @@ export default function PromptBar({
   return (
     <div
       ref={rootRef}
+      onBlur={e => {
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) {
+          closeMenus();
+          setDismissed(true);
+        }
+      }}
       className={`prompt-bar${className ? ` ${className}` : ''}`}
       data-busy={busy ? '' : undefined}
-      data-max={maxed ? '' : undefined}
       style={{
         '--pb-bg': background,
         '--pb-ink': color,
@@ -480,13 +536,19 @@ export default function PromptBar({
         '--pb-w': `${width}px`,
         '--pb-radius': `${radius}px`,
         '--pb-spark': sparkColor,
+        '--pb-accent': maxed ? 'color-mix(in srgb, var(--pb-spark) 62%, var(--pb-ink))' : color,
+        '--pb-fade': `${LIGHT_DURATION}ms cubic-bezier(0.32, 0, 0.18, 1)`,
+        '--pb-fill':
+          'linear-gradient(110deg, color-mix(in srgb, var(--pb-spark) 72%, #221153), var(--pb-spark) 40%, color-mix(in srgb, var(--pb-spark) 75%, white) 60%, var(--pb-spark) 75%, color-mix(in srgb, var(--pb-spark) 68%, #221153))',
         '--pb-press': pressScale
       }}
     >
       {open ? (
         <div
           className="prompt-bar__menu"
-          role={open === 'effort' ? 'dialog' : 'listbox'}
+          key={open}
+          id={menuId}
+          role={open === 'effort' ? 'dialog' : list.length ? 'listbox' : 'status'}
           aria-label={
             open === 'at' ? 'Sources' : open === 'slash' ? 'Commands' : open === 'model' ? 'Models' : 'Effort'
           }
@@ -494,45 +556,45 @@ export default function PromptBar({
         >
           {open === 'effort' ? (
             <>
-              <div className="prompt-bar__effort-head">
-                <span className="prompt-bar__effort-title">Effort</span>
-                <span className="prompt-bar__effort-level">{level}</span>
-                <span className="prompt-bar__effort-help" title="Higher effort thinks longer before answering">
-                  <HugeiconsIcon icon={HelpCircleIcon} size={14} strokeWidth={1.8} />
-                </span>
-              </div>
-              <div className="prompt-bar__effort-ends">
-                <span>Faster</span>
-                <span>Smarter</span>
+              <div className="prompt-bar__level">
+                <span key={level}>{level}</span>
               </div>
               <div
                 className="prompt-bar__effort-track"
                 role="slider"
                 tabIndex={0}
-                aria-label="Effort"
+                aria-label="Reasoning effort"
                 aria-valuemin={0}
                 aria-valuemax={efforts.length - 1}
                 aria-valuenow={effortIndex}
                 aria-valuetext={level}
-                style={{ '--pb-effort-x': stepAt(effortIndex), '--pb-effort-fill': fillAt(effortIndex) }}
+                style={{ '--pb-position': `var(--pb-drag, ${fraction})` }}
                 onPointerDown={e => {
-                  if (e.button !== 0) return;
-                  try {
-                    e.currentTarget.setPointerCapture(e.pointerId);
-                  } catch {}
+                  if (e.button !== 0 || !e.isPrimary) return;
+                  e.currentTarget.setPointerCapture(e.pointerId);
                   e.currentTarget.focus({ preventScroll: true });
                   effortFromPointer(e);
                 }}
                 onPointerMove={e => {
-                  if (e.buttons & 1) effortFromPointer(e);
+                  if (e.currentTarget.hasPointerCapture(e.pointerId)) effortFromPointer(e);
                 }}
+                onLostPointerCapture={e => e.currentTarget.style.removeProperty('--pb-drag')}
                 onKeyDown={onEffortKey}
               >
-                <span className="prompt-bar__effort-fill" />
-                {efforts.map((label, i) => (
-                  <i key={label} className="prompt-bar__effort-dot" style={{ left: stepAt(i) }} />
-                ))}
-                <span className="prompt-bar__effort-thumb" />
+                <span className="prompt-bar__rail">
+                  <span className="prompt-bar__fill">
+                    <span className="prompt-bar__tint" data-max={maxed ? '' : undefined} />
+                  </span>
+                  {efforts.map((label, i) => (
+                    <span
+                      key={label}
+                      className="prompt-bar__tick"
+                      data-on={i <= effortIndex ? '' : undefined}
+                      style={{ left: (100 * i) / Math.max(1, efforts.length - 1) + '%' }}
+                    />
+                  ))}
+                  <span className="prompt-bar__thumb" />
+                </span>
               </div>
             </>
           ) : (
@@ -546,10 +608,14 @@ export default function PromptBar({
                   }}
                   type="button"
                   role="option"
+                  tabIndex={-1}
+                  id={`${menuId}-${i}`}
                   aria-selected={i === cursor}
                   className="prompt-bar__row"
                   onMouseDown={e => e.preventDefault()}
-                  onPointerEnter={() => setActive(i)}
+                  onPointerMove={e => {
+                    if (e.pointerType === 'mouse') setActive(i);
+                  }}
                   onClick={() => pick(row)}
                 >
                   {open === 'at' ? <span className="prompt-bar__row-icon">{renderIcon(row.icon, 15)}</span> : null}
@@ -574,13 +640,21 @@ export default function PromptBar({
       <div
         className="prompt-bar__field"
         role="presentation"
-        data-max={maxed ? '' : undefined}
         onPointerDown={e => {
           if (e.target === e.currentTarget || e.target === inputRef.current) closeMenus();
         }}
-        onClick={focusInput}
+        onClick={e => {
+          if (!e.target.closest('button')) focusInput();
+        }}
       >
-        <canvas ref={sparkRef} className="prompt-bar__sparks" aria-hidden="true" />
+        <canvas
+          ref={lightRef}
+          width={896}
+          height={200}
+          className="prompt-bar__light"
+          data-on={maxed ? '' : undefined}
+          aria-hidden="true"
+        />
         {attachments.length > 0 ? (
           <div className="prompt-bar__chips">
             {attachments.map((file, i) => (
@@ -591,7 +665,10 @@ export default function PromptBar({
                   type="button"
                   className="prompt-bar__chip-x"
                   aria-label={`Remove ${file}`}
-                  onClick={() => setAttachments(a => a.filter((_, j) => j !== i))}
+                  onClick={() => {
+                    setAttachments(a => a.filter((_, j) => j !== i));
+                    focusInput();
+                  }}
                 >
                   <HugeiconsIcon icon={Cancel01Icon} size={10} strokeWidth={2.5} />
                 </button>
@@ -607,15 +684,16 @@ export default function PromptBar({
           value={draft}
           placeholder={listening ? 'Listening…' : placeholder}
           aria-label="Prompt"
+          aria-autocomplete="list"
+          aria-controls={open ? menuId : undefined}
+          aria-activedescendant={open && list.length ? `${menuId}-${cursor}` : undefined}
           onChange={e => {
             setDraft(e.target.value);
-            typing.current.energy = Math.min(1.6, typing.current.energy + 0.22);
-            typing.current.strokes = Math.min(4, typing.current.strokes + 1);
+            if (maxed && !reduce && sparkBoost > 0) charge.current = Math.min(1, charge.current + 0.38 * sparkBoost);
             setDismissed(false);
             closeMenus();
             setActive(0);
           }}
-          onFocus={closeMenus}
           onKeyDown={onKeyDown}
         />
 
@@ -624,10 +702,12 @@ export default function PromptBar({
             type="button"
             className="prompt-bar__tool"
             aria-label="Add files and sources"
+            aria-haspopup="listbox"
             aria-expanded={plusOpen}
             data-on={plusOpen ? '' : undefined}
             onMouseDown={e => e.preventDefault()}
             onClick={() => {
+              setDismissed(true);
               setModelOpen(false);
               setEffortOpen(false);
               setActive(0);
@@ -635,17 +715,21 @@ export default function PromptBar({
               focusInput();
             }}
           >
-            <HugeiconsIcon icon={PlusSignIcon} size={16} strokeWidth={2} />
+            <HugeiconsIcon icon={PlusSignIcon} size={20} strokeWidth={2} />
           </button>
           {models.length > 0 ? (
             <button
               type="button"
               className="prompt-bar__pick"
               aria-label="Choose model"
+              aria-description={model.name}
+              title={model.name}
+              aria-haspopup="listbox"
               aria-expanded={modelOpen}
               data-on={modelOpen ? '' : undefined}
               onMouseDown={e => e.preventDefault()}
               onClick={() => {
+                setDismissed(true);
                 setPlusOpen(false);
                 setEffortOpen(false);
                 setActive(Math.max(0, models.indexOf(model)));
@@ -654,7 +738,7 @@ export default function PromptBar({
               }}
             >
               <span>{model.name}</span>
-              <HugeiconsIcon icon={ArrowDown01Icon} size={12} strokeWidth={2.4} />
+              <HugeiconsIcon icon={ArrowDown01Icon} size={14} strokeWidth={2} />
             </button>
           ) : null}
           {efforts.length > 0 ? (
@@ -662,18 +746,20 @@ export default function PromptBar({
               type="button"
               className="prompt-bar__pick"
               aria-label="Choose effort"
-              aria-expanded={effortOpen}
-              data-on={effortOpen ? '' : undefined}
+              aria-description={level}
               data-max={maxed ? '' : undefined}
-              onMouseDown={e => e.preventDefault()}
+              aria-haspopup="dialog"
+              aria-expanded={effortOpen}
+              aria-controls={effortOpen ? menuId : undefined}
+              data-on={effortOpen ? '' : undefined}
               onClick={() => {
+                setDismissed(true);
                 setPlusOpen(false);
                 setModelOpen(false);
                 setEffortOpen(v => !v);
-                focusInput();
+                if (effortOpen) focusInput();
               }}
             >
-              <HugeiconsIcon icon={SparklesIcon} size={13} strokeWidth={2} />
               <span>{level}</span>
             </button>
           ) : null}
@@ -695,7 +781,7 @@ export default function PromptBar({
                   <i />
                 </span>
               ) : (
-                <HugeiconsIcon icon={Mic01Icon} size={15} strokeWidth={2} />
+                <HugeiconsIcon icon={Mic01Icon} size={19} strokeWidth={2} />
               )}
             </button>
           ) : null}

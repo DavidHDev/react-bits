@@ -19,8 +19,8 @@ import { Archive02Icon, Delete02Icon } from '@hugeicons/core-free-icons';
   onCommit={action => removeRow(item.id, action.id)}
   actionColor="#e5484d"
   drawerColor="#3f3f46"
-  rowColor="#27272a"
-  textColor="#f5f5f5"
+  rowColor="#1c1c1e"
+  textColor="#fafafa"
   height={64}
   radius={16}
   actionWidth={80}

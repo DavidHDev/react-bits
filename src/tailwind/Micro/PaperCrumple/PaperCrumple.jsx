@@ -349,6 +349,8 @@ const PaperCrumple = ({
     const original = new Float32Array(count * 3);
     const positions = new Float32Array(count * 3);
     const uvs = new Float32Array(count * 2);
+    const curl = new Float32Array(count);
+    const textureStrength = clamp(finite(paperTexture, 0.08), 0, 1);
     const indices = [];
     for (let row = 0; row <= rows; row++) {
       for (let col = 0; col <= columns; col++) {
@@ -361,6 +363,12 @@ const PaperCrumple = ({
         original[index * 3 + 1] = y;
         uvs[index * 2] = u;
         uvs[index * 2 + 1] = v;
+        curl[index] =
+          shortSide *
+          textureStrength *
+          (Math.pow(u, 6) * (0.03 + 0.19 * v * v) +
+            Math.pow(1 - u, 5) * (0.12 - 0.1 * v) +
+            Math.sin(9 * u + 2 * v) * 0.016);
         if (col < columns && row < rows) {
           const a = index,
             b = index + 1,
@@ -409,7 +417,7 @@ const PaperCrumple = ({
       roughness: clamp(finite(roughness, 0.92), 0, 1),
       metalness: 0,
       bumpMap: grain,
-      bumpScale: clamp(finite(paperTexture, 0.08), 0, 1) * 0.32,
+      bumpScale: textureStrength * 0.32,
       alphaTest: 0.04,
       alphaToCoverage: true,
       flatShading: false
@@ -424,7 +432,8 @@ const PaperCrumple = ({
     for (const material of [frontMaterial, backMaterial]) {
       material.onBeforeCompile = shader => {
         shader.uniforms.paperLighting = lighting;
-        shader.fragmentShader = 'uniform float paperLighting;\n' + shader.fragmentShader;
+        shader.uniforms.paperGrain = { value: textureStrength };
+        shader.fragmentShader = 'uniform float paperLighting;\nuniform float paperGrain;\n' + shader.fragmentShader;
         shader.fragmentShader = shader.fragmentShader.replace(
           '#include <map_fragment>',
           `
@@ -439,6 +448,11 @@ const PaperCrumple = ({
           '#include <opaque_fragment>',
           `
           outgoingLight = mix(diffuseColor.rgb, outgoingLight, paperLighting);
+          #ifdef USE_BUMPMAP
+            float fiber = texture2D(bumpMap, vBumpMapUv).r;
+            vec3 tint = vec3(0.98, 0.88, 0.69);
+            outgoingLight *= mix(vec3(1.0), tint * (0.59 + 0.46 * fiber), paperGrain);
+          #endif
           #include <opaque_fragment>
         `
         );
@@ -559,6 +573,8 @@ const PaperCrumple = ({
         positions[i] = from[i] + (to[i] - from[i]) * mix;
         positions[i] += (paperPath.creased[i] - original[i]) * memory.value * (1 - fold);
       }
+      const relax = (1 - fold) * (1 - fold);
+      for (let i = 0; i < count; i++) positions[i * 3 + 2] += curl[i] * relax;
       for (let face = 0; face < indices.length; face += 3) {
         const a = indices[face] * 3,
           b = indices[face + 1] * 3,
@@ -605,7 +621,11 @@ const PaperCrumple = ({
       geometry.attributes.normal.needsUpdate = true;
       geometry.computeBoundingSphere();
       geometry.computeBoundingBox();
-      lighting.value = THREE.MathUtils.smoothstep(fold + memory.value, 0, 0.4);
+      lighting.value = THREE.MathUtils.lerp(
+        Math.min(0.42, 2 * textureStrength),
+        1,
+        THREE.MathUtils.smoothstep(fold + memory.value, 0, 0.4)
+      );
     }
     function placeHitTarget() {
       const bounds = geometry.boundingBox;
@@ -645,7 +665,7 @@ const PaperCrumple = ({
       let moving = false;
       const duration = held ? finite(opts.crumpleDuration, 0.55) : finite(opts.releaseDuration, 0.4);
       for (const s of springs)
-        moving = advance(s, dt, s === amount || s === memory ? duration : 0.42, reduceMotion || keyboard) || moving;
+        moving = advance(s, dt, s === amount || s === memory ? duration : 0.42, reduceMotion) || moving;
       peak = Math.max(peak, amount.value);
       deform();
       sheet.rotation.set(tiltX.value, tiltY.value, baseRotation);
@@ -766,7 +786,7 @@ const PaperCrumple = ({
         posX.target = clamp(posX.value + speedX * coast, -limitX, limitX);
         posY.target = clamp(posY.value - speedY * coast, -limitY, limitY);
       }
-      if (instant || keyboard || reduceMotion) for (const s of springs) advance(s, 0, 0, true);
+      if (instant || reduceMotion) for (const s of springs) advance(s, 0, 0, true);
       keyboard = false;
       publish(
         opts.releaseBehavior === 'stay' && amount.target > 0.001
@@ -868,8 +888,10 @@ const PaperCrumple = ({
         if (event.repeat || held) return;
         keyboard = true;
         start();
-        advance(amount, 0, 0, true);
-        peak = Math.max(peak, amount.value);
+        if (reduceMotion) {
+          advance(amount, 0, 0, true);
+          peak = Math.max(peak, amount.value);
+        }
       } else if (
         held &&
         keyboard &&
@@ -895,7 +917,7 @@ const PaperCrumple = ({
     function keyUp(event) {
       if (keyboard && (event.key === ' ' || event.key === 'Enter')) {
         event.preventDefault();
-        finish(true);
+        finish();
       }
     }
     function visibility() {
@@ -1067,9 +1089,10 @@ const PaperCrumple = ({
   useEffect(() => {
     if (disabled) cancelRef.current?.();
   }, [disabled]);
+  const shadowAlpha = clamp(finite(shadowOpacity, 0.08), 0, 1);
   const shadowFilter = shadow
-    ? `drop-shadow(0 6px 10px rgb(0 0 0 / ${clamp(finite(shadowOpacity, 0.08), 0, 1)}))`
-    : undefined;
+    ? `drop-shadow(0 2px 2px rgb(0 0 0 / ${shadowAlpha * 0.75})) drop-shadow(0 10px 12px rgb(0 0 0 / ${shadowAlpha}))`
+    : 'none';
   return (
     <div
       ref={rootRef}
@@ -1099,15 +1122,11 @@ const PaperCrumple = ({
       <button
         ref={hitRef}
         type="button"
-        className="peer absolute left-0 top-0 m-0 cursor-grab touch-none appearance-none select-none rounded-[2px] border-0 bg-transparent p-0 !shadow-none !outline-none [-webkit-tap-highlight-color:transparent] data-[held=true]:cursor-grabbing focus:!outline-none focus-visible:!outline-none disabled:cursor-default"
+        className="absolute left-0 top-0 m-0 cursor-grab touch-none appearance-none select-none rounded-[2px] border-0 bg-transparent p-0 shadow-none outline-none [-webkit-tap-highlight-color:transparent] data-[held=true]:cursor-grabbing focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-current/50 data-[pointer=true]:outline-none! disabled:cursor-default"
         disabled={disabled || status !== 'ready'}
         aria-label={`${alt}. Hold to crumple and drag. Keyboard: hold Space or Enter, arrow keys to move, Escape to reset.`}
         aria-pressed="false"
         style={{ visibility: status === 'ready' ? 'visible' : 'hidden' }}
-      />
-      <span
-        className="pointer-events-none absolute bottom-6 left-[calc(50%-2px)] h-1 w-1 rounded-full bg-current opacity-0 peer-focus-visible:opacity-55 peer-data-[pointer=true]:!opacity-0"
-        aria-hidden="true"
       />
       <span className="sr-only" role="status">
         {status === 'loading'

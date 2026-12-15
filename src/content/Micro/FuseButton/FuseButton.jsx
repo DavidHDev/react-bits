@@ -20,12 +20,12 @@ export default function FuseButton({
   doneLabel = 'Archived',
   icon,
   color = '#f5f5f5',
-  background = '#27272a',
-  fuseColor = '#f5a524',
+  background = '#202022',
+  fuseColor = '#f5f5f5',
   size = 'md',
-  radius = 22,
+  radius = 13,
   undoWindow = 4000,
-  fuse = 'outline',
+  fuse = 'timer',
   fuseThickness = 1.5,
   crossfadeMs = 200,
   commitOn = 'press',
@@ -45,11 +45,13 @@ export default function FuseButton({
   const idleRef = useRef(null);
   const undoRef = useRef(null);
   const lineRef = useRef(null);
+  const timerRef = useRef(null);
   const rimRef = useRef(null);
   const anim = useRef(null);
   const pause = useRef({ hover: false, hidden: false, canHoverPause: false });
   const lastInput = useRef('pointer');
   const windowRef = useRef(undoWindow);
+  const [seconds, setSeconds] = useState(Math.ceil(undoWindow / 1000));
   const latest = useRef({ commitOn, settle });
   latest.current = { onCommit, onUndo, onFuseEnd, onPhaseChange, commitOn, settle };
   const statusId = useId();
@@ -73,16 +75,17 @@ export default function FuseButton({
   };
 
   const light = (from = 0) => {
-    const el = fuse === 'outline' ? rimRef.current : lineRef.current;
+    const el = fuse === 'timer' ? timerRef.current : fuse === 'outline' ? rimRef.current : lineRef.current;
     if (!el) return;
     anim.current?.cancel();
-    const a = el.animate(fuse === 'outline' ? OUTLINE : LINE, {
+    const a = el.animate(fuse === 'outline' || fuse === 'timer' ? OUTLINE : LINE, {
       duration: windowRef.current,
       easing: 'linear',
       fill: 'forwards'
     });
     if (from) a.currentTime = from;
     a.onfinish = () => {
+      if (anim.current !== a) return;
       const l = latest.current;
       l.onFuseEnd?.();
       if (l.commitOn === 'fuseEnd') l.onCommit?.('fuseEnd');
@@ -96,9 +99,10 @@ export default function FuseButton({
   const arm = () => {
     if (disabled || phase !== 'idle') return;
     windowRef.current = undoWindow;
-    light();
+    setSeconds(Math.ceil(undoWindow / 1000));
     pause.current.canHoverPause = false;
     pause.current.hover = false;
+    light();
     if (commitOn === 'press') onCommit?.('press');
     go('armed');
   };
@@ -113,6 +117,15 @@ export default function FuseButton({
     onUndo?.();
     go('idle');
   };
+
+  useEffect(() => {
+    if (phase !== 'armed' || fuse !== 'timer') return;
+    const interval = window.setInterval(() => {
+      const elapsed = Number(anim.current?.currentTime ?? 0);
+      setSeconds(Math.max(1, Math.ceil((windowRef.current - elapsed) / 1000)));
+    }, 100);
+    return () => window.clearInterval(interval);
+  }, [phase, fuse]);
 
   useEffect(() => {
     const inside = rootRef.current?.contains(document.activeElement);
@@ -130,7 +143,6 @@ export default function FuseButton({
       document.removeEventListener('visibilitychange', onVisibility);
       anim.current?.cancel();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -144,7 +156,6 @@ export default function FuseButton({
     if (pauseOnHover) return;
     pause.current.hover = false;
     syncPlayState();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pauseOnHover]);
 
   const handlePointerDown = e => {
@@ -230,11 +241,32 @@ export default function FuseButton({
         inert={phase !== 'armed'}
         onClick={undo}
       >
-        <span className="fuse-button__icon fuse-button__icon--undo" aria-hidden="true">
-          <HugeiconsIcon icon={Undo02Icon} size={preset.icon} strokeWidth={2} />
-        </span>
+        {fuse === 'timer' ? (
+          <span aria-hidden="true" className="fuse-button__timer">
+            <svg className="fuse-button__dial" viewBox="0 0 24 24" fill="none" strokeWidth={fuseThickness}>
+              <circle cx="12" cy="12" r="10" stroke="currentColor" opacity=".16" />
+              <circle
+                ref={timerRef}
+                cx="12"
+                cy="12"
+                r="10"
+                pathLength="1"
+                stroke="var(--fb-fuse)"
+                strokeLinecap="round"
+                strokeDasharray="1"
+              />
+            </svg>
+            <span key={seconds} className="fuse-button__seconds">
+              {seconds}
+            </span>
+          </span>
+        ) : (
+          <span className="fuse-button__icon fuse-button__icon--undo" aria-hidden="true">
+            <HugeiconsIcon icon={Undo02Icon} size={preset.icon} strokeWidth={2} />
+          </span>
+        )}
         {undoLabel}
-        {fuse !== 'outline' ? line : null}
+        {fuse === 'top' || fuse === 'bottom' ? line : null}
       </button>
       <span className="fuse-button__face fuse-button__settled" inert={phase !== 'settled'}>
         <span className="fuse-button__icon" aria-hidden="true">
@@ -248,7 +280,11 @@ export default function FuseButton({
         </svg>
       ) : null}
       <span className="fuse-button__status" id={statusId} role="status" aria-live="polite">
-        {phase === 'idle' ? '' : doneLabel}
+        {phase === 'idle'
+          ? ''
+          : phase === 'armed'
+            ? 'Press Escape to undo within ' + windowRef.current / 1000 + ' seconds.'
+            : doneLabel}
       </span>
     </span>
   );

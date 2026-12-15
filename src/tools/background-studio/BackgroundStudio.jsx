@@ -1,3 +1,4 @@
+import { DEMO_PAGE_FILL as PAGE_FILL } from '../../constants/demoColors.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { DEMO_MODES, demoModesFor, demoView, viewportIsNarrow } from '../../components/common/Preview/demoModes';
@@ -20,7 +21,6 @@ import './studio.css';
 const INTENT_MS = 90;
 const WIDE_QUERY = '(min-width: 1280px)';
 const DESKTOP_QUERY = '(min-width: 1024px)';
-const PAGE_FILL = { dark: '#120f17', light: '#ffffff' };
 
 const useMediaQuery = query => {
   const [matches, setMatches] = useState(() => window.matchMedia(query).matches);

@@ -1,76 +1,298 @@
 {
-  "acid-squares": "24a428e78b47361b",
-  "aero-shards": "2d0db8c179290462",
-  "antigravity": "a8dbd3ade22223aa",
-  "aurora": "f4932241e1d55c5b",
-  "balatro": "76edda2eaf4089db",
-  "ballpit": "3caca3b470d0df4a",
-  "beams": "faa80f4f1f367f24",
-  "click-spark": "dba14e799330fa08",
-  "color-bends": "f4340f378b0306de",
-  "crt-warp": "88ef56b93054257e",
-  "dark-veil": "ec8216ac6c814757",
-  "dither": "0d987becd1eb41f7",
-  "dot-field": "44aaca8f30fd569c",
-  "dot-grid": "c08ae8a673226c7a",
-  "faulty-terminal": "e5f4d7925902af85",
-  "ferrofluid": "6ee4a8f56c799986",
-  "floating-lines": "ccbf9f322618870f",
-  "flux-lines": "329ca88c09bfbac1",
-  "galaxy": "f1f7bcba0f057b31",
-  "ghost-cursor": "ffcb746860d94847",
-  "ghost-fibers": "673fe88d3b6738ba",
-  "gradient-ascii": "c6df7333350f489a",
-  "gradient-blinds": "8710014177ee5efc",
-  "gradient-waves": "d3e08103ffd74e0b",
-  "grainient": "1028cc82093c3b06",
-  "grid-distortion": "02e8e149a6849caf",
-  "grid-motion": "9bd333f71462420d",
-  "grid-scan": "46c2009a9a86999d",
-  "heatwave": "8cd00f0c9b9e370a",
-  "holo-mosaic": "18da1a6e0e5a8139",
-  "hyperspeed": "0b72fbb75a2b6e66",
-  "image-trail": "40b46dfb0133e00e",
-  "iridescence": "49211d677f30f5dc",
-  "laser-flow": "0468005d5f9c22c4",
-  "letter-glitch": "af45c7ce60786ca3",
-  "light-pillar": "61bd0dda73ddf643",
-  "light-rays": "ded253353e2cfa6e",
-  "light-tunnel": "e9bf73d27c28b0ff",
-  "lightfall": "5287c22d5dab95f8",
-  "lightning": "9ea907ff09e94915",
-  "line-spiral": "626aeb96f2776811",
-  "line-waves": "df3408704e525414",
-  "liquid-chrome": "3a78b92471f225fb",
-  "liquid-ether": "faf96abe5a5157aa",
-  "magic-rings": "eff5d55d0a2c82b8",
-  "magnet-lines": "c1594b22df18ba81",
-  "micro-slats": "6cd1a41be25e543b",
-  "molten-metal": "ea050fde75c80fff",
-  "neon-glyphs": "0d529421461b428f",
-  "noise": "192ac3dfe9fe6821",
-  "orb": "e5a7a153c59226cb",
-  "particles": "a6a34fdb0c58d074",
-  "pattern-waves": "43ee25a75baeaafa",
-  "pixel-blast": "061e3569727a1620",
-  "pixel-snow": "4fa20dd373e77671",
-  "plasma": "fda553f194c776f9",
-  "plasma-wave": "9d3a7947fad53892",
-  "prism": "60e605e5413ba886",
-  "prismatic-burst": "bd6db87057a6d853",
-  "radar": "d6da15f2bdff1987",
-  "ribbons": "1046247b2147be7e",
-  "ripple-grid": "07018d30e8dde92d",
-  "scanner": "52a6e4d6cf305fa2",
-  "shape-grid": "fcbaee225ff51c5d",
-  "shape-waves": "21a62be2eab1403f",
-  "side-rays": "0ffaec228ea23fbe",
-  "silk": "a656f6df3216007c",
-  "sliced-waves": "f4f134d2e21aa9b4",
-  "soft-aurora": "31778826d426dbf5",
-  "splash-cursor": "5c2a99a419ebbdef",
-  "threads": "59f05a7754395232",
-  "topography": "26a08a300cfdf185",
-  "waves": "f8050f0b5d92b96a",
-  "web-threads": "9675b064f7e3876f"
+  "acid-squares": {
+    "dark": "87990b6f756f319a",
+    "light": "24a428e78b47361b"
+  },
+  "aero-shards": {
+    "dark": "2b3b52d85b867435",
+    "light": "2d0db8c179290462"
+  },
+  "antigravity": {
+    "dark": "decb235c770adfcf",
+    "light": "a8dbd3ade22223aa"
+  },
+  "aurora": {
+    "dark": "23907c7a7566a326",
+    "light": "f4932241e1d55c5b"
+  },
+  "balatro": {
+    "dark": "d176503854cca79a",
+    "light": "76edda2eaf4089db"
+  },
+  "ballpit": {
+    "dark": "f49e1723f34155fe",
+    "light": "3caca3b470d0df4a"
+  },
+  "beams": {
+    "dark": "8e1d1029ee31bce3",
+    "light": "faa80f4f1f367f24"
+  },
+  "click-spark": {
+    "dark": "1c927eb1e8f334ef",
+    "light": "dba14e799330fa08"
+  },
+  "color-bends": {
+    "dark": "18aefba452d59ac4",
+    "light": "f4340f378b0306de"
+  },
+  "crt-warp": {
+    "dark": "8172f7c5256ace68",
+    "light": "88ef56b93054257e"
+  },
+  "dark-veil": {
+    "dark": "0011d30ed4cbbfdc",
+    "light": "ec8216ac6c814757"
+  },
+  "dither": {
+    "dark": "63177358ea538e40",
+    "light": "0d987becd1eb41f7"
+  },
+  "dot-field": {
+    "dark": "b455b5563d270b4a",
+    "light": "44aaca8f30fd569c"
+  },
+  "dot-grid": {
+    "dark": "d25ecc729034127f",
+    "light": "c08ae8a673226c7a"
+  },
+  "faulty-terminal": {
+    "dark": "3cc957d6f7288583",
+    "light": "e5f4d7925902af85"
+  },
+  "ferrofluid": {
+    "dark": "b91c527b95c94fe8",
+    "light": "6ee4a8f56c799986"
+  },
+  "floating-lines": {
+    "dark": "b7335222240d7f2f",
+    "light": "ccbf9f322618870f"
+  },
+  "flux-lines": {
+    "dark": "6c7a7522c2621998",
+    "light": "329ca88c09bfbac1"
+  },
+  "galaxy": {
+    "dark": "97ff9893f9ab73ca",
+    "light": "f1f7bcba0f057b31"
+  },
+  "ghost-cursor": {
+    "dark": "e0d7939782ad9f30",
+    "light": "ffcb746860d94847"
+  },
+  "ghost-fibers": {
+    "dark": "fc2632da981b89dd",
+    "light": "673fe88d3b6738ba"
+  },
+  "gradient-ascii": {
+    "dark": "030457e44fa9dc04",
+    "light": "c6df7333350f489a"
+  },
+  "gradient-blinds": {
+    "dark": "d6ab11eaf52031ff",
+    "light": "8710014177ee5efc"
+  },
+  "gradient-waves": {
+    "dark": "f21b3e049e6b55e4",
+    "light": "d3e08103ffd74e0b"
+  },
+  "grainient": {
+    "dark": "ac50aceec56ac1d8",
+    "light": "1028cc82093c3b06"
+  },
+  "grid-distortion": {
+    "dark": "b659e580d52ed7a3",
+    "light": "02e8e149a6849caf"
+  },
+  "grid-motion": {
+    "dark": "68a64413789cbc00",
+    "light": "9bd333f71462420d"
+  },
+  "grid-scan": {
+    "dark": "8a0ce536a10fa307",
+    "light": "46c2009a9a86999d"
+  },
+  "heatwave": {
+    "dark": "4acb9921fe299149",
+    "light": "8cd00f0c9b9e370a"
+  },
+  "holo-mosaic": {
+    "dark": "1adb0402910133b6",
+    "light": "18da1a6e0e5a8139"
+  },
+  "hyperspeed": {
+    "dark": "735171b0f74a655b",
+    "light": "0b72fbb75a2b6e66"
+  },
+  "image-trail": {
+    "dark": "6a78bdd476f5b2c9",
+    "light": "40b46dfb0133e00e"
+  },
+  "iridescence": {
+    "dark": "672ad00f1acecb2b",
+    "light": "49211d677f30f5dc"
+  },
+  "laser-flow": {
+    "dark": "f038c8b38613378d",
+    "light": "0468005d5f9c22c4"
+  },
+  "letter-glitch": {
+    "dark": "d676c24b28306608",
+    "light": "af45c7ce60786ca3"
+  },
+  "light-pillar": {
+    "dark": "a92efc16fbcdb777",
+    "light": "61bd0dda73ddf643"
+  },
+  "light-rays": {
+    "dark": "39516c06e8373261",
+    "light": "ded253353e2cfa6e"
+  },
+  "light-tunnel": {
+    "dark": "99ee37635be9a919",
+    "light": "e9bf73d27c28b0ff"
+  },
+  "lightfall": {
+    "dark": "f231472d0c651024",
+    "light": "5287c22d5dab95f8"
+  },
+  "lightning": {
+    "dark": "b60b1fcb652773f3",
+    "light": "9ea907ff09e94915"
+  },
+  "line-spiral": {
+    "dark": "50b2b01171f46f2d",
+    "light": "626aeb96f2776811"
+  },
+  "line-waves": {
+    "dark": "18ebad5d61515b81",
+    "light": "df3408704e525414"
+  },
+  "liquid-chrome": {
+    "dark": "621e8d13d29aedb0",
+    "light": "3a78b92471f225fb"
+  },
+  "liquid-ether": {
+    "dark": "35543f85cdd4315c",
+    "light": "faf96abe5a5157aa"
+  },
+  "magic-rings": {
+    "dark": "9a54d3f24bd34d8a",
+    "light": "eff5d55d0a2c82b8"
+  },
+  "magnet-lines": {
+    "dark": "a509fd9f386382fb",
+    "light": "c1594b22df18ba81"
+  },
+  "micro-slats": {
+    "dark": "35cb29d4ef3cdde5",
+    "light": "6cd1a41be25e543b"
+  },
+  "molten-metal": {
+    "dark": "c45e48683fd64eb5",
+    "light": "ea050fde75c80fff"
+  },
+  "neon-glyphs": {
+    "dark": "92fccdd45858a4fa",
+    "light": "0d529421461b428f"
+  },
+  "noise": {
+    "dark": "68a8120fdd35ee17",
+    "light": "192ac3dfe9fe6821"
+  },
+  "orb": {
+    "dark": "cbf38b6adee6587c",
+    "light": "e5a7a153c59226cb"
+  },
+  "particles": {
+    "dark": "470e0a1514852d79",
+    "light": "a6a34fdb0c58d074"
+  },
+  "pattern-waves": {
+    "dark": "1e05d1744c62f7bd",
+    "light": "43ee25a75baeaafa"
+  },
+  "pixel-blast": {
+    "dark": "c376180b4fa266a4",
+    "light": "061e3569727a1620"
+  },
+  "pixel-snow": {
+    "dark": "dace5bf35a65e433",
+    "light": "4fa20dd373e77671"
+  },
+  "plasma": {
+    "dark": "a967d6bd0e9b2a23",
+    "light": "fda553f194c776f9"
+  },
+  "plasma-wave": {
+    "dark": "beb3517c081e7ac1",
+    "light": "9d3a7947fad53892"
+  },
+  "prism": {
+    "dark": "d70c9cdfa194732d",
+    "light": "60e605e5413ba886"
+  },
+  "prismatic-burst": {
+    "dark": "2ee448b4c9b6e2ca",
+    "light": "bd6db87057a6d853"
+  },
+  "radar": {
+    "dark": "7addbab5e7a62921",
+    "light": "d6da15f2bdff1987"
+  },
+  "ribbons": {
+    "dark": "fb4413be2956dd05",
+    "light": "1046247b2147be7e"
+  },
+  "ripple-grid": {
+    "dark": "4e16c62b4ea35c3e",
+    "light": "07018d30e8dde92d"
+  },
+  "scanner": {
+    "dark": "5c1b98c5601d91c2",
+    "light": "52a6e4d6cf305fa2"
+  },
+  "shape-grid": {
+    "dark": "7ebdf63eda7f9f8e",
+    "light": "fcbaee225ff51c5d"
+  },
+  "shape-waves": {
+    "dark": "25062eac77f1804e",
+    "light": "21a62be2eab1403f"
+  },
+  "side-rays": {
+    "dark": "a4704fd1d854d836",
+    "light": "0ffaec228ea23fbe"
+  },
+  "silk": {
+    "dark": "c6db44e86f1e2c06",
+    "light": "a656f6df3216007c"
+  },
+  "sliced-waves": {
+    "dark": "5acc389122192ff8",
+    "light": "f4f134d2e21aa9b4"
+  },
+  "soft-aurora": {
+    "dark": "d7f306b862cb550b",
+    "light": "31778826d426dbf5"
+  },
+  "splash-cursor": {
+    "dark": "8d6c63194e0a4485",
+    "light": "5c2a99a419ebbdef"
+  },
+  "threads": {
+    "dark": "bff81ae44067a9c3",
+    "light": "59f05a7754395232"
+  },
+  "topography": {
+    "dark": "41d608c0c88f2b6e",
+    "light": "26a08a300cfdf185"
+  },
+  "waves": {
+    "dark": "5f15464e4163dc55",
+    "light": "f8050f0b5d92b96a"
+  },
+  "web-threads": {
+    "dark": "38569825abcc3e7a",
+    "light": "9675b064f7e3876f"
+  }
 }

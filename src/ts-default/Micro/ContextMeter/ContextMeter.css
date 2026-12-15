@@ -1,0 +1,204 @@
+.context-meter {
+  --cm-muted: color-mix(in srgb, var(--cm-ink) 68%, transparent);
+  --cm-empty: color-mix(in srgb, var(--cm-ink) 14%, transparent);
+  --cm-alert: light-dark(#ba3538, #ff8888);
+  --cm-inner: max(4px, calc(var(--cm-radius) - 6px));
+  max-width: 100%;
+  display: flex;
+  justify-content: center;
+  container-type: inline-size;
+  font-family: inherit;
+  color: var(--cm-ink);
+  font-variant-numeric: tabular-nums;
+}
+.context-meter__panel {
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: var(--cm-radius);
+  background: var(--cm-bg);
+  padding: 6px;
+  max-width: 100%;
+  box-shadow:
+    0 0 0 1px light-dark(#0000000c, transparent),
+    0 2px 3px #0000000a,
+    0 10px 24px -10px #00000030;
+}
+.context-meter__toggle {
+  box-sizing: border-box;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  font-family: inherit;
+  width: 100%;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 6px 9px 6px 6px;
+  color: inherit;
+  background: transparent;
+  text-align: left;
+  border-radius: var(--cm-inner);
+}
+.context-meter__toggle:focus-visible {
+  outline: 2px solid color-mix(in srgb, currentColor 40%, transparent);
+  outline-offset: 1px;
+}
+.context-meter__dial {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.context-meter__percent {
+  position: absolute;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.context-meter__reading {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-width: 0;
+  flex: 1;
+  font-variant-numeric: tabular-nums;
+}
+.context-meter__name {
+  display: block;
+  font-weight: 570;
+  font-size: 14px;
+  letter-spacing: -0.025em;
+  white-space: nowrap;
+  line-height: 20px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.context-meter__detail {
+  position: absolute;
+  display: block;
+  width: calc(100cqw - 136px);
+}
+.context-meter__compact {
+  position: absolute;
+  max-width: 100%;
+}
+.context-meter__sub {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  margin-top: 3px;
+  color: var(--cm-muted);
+  letter-spacing: -0.016em;
+  line-height: 18px;
+}
+.context-meter__chevron {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: var(--cm-muted);
+}
+.context-meter__clip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+}
+.context-meter__body {
+  overflow: hidden;
+  min-height: 0;
+}
+.context-meter__list {
+  display: grid;
+  box-sizing: border-box;
+  gap: 2px;
+  max-height: 232px;
+  overflow-y: auto;
+  padding: 5px;
+  width: calc(100cqw - 12px);
+  border-radius: var(--cm-inner);
+  background: light-dark(#fff, #101012);
+  margin-top: 5px;
+  box-shadow: inset 0 0 0 1px light-dark(#0000000a, transparent);
+}
+.context-meter__row {
+  box-sizing: border-box;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 10px;
+  min-width: 0;
+  height: 36px;
+  border-radius: max(3px, calc(var(--cm-inner) - 5px));
+  color: inherit;
+  background: transparent;
+  letter-spacing: -0.01em;
+  font-size: 13px;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .context-meter__row {
+    transition: background 160ms ease;
+  }
+}
+.context-meter__row[data-active] {
+  background: color-mix(in srgb, var(--cm-ink) 7%, transparent);
+}
+.context-meter__row:focus-visible {
+  outline: 2px solid color-mix(in srgb, currentColor 40%, transparent);
+  outline-offset: 1px;
+}
+.context-meter__swatch {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: 3px;
+}
+.context-meter__item {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+.context-meter__bar {
+  display: flex;
+  width: 24%;
+  height: 5px;
+  border-radius: 5px;
+  background: var(--cm-empty);
+  overflow: hidden;
+}
+.context-meter__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+.context-meter__count {
+  min-width: 52px;
+  text-align: right;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.context-meter__remaining {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px 8px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--cm-muted);
+}

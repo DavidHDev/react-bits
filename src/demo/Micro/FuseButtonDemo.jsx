@@ -23,12 +23,12 @@ import { fuseButton } from '../../constants/code/Micro/fuseButtonCode';
 const DEFAULT_PROPS = {
   preset: 'archive',
   color: '#f5f5f5',
-  background: '#27272a',
-  fuseColor: '#f5a524',
+  background: '#202022',
+  fuseColor: '#f5f5f5',
   size: 'md',
-  radius: 22,
+  radius: 13,
   undoWindow: 4000,
-  fuse: 'outline',
+  fuse: 'timer',
   fuseThickness: 1.5,
   crossfadeMs: 200,
   commitOn: 'press',
@@ -38,7 +38,7 @@ const DEFAULT_PROPS = {
 };
 
 const PRESETS = {
-  archive: { label: 'Archive', undoLabel: 'Undo', doneLabel: 'Archived', icon: Archive02Icon, fuse: '#f5a524' },
+  archive: { label: 'Archive', undoLabel: 'Undo', doneLabel: 'Archived', icon: Archive02Icon, fuse: null },
   send: { label: 'Send', undoLabel: 'Undo', doneLabel: 'Sent', icon: SentIcon, fuse: '#5b8def' },
   delete: { label: 'Delete', undoLabel: 'Undo', doneLabel: 'Deleted', icon: Delete02Icon, fuse: '#e5484d' }
 };
@@ -56,6 +56,7 @@ const SIZE_OPTIONS = [
 ];
 
 const FUSE_OPTIONS = [
+  { value: 'timer', label: 'Timer' },
   { value: 'outline', label: 'Outline' },
   { value: 'bottom', label: 'Bottom' },
   { value: 'top', label: 'Top' }
@@ -97,7 +98,7 @@ const FuseButtonDemo = () => {
     background === DEFAULT_PROPS.background ? '#f6f6f6' : background,
     background
   );
-  const renderedFuse = fuseColor === DEFAULT_PROPS.fuseColor ? content.fuse : fuseColor;
+  const renderedFuse = fuseColor === DEFAULT_PROPS.fuseColor ? (content.fuse ?? renderedColor) : fuseColor;
   const iconSize = size === 'sm' ? 14 : size === 'lg' ? 17 : 15;
 
   const reset = () => {
@@ -112,7 +113,7 @@ const FuseButtonDemo = () => {
         name: 'undoLabel',
         type: 'string',
         default: '"Undo"',
-        description: 'The label while the fuse burns; the whole pill is the Undo button.'
+        description: 'The whole button stays clickable while you can undo the action.'
       },
       {
         name: 'doneLabel',
@@ -133,8 +134,13 @@ const FuseButtonDemo = () => {
         default: '"#f5f5f5"',
         description: 'Ink for labels and icons; the seam and tints derive from it.'
       },
-      { name: 'background', type: 'string', default: '"#27272a"', description: 'The pill surface.' },
-      { name: 'fuseColor', type: 'string', default: '"#f5a524"', description: 'The lit line or ring.' },
+      { name: 'background', type: 'string', default: '"#202022"', description: 'Button surface.' },
+      {
+        name: 'fuseColor',
+        type: 'string',
+        default: '"#f5f5f5"',
+        description: 'Color of the countdown ring or progress line.'
+      },
       {
         name: 'size',
         type: '"sm" | "md" | "lg"',
@@ -144,8 +150,8 @@ const FuseButtonDemo = () => {
       {
         name: 'radius',
         type: 'number',
-        default: '22',
-        description: 'Corner radius in pixels; 22 is a full pill at the medium size.'
+        default: '13',
+        description: 'Corner radius in pixels.'
       },
       {
         name: 'undoWindow',
@@ -155,11 +161,16 @@ const FuseButtonDemo = () => {
       },
       {
         name: 'fuse',
-        type: '"outline" | "bottom" | "top"',
-        default: '"outline"',
-        description: 'The pill rim burning down clockwise, or a line along the bottom or top edge.'
+        type: '"timer" | "outline" | "bottom" | "top"',
+        default: '"timer"',
+        description: 'Show the time left inside the button, around its outline or along either edge.'
       },
-      { name: 'fuseThickness', type: 'number', default: '1.5', description: 'Line height or rim stroke in pixels.' },
+      {
+        name: 'fuseThickness',
+        type: 'number',
+        default: '1.5',
+        description: 'Thickness of the ring or line in pixels.'
+      },
       {
         name: 'crossfadeMs',
         type: 'number',

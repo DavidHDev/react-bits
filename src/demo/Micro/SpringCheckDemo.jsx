@@ -20,13 +20,13 @@ import { springCheck } from '../../constants/code/Micro/springCheckCode';
 const DEFAULT_PROPS = {
   color: '#ffffff',
   fillColor: '#ffffff',
-  checkColor: '#0b0b0f',
+  checkColor: '#101011',
   boxSize: 28,
   boxRadius: 9,
   fontSize: 18,
   bounce: 0.2,
   strikeLag: 0.12,
-  doneOpacity: 0.42,
+  doneOpacity: 0.55,
   strike: 'left',
   disabled: false
 };
@@ -102,7 +102,7 @@ const SpringCheckDemo = () => {
       {
         name: 'checkColor',
         type: 'string',
-        default: '"#0b0b0f"',
+        default: '"#101011"',
         description: 'Stroke of the tick drawn over the fill.'
       },
       {
@@ -138,7 +138,7 @@ const SpringCheckDemo = () => {
       {
         name: 'doneOpacity',
         type: 'number',
-        default: '0.42',
+        default: '0.55',
         description: 'How much ink the words keep once checked.'
       },
       {
@@ -166,7 +166,17 @@ const SpringCheckDemo = () => {
             alignItems="center"
             justifyContent="center"
           >
-            <Box key={epoch} display="flex" flexDirection="column" alignItems="flex-start" gap="4px" minW="260px">
+            <Box
+              key={epoch}
+              display="flex"
+              flexDirection="column"
+              alignItems="flex-start"
+              gap="2px"
+              p="12px 20px"
+              bg="var(--bg-card)"
+              borderRadius="22px"
+              boxShadow="inset 0 0 0 1px light-dark(color-mix(in srgb, var(--text-primary) 6%, transparent), transparent), 0 8px 20px -10px rgb(0 0 0 / 12%)"
+            >
               {ROWS.map(row => (
                 <SpringCheck
                   key={row.label}

@@ -16,12 +16,13 @@ import useComponentProps from '../../hooks/useComponentProps';
 import useForceRerender from '../../hooks/useForceRerender';
 import { useColorModeValue } from '../../components/setup/color-mode';
 
+import { DARK_DEMO_BG } from '../../constants/demoColors.js';
 import DitherVeil from '../../content/Animations/DitherVeil/DitherVeil';
 import { ditherVeil } from '../../constants/code/Animations/ditherVeilCode';
 
 const DEFAULT_PROPS = {
   fit: 'contain',
-  inkColor: '#120f17',
+  inkColor: DARK_DEMO_BG,
   paperColor: '#f4f1ea',
   rimColor: '#a78bfa',
   pattern: 'floyd',

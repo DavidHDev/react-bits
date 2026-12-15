@@ -1,4 +1,5 @@
 import { clock } from './clock';
+import { DEMO_PAGE_FILL as PAGE } from '../../../constants/demoColors.js';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { getBackgroundById } from '../backgrounds';
@@ -7,8 +8,6 @@ import Frame from './Frame';
 import '../../../css/fonts.css';
 
 const query = new URLSearchParams(window.location.search);
-
-const PAGE = { dark: '#120f17', light: '#ffffff' };
 
 const setTheme = theme => {
   const mode = theme === 'light' ? 'light' : 'dark';

@@ -29,7 +29,7 @@ const MIC_BINS = [
 const MIC_GAIN = 2.2;
 const DT_MAX = 0.05;
 const SLIDE_MIN = 4;
-const WAVE_EVERY = 4;
+const SAMPLE_TIME = 1 / 15;
 const WAVE_MAX = 80;
 
 const simulatedLevel = t => {
@@ -51,7 +51,7 @@ const micLevel = (analyser, buf) => {
   }
   return (total / MIC_BINS.length) * MIC_GAIN;
 };
-const drawWave = (s, canvas, level, color, floor) => {
+const drawWave = (s, canvas, level, color, floor, dt) => {
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const rect = canvas.getBoundingClientRect();
   const W = Math.max(1, Math.round(rect.width * dpr));
@@ -63,15 +63,16 @@ const drawWave = (s, canvas, level, color, floor) => {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   s.acc = Math.max(s.acc, level);
-  s.tick = (s.tick + 1) % WAVE_EVERY;
-  if (s.tick === 0) {
+  s.tick += dt;
+  if (s.tick >= SAMPLE_TIME) {
+    s.tick %= SAMPLE_TIME;
     s.hist.push(s.acc);
     s.acc = 0;
     if (s.hist.length > WAVE_MAX) s.hist.shift();
   }
   const bw = 2 * dpr;
   const step = 3 * dpr;
-  const shift = (s.tick / WAVE_EVERY) * step;
+  const shift = (s.tick / SAMPLE_TIME) * step;
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = color;
   for (let i = 0; i < s.hist.length; i += 1) {
@@ -99,8 +100,9 @@ const openMic = async s => {
   s.audio ??= { ctx: new Ctx() };
   const a = s.audio;
   if (a.ctx.state === 'suspended') a.ctx.resume();
+  const startedAt = s.startedAt;
   const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-  if (!s.listening) {
+  if (!s.listening || s.startedAt !== startedAt) {
     stream.getTracks().forEach(t => t.stop());
     return;
   }
@@ -124,9 +126,9 @@ const closeMic = s => {
 };
 
 export default function VoicePill({
-  accentColor = '#f5f5f5',
-  iconColor = '#a1a1aa',
-  background = '#27272a',
+  accentColor = '#fafafa',
+  iconColor = '#d4d4d8',
+  background = '#1c1c1e',
   size = 28,
   shape = 'pill',
   reach = 8,
@@ -207,7 +209,7 @@ export default function VoicePill({
       const text = clock(now - s.startedAt);
       if (timeRef.current.textContent !== text) timeRef.current.textContent = text;
     }
-    if (s.listening && c.waveform && waveRef.current) drawWave(s, waveRef.current, s.env, c.accentColor, c.floor);
+    if (s.listening && c.waveform && waveRef.current) drawWave(s, waveRef.current, s.env, c.accentColor, c.floor, dt);
     s.raf = s.listening ? requestAnimationFrame(frame) : 0;
   };
 
@@ -216,7 +218,7 @@ export default function VoicePill({
     const c = cfg.current;
     if (s.listening || disabled) return;
     s.listening = true;
-    s.hist = [];
+    s.hist = Array(WAVE_MAX).fill(0);
     s.tick = 0;
     s.acc = 0;
     s.env = 0;
@@ -228,7 +230,12 @@ export default function VoicePill({
     setInput(kind);
     if (!s.raf) s.raf = requestAnimationFrame(frame);
     c.onStart?.({ source: c.reactive });
-    if (c.reactive === 'mic') openMic(s).catch(() => end('mic-denied'));
+    if (c.reactive === 'mic') {
+      const startedAt = s.startedAt;
+      openMic(s).catch(() => {
+        if (s.startedAt === startedAt) end('mic-denied');
+      });
+    }
   };
   const end = reason => {
     const s = st.current;
@@ -292,6 +299,10 @@ export default function VoicePill({
       if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
     } catch {}
     if (!s.listening) return;
+    if (e.type !== 'pointerup') {
+      end('cancel');
+      return;
+    }
     const held = performance.now() - s.downAt;
     const isHold = c.mode === 'hold' || (c.mode === 'auto' && held >= c.holdAfter);
     if (s.ownPress) {
@@ -319,8 +330,13 @@ export default function VoicePill({
   };
 
   useEffect(() => {
-    if (!pressed) return undefined;
-    const stop = () => end('blur');
+    if (!pressed && !listening) return undefined;
+    const stop = () => {
+      st.current.pointerId = null;
+      setPressed(false);
+      settleSlide();
+      end('blur');
+    };
     const onVis = () => {
       if (document.hidden) stop();
     };
@@ -330,11 +346,9 @@ export default function VoicePill({
       window.removeEventListener('blur', stop);
       document.removeEventListener('visibilitychange', onVis);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pressed]);
+  }, [pressed, listening]);
   useEffect(() => {
     if (disabled) end('disabled');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [disabled]);
   useEffect(() => {
     const s = st.current;
@@ -343,7 +357,6 @@ export default function VoicePill({
       cancelAnimationFrame(s.raf);
       s.audio?.ctx.close();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const radius = shape === 'rounded' ? Math.round(size * 0.29) : size / 2;

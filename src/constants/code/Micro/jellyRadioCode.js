@@ -12,7 +12,7 @@ export const jellyRadio = {
   items={['Off', 'Low', 'Medium', 'High', 'Max']}
   defaultValue="Medium"
   onChange={(value, index) => console.log(value, index)}
-  chipColor="#27272a"
+  chipColor="#1c1c1e"
   activeColor="#f5f5f5"
   textColor="#f5f5f5"
   activeTextColor="#18181b"

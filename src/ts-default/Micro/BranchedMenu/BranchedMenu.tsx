@@ -3,6 +3,7 @@
 import React, { isValidElement, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
 import {
+  ArrowDown01Icon,
   CursorPointer01Icon,
   Download04Icon,
   Layers01Icon,
@@ -140,18 +141,16 @@ const BranchedMenu: React.FC<BranchedMenuProps> = ({
     latest.current.onSelect?.(value, item);
   };
   const toggle = (i: number) => {
-    setOpen(prev => {
-      const next = new Set(prev);
-      const isOpen = !next.has(i);
-      if (isOpen) next.add(i);
-      else next.delete(i);
-      latest.current.onToggle?.(i, isOpen);
-      return next;
-    });
+    const next = new Set(open);
+    const isOpen = !next.has(i);
+    if (isOpen) next.add(i);
+    else next.delete(i);
+    setOpen(next);
+    latest.current.onToggle?.(i, isOpen);
   };
 
-  const r = Math.min(radius, rowHeight / 2 - 2);
-  const endX = indent - 8;
+  const r = Math.max(0, Math.min(radius, rowHeight / 2 - 2, indent - trunk - 8));
+  const endX = Math.max(trunk, indent - 8);
   const rowY = (k: number) => PAD + k * rowHeight + rowHeight / 2;
   const branch = (k: number) => `M ${trunk} ${rowY(k) - r} A ${r} ${r} 0 0 0 ${trunk + r} ${rowY(k)} H ${endX}`;
   const reach = (k: number) => `M ${trunk} 0 V ${rowY(k) - r} A ${r} ${r} 0 0 0 ${trunk + r} ${rowY(k)} H ${endX}`;
@@ -197,11 +196,16 @@ const BranchedMenu: React.FC<BranchedMenuProps> = ({
               onClick={() => (kids ? toggle(i) : select(leafValue, item))}
             >
               {item.label}
+              {kids ? (
+                <span className="branched-menu__chevron" aria-hidden="true">
+                  <HugeiconsIcon icon={ArrowDown01Icon} size={16} strokeWidth={2} />
+                </span>
+              ) : null}
             </button>
             {kids ? (
               <div className="branched-menu__body">
                 <div className="branched-menu__fold">
-                  <div className="branched-menu__tree" style={{ height: bodyH }}>
+                  <div aria-hidden={!isOpen} className="branched-menu__tree" style={{ height: bodyH }}>
                     <svg className="branched-menu__lines" width={indent} height={bodyH} aria-hidden="true">
                       <path className="branched-menu__base" d={`M ${trunk} 0 V ${rowY(kids.length - 1) - r}`} />
                       {kids.map((kid, k) => (

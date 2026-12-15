@@ -34,7 +34,7 @@ export interface SquishSwitchProps {
 
 interface Grip {
   id: number;
-  grab: number | null;
+  grab: number;
   moved: boolean;
   startX: number;
   onAtPress: boolean;
@@ -55,7 +55,7 @@ const SquishSwitch: React.FC<SquishSwitchProps> = ({
   onChange,
   label = '',
   disabled = false,
-  trackColor = '#27272a',
+  trackColor = '#252528',
   trackOnColor = '#f5f5f5',
   thumbColor = '',
   thumbOnColor = '',
@@ -115,8 +115,8 @@ const SquishSwitch: React.FC<SquishSwitchProps> = ({
     }
     const controls = animate(x, target, {
       type: 'spring',
-      stiffness: 170 - (50 - clamp(speed, 0, 100)) * 1.1,
-      damping: 21.5,
+      stiffness: 320 - (50 - clamp(speed, 0, 100)) * 3.2,
+      damping: 29,
       mass: 0.9,
       restDelta: 0.001,
       restSpeed: 0.01
@@ -135,7 +135,7 @@ const SquishSwitch: React.FC<SquishSwitchProps> = ({
     if (disabled || grip.current || e.button !== 0) return;
     grip.current = {
       id: e.pointerId,
-      grab: null,
+      grab: localX(e.clientX) - x.get(),
       moved: false,
       startX: e.clientX,
       onAtPress: onRef.current,
@@ -144,16 +144,13 @@ const SquishSwitch: React.FC<SquishSwitchProps> = ({
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {}
+    if (!reduce) swell.set(1.09);
     setDragging(true);
   };
   const move = (e: PointerEvent<HTMLButtonElement>) => {
     const g = grip.current;
     if (!g || g.id !== e.pointerId) return;
     const lx = localX(e.clientX);
-    if (g.grab === null) {
-      g.grab = lx - x.get();
-      return;
-    }
     if (!g.moved && Math.abs(e.clientX - g.startX) > g.slop) g.moved = true;
     if (!g.moved) return;
     const nx = clamp(lx - g.grab, min, max);
@@ -173,6 +170,7 @@ const SquishSwitch: React.FC<SquishSwitchProps> = ({
     setTimeout(() => {
       skipClick.current = false;
     }, 0);
+    swell.set(!reduce && trackRef.current?.matches(':hover') ? hoverScale : 1);
     setDragging(false);
   };
   const click = () => {
@@ -184,14 +182,15 @@ const SquishSwitch: React.FC<SquishSwitchProps> = ({
   };
 
   return (
-    <span className={`inline-flex items-center gap-2.5${className ? ` ${className}` : ''}`}>
+    <span className={`inline-flex items-center gap-3 text-[15px] font-medium tracking-[-0.02em] ${className}`}>
       <button
         id={buttonId}
         type="button"
         role="switch"
         aria-checked={on}
         aria-disabled={disabled || undefined}
-        aria-label={ariaLabel}
+        aria-label={ariaLabel ?? (label ? undefined : 'Toggle')}
+        disabled={disabled}
         className="group relative m-0 inline-block cursor-pointer touch-pan-y border-0 bg-transparent p-0 outline-none select-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] after:absolute after:-inset-2 after:content-[''] data-[held]:cursor-grabbing aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
         data-on={on ? '' : undefined}
         data-held={dragging ? '' : undefined}
@@ -205,7 +204,7 @@ const SquishSwitch: React.FC<SquishSwitchProps> = ({
             '--ss-thumb-r': `${thumbRadius}px`,
             '--ss-track': trackColor,
             '--ss-track-on': trackOnColor,
-            '--ss-thumb-color': thumbColor || `color-mix(in srgb, ${trackOnColor} 19%, ${trackColor})`,
+            '--ss-thumb-color': thumbColor || `color-mix(in srgb, ${trackOnColor} 65%, ${trackColor})`,
             '--ss-thumb-on': thumbOnColor || trackColor,
             '--ss-fade': `${colorDuration}ms`
           } as CSSProperties
@@ -214,8 +213,9 @@ const SquishSwitch: React.FC<SquishSwitchProps> = ({
         onPointerMove={move}
         onPointerUp={e => up(e, false)}
         onPointerCancel={e => up(e, true)}
+        onLostPointerCapture={e => up(e, true)}
         onPointerEnter={(e: PointerEvent<HTMLButtonElement>) => {
-          if (e.pointerType === 'mouse' && !disabled) swell.set(hoverScale);
+          if (e.pointerType === 'mouse' && !disabled && !reduce) swell.set(hoverScale);
         }}
         onPointerLeave={() => swell.set(1)}
         onKeyDown={(e: KeyboardEvent<HTMLButtonElement>) => {
@@ -226,10 +226,10 @@ const SquishSwitch: React.FC<SquishSwitchProps> = ({
       >
         <span
           ref={trackRef}
-          className="relative block [width:var(--ss-w)] [height:var(--ss-h)] [border-radius:var(--ss-r)] [background:var(--ss-track)] [transition:background-color_var(--ss-fade)_ease] group-data-[on]:[background:var(--ss-track-on)] motion-reduce:[transition-duration:1ms]"
+          className="relative block [width:var(--ss-w)] [height:var(--ss-h)] [border-radius:var(--ss-r)] [background:var(--ss-track)] [box-shadow:inset_0_1px_3px_rgb(0_0_0_/_16%),_inset_0_0_0_1px_light-dark(color-mix(in_srgb,_var(--ss-track-on)_8%,_transparent),transparent)] group-focus-visible:[outline:1.5px_solid_color-mix(in_srgb,var(--ss-track-on)_50%,transparent)] group-focus-visible:outline-offset-[3px] [transition:background-color_var(--ss-fade)_ease] group-data-[on]:[background:var(--ss-track-on)] motion-reduce:[transition-duration:1ms]"
         >
           <motion.span
-            className="absolute left-0 [top:var(--ss-inset)] [width:var(--ss-thumb)] [height:var(--ss-thumb)] [border-radius:var(--ss-thumb-r)] [background:var(--ss-thumb-color)] [transition:background-color_var(--ss-fade)_ease] group-data-[on]:[background:var(--ss-thumb-on)] motion-reduce:[transition-duration:1ms]"
+            className="absolute left-0 [top:var(--ss-inset)] [width:var(--ss-thumb)] [height:var(--ss-thumb)] [border-radius:var(--ss-thumb-r)] [background:var(--ss-thumb-color)] [box-shadow:inset_0_1px_0_light-dark(rgb(255_255_255_/_28%),transparent),_0_0_0_1px_light-dark(rgb(0_0_0_/_7%),transparent),_0_1px_2px_rgb(0_0_0_/_14%),_0_3px_6px_-2px_rgb(0_0_0_/_25%)] [transition:background-color_var(--ss-fade)_ease] group-data-[on]:[background:var(--ss-thumb-on)] motion-reduce:[transition-duration:1ms]"
             aria-hidden="true"
             style={{ x, scaleX, scaleY }}
           />

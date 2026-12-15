@@ -2,7 +2,7 @@
   --rf-w: 320px;
   --rf-aspect: 4 / 3;
   --rf-radius: 16px;
-  --rf-bg: #27272a;
+  --rf-bg: #1c1c1e;
   --rf-ink: #f5f5f5;
   --rf-stage: 400ms;
   --rf-blur: 1.5px;
@@ -14,6 +14,9 @@
 
   position: relative;
   isolation: isolate;
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 10%),
+    0 12px 30px -12px rgb(0 0 0 / 30%);
   width: min(var(--rf-w), 100%);
   aspect-ratio: var(--rf-aspect);
   border-radius: var(--rf-radius);
@@ -24,6 +27,17 @@
   font-size: 12px;
   font-weight: 500;
   line-height: 1;
+}
+
+.refine-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 1px light-dark(rgb(255 255 255 / 15%), transparent),
+    inset 0 0 0 1px light-dark(rgb(0 0 0 / 7%), transparent);
 }
 
 .refine-frame__media {
@@ -38,7 +52,7 @@
     transform var(--rf-stage) var(--rf-ease-out);
 }
 
-.refine-frame[data-status='queued'] .refine-frame__media {
+.refine-frame[data-wait] .refine-frame__media {
   animation: refine-frame-wait 2.4s ease-in-out infinite;
 }
 
@@ -56,7 +70,6 @@
 .refine-frame__print {
   width: 100%;
   height: 100%;
-  transition: opacity var(--rf-stage) ease;
 }
 
 .refine-frame__print > * {
@@ -66,60 +79,21 @@
   object-fit: cover;
 }
 
-.refine-frame[data-mosaic] .refine-frame__print {
+.refine-frame[data-developing] .refine-frame__print {
   opacity: 0;
 }
 
-.refine-frame[data-resolved] .refine-frame__print {
-  opacity: 1;
-}
-
-.refine-frame__mosaic {
+.refine-frame__canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   opacity: 0;
   pointer-events: none;
-  transition: opacity var(--rf-stage) ease;
 }
 
-.refine-frame[data-mosaic] .refine-frame__mosaic {
+.refine-frame[data-developing] .refine-frame__canvas {
   opacity: 1;
-}
-
-.refine-frame[data-resolved] .refine-frame__mosaic {
-  opacity: 0;
-}
-
-.refine-frame__sweep {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    115deg,
-    transparent 38%,
-    color-mix(in srgb, var(--rf-ink) 14%, transparent) 50%,
-    transparent 62%
-  );
-  background-size: 260% 100%;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--rf-stage) ease;
-}
-
-.refine-frame[data-sweep]:not([data-mosaic]) .refine-frame__sweep {
-  opacity: 1;
-  animation: refine-frame-sweep 2.2s linear infinite;
-}
-
-@keyframes refine-frame-sweep {
-  from {
-    background-position: 130% 0;
-  }
-
-  to {
-    background-position: -130% 0;
-  }
 }
 
 .refine-frame__chip {
@@ -129,12 +103,15 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 26px;
+  height: 30px;
   padding: 0 10px 0 8px;
-  border-radius: 13px;
-  background: color-mix(in srgb, var(--rf-bg) 72%, transparent);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  border-radius: 10px;
+  box-shadow:
+    inset 0 1px light-dark(rgb(255 255 255 / 14%), transparent),
+    0 1px 4px rgb(0 0 0 / 12%);
+  background: color-mix(in srgb, var(--rf-bg) 84%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   opacity: 1;
   transform: translateY(0);
   pointer-events: none;
@@ -148,6 +125,15 @@
     opacity: 0;
     transform: translateY(4px);
   }
+}
+
+.refine-frame__chip[data-hidden] {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+.refine-frame__mark[data-kind='complete'] {
+  color: color-mix(in srgb, #31bf79 70%, var(--rf-ink));
 }
 
 .refine-frame__mark {
@@ -190,7 +176,7 @@
   height: 32px;
   padding: 0 14px 0 12px;
   border: 0;
-  border-radius: 16px;
+  border-radius: 10px;
   background: color-mix(in srgb, var(--rf-ink) 14%, var(--rf-bg));
   color: var(--rf-ink);
   font: inherit;
@@ -212,6 +198,11 @@
     opacity: 0;
     transform: translate(-50%, -50%) scale(0.96);
   }
+}
+
+.refine-frame__retry:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 2px;
 }
 
 .refine-frame__retry:active {
@@ -238,15 +229,11 @@
     transition: opacity var(--rf-stage) ease;
   }
 
-  .refine-frame[data-sweep] .refine-frame__sweep {
-    animation: none;
-    opacity: 0;
-  }
-
-  .refine-frame[data-status='queued'] .refine-frame__media {
+  .refine-frame[data-wait] .refine-frame__media {
     animation: none;
   }
 
+  .refine-frame__label,
   .refine-frame__mark[data-kind='spin'] {
     animation: none;
   }

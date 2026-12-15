@@ -33,11 +33,11 @@ export default function FooterWaves() {
   const [failed, setFailed] = useState(false);
   const [cellSize, setCellSize] = useState(9);
   const [capabilities, setCapabilities] = useState({ gpu: false, fine: false, reduced: true });
-  const color = useColorModeValue('#8d8498', '#655a72');
-  const hoverColor = useColorModeValue('#7f4ecb', '#cba6f7');
-  const backgroundColor = useColorModeValue('#f6f6f7', '#17141d');
+  const color = useColorModeValue('#89898f', '#626267');
+  const hoverColor = useColorModeValue('#242427', '#ebebed');
+  const backgroundColor = useColorModeValue('#f5f5f6', '#151517');
   const handleError = useCallback(() => setFailed(true), []);
-  const eligible = capabilities.gpu && !capabilities.reduced && !failed;
+  const eligible = capabilities.gpu && capabilities.fine && !capabilities.reduced && !failed;
 
   useEffect(() => {
     const root = rootRef.current;
@@ -69,7 +69,7 @@ export default function FooterWaves() {
     };
     const observer = new ResizeObserver(update);
     observer.observe(root);
-    document.fonts.ready.then(update);
+    if (document.fonts.status === 'loading') document.fonts.ready.then(update);
     return () => {
       cancelled = true;
       observer.disconnect();
@@ -189,7 +189,7 @@ export default function FooterWaves() {
           <rect width="100%" height="100%" fill={`url(#${id}-shapes)`} mask={`url(#${id}-mask)`} />
         </g>
       </svg>
-      {eligible && visible && LiveWaves && layout && (
+      {eligible && LiveWaves && layout && (
         <div className="ln-footer-art-live" style={box}>
           <LiveWaves
             text={WORD}

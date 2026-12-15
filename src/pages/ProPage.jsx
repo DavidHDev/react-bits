@@ -8,11 +8,19 @@ import ProCta from '../components/common/Pro/ProCta';
 import ProShowcase from '../components/common/Pro/ProShowcase';
 import ProComparison from '../components/common/Pro/ProComparison';
 import ProPillars from '../components/common/Pro/ProPillars';
-import ColorBends from '../content/Backgrounds/ColorBends/ColorBends';
-import { PRO_COUNTS, PRO_FAQ, PRO_TESTIMONIALS, PRO_FREE_COPY } from '../constants/Pro';
+import {
+  PRO_COUNTS,
+  PRO_LIBRARY_SUMMARY,
+  PRO_NEW_COUNTS,
+  PRO_FAQ,
+  PRO_TESTIMONIALS,
+  PRO_FREE_COPY
+} from '../constants/Pro';
 import { PAGE_METADATA } from '../constants/pageMetadata';
 import { proUrl, proLinkProps, trackProClick, proAgentKitPreview } from '../utils/pro';
 import useProManifest from '../hooks/useProManifest';
+import useInView from '../hooks/useInView';
+import usePreviewMediaAllowed from '../hooks/usePreviewMediaAllowed';
 import useProImpression from '../hooks/useProImpression';
 import usePageSEO from '../hooks/usePageSEO';
 import useScrollToTop from '../hooks/useScrollToTop';
@@ -24,6 +32,33 @@ const CTA_PLACEMENT = 'pro-hub-cta';
 
 /** Template recordings often open on a black or half-painted frame. */
 const VIDEO_START_TIME = 0.4;
+
+function TemplatePreview({ src }) {
+  const [ref, visible] = useInView('0px');
+  const allowVideo = usePreviewMediaAllowed({ requirePointer: false });
+  const poster = '/assets/pro/showcase/templates/portfolio-poster.webp';
+
+  return (
+    <span className="prox-free-media" ref={ref}>
+      {visible && allowVideo ? (
+        <video
+          src={src}
+          poster={poster}
+          muted
+          loop
+          playsInline
+          autoPlay
+          aria-hidden="true"
+          onLoadedMetadata={event => {
+            event.currentTarget.currentTime = VIDEO_START_TIME;
+          }}
+        />
+      ) : (
+        <img src={poster} alt="" loading="lazy" decoding="async" />
+      )}
+    </span>
+  );
+}
 
 const ProPage = () => {
   useScrollToTop();
@@ -43,17 +78,11 @@ const ProPage = () => {
   const freeSkill = manifest?.agentKit?.find(a => a.tier === 'free');
 
   return (
-    <>
+    <div className="pro-landing">
       <Navbar showDocs />
 
       <main className="prox">
         <section className="prox-hero" ref={heroImpressionRef}>
-          <div className="prox-hero-bg" aria-hidden="true">
-            <div className="prox-hero-bands">
-              <ColorBends rotation={90} speed={0.16} frequency={1} noise={0.12} intensity={1.2} colors={['#A855F7']} />
-            </div>
-          </div>
-
           <div className="prox-inner prox-hero-inner">
             <span
               className="prox-hero-mark"
@@ -63,27 +92,23 @@ const ProPage = () => {
             />
 
             <h1 className="prox-hero-title">
-              The complete React toolkit <br />
-              for crafting memorable UI
+              The UI Library for <br />
+              Humans and AI Agents
             </h1>
 
             <p className="prox-hero-desc">
-              React Bits stays free forever. Pro takes you from individual effects to complete pages, product UI,
-              templates and an Agent Kit, all delivered as source you own.
+              <strong>{PRO_LIBRARY_SUMMARY}.</strong> Browse the library yourself or let your agent do the searching.
             </p>
 
             <div className="prox-actions">
-              <a
-                className="prox-btn prox-btn-primary"
-                {...proLinkProps('/#pricing', HERO_PLACEMENT, { sameTab: true })}
-              >
-                Get React Bits Pro
+              <a className="prox-btn prox-btn-primary" href="#plans">
+                Compare plans
               </a>
               <a
                 className="prox-btn prox-btn-ghost"
                 {...proLinkProps('/docs/components', 'pro-hub-hero-catalogue', { sameTab: true })}
               >
-                Browse the catalogue
+                Browse the library
               </a>
             </div>
           </div>
@@ -93,61 +118,32 @@ const ProPage = () => {
 
         <section className="prox-section">
           <div className="prox-inner">
-            <header className="prox-head">
+            <header className="prox-head ln-section-heading">
               <h2 className="prox-title">Five libraries in one</h2>
-              <p className="prox-sub">Every piece installs as source you own, ready to edit and ship.</p>
+              <p className="prox-sub">
+                <span>Explore {PRO_NEW_COUNTS.appUi} new App UI blocks and</span>{' '}
+                <span>{PRO_NEW_COUNTS.templates} new templates for Next.js and Astro.</span>
+              </p>
             </header>
 
             <ProPillars placement="pro-hub" />
           </div>
         </section>
 
-        <section className="prox-section prox-section-alt" ref={comparisonImpressionRef}>
-          <div className="prox-inner">
-            <header className="prox-head prox-head-centered">
-              <h2 className="prox-title">Build the whole product, not just the hero.</h2>
-              <p className="prox-sub">
-                Free components make one section stand out. Pro covers everything else: page sections, app UI, full
-                templates and an Agent Kit, plus {PRO_COUNTS.components} more components.
-              </p>
-            </header>
-
-            <ProComparison />
-          </div>
-        </section>
-
         {(freeTemplate || freeSkill) && (
           <section className="prox-section">
             <div className="prox-inner">
-              <header className="prox-head prox-free-head">
-                <h2 className="prox-title">Try the workflow before you buy</h2>
+              <header className="prox-head ln-section-heading">
+                <h2 className="prox-title">Try it in your project</h2>
                 <p className="prox-sub">
-                  Download a template and install an agent skill, no checkout needed. They show how Pro fits into your
-                  project. To judge the full library, browse its{' '}
-                  <a {...proLinkProps('/docs/components', 'pro-hub-free-previews', { sameTab: true })}>live previews</a>
-                  .
+                  <span>A full website and a design skill</span> <span>for your agent, both free to use.</span>
                 </p>
               </header>
 
               <div className="prox-free">
                 {freeTemplate && (
                   <article className="prox-free-card">
-                    {freeTemplate.videoUrl && (
-                      <span className="prox-free-media">
-                        <video
-                          src={freeTemplate.videoUrl}
-                          muted
-                          loop
-                          playsInline
-                          autoPlay
-                          preload="metadata"
-                          aria-hidden="true"
-                          onLoadedMetadata={e => {
-                            e.currentTarget.currentTime = VIDEO_START_TIME;
-                          }}
-                        />
-                      </span>
-                    )}
+                    {freeTemplate.videoUrl && <TemplatePreview src={freeTemplate.videoUrl} />}
                     <div className="prox-free-body">
                       <span className="prox-free-kind">Free template</span>
                       <h3 className="prox-free-title">{freeTemplate.name}</h3>
@@ -218,6 +214,20 @@ const ProPage = () => {
 
         <Testimonials tweets={PRO_TESTIMONIALS} />
 
+        <section id="plans" className="prox-section" ref={comparisonImpressionRef}>
+          <div className="prox-inner">
+            <header className="prox-head ln-section-heading">
+              <h2 className="prox-title">Compare plans</h2>
+              <p className="prox-sub">
+                <span>Every paid plan adds {PRO_COUNTS.components} components</span>{' '}
+                <span>and access to the Pro MCP server.</span>
+              </p>
+            </header>
+
+            <ProComparison />
+          </div>
+        </section>
+
         <section className="prox-section">
           <div className="prox-inner prox-faq-layout">
             <div className="prox-faq-aside">
@@ -262,20 +272,20 @@ const ProPage = () => {
             </div>
           </div>
         </section>
+      </main>
 
-        <div className="prox-inner prox-cta-wrap">
+      <Footer
+        lead={
           <ProCta
-            title="Own the whole library."
-            description="Every file is yours to edit, and lifetime access includes every future update."
+            title="Build with React Bits Pro"
+            description="Get editable source code and lifetime updates for your plan."
             placement={CTA_PLACEMENT}
             secondary={{ to: 'https://pro.reactbits.dev/docs/introduction', label: 'Explore the library' }}
             showArrows={false}
           />
-        </div>
-      </main>
-
-      <Footer />
-    </>
+        }
+      />
+    </div>
   );
 };
 

@@ -19,7 +19,7 @@
 }
 
 .cp-row-trigger:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--color-primary) 55%, transparent);
+  outline: var(--focus-ring);
   outline-offset: -2px;
 }
 
@@ -87,7 +87,7 @@
 .cp-area:focus-visible {
   box-shadow:
     inset 0 0 0 1px rgba(0, 0, 0, 0.08),
-    0 0 0 2px color-mix(in srgb, var(--color-primary) 55%, transparent);
+    0 0 0 1px var(--focus-color);
 }
 
 .cp-area-thumb {
@@ -130,7 +130,7 @@
 .cp-slider:focus-visible {
   box-shadow:
     inset 0 0 0 1px rgba(0, 0, 0, 0.08),
-    0 0 0 2px color-mix(in srgb, var(--color-primary) 55%, transparent);
+    0 0 0 1px var(--focus-color);
 }
 
 .cp-slider--hue {
@@ -209,7 +209,7 @@
 .cp-format:focus-visible,
 .cp-swatch:focus-visible,
 .cp-input:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--color-primary) 55%, transparent);
+  outline: var(--focus-ring);
   outline-offset: 1px;
 }
 

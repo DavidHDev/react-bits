@@ -21,7 +21,7 @@ import { holdButton } from '../../constants/code/Micro/holdButtonCode';
 
 const DEFAULT_PROPS = {
   action: 'delete',
-  fillColor: '#5227FF',
+  fillColor: '#dc3745',
   backgroundColor: '#27272a',
   textColor: '#f5f5f5',
   fillTextColor: '#ffffff',
@@ -121,7 +121,7 @@ const HoldButtonDemo = () => {
       {
         name: 'fillColor',
         type: 'string',
-        default: '"#5227FF"',
+        default: '"#dc3745"',
         description: 'Colour of the liquid fill, its wave, the glow and the focus ring.'
       },
       { name: 'textColor', type: 'string', default: '"#f5f5f5"', description: 'Label colour outside the fill.' },

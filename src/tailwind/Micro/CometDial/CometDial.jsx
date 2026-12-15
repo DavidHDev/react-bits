@@ -76,6 +76,8 @@ export default function CometDial({
 
   const range = Math.max(1e-9, max - min);
   const gap = 360 - sweep;
+  const steps = Math.max(10, Math.round(sweep / 40) * 5);
+  const gripRadius = clamp(thickness * 1.7, 7, 11);
   const start = 90 + gap / 2;
   const end = start + sweep;
   const decimals = decimalsOf(step);
@@ -144,8 +146,7 @@ export default function CometDial({
     if (litRef.current) litRef.current.setAttribute('d', f > 0.0005 ? arcPath(start, ang) : '');
     if (headRef.current) {
       const [cx, cy] = pointAt(ang);
-      headRef.current.setAttribute('cx', cx.toFixed(3));
-      headRef.current.setAttribute('cy', cy.toFixed(3));
+      headRef.current.setAttribute('transform', `translate(${cx.toFixed(3)} ${cy.toFixed(3)})`);
     }
     const seg = (cometReach * s) / K;
     for (let j = 0; j < K; j++) {
@@ -296,10 +297,8 @@ export default function CometDial({
     }
     e.preventDefault();
     to = snap(to);
-    reading.stop();
-    reading.jump(to);
     commit(to, true);
-    wake();
+    launch(to, tapBounce, 0);
   };
 
   useLayoutEffect(() => {
@@ -307,7 +306,6 @@ export default function CometDial({
     L.text = '';
     L.valueText = '';
     paintRef.current?.(performance.now());
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [min, max, step, sweep, thickness, cometReach, cometWidth, unit]);
   useEffect(() => {
     if (value === undefined || grip.current) return;
@@ -328,7 +326,7 @@ export default function CometDial({
 
   return (
     <div
-      className={`group relative select-none [-webkit-touch-callout:none] [-webkit-tap-highlight-color:transparent] [width:var(--cd-size)] [height:var(--cd-size)] [color:var(--cd-ink)] data-[disabled]:opacity-55${className ? ` ${className}` : ''}`}
+      className={`group relative select-none [-webkit-touch-callout:none] [-webkit-tap-highlight-color:transparent] [width:var(--cd-size)] [height:var(--cd-size)] [color:var(--cd-ink)] data-[disabled]:opacity-55 ${className}`}
       data-dragging={dragging ? '' : undefined}
       data-disabled={disabled ? '' : undefined}
       style={{
@@ -340,7 +338,7 @@ export default function CometDial({
     >
       <svg
         ref={svgRef}
-        className="absolute inset-0 block h-full w-full cursor-grab touch-none rounded-full outline-none group-data-[dragging]:cursor-grabbing group-data-[disabled]:pointer-events-none group-data-[disabled]:cursor-default"
+        className="absolute inset-0 block h-full w-full cursor-grab touch-none rounded-full outline-none focus-visible:[outline:1px_solid_color-mix(in_srgb,currentColor_50%,transparent)] focus-visible:outline-offset-[-6px] group-data-[dragging]:cursor-grabbing group-data-[disabled]:pointer-events-none group-data-[disabled]:cursor-default"
         viewBox="0 0 200 200"
         role="slider"
         tabIndex={disabled ? -1 : 0}
@@ -353,14 +351,31 @@ export default function CometDial({
         onPointerDown={down}
         onKeyDown={key}
       >
+        <g stroke="currentColor" strokeLinecap="round" aria-hidden="true">
+          {Array.from({ length: steps + 1 }, (_, i) => {
+            const major = i % 5 === 0;
+            return (
+              <line
+                key={i}
+                transform={`rotate(${start + (sweep * i) / steps} 100 100)`}
+                x1={major ? 159 : 163}
+                x2={166}
+                y1={100}
+                y2={100}
+                strokeWidth={major ? 1.6 : 1}
+                opacity={major ? 0.48 : 0.21}
+              />
+            );
+          })}
+        </g>
         <path
-          className="fill-none opacity-[0.24] [stroke:var(--cd-ink)] [stroke-linecap:round]"
+          className="fill-none opacity-[0.16] [stroke:var(--cd-ink)] [stroke-linecap:round]"
           d={arcPath(start, end)}
           strokeWidth={thickness}
         />
         <path
           ref={litRef}
-          className="fill-none opacity-70 [stroke:var(--cd-accent)] [stroke-linecap:round]"
+          className="fill-none opacity-80 [stroke:var(--cd-accent)] [stroke-linecap:round]"
           strokeWidth={thickness}
         />
         <g className="[&_path]:fill-none [&_path]:[stroke:var(--cd-accent)] [&_path]:[stroke-linecap:round]">
@@ -374,12 +389,25 @@ export default function CometDial({
             />
           ))}
         </g>
-        <circle ref={headRef} className="[fill:var(--cd-accent)]" r={thickness * 1.8} />
+        <g ref={headRef}>
+          <circle
+            r={gripRadius * 1.75}
+            fill={accent}
+            opacity={dragging ? 0.19 : 0.09}
+            style={{ transition: 'opacity 140ms ease' }}
+          />
+          <circle
+            r={gripRadius}
+            fill={accent}
+            stroke="light-dark(rgb(128 128 128 / 25%), transparent)"
+            strokeWidth="1"
+          />
+        </g>
       </svg>
       <div className="pointer-events-none absolute inset-0 grid place-items-center" aria-hidden="true">
-        <span className="inline-flex items-baseline gap-[0.06em] leading-none font-medium tracking-[-0.04em] tabular-nums [font-size:var(--cd-figure)]">
+        <span className="inline-flex items-baseline gap-[0.1em] leading-none font-medium tracking-[-0.04em] tabular-nums [font-size:var(--cd-figure)]">
           <span ref={figure} className="comet-dial__figure" />
-          {unit ? <span className="text-[0.5em] opacity-50">{unit}</span> : null}
+          {unit ? <span className="text-[0.46em] tracking-[-0.02em] opacity-50">{unit}</span> : null}
         </span>
       </div>
     </div>

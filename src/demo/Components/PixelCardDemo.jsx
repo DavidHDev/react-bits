@@ -83,10 +83,10 @@ const INK = {
     text: '#f4f4f5',
     muted: 'rgba(244, 244, 245, 0.62)',
     faint: 'rgba(244, 244, 245, 0.36)',
-    tile: 'linear-gradient(180deg, #3a3644 0%, #27242f 100%)',
+    tile: 'var(--demo-tile)',
     rim: 'inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 10px -4px rgba(0, 0, 0, 0.7)',
     solid: '#f4f4f5',
-    solidText: '#121016',
+    solidText: 'var(--bg-body)',
     hover: 'brightness(1.12)',
     halo: '0 1px 2px rgba(15, 14, 19, 0.95), 0 0 10px rgba(15, 14, 19, 0.9), 0 0 22px rgba(15, 14, 19, 0.75)'
   },

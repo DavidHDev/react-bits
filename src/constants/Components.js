@@ -135,6 +135,22 @@ const components = {
 };
 
 const micro = {
+  'signal-orb': () => import('../demo/Micro/SignalOrbDemo'),
+  'agent-relay': () => import('../demo/Micro/AgentRelayDemo'),
+  'rewrite-diff': () => import('../demo/Micro/RewriteDiffDemo'),
+  'context-meter': () => import('../demo/Micro/ContextMeterDemo'),
+  'source-stack': () => import('../demo/Micro/SourceStackDemo'),
+  'agent-gate': () => import('../demo/Micro/AgentGateDemo'),
+  'ghost-complete': () => import('../demo/Micro/GhostCompleteDemo'),
+  'mention-deck': () => import('../demo/Micro/MentionDeckDemo'),
+  'focus-lens': () => import('../demo/Micro/FocusLensDemo'),
+  'activity-ribbon': () => import('../demo/Micro/ActivityRibbonDemo'),
+  'trim-range': () => import('../demo/Micro/TrimRangeDemo'),
+  'chapter-rail': () => import('../demo/Micro/ChapterRailDemo'),
+  'time-wheel': () => import('../demo/Micro/TimeWheelDemo'),
+  'pin-cluster': () => import('../demo/Micro/PinClusterDemo'),
+  'key-reveal': () => import('../demo/Micro/KeyRevealDemo'),
+  'fold-send': () => import('../demo/Micro/FoldSendDemo'),
   'squish-switch': () => import('../demo/Micro/SquishSwitchDemo'),
   'hold-button': () => import('../demo/Micro/HoldButtonDemo'),
   'peek-rating': () => import('../demo/Micro/PeekRatingDemo'),

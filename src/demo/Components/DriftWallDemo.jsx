@@ -1,7 +1,9 @@
+import { DARK_DEMO_BG } from '../../constants/demoColors.js';
 import { useMemo } from 'react';
 import { CodeTab, PreviewTab, TabsLayout } from '../../components/common/TabsLayout';
 import { Box } from '@chakra-ui/react';
 
+import useThemedProps from '../../hooks/useThemedProps';
 import useComponentProps from '../../hooks/useComponentProps';
 import { ComponentPropsProvider } from '../../components/context/ComponentPropsContext';
 import Customize from '../../components/common/Preview/Customize';
@@ -49,7 +51,8 @@ const DEFAULT_PROPS = {
 };
 
 const DriftWallDemo = () => {
-  const { props, updateProp, resetProps, hasChanges } = useComponentProps(DEFAULT_PROPS);
+  const { props: settings, updateProp, resetProps, hasChanges } = useComponentProps(DEFAULT_PROPS);
+  const props = useThemedProps(settings, DEFAULT_PROPS, {}, { overlayColor: DARK_DEMO_BG });
   const {
     columns,
     tileWidth,

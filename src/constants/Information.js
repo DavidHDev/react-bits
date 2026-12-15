@@ -3169,6 +3169,150 @@ export const componentMetadata = {
 
   //! Micro ------------------------------------------------------------------------------------------------------------------------------------
 
+  'Micro/SignalOrb': {
+    videoUrl: '/assets/video/signalorb.webm',
+    description: 'A voice indicator with drifting clouds that swirl while thinking and rise with speech. Connect an audio level or use the built-in rhythm.',
+    category: 'Micro',
+    name: 'SignalOrb',
+    docsUrl: 'https://reactbits.dev/micro/signal-orb',
+    tags: ['ai', 'agent', 'assistant', 'audio', 'voice', 'speaking', 'listening', 'loading', 'orb', 'webgl', 'shader'],
+    added: '2026-12-13'
+  },
+  'Micro/AgentRelay': {
+    videoUrl: '/assets/video/agentrelay.webm',
+    description: 'A routing diagram for handing work to a specialist. Select an agent to send a pulse along its path.',
+    category: 'Micro',
+    name: 'AgentRelay',
+    docsUrl: 'https://reactbits.dev/micro/agent-relay',
+    tags: ['ai', 'agent', 'routing', 'workflow', 'delegation', 'handoff', 'graph', 'tools', 'picker'],
+    added: '2026-12-13'
+  },
+  'Micro/RewriteDiff': {
+    videoUrl: '/assets/video/rewritediff.webm',
+    description: 'Review an AI rewrite word by word, accept or reject the changes and undo a decision.',
+    category: 'Micro',
+    name: 'RewriteDiff',
+    docsUrl: 'https://reactbits.dev/micro/rewrite-diff',
+    tags: ['ai', 'agent', 'edit', 'text', 'diff', 'review', 'changes', 'suggestion', 'undo'],
+    added: '2026-12-13'
+  },
+  'Micro/ContextMeter': {
+    videoUrl: '/assets/video/contextmeter.webm',
+    description: 'Explore how a conversation uses its token budget with an interactive context breakdown.',
+    category: 'Micro',
+    name: 'ContextMeter',
+    docsUrl: 'https://reactbits.dev/micro/context-meter',
+    tags: ['ai', 'agent', 'context', 'tokens', 'usage', 'budget', 'meter', 'chart'],
+    added: '2026-12-13'
+  },
+  'Micro/SourceStack': {
+    videoUrl: '/assets/video/sourcestack.webm',
+    description: 'A compact stack of citations that opens into source previews and links.',
+    category: 'Micro',
+    name: 'SourceStack',
+    docsUrl: 'https://reactbits.dev/micro/source-stack',
+    tags: ['ai', 'agent', 'sources', 'citations', 'preview', 'stack', 'links', 'references'],
+    added: '2026-12-13'
+  },
+  'Micro/AgentGate': {
+    videoUrl: '/assets/video/agentgate.webm',
+    description: 'Review an agent’s request, choose its scope and allow or deny the action.',
+    category: 'Micro',
+    name: 'AgentGate',
+    docsUrl: 'https://reactbits.dev/micro/agent-gate',
+    tags: ['ai', 'agent', 'permission', 'tools', 'approval', 'confirmation', 'access'],
+    added: '2026-12-13'
+  },
+  'Micro/GhostComplete': {
+    videoUrl: '/assets/video/ghostcomplete.webm',
+    description: 'A reply composer with inline suggestions. Accept the next word or finish the draft with Tab.',
+    category: 'Micro',
+    name: 'GhostComplete',
+    docsUrl: 'https://reactbits.dev/micro/ghost-complete',
+    tags: ['ai', 'autocomplete', 'text', 'suggestion', 'ghost', 'input', 'keyboard', 'type', 'composer', 'reply', 'email'],
+    added: '2026-12-13'
+  },
+  'Micro/MentionDeck': {
+    videoUrl: '/assets/video/mentiondeck.webm',
+    description: 'An inline mention picker for adding people, files and agents to a prompt.',
+    category: 'Micro',
+    name: 'MentionDeck',
+    docsUrl: 'https://reactbits.dev/micro/mention-deck',
+    tags: ['ai', 'agent', 'chat', 'mention', 'tag', 'input', 'files', 'context'],
+    added: '2026-12-13'
+  },
+  'Micro/FocusLens': {
+    videoUrl: '/assets/video/focuslens.webm',
+    description: 'Inspect fine detail with a movable magnifier that bends the image near its rim.',
+    category: 'Micro',
+    name: 'FocusLens',
+    docsUrl: 'https://reactbits.dev/micro/focus-lens',
+    tags: ['image', 'zoom', 'lens', 'magnifier', 'glass', 'inspection', 'hover', 'touch', 'webgl', 'shader'],
+    added: '2026-12-13'
+  },
+  'Micro/ActivityRibbon': {
+    videoUrl: '/assets/video/activityribbon.webm',
+    description: 'Scrub a line chart to read the value at each timestamp and compare it with the previous sample.',
+    category: 'Micro',
+    name: 'ActivityRibbon',
+    docsUrl: 'https://reactbits.dev/micro/activity-ribbon',
+    tags: ['chart', 'activity', 'stats', 'graph', 'dashboard', 'scrubber', 'data', 'history', 'line chart', 'area'],
+    added: '2026-12-13'
+  },
+  'Micro/TrimRange': {
+    videoUrl: '/assets/video/trimrange.webm',
+    description: 'Trim a waveform, slide the selection, then cue and play the cut.',
+    category: 'Micro',
+    name: 'TrimRange',
+    docsUrl: 'https://reactbits.dev/micro/trim-range',
+    tags: ['audio', 'trim', 'timeline', 'range', 'slider', 'drag', 'waveform', 'clip', 'playhead', 'audio preview'],
+    added: '2026-12-13'
+  },
+  'Micro/ChapterRail': {
+    videoUrl: '/assets/video/chapterrail.webm',
+    description: 'A chapter timeline with thumbnail previews that follow the playhead as you scrub.',
+    category: 'Micro',
+    name: 'ChapterRail',
+    docsUrl: 'https://reactbits.dev/micro/chapter-rail',
+    tags: ['video', 'media', 'timeline', 'chapters', 'preview', 'scrubber', 'player'],
+    added: '2026-12-13'
+  },
+  'Micro/TimeWheel': {
+    videoUrl: '/assets/video/timewheel.webm',
+    description: 'An inertial time picker with independently scrolling wheels and snap-to-row selection.',
+    category: 'Micro',
+    name: 'TimeWheel',
+    docsUrl: 'https://reactbits.dev/micro/time-wheel',
+    tags: ['picker', 'time', 'snap', 'wheel', 'input', 'scroll', 'drag'],
+    added: '2026-12-13'
+  },
+  'Micro/PinCluster': {
+    videoUrl: '/assets/video/pincluster.webm',
+    description: 'Explore a group of map pins and select a location to see its details.',
+    category: 'Micro',
+    name: 'PinCluster',
+    docsUrl: 'https://reactbits.dev/micro/pin-cluster',
+    tags: ['map', 'pins', 'location', 'marker', 'cluster', 'coordinates', 'places'],
+    added: '2026-12-13'
+  },
+  'Micro/KeyReveal': {
+    videoUrl: '/assets/video/keyreveal.webm',
+    description: 'A masked value with a character-by-character reveal and a copy action.',
+    category: 'Micro',
+    name: 'KeyReveal',
+    docsUrl: 'https://reactbits.dev/micro/key-reveal',
+    tags: ['reveal', 'key', 'copy', 'masked', 'privacy', 'text', 'field'],
+    added: '2026-12-13'
+  },
+  'Micro/FoldSend': {
+    videoUrl: '/assets/video/foldsend.webm',
+    description: 'A send button that folds a paper plane, takes off on success and offers a retry if delivery fails.',
+    category: 'Micro',
+    name: 'FoldSend',
+    docsUrl: 'https://reactbits.dev/micro/fold-send',
+    tags: ['button', 'submit', 'send', 'message', 'mail', 'paper', 'plane', 'origami', 'loading'],
+    added: '2026-12-13'
+  },
   'Micro/SquishSwitch': {
     videoUrl: '/assets/video/squishswitch.webm',
     description: 'Switch whose thumb stretches with speed and squashes against the end when you flick it.',
@@ -3176,7 +3320,13 @@ export const componentMetadata = {
     name: 'SquishSwitch',
     docsUrl: 'https://reactbits.dev/micro/squish-switch',
     tags: ['switch', 'toggle', 'spring', 'drag', 'gesture', 'form'],
-    added: '2026-09-18'
+    added: '2026-09-18',
+    updates: [
+      {
+        date: '2026-12-13',
+        note: 'The thumb stretches with your drag and settles faster when you release it.'
+      }
+    ]
   },
   'Micro/HoldButton': {
     videoUrl: '/assets/video/holdbutton.webm',
@@ -3185,7 +3335,13 @@ export const componentMetadata = {
     name: 'HoldButton',
     docsUrl: 'https://reactbits.dev/micro/hold-button',
     tags: ['button', 'confirm', 'hold', 'press', 'destructive'],
-    added: '2026-09-18'
+    added: '2026-09-18',
+    updates: [
+      {
+        date: '2026-12-13',
+        note: 'A red fill shows how long to hold for deletion. Moving away or losing focus cancels the hold.'
+      }
+    ]
   },
   'Micro/PeekRating': {
     videoUrl: '/assets/video/peekrating.webm',
@@ -3194,7 +3350,13 @@ export const componentMetadata = {
     name: 'PeekRating',
     docsUrl: 'https://reactbits.dev/micro/peek-rating',
     tags: ['rating', 'stars', 'hover', 'preview', 'feedback', 'form'],
-    added: '2026-09-18'
+    added: '2026-09-18',
+    updates: [
+      {
+        date: '2026-12-13',
+        note: 'Stars rise in a wave beneath a larger rating label.'
+      }
+    ]
   },
   'Micro/SpringCheck': {
     videoUrl: '/assets/video/springcheck.webm',
@@ -3203,7 +3365,13 @@ export const componentMetadata = {
     name: 'SpringCheck',
     docsUrl: 'https://reactbits.dev/micro/spring-check',
     tags: ['checkbox', 'toggle', 'form', 'spring', 'press', 'strikethrough'],
-    added: '2026-09-18'
+    added: '2026-09-18',
+    updates: [
+      {
+        date: '2026-12-13',
+        note: 'The check draws as the box fills. Completed tasks stay easier to read.'
+      }
+    ]
   },
   'Micro/PulseHeart': {
     videoUrl: '/assets/video/pulseheart.webm',
@@ -3212,7 +3380,13 @@ export const componentMetadata = {
     name: 'PulseHeart',
     docsUrl: 'https://reactbits.dev/micro/pulse-heart',
     tags: ['like', 'heart', 'button', 'reaction', 'counter', 'press'],
-    added: '2026-09-18'
+    added: '2026-09-18',
+    updates: [
+      {
+        date: '2026-12-13',
+        note: 'The count rolls as the heart beats, and rapid taps reverse the animation without losing a click.'
+      }
+    ]
   },
   'Micro/RubberSegment': {
     videoUrl: '/assets/video/rubbersegment.webm',
@@ -3221,7 +3395,13 @@ export const componentMetadata = {
     name: 'RubberSegment',
     docsUrl: 'https://reactbits.dev/micro/rubber-segment',
     tags: ['segmented', 'tabs', 'drag', 'spring', 'clip-path', 'radio'],
-    added: '2026-09-18'
+    added: '2026-09-18',
+    updates: [
+      {
+        date: '2026-12-13',
+        note: 'The indicator stretches with distance and settles cleanly if you interrupt a drag.'
+      }
+    ]
   },
   'Micro/SlideCommit': {
     videoUrl: '/assets/video/slidecommit.webm',
@@ -3230,7 +3410,13 @@ export const componentMetadata = {
     name: 'SlideCommit',
     docsUrl: 'https://reactbits.dev/micro/slide-commit',
     tags: ['slide', 'confirm', 'async', 'gesture', 'drag', 'button'],
-    added: '2026-09-18'
+    added: '2026-09-18',
+    updates: [
+      {
+        date: '2026-12-13',
+        note: 'Chevrons guide the drag, the thumb tracks your pointer immediately and Escape cancels the gesture.'
+      }
+    ]
   },
   'Micro/WarmTooltip': {
     videoUrl: '/assets/video/warmtooltip.webm',
@@ -3239,7 +3425,13 @@ export const componentMetadata = {
     name: 'WarmTooltip',
     docsUrl: 'https://reactbits.dev/micro/warm-tooltip',
     tags: ['tooltip', 'hover', 'toolbar', 'delay', 'group', 'label'],
-    added: '2026-09-18'
+    added: '2026-09-18',
+    updates: [
+      {
+        date: '2026-12-13',
+        note: 'Tooltips match the page theme and lean smoothly as you move between tools. Keyboard focus and Escape are supported.'
+      }
+    ]
   },
   'Micro/FuseButton': {
     videoUrl: '/assets/video/fusebutton.webm',
@@ -3248,7 +3440,13 @@ export const componentMetadata = {
     name: 'FuseButton',
     docsUrl: 'https://reactbits.dev/micro/fuse-button',
     tags: ['button', 'undo', 'confirm', 'timer', 'press', 'fuse'],
-    added: '2026-09-18'
+    added: '2026-09-18',
+    updates: [
+      {
+        date: '2026-12-13',
+        note: 'A small countdown ring replaces the action icon during Undo. You can still choose an outline or a progress line.'
+      }
+    ]
   },
   'Micro/ScrubField': {
     videoUrl: '/assets/video/scrubfield.webm',
@@ -3257,7 +3455,13 @@ export const componentMetadata = {
     name: 'ScrubField',
     docsUrl: 'https://reactbits.dev/micro/scrub-field',
     tags: ['input', 'number', 'drag', 'scrub', 'form', 'inspector'],
-    added: '2026-09-18'
+    added: '2026-09-18',
+    updates: [
+      {
+        date: '2026-12-13',
+        note: 'A dotted grip and inset progress track make dragging clearer. Escape discards edits.'
+      }
+    ]
   },
   'Micro/LatticeLoader': {
     videoUrl: '/assets/video/latticeloader.webm',
@@ -3266,7 +3470,13 @@ export const componentMetadata = {
     name: 'LatticeLoader',
     docsUrl: 'https://reactbits.dev/micro/lattice-loader',
     tags: ['loader', 'status', 'ai', 'agent', 'timer', 'grid'],
-    added: '2026-09-18'
+    added: '2026-09-18',
+    updates: [
+      {
+        date: '2026-12-13',
+        note: 'The dots pulse in sequence and the timer stays aligned when the status changes.'
+      }
+    ]
   },
   'Micro/DodgeField': {
     videoUrl: '/assets/video/dodgefield.webm',
@@ -3275,7 +3485,13 @@ export const componentMetadata = {
     name: 'DodgeField',
     docsUrl: 'https://reactbits.dev/micro/dodge-field',
     tags: ['hover', 'pointer', 'playful', 'wrapper', 'button', 'magnet'],
-    added: '2026-09-18'
+    added: '2026-09-18',
+    updates: [
+      {
+        date: '2026-12-13',
+        note: 'The text button moves out of the way and glides back when the pointer leaves.'
+      }
+    ]
   },
   'Micro/CodeSlots': {
     videoUrl: '/assets/video/codeslots.webm',
@@ -3284,7 +3500,13 @@ export const componentMetadata = {
     name: 'CodeSlots',
     docsUrl: 'https://reactbits.dev/micro/code-slots',
     tags: ['input', 'otp', 'form', 'spring', 'code'],
-    added: '2026-09-18'
+    added: '2026-09-18',
+    updates: [
+      {
+        date: '2026-12-13',
+        note: 'The last digit locks the code immediately. Filled slots stay dark in dark mode and merge into a single confirmation. Pasting a full code replaces a partial entry.'
+      }
+    ]
   },
   'Micro/WakeSlider': {
     videoUrl: '/assets/video/wakeslider.webm',
@@ -3293,7 +3515,13 @@ export const componentMetadata = {
     name: 'WakeSlider',
     docsUrl: 'https://reactbits.dev/micro/wake-slider',
     tags: ['slider', 'range', 'input', 'drag', 'bars', 'velocity'],
-    added: '2026-09-18'
+    added: '2026-09-18',
+    updates: [
+      {
+        date: '2026-12-13',
+        note: 'Bars keep their rounded tips as the wave travels, including in right-to-left layouts.'
+      }
+    ]
   },
   'Micro/CometDial': {
     videoUrl: '/assets/video/cometdial.webm',
@@ -3302,7 +3530,13 @@ export const componentMetadata = {
     name: 'CometDial',
     docsUrl: 'https://reactbits.dev/micro/comet-dial',
     tags: ['dial', 'knob', 'gauge', 'drag', 'spring', 'input'],
-    added: '2026-09-18'
+    added: '2026-09-18',
+    updates: [
+      {
+        date: '2026-12-13',
+        note: 'The dial has calibrated ticks, a halo around the thumb and smoother keyboard adjustments.'
+      }
+    ]
   },
   'Micro/JellyRadio': {
     videoUrl: '/assets/video/jellyradio.webm',
@@ -3311,7 +3545,13 @@ export const componentMetadata = {
     name: 'JellyRadio',
     docsUrl: 'https://reactbits.dev/micro/jelly-radio',
     tags: ['radio', 'select', 'chips', 'spring', 'form', 'segmented'],
-    added: '2026-09-18'
+    added: '2026-09-18',
+    updates: [
+      {
+        date: '2026-12-13',
+        note: 'Chips ripple outward from the selection, with a gentler bounce at the edges.'
+      }
+    ]
   },
   'Micro/SwipeRow': {
     videoUrl: '/assets/video/swiperow.webm',
@@ -3320,7 +3560,13 @@ export const componentMetadata = {
     name: 'SwipeRow',
     docsUrl: 'https://reactbits.dev/micro/swipe-row',
     tags: ['swipe', 'list', 'gesture', 'delete', 'drag'],
-    added: '2026-09-18'
+    added: '2026-09-18',
+    updates: [
+      {
+        date: '2026-12-13',
+        note: 'Swipes reverse smoothly, and keyboard focus follows the drawer.'
+      }
+    ]
   },
   'Micro/GlideSelect': {
     videoUrl: '/assets/video/glideselect.webm',
@@ -3329,7 +3575,13 @@ export const componentMetadata = {
     name: 'GlideSelect',
     docsUrl: 'https://reactbits.dev/micro/glide-select',
     tags: ['select', 'dropdown', 'menu', 'popover', 'hover', 'form', 'keyboard'],
-    added: '2026-09-18'
+    added: '2026-09-18',
+    updates: [
+      {
+        date: '2026-12-13',
+        note: 'The menu opens from the trigger with clearer tags and more precise drag selection.'
+      }
+    ]
   },
   'Micro/StatusMark': {
     videoUrl: '/assets/video/statusmark.webm',
@@ -3338,7 +3590,13 @@ export const componentMetadata = {
     name: 'StatusMark',
     docsUrl: 'https://reactbits.dev/micro/status-mark',
     tags: ['status', 'progress', 'spinner', 'check', 'ai', 'agent', 'task', 'svg'],
-    added: '2026-09-18'
+    added: '2026-09-18',
+    updates: [
+      {
+        date: '2026-12-13',
+        note: 'Success and error marks settle with a small bounce that respects reduced motion.'
+      }
+    ]
   },
   'Micro/CallChip': {
     videoUrl: '/assets/video/callchip.webm',
@@ -3347,7 +3605,17 @@ export const componentMetadata = {
     name: 'CallChip',
     docsUrl: 'https://reactbits.dev/micro/call-chip',
     tags: ['chip', 'status', 'ai', 'agent', 'tool-call', 'progress', 'timer'],
-    added: '2026-09-18'
+    added: '2026-09-18',
+    updates: [
+      {
+        date: '2026-12-13',
+        note: 'Tool icons sit in recessed tiles, the timer stays aligned and Retry shows keyboard focus.'
+      },
+      {
+        date: '2026-12-14',
+        note: 'The progress fill now starts at zero on first navigation and advances with the timer.'
+      }
+    ]
   },
   'Micro/BellToggle': {
     videoUrl: '/assets/video/belltoggle.webm',
@@ -3356,7 +3624,13 @@ export const componentMetadata = {
     name: 'BellToggle',
     docsUrl: 'https://reactbits.dev/micro/bell-toggle',
     tags: ['toggle', 'button', 'bell', 'notify', 'press', 'spring'],
-    added: '2026-09-18'
+    added: '2026-09-18',
+    updates: [
+      {
+        date: '2026-12-13',
+        note: 'The button expands from its center. Repeat taps pick up the bell swing at its current angle.'
+      }
+    ]
   },
   'Micro/SlingButton': {
     videoUrl: '/assets/video/slingbutton.webm',
@@ -3365,7 +3639,13 @@ export const componentMetadata = {
     name: 'SlingButton',
     docsUrl: 'https://reactbits.dev/micro/sling-button',
     tags: ['button', 'send', 'slingshot', 'drag', 'gesture', 'spring'],
-    added: '2026-09-18'
+    added: '2026-09-18',
+    updates: [
+      {
+        date: '2026-12-13',
+        note: 'A dotted guide shows the launch direction. Drag back to the center to cancel.'
+      }
+    ]
   },
   'Micro/SwipeToast': {
     videoUrl: '/assets/video/swipetoast.webm',
@@ -3374,7 +3654,13 @@ export const componentMetadata = {
     name: 'SwipeToast',
     docsUrl: 'https://reactbits.dev/micro/swipe-toast',
     tags: ['toast', 'notification', 'swipe', 'drag', 'timer', 'undo'],
-    added: '2026-09-18'
+    added: '2026-09-18',
+    updates: [
+      {
+        date: '2026-12-13',
+        note: 'Toasts have tinted status icons, a larger action target and snap back after interrupted swipes.'
+      }
+    ]
   },
   'Micro/PromptBar': {
     videoUrl: '/assets/video/promptbar.webm',
@@ -3388,17 +3674,27 @@ export const componentMetadata = {
       {
         date: '2026-11-08',
         note: 'Prevents canvas flicker while resizing the container.'
+      },
+      {
+        date: '2026-12-13',
+        note: 'Drag the slider to adjust reasoning effort. At Max, a fluted glass shader lights up the composer as you type.'
       }
     ]
   },
   'Micro/SloshGauge': {
     videoUrl: '/assets/video/sloshgauge.webm',
-    description: 'Tank gauge whose liquid chases the value, tilts as it moves and splashes when it fills.',
+    description: 'A vertical level meter with a calibrated scale and a liquid surface that settles as you drag.',
     category: 'Micro',
     name: 'SloshGauge',
     docsUrl: 'https://reactbits.dev/micro/slosh-gauge',
-    tags: ['gauge', 'meter', 'progress', 'liquid', 'spring', 'physics', 'slider'],
-    added: '2026-09-18'
+    tags: ['gauge', 'meter', 'progress', 'liquid', 'spring', 'physics', 'slider', 'shader'],
+    added: '2026-09-18',
+    updates: [
+      {
+        date: '2026-12-13',
+        note: 'A flat gauge with a liquid surface that ripples as you drag. The shader falls back to a CSS wave when WebGL is unavailable.'
+      }
+    ]
   },
   'Micro/VoicePill': {
     videoUrl: '/assets/video/voicepill.webm',
@@ -3407,7 +3703,13 @@ export const componentMetadata = {
     name: 'VoicePill',
     docsUrl: 'https://reactbits.dev/micro/voice-pill',
     tags: ['mic', 'voice', 'dictation', 'equalizer', 'press', 'ai'],
-    added: '2026-09-18'
+    added: '2026-09-18',
+    updates: [
+      {
+        date: '2026-12-13',
+        note: 'The recording control expands into a raised capsule. The waveform scrolls at a steady speed across displays.'
+      }
+    ]
   },
   'Micro/ThoughtLine': {
     videoUrl: '/assets/video/thoughtline.webm',
@@ -3416,7 +3718,13 @@ export const componentMetadata = {
     name: 'ThoughtLine',
     docsUrl: 'https://reactbits.dev/micro/thought-line',
     tags: ['ai', 'agent', 'status', 'reasoning', 'timer', 'text', 'trace'],
-    added: '2026-09-18'
+    added: '2026-09-18',
+    updates: [
+      {
+        date: '2026-12-13',
+        note: 'A continuous line connects the steps, with a softer shimmer and a compact timer.'
+      }
+    ]
   },
   'Micro/RefineFrame': {
     videoUrl: '/assets/video/refineframe.webm',
@@ -3425,7 +3733,13 @@ export const componentMetadata = {
     name: 'RefineFrame',
     docsUrl: 'https://reactbits.dev/micro/refine-frame',
     tags: ['ai', 'image', 'generation', 'loading', 'progressive', 'media', 'status'],
-    added: '2026-09-18'
+    added: '2026-09-18',
+    updates: [
+      {
+        date: '2026-12-13',
+        note: 'Mist and particles take their colors from the image. Shapes emerge during refining and fine details resolve as generation finishes.'
+      }
+    ]
   },
   'Micro/FolderFloat': {
     videoUrl: '/assets/video/folderfloat.webm',
@@ -3439,6 +3753,10 @@ export const componentMetadata = {
       {
         date: '2026-11-08',
         note: 'TypeScript installs now include Matter.js type definitions.'
+      },
+      {
+        date: '2026-12-13',
+        note: 'Layered sheets lift as the folder opens. Use the arrow keys to navigate notes and Escape to close.'
       }
     ]
   },
@@ -3449,7 +3767,13 @@ export const componentMetadata = {
     name: 'BranchedMenu',
     docsUrl: 'https://reactbits.dev/micro/branched-menu',
     tags: ['menu', 'navigation', 'sidebar', 'tree', 'collapsible', 'line', 'active'],
-    added: '2026-09-18'
+    added: '2026-09-18',
+    updates: [
+      {
+        date: '2026-12-13',
+        note: 'Chevrons rotate as branches open, and clearer joins connect the selected row to its parent.'
+      }
+    ]
   },
   'Micro/FlipCard': {
     videoUrl: '/assets/video/flipcard.webm',
@@ -3458,7 +3782,13 @@ export const componentMetadata = {
     name: 'FlipCard',
     docsUrl: 'https://reactbits.dev/micro/flip-card',
     tags: ['card', 'flip', '3d', 'tilt', 'drag', 'spring', 'hover', 'two-sided'],
-    added: '2026-09-19'
+    added: '2026-09-19',
+    updates: [
+      {
+        date: '2026-12-13',
+        note: 'The highlight follows the pointer, and rapid taps reverse a flip without skipping a turn.'
+      }
+    ]
   },
   'Micro/TearTicket': {
     videoUrl: '/assets/video/tearticket.webm',
@@ -3467,7 +3797,13 @@ export const componentMetadata = {
     name: 'TearTicket',
     docsUrl: 'https://reactbits.dev/micro/tear-ticket',
     tags: ['ticket', 'tear', 'perforation', 'stub', 'coupon', 'pass', 'drag', 'parallax', 'tilt'],
-    added: '2026-09-19'
+    added: '2026-09-19',
+    updates: [
+      {
+        date: '2026-12-13',
+        note: 'The ticket eases back to level as you move away. Escape cancels a tear before release.'
+      }
+    ]
   },
   'Micro/PaperCrumple': {
     videoUrl: '/assets/video/papercrumple.webm',
@@ -3481,6 +3817,10 @@ export const componentMetadata = {
       {
         date: '2026-11-08',
         note: 'Prevents canvas flicker while resizing the container. TypeScript installs now include Three.js type definitions.'
+      },
+      {
+        date: '2026-12-13',
+        note: 'Fine grain, a slight curl and layered shadows give the sheet more depth. Keyboard presses now animate the fold.'
       }
     ]
   },
@@ -3491,7 +3831,13 @@ export const componentMetadata = {
     name: 'Shredder',
     docsUrl: 'https://reactbits.dev/micro/shredder',
     tags: ['shredder', 'delete', 'drag', 'list', 'strips', 'paper', 'physics', 'remove'],
-    added: '2026-09-22'
+    added: '2026-09-22',
+    updates: [
+      {
+        date: '2026-12-13',
+        note: 'A lit slot signals when to let go. Cancelled drags leave the row intact.'
+      }
+    ]
   },
   'Micro/FlyingButton': {
     videoUrl: '/assets/video/flyingbutton.webm',

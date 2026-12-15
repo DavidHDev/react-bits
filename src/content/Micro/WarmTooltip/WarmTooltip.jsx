@@ -21,21 +21,19 @@ import {
   useMotionValue,
   useReducedMotion,
   useSpring,
-  useTransform,
-  useVelocity
+  useTransform
 } from 'motion/react';
 
 import './WarmTooltip.css';
 
 const EASE_OUT = [0.23, 1, 0.32, 1];
-const LEAN_SPRING = { stiffness: 260, damping: 22, mass: 0.4 };
-const FULL_LEAN_SPEED = 1200;
+const LEAN_SPRING = { stiffness: 320, damping: 22, mass: 0.62 };
 const SIGN = { top: 1, bottom: -1, left: -1, right: 1 };
 const ORIGIN = { top: 'center bottom', bottom: 'center top', left: 'right center', right: 'left center' };
 const SIZES = {
-  sm: { font: 11.5, px: 8, py: 5 },
-  md: { font: 12.5, px: 10, py: 6 },
-  lg: { font: 13.5, px: 12, py: 7 }
+  sm: { font: 12, px: 9, py: 6 },
+  md: { font: 13, px: 11, py: 7 },
+  lg: { font: 14, px: 13, py: 8 }
 };
 const MARGIN = 8;
 const HOLD_SLOP = 10;
@@ -83,7 +81,7 @@ const LAYER = {
 const GroupContext = createContext(null);
 
 export const WarmTooltipGroup = forwardRef(function WarmTooltipGroup(
-  { delay = 400, warmWindow = 300, travel = 320, lean = 0, onWarmChange, children },
+  { delay = 400, warmWindow = 300, travel = 320, lean = 8, onWarmChange, children },
   ref
 ) {
   const reduce = useReducedMotion();
@@ -110,15 +108,14 @@ export const WarmTooltipGroup = forwardRef(function WarmTooltipGroup(
   const w = useMotionValue(0);
   const h = useMotionValue(0);
   const presence = useMotionValue(0);
-  const vx = useVelocity(ax);
-  const vy = useVelocity(ay);
-  const speed = useTransform([vx, vy], ([a, b]) =>
-    st.current.current && !horizontal(st.current.current.side) ? b : a
-  );
-  const leanUnit = useSpring(
-    useTransform(speed, [-FULL_LEAN_SPEED, 0, FULL_LEAN_SPEED], [1, 0, -1], { clamp: true }),
-    LEAN_SPRING
-  );
+  const destination = useMotionValue(0);
+  const tilt = useTransform([ax, ay, destination], ([x, y, target]) => {
+    const c = st.current.current;
+    if (!c || !lean || reduce) return 0;
+    const position = horizontal(c.side) ? x : y;
+    return Math.tanh((position - target) / 46);
+  });
+  const leanUnit = useSpring(tilt, LEAN_SPRING);
   const leanDeg = reduce ? 0 : lean;
 
   const place = useTransform([ax, ay, w, h], ([x, y, width, height]) => {
@@ -168,7 +165,7 @@ export const WarmTooltipGroup = forwardRef(function WarmTooltipGroup(
     clearTimeout(st.current.leaveTimer);
     const prev = st.current.current;
     const fresh = st.current.state === 'closed';
-    if (prev && prev.id !== payload.id) {
+    if (prev && prev.id !== payload.id && mode !== 'instant' && !reduce && travel > 0) {
       const [px, py] = anchorOf(prev.trigger.getBoundingClientRect(), prev.side, prev.gap);
       const [nx, ny] = anchorOf(payload.trigger.getBoundingClientRect(), payload.side, payload.gap);
       const across = !horizontal(payload.side);
@@ -207,7 +204,7 @@ export const WarmTooltipGroup = forwardRef(function WarmTooltipGroup(
     const c = st.current.current;
     if (!c || c.id !== tooltipId || st.current.state !== 'open') return;
     clearTimeout(st.current.leaveTimer);
-    if (instant || st.current.instant) {
+    if (instant || reduce || st.current.instant) {
       beginClose(true);
       return;
     }
@@ -243,8 +240,10 @@ export const WarmTooltipGroup = forwardRef(function WarmTooltipGroup(
     const tw = text.offsetWidth + c.px * 2;
     const th = text.offsetHeight + c.py * 2;
     const mode = st.current.mode;
+    destination.set(horizontal(c.side) ? tx : ty);
     if (mode === 'move' && !reduce && travel > 0) {
-      const spring = { type: 'spring', duration: travel / 1000, bounce: 0.1 };
+      const frequency = 6000 / travel;
+      const spring = { type: 'spring', stiffness: frequency ** 2, damping: 1.76 * frequency };
       animate(ax, tx, spring);
       animate(ay, ty, spring);
       animate(w, tw, spring);
@@ -252,11 +251,12 @@ export const WarmTooltipGroup = forwardRef(function WarmTooltipGroup(
       animate(presence, 1, { duration: 0.12, ease: EASE_OUT });
       return;
     }
+    leanUnit.jump(0);
     ax.jump(tx);
     ay.jump(ty);
     w.jump(tw);
     h.jump(th);
-    if (mode === 'cold') {
+    if (mode === 'cold' && !reduce) {
       presence.jump(0);
       animate(presence, 1, { duration: c.popDuration / 1000, ease: EASE_OUT });
     } else {
@@ -274,6 +274,8 @@ export const WarmTooltipGroup = forwardRef(function WarmTooltipGroup(
         const c = st.current.current;
         if (!c) return;
         const [tx, ty] = anchorOf(c.trigger.getBoundingClientRect(), c.side, c.gap);
+        destination.jump(horizontal(c.side) ? tx : ty);
+        leanUnit.jump(0);
         ax.jump(tx);
         ay.jump(ty);
       });
@@ -337,7 +339,7 @@ export const WarmTooltipGroup = forwardRef(function WarmTooltipGroup(
                     initial="enter"
                     animate="show"
                     exit="exit"
-                    transition={{ duration: reduce ? 0 : SWAP, ease: EASE_OUT }}
+                    transition={{ duration: reduce || st.current.instant || !travel ? 0 : SWAP, ease: EASE_OUT }}
                   >
                     <span
                       ref={el => {
@@ -452,8 +454,15 @@ function Trigger({
     const onOutside = e => {
       if (triggerRef.current && !triggerRef.current.contains(e.target)) hide(false);
     };
+    const onEscape = event => {
+      if (event.key === 'Escape') hide(true);
+    };
+    document.addEventListener('keydown', onEscape);
     document.addEventListener('pointerdown', onOutside, true);
-    return () => document.removeEventListener('pointerdown', onOutside, true);
+    return () => {
+      document.removeEventListener('keydown', onEscape);
+      document.removeEventListener('pointerdown', onOutside, true);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active]);
 
@@ -509,7 +518,11 @@ function Trigger({
           e.stopPropagation();
         },
         onFocus: e => {
-          if (e.target.matches?.(':focus-visible')) group.show(payload(), 'instant');
+          if (e.target.matches?.(':focus-visible')) {
+            clearTimeout(t.current.open);
+            setFuse('idle');
+            group.show(payload(), 'instant');
+          }
         },
         onBlur: () => hide(true),
         onKeyDown: e => {
@@ -524,10 +537,12 @@ function Trigger({
       ref={triggerRef}
       className={`warm-tooltip__trigger${className ? ` ${className}` : ''}`}
       data-pressing={pressing ? '' : undefined}
-      style={{ '--wt-surface': surfaceColor, '--wt-fuse-ms': `${t.current.press0 ? longPress : coldDelay}ms` }}
+      style={{ '--wt-ink': inkColor, '--wt-fuse-ms': `${t.current.press0 ? longPress : coldDelay}ms` }}
       {...handlers}
     >
-      {cloneElement(children, { 'aria-describedby': active ? group.id : described })}
+      {cloneElement(children, {
+        'aria-describedby': active ? [described, group.id].filter(Boolean).join(' ') : described
+      })}
       {showFuse ? <span className="warm-tooltip__fuse" data-side={side} data-fuse={fuse} aria-hidden="true" /> : null}
     </span>
   );
@@ -540,10 +555,10 @@ export default function WarmTooltip({
   side = 'top',
   delay,
   warmWindow,
-  surfaceColor = '#f5f5f5',
-  inkColor = '#18181b',
+  surfaceColor = 'light-dark(#fff, #252528)',
+  inkColor = 'light-dark(#18181b, #fafafa)',
   size = 'md',
-  radius = 8,
+  radius = 10,
   gap = 8,
   arrow = true,
   popDuration = 160,

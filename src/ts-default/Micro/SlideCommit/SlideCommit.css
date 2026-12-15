@@ -60,7 +60,7 @@
 
 .slide-commit__text {
   grid-area: 1 / 1;
-  color: color-mix(in srgb, var(--sc-ink) 45%, transparent);
+  color: color-mix(in srgb, var(--sc-ink) 72%, transparent);
   transition:
     opacity 200ms ease,
     filter 200ms ease;
@@ -106,8 +106,9 @@
   color: var(--sc-on-no);
 }
 
-.slide-commit__capsule:focus-visible {
-  box-shadow: inset 0 0 0 2px var(--sc-track);
+.slide-commit__track:has(:focus-visible) {
+  outline: 2px solid color-mix(in srgb, currentColor 36%, transparent);
+  outline-offset: 3px;
 }
 
 .slide-commit__content {

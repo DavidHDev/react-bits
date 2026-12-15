@@ -13,9 +13,8 @@ import {
   TextFontIcon
 } from '@hugeicons/core-free-icons';
 
-import { PRO_SECTIONS } from '../../constants/Pro';
+import { PRO_SECTIONS, PRO_SHOWCASE_ITEMS } from '../../constants/Pro';
 import { proLinkProps } from '../../utils/pro';
-import { colors } from '../../constants/colors';
 
 import { useTransition } from '../../hooks/useTransition';
 import usePreviewMediaAllowed from '../../hooks/usePreviewMediaAllowed';
@@ -35,26 +34,27 @@ const PREVIEW_HEIGHT = 226;
 const PREVIEW_DELAY = 260;
 const PREVIEW_CYCLE_MS = 2400;
 
+const proPreviews = (section, limit) =>
+  PRO_SHOWCASE_ITEMS[section].slice(0, limit).map(item => ({
+    label: item.name,
+    src: item.image,
+    srcLight: item.imageLight
+  }));
+
 const PRO_PREVIEW_ITEMS = {
-  components: [
-    { label: 'Aurora Beam', src: '/assets/pro/components/aurora-beam-poster.webp' },
-    { label: 'Reel Gallery', src: '/assets/pro/components/reel-gallery.webp' },
-    { label: 'Glass Tiles', src: '/assets/pro/components/glass-tiles-poster.webp' },
-    { label: 'Particle Image', src: '/assets/pro/components/particle-image-poster.webp' }
-  ],
+  components: proPreviews('components', 5),
   blocks: [
     { label: 'Hero sections', src: '/assets/pro/blocks/hero-7.webp', crop: 'zoom' },
     { label: 'Pricing sections', src: '/assets/pro/blocks/pricing-1.webp', crop: 'zoom' },
     { label: 'Feature sections', src: '/assets/pro/blocks/features-10.webp', crop: 'zoom' }
   ],
   'app-ui': [
-    { label: 'AI Chat', src: '/assets/pro/app-ui/ai-chat-8.webp', crop: 'deep' },
+    ...proPreviews('app-ui', 1),
     { label: 'Dashboards', src: '/assets/pro/app-ui/dashboard-1.webp', crop: 'deep' },
     { label: 'Data tables', src: '/assets/pro/app-ui/data-table-1.webp', crop: 'deep' }
   ],
   templates: [
-    { label: 'Finance template', src: 'https://cdn.reactbits.dev/finance-preview.mp4', type: 'video' },
-    { label: 'AI SaaS template', src: 'https://cdn.reactbits.dev/ai-saas-preview.mp4', type: 'video' },
+    ...proPreviews('templates', 2),
     { label: 'Security template', src: 'https://cdn.reactbits.dev/security-preview.mp4', type: 'video' }
   ],
   'agent-kit': [
@@ -88,11 +88,14 @@ const useScrollEdges = ref => {
     if (!el) return;
 
     const handleScroll = () => {
-      const remaining = el.scrollHeight - el.scrollTop - el.clientHeight;
-      setEdges(previous => ({
-        isAtTop: el.scrollTop <= 2,
-        isAtBottom: previous.isAtBottom ? remaining <= BOTTOM_EXIT_PX : remaining <= BOTTOM_ENTER_PX
-      }));
+      const { scrollHeight, scrollTop, clientHeight } = el;
+      const remaining = scrollHeight - scrollTop - clientHeight;
+      const isAtTop = scrollTop <= 2;
+      setEdges(previous => {
+        const isAtBottom = remaining <= (previous.isAtBottom ? BOTTOM_EXIT_PX : BOTTOM_ENTER_PX);
+        if (previous.isAtTop === isAtTop && previous.isAtBottom === isAtBottom) return previous;
+        return { isAtTop, isAtBottom };
+      });
     };
 
     el.addEventListener('scroll', handleScroll, { passive: true });
@@ -166,7 +169,7 @@ const SidebarHoverPreview = ({ preview, x, y, reduceMotion }) => {
                   </video>
                 ) : (
                   <img
-                    src={activeItem.src}
+                    src={colorMode === 'light' ? activeItem.srcLight || activeItem.src : activeItem.src}
                     alt=""
                     className={activeItem.crop ? `sidebar-hover-preview-crop-${activeItem.crop}` : undefined}
                   />
@@ -230,10 +233,10 @@ const Category = memo(
 
     return (
       <Box>
-        <Text className="category-name" mb={2} mt={isFirstCategory ? 0 : 4}>
+        <Text className="category-name" mt={isFirstCategory ? 0 : 4}>
           {category.name}
         </Text>
-        <Stack className="sidebar-link-stack" spacing={0.5} pl={4} borderLeft="1px solid #2F293A" position="relative">
+        <Stack className="sidebar-link-stack">
           {items.map(({ sub, path, isActive, isNew, isUpdated }) => (
             <Link
               key={path}
@@ -241,13 +244,14 @@ const Category = memo(
                 if (itemRefs.current) itemRefs.current[path] = el;
               }}
               to={path}
+              aria-current={isActive ? 'page' : undefined}
               className={`sidebar-item ${isActive ? 'active-sidebar-item' : ''} ${isTransitioning ? 'transitioning' : ''}`}
               onClick={e => {
                 e.preventDefault();
                 handleTransitionNavigation ? handleTransitionNavigation(path, sub) : handleClick();
               }}
               onMouseEnter={event => onPreviewEnter?.(category.name, sub, event)}
-              onMouseMove={event => onPreviewMove?.(event)}
+              onMouseMove={onPreviewMove}
               onMouseLeave={onPreviewLeave}
               onFocus={event => onPreviewEnter?.(category.name, sub, event)}
               onBlur={onPreviewLeave}
@@ -263,6 +267,7 @@ const Category = memo(
                 if (itemRefs.current) itemRefs.current['/favorites'] = el;
               }}
               to="/favorites"
+              aria-current={location.pathname === '/favorites' ? 'page' : undefined}
               className={`sidebar-item ${location.pathname === '/favorites' ? 'active-sidebar-item' : ''}`}
               onClick={handleClick}
             >
@@ -287,6 +292,7 @@ const Sidebar = () => {
 
   // Refs
   const sidebarContainerRef = useRef(null);
+  const previewBounds = useRef(null);
   const itemRefs = useRef({});
   const previewShowTimerRef = useRef(null);
   const previewHideTimerRef = useRef(null);
@@ -296,6 +302,7 @@ const Sidebar = () => {
   const navigate = useNavigate();
   const reduceMotion = useReducedMotion();
   const previewMediaAllowed = usePreviewMediaAllowed();
+  const previewOpen = Boolean(sidebarPreview);
   const previewX = useMotionValue(260);
   const previewY = useMotionValue(100);
   const smoothPreviewX = useSpring(previewX, { stiffness: 420, damping: 38, mass: 0.72 });
@@ -342,7 +349,7 @@ const Sidebar = () => {
     () =>
       sidebarFilterQuery && !'pro'.includes(sidebarFilterQuery)
         ? PRO_SECTIONS.filter(section =>
-            `${section.sidebarLabel || ''} ${section.label}`.toLowerCase().includes(sidebarFilterQuery)
+            `${section.label} ${section.countNoun}`.toLowerCase().includes(sidebarFilterQuery)
           )
         : PRO_SECTIONS,
     [sidebarFilterQuery]
@@ -407,10 +414,13 @@ const Sidebar = () => {
 
   const updatePreviewPosition = useCallback(
     event => {
-      const itemRect = event.currentTarget.getBoundingClientRect();
-      const sidebarRect = event.currentTarget.closest('nav')?.getBoundingClientRect();
-      const pointerX = event.clientX || itemRect.left + itemRect.width / 2;
-      const pointerY = event.clientY || itemRect.top + itemRect.height / 2;
+      if (event.type !== 'mousemove') {
+        previewBounds.current = event.currentTarget.closest('nav')?.getBoundingClientRect();
+      }
+      const sidebarRect = previewBounds.current;
+      const itemRect = event.type === 'focus' ? event.currentTarget.getBoundingClientRect() : null;
+      const pointerX = itemRect ? itemRect.left + itemRect.width / 2 : event.clientX;
+      const pointerY = itemRect ? itemRect.top + itemRect.height / 2 : event.clientY;
       const sidebarLeft = sidebarRect?.left ?? 16;
       const sidebarWidth = sidebarRect?.width ?? 256;
       const sidebarRight = sidebarRect?.right ?? sidebarLeft + sidebarWidth;
@@ -440,7 +450,7 @@ const Sidebar = () => {
       updatePreviewPosition(event);
 
       const videoBase = metadata.videoUrl.replace(/\.(webm|mp4)$/i, '');
-      const delay = sidebarPreview ? 70 : PREVIEW_DELAY;
+      const delay = previewOpen ? 70 : PREVIEW_DELAY;
       previewShowTimerRef.current = setTimeout(() => {
         setSidebarPreview({
           key,
@@ -449,7 +459,7 @@ const Sidebar = () => {
         });
       }, delay);
     },
-    [previewMediaAllowed, sidebarPreview, updatePreviewPosition]
+    [previewMediaAllowed, previewOpen, updatePreviewPosition]
   );
 
   const handleProPreviewEnter = useCallback(
@@ -461,12 +471,12 @@ const Sidebar = () => {
       clearTimeout(previewHideTimerRef.current);
       updatePreviewPosition(event);
 
-      const delay = sidebarPreview ? 70 : PREVIEW_DELAY;
+      const delay = previewOpen ? 70 : PREVIEW_DELAY;
       previewShowTimerRef.current = setTimeout(() => {
-        setSidebarPreview({ key: `pro-${section.slug}`, title: section.sidebarLabel || section.label, items });
+        setSidebarPreview({ key: `pro-${section.slug}`, title: section.label, items });
       }, delay);
     },
-    [previewMediaAllowed, sidebarPreview, updatePreviewPosition]
+    [previewMediaAllowed, previewOpen, updatePreviewPosition]
   );
 
   const handlePreviewMove = useCallback(
@@ -516,10 +526,11 @@ const Sidebar = () => {
     <>
       <Box
         as="nav"
+        aria-label="Documentation"
         position="fixed"
-        top="calc(var(--docs-header-height) + 16px)"
-        left="16px"
-        h="calc(100vh - var(--docs-header-height) - 32px)"
+        top="var(--docs-header-height)"
+        left="var(--docs-inline-gutter)"
+        bottom="var(--docs-rail-gutter)"
         w={{ base: 0, md: '256px' }}
         maxW="256px"
         p={0}
@@ -630,16 +641,10 @@ const Sidebar = () => {
                   {/* Pro Section - after Get Started */}
                   {cat.index === 0 && sidebarProSections.length > 0 && (
                     <Box>
-                      <Text className="category-name sidebar-pro-name" mb={2} mt={4}>
+                      <Text className="category-name" mt={4}>
                         Explore Pro
                       </Text>
-                      <Stack
-                        className="sidebar-link-stack"
-                        spacing={0.5}
-                        pl={4}
-                        borderLeft={`1px solid ${colors.borderSecondary}`}
-                        position="relative"
-                      >
+                      <Stack className="sidebar-link-stack">
                         {sidebarProSections.map(section => {
                           return (
                             <a
@@ -655,7 +660,7 @@ const Sidebar = () => {
                               onBlur={handlePreviewLeave}
                             >
                               <Icon as={section.icon} boxSize={3.5} className="sidebar-pro-icon" />
-                              <span>{section.sidebarLabel || section.label}</span>
+                              <span>{section.label}</span>
                               {section.freeCount && (
                                 <span className="sidebar-pro-free-tag">{section.freeCount} Free</span>
                               )}

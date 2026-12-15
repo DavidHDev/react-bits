@@ -37,13 +37,13 @@ const send = async (text, { attachments, model, effort }) => {
   onStop={() => controller.current?.abort()}
   onAttach={() => pickFiles()}
   onDictate={() => transcribe()}
-  background="#27272a"
-  color="#f5f5f5"
-  menuBackground="#323236"
-  sparkColor="#b39dff"
+  background="#19191b"
+  color="#fafafa"
+  menuBackground="#19191b"
+  sparkColor="#905bff"
   sparkBoost={1}
-  width={400}
-  radius={16}
+  width={448}
+  radius={22}
   maxRows={5}
   morphDuration={240}
   squash={0.12}

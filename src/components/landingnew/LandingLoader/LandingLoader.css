@@ -14,7 +14,7 @@ html[data-rb-landing-loading] body {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #120f17;
+  background: var(--bg-body);
   transition:
     opacity 0.6s var(--ease-out),
     visibility 0.6s var(--ease-out);

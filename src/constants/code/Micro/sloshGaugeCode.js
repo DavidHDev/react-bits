@@ -9,27 +9,29 @@ export const sloshGauge = {
   usage: `import { useState } from 'react';
 import SloshGauge from './SloshGauge';
 
-<SloshGauge value={progress} />
+export default function VolumeControl() {
+  const [level, setLevel] = useState(60);
 
-const [level, setLevel] = useState(60);
-
-<SloshGauge
-  value={level}
-  onChange={setLevel}
-  interactive
-  showValue
-  liquidColor="#f5f5f5"
-  glassColor="#27272a"
-  width={88}
-  height={180}
-  radius={20}
-  ticks={4}
-  viscosity={0.15}
-  tilt={0.45}
-  splash={0.42}
-  unit="%"
-  ariaLabel="Volume"
-/>`,
+  return (
+    <SloshGauge
+      value={level}
+      onChange={setLevel}
+      interactive
+      showValue
+      liquidColor="#566d89"
+      glassColor="#1d1d20"
+      width={112}
+      height={220}
+      radius={24}
+      ticks={5}
+      viscosity={0.35}
+      tilt={0.3}
+      splash={0.2}
+      unit="%"
+      ariaLabel="Volume"
+    />
+  );
+}`,
   code,
   css,
   tailwind,

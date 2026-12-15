@@ -9,9 +9,9 @@ export const voicePill = {
   usage: `import VoicePill from './VoicePill';
 
 <VoicePill
-  accentColor="#f5f5f5"
-  iconColor="#a1a1aa"
-  background="#27272a"
+  accentColor="#fafafa"
+  iconColor="#d4d4d8"
+  background="#1c1c1e"
   size={28}
   shape="pill"
   reach={8}

@@ -1,85 +1,82 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
+// Large ray-marched surfaces are fill-rate bound. Keep extra density on small
+// screens without multiplying the work of a full-width desktop preview.
 export const QUALITY_STEPS = [
-  { dpr: 1.5, quality: 'medium', lite: false },
-  { dpr: 1.25, quality: 'medium', lite: false },
-  { dpr: 1, quality: 'medium', lite: false },
-  { dpr: 0.75, quality: 'low', lite: false },
-  { dpr: 0.6, quality: 'low', lite: true }
+  { dpr: 1.5, pixels: 900000, quality: 'medium', lite: false },
+  { dpr: 1.15, pixels: 640000, quality: 'medium', lite: false },
+  { dpr: 0.9, pixels: 450000, quality: 'medium', lite: false },
+  { dpr: 0.75, pixels: 330000, quality: 'low', lite: false },
+  { dpr: 0.6, pixels: 230000, quality: 'low', lite: true }
 ];
 
 const STORAGE_KEY = 'rb-landing-quality';
-const WINDOW = 60;
-const SLOW_FRAME_MS = 24;
-const WARMUP_MS = 1500;
-const STABLE_WINDOWS = 3;
 const LAST = QUALITY_STEPS.length - 1;
+const SLOW_FRAME_MS = 23;
+const WINDOW_MS = 800;
+let liteSurfaces = 0;
 
 const startLevel = () => {
   if (typeof window === 'undefined') return 0;
-  try {
-    const stored = Number(sessionStorage.getItem(STORAGE_KEY));
-    if (stored > 0) return Math.min(LAST, stored);
-  } catch {
-    return 0;
-  }
   const cores = navigator.hardwareConcurrency || 8;
   const memory = navigator.deviceMemory || 8;
-  if (cores <= 2 || memory <= 2) return LAST;
-  if (window.matchMedia?.('(prefers-reduced-transparency: reduce)').matches) return LAST;
-  return 0;
+  if (cores <= 2 || memory <= 2 || window.matchMedia('(prefers-reduced-transparency: reduce)').matches) return LAST;
+  const base = cores <= 4 || memory <= 4 ? 2 : 0;
+  try {
+    const saved = Number(sessionStorage.getItem(STORAGE_KEY));
+    if (Number.isInteger(saved) && saved > base) return Math.min(LAST, saved);
+  } catch {
+    return base;
+  }
+  return base;
 };
 
 export default function useAdaptiveQuality(active) {
   const [level, setLevel] = useState(startLevel);
-  const levelRef = useRef(level);
-  levelRef.current = level;
 
   useEffect(() => {
-    try {
-      sessionStorage.setItem(STORAGE_KEY, String(level));
-    } catch {
-      return;
+    if (level !== LAST) return undefined;
+    if (++liteSurfaces === 1) document.documentElement.setAttribute('data-lite', '');
+    return () => {
+      if (--liteSurfaces === 0) document.documentElement.removeAttribute('data-lite');
+    };
+  }, [level]);
+
+  useEffect(() => {
+    if (!active || level >= LAST) return undefined;
+    const known = startLevel();
+    if (known > level) {
+      setLevel(known);
+      return undefined;
     }
-  }, [level]);
-
-  useEffect(() => {
-    if (QUALITY_STEPS[level].lite) document.documentElement.setAttribute('data-lite', '');
-  }, [level]);
-
-  useEffect(() => {
-    if (!active || levelRef.current >= LAST) return undefined;
-    let frame = 0;
+    let frame;
     let last = 0;
-    let good = 0;
-    let samples = [];
-    const began = performance.now();
+    let samples = 0;
+    let slow = 0;
+    let start = performance.now() + 500;
     const tick = now => {
-      if (document.hidden) {
-        last = 0;
-        samples = [];
-      } else {
-        if (last && now - began > WARMUP_MS) samples.push(now - last);
-        last = now;
-      }
-      if (samples.length >= WINDOW) {
-        const median = samples.slice().sort((a, b) => a - b)[WINDOW >> 1];
-        samples = [];
-        if (median > SLOW_FRAME_MS) {
-          good = 0;
-          const next = Math.min(levelRef.current + 1, LAST);
-          levelRef.current = next;
-          setLevel(next);
-          if (next >= LAST) return;
-        } else if (++good >= STABLE_WINDOWS) {
-          return;
+      if (last && now >= start) {
+        samples++;
+        if (now - last > SLOW_FRAME_MS) slow++;
+        if (now - start >= WINDOW_MS) {
+          if (slow >= 3 && slow > samples * 0.25) {
+            const next = Math.min(LAST, level + (slow > samples * 0.8 ? 2 : 1));
+            try {
+              sessionStorage.setItem(STORAGE_KEY, String(next));
+            } catch {}
+            setLevel(next);
+            return;
+          }
+          samples = slow = 0;
+          start = now;
         }
       }
+      last = now;
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [active]);
+  }, [active, level]);
 
   return QUALITY_STEPS[level];
 }

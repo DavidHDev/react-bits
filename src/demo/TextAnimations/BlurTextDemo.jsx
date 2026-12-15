@@ -307,7 +307,7 @@ const BlurTextDemo = () => {
               {...settings}
               color={textColor || undefined}
               fromColor={startColor || undefined}
-              onAnimationComplete={settings.loop ? undefined : () => toast('✅ Animation Finished!')}
+              onAnimationComplete={settings.loop ? undefined : () => toast.success('Animation finished')}
               className="blur-text-demo"
             />
           </Box>

@@ -436,8 +436,10 @@ const Grainient = ({
       view.width = Math.max(1, container.clientWidth);
       view.height = Math.max(1, container.clientHeight);
       view.ratio = Math.min(s.dpr || window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.round(view.width * view.ratio));
-      canvas.height = Math.max(1, Math.round(view.height * view.ratio));
+      const pixelWidth = Math.max(1, Math.round(view.width * view.ratio));
+      if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+      const pixelHeight = Math.max(1, Math.round(view.height * view.ratio));
+      if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
       const width = Math.max(1, Math.round(canvas.width / 2));
       const height = Math.max(1, Math.round(canvas.height / 2));
       if (width !== fieldSize.width || height !== fieldSize.height) {
@@ -550,11 +552,13 @@ const Grainient = ({
     };
 
     const onPointerMove = event => {
+      if (!visible || document.hidden) return;
       locate(event);
       if (pointer.inside || trail.length) wake();
     };
 
     const onPointerDown = event => {
+      if (!visible || document.hidden) return;
       locate(event);
       const s = settingsRef.current;
       if (!pointer.inside || !s.clickSwirl || reduce) return;
@@ -581,6 +585,7 @@ const Grainient = ({
     resizeObserver.observe(container);
     const intersection = new IntersectionObserver(entries => {
       visible = entries.some(entry => entry.isIntersecting);
+      if (!visible) pointer.inside = false;
       if (visible) {
         last = 0;
         wake();

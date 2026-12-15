@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { animate, useMotionValue, useMotionValueEvent, useReducedMotion } from 'motion/react';
 import { Tick02Icon } from '@hugeicons/core-free-icons';
 
-const VISUAL_DURATION = 0.2;
+const VISUAL_DURATION = 0.24;
 const RULE_END = 0.84;
 const SWELL = 0.35;
 const TICK_PATH = String(Tick02Icon[0][1].d);
@@ -18,9 +18,9 @@ const readings = (t, doneOpacity, strikeLag) => {
   return {
     fill: `scale(${Math.max(t, 0)})`,
     box: `scale(${1 + SWELL * Math.max(0, t - 1)})`,
-    tick: 1 - held,
+    tick: 1 - clamp01((held - 0.26) / 0.74),
     word: 1 - (1 - doneOpacity) * held,
-    rule: `scaleX(${clamp01((held - strikeLag) / (RULE_END - strikeLag))})`
+    rule: `scaleX(${clamp01((held - strikeLag) / Math.max(0.01, RULE_END - strikeLag))})`
   };
 };
 
@@ -32,13 +32,13 @@ export default function SpringCheck({
   disabled = false,
   color = '#ffffff',
   fillColor = '#ffffff',
-  checkColor = '#0b0b0f',
+  checkColor = '#101011',
   boxSize = 28,
   boxRadius = 9,
   fontSize = 18,
   bounce = 0.2,
   strikeLag = 0.12,
-  doneOpacity = 0.42,
+  doneOpacity = 0.55,
   strike = 'left',
   ariaLabel,
   className = ''
@@ -111,7 +111,7 @@ export default function SpringCheck({
   };
 
   const r = readings(t.get(), doneOpacity, strikeLag);
-  const ring = boxSize >= 24 ? 2 : 1.5;
+  const ring = boxSize >= 24 ? 1.5 : 1;
   const gap = Math.min(16, Math.max(8, Math.round(boxSize * 0.43)));
   const ruleHeight = Math.max(1.5, Math.round(fontSize / 6) / 2);
 
@@ -123,7 +123,7 @@ export default function SpringCheck({
       aria-checked={on}
       aria-label={ariaLabel}
       disabled={disabled}
-      className={`group relative inline-flex cursor-pointer touch-manipulation select-none items-center gap-[var(--sc-gap)] border-0 bg-transparent p-0 text-left font-medium leading-[1.2] tracking-[-0.01em] outline-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] [color:var(--sc-ink)] text-[length:var(--sc-font)] min-h-[var(--sc-row)] disabled:cursor-not-allowed disabled:opacity-50${className ? ` ${className}` : ''}`}
+      className={`group relative inline-flex cursor-pointer touch-manipulation select-none items-center gap-[var(--sc-gap)] border-0 bg-transparent p-0 text-left font-medium leading-[1.2] tracking-[-0.02em] outline-none [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] [color:var(--sc-ink)] text-[length:var(--sc-font)] min-h-[var(--sc-row)] disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
       style={{
         '--sc-ink': color,
         '--sc-fill': fillColor,
@@ -144,19 +144,19 @@ export default function SpringCheck({
       onPointerLeave={handlePointerCancel}
       onClick={toggle}
     >
-      <span className="flex-none h-[var(--sc-box)] w-[var(--sc-box)] rounded-[var(--sc-radius)] [transition:transform_160ms_var(--sc-ease-out)] group-data-[pressed]:[transform:scale(0.95)] group-focus-visible:outline-offset-[3px] group-focus-visible:[outline:2px_solid_color-mix(in_srgb,var(--sc-ink)_45%,transparent)] motion-reduce:transition-none">
+      <span className="flex-none h-[var(--sc-box)] w-[var(--sc-box)] rounded-[var(--sc-radius)] [transition:transform_160ms_var(--sc-ease-out)] group-data-[pressed]:[transform:scale(0.91)] group-focus-visible:outline-offset-[3px] group-focus-visible:[outline:1.5px_solid_color-mix(in_srgb,var(--sc-ink)_45%,transparent)] motion-reduce:transition-none">
         <span
           ref={boxRef}
           className="relative grid h-full w-full origin-center place-items-center overflow-hidden rounded-[inherit]"
           style={{ transform: r.box }}
         >
           <span
-            className="absolute inset-0 rounded-[inherit] opacity-[0.28] [transition:opacity_120ms_ease] [box-shadow:inset_0_0_0_var(--sc-ring)_var(--sc-ink)] [@media(hover:hover)_and_(pointer:fine)]:group-enabled:group-hover:opacity-50"
+            className="absolute inset-0 rounded-[inherit] opacity-[0.32] [background:color-mix(in_srgb,var(--sc-ink)_16%,transparent)] [transition:opacity_120ms_ease] [box-shadow:inset_0_0_0_var(--sc-ring)_var(--sc-ink),_inset_0_1px_3px_rgb(0_0_0_/_10%)] [@media(hover:hover)_and_(pointer:fine)]:group-enabled:group-hover:opacity-50"
             aria-hidden="true"
           />
           <span
             ref={fillRef}
-            className="absolute inset-0 origin-center rounded-[inherit] [background:var(--sc-fill)]"
+            className="absolute inset-0 origin-center rounded-[inherit] [background:var(--sc-fill)] [box-shadow:inset_0_1px_0_light-dark(rgb(255_255_255_/_18%),transparent),_inset_0_0_0_1px_light-dark(rgb(0_0_0_/_5%),transparent)]"
             style={{ transform: r.fill }}
           />
           <svg
@@ -175,7 +175,7 @@ export default function SpringCheck({
         {strike !== 'none' ? (
           <span
             ref={ruleRef}
-            className="pointer-events-none absolute inset-x-0 top-[46%] h-[var(--sc-rule)] rounded-[2px] bg-current [transform-origin:var(--sc-origin)]"
+            className="pointer-events-none absolute inset-x-0 top-[calc(50%-var(--sc-rule)/2)] opacity-[0.72] h-[var(--sc-rule)] rounded-[2px] bg-current [transform-origin:var(--sc-origin)]"
             aria-hidden="true"
             style={{ transform: r.rule }}
           />

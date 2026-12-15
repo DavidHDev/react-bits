@@ -751,6 +751,8 @@ export default function Shredder({
     }
     const slit = slitRef.current;
     if (slit) {
+      const near = s.drag?.phase === 'drag' && s.drag.ry + s.drag.H > m.lip - 36;
+      slit.toggleAttribute('data-hot', pulling || near);
       slit.style.transform = pulling ? `translate(${Math.sin(s.t * 140) * 0.5}px, ${Math.cos(s.t * 97) * 0.35}px)` : '';
     }
     if (s.drag || s.feeds.length || moving) {
@@ -856,7 +858,10 @@ export default function Shredder({
       if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
     } catch {}
     const m = metrics();
-    if (d.ry + d.H > m.lip + 0.5) {
+    if (e.type !== 'pointerup') {
+      d.j = d.from;
+      drop(d);
+    } else if (d.ry + d.H > m.lip + 0.5) {
       grab(d, m);
     } else {
       drop(d);
@@ -978,7 +983,7 @@ export default function Shredder({
   return (
     <div
       ref={rootRef}
-      className={`group relative [width:min(var(--sh-w),100%)] [height:var(--sh-h)] [color:var(--sh-ink)] [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] data-[disabled]:opacity-60${className ? ` ${className}` : ''}`}
+      className={`group relative [width:min(var(--sh-w),100%)] [height:var(--sh-h)] [color:var(--sh-ink)] [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] data-[disabled]:opacity-60 ${className}`}
       data-disabled={disabled ? '' : undefined}
       style={{
         '--sh-w': `${width}px`,
@@ -1002,9 +1007,10 @@ export default function Shredder({
           >
             <div
               ref={keep(itemEls, item.id)}
-              className="relative origin-center cursor-grab touch-none select-none outline-none [-webkit-user-select:none] group-data-[active]/slot:absolute group-data-[active]/slot:top-0 group-data-[active]/slot:right-0 group-data-[active]/slot:left-0 group-data-[active]/slot:[will-change:transform,filter] group-data-[active]/slot:[filter:drop-shadow(0_0_0_rgba(0,0,0,0))] group-data-[active]/slot:[transition:filter_240ms_ease] data-[state=drag]:cursor-grabbing data-[state=drag]:[filter:drop-shadow(0_14px_22px_rgba(0,0,0,0.22))]! data-[state=feed]:pointer-events-none data-[state=feed]:cursor-default group-data-[disabled]:cursor-default motion-reduce:group-data-[active]/slot:[transition:none]"
+              className="relative origin-center cursor-grab touch-none select-none rounded-[inherit] focus-visible:outline-1 focus-visible:outline-offset-[3px] focus-visible:outline-[color-mix(in_srgb,var(--sh-ink)_46%,transparent)] [-webkit-user-select:none] group-data-[active]/slot:absolute group-data-[active]/slot:top-0 group-data-[active]/slot:right-0 group-data-[active]/slot:left-0 group-data-[active]/slot:[will-change:transform,filter] group-data-[active]/slot:[filter:drop-shadow(0_0_0_rgba(0,0,0,0))] group-data-[active]/slot:[transition:filter_240ms_ease] data-[state=drag]:cursor-grabbing data-[state=drag]:[filter:drop-shadow(0_14px_22px_rgba(0,0,0,0.22))]! data-[state=feed]:pointer-events-none data-[state=feed]:cursor-default group-data-[disabled]:cursor-default motion-reduce:group-data-[active]/slot:[transition:none]"
               tabIndex={disabled ? -1 : 0}
               aria-disabled={disabled || undefined}
+              aria-keyshortcuts="Delete Backspace"
               onPointerDown={e => onDown(e, item)}
               onPointerMove={onMove}
               onPointerUp={onUp}
@@ -1020,7 +1026,7 @@ export default function Shredder({
       </ul>
       <div
         ref={slitRef}
-        className="absolute z-[3] rounded-full will-change-transform [right:var(--sh-slit-inset)] [bottom:var(--sh-fall)] [left:var(--sh-slit-inset)] [height:var(--sh-slit-h)] [background:var(--sh-slit)]"
+        className="absolute z-[3] rounded-full will-change-transform [right:var(--sh-slit-inset)] [bottom:var(--sh-fall)] [left:var(--sh-slit-inset)] [height:var(--sh-slit-h)] [background:var(--sh-slit)] [box-shadow:0_1px_0_color-mix(in_srgb,var(--sh-ink)_14%,transparent),inset_0_1px_3px_#0005] [transition:background_160ms_ease,box-shadow_160ms_ease] data-[hot]:[background:#f97952] data-[hot]:[box-shadow:0_0_12px_#ff634750,inset_0_1px_1px_#0002]"
         aria-hidden="true"
       />
       <div

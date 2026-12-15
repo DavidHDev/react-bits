@@ -26,8 +26,8 @@ export default function PulseHeart({
   size = 40,
   corner = 32,
   likedColor = '#ff4d6d',
-  idleColor = '#8b8b93',
-  pillColor = '#232326',
+  idleColor = '#a1a1aa',
+  pillColor = '#1c1c1f',
   textColor = '#f5f5f5',
   duration = 560,
   dotSize = 0.3,
@@ -51,6 +51,7 @@ export default function PulseHeart({
   const glyphRef = useRef(null);
   const rollRef = useRef(null);
   const raf = useRef(0);
+  const swell = useRef(0);
   const rollTimer = useRef(0);
   const viaPointer = useRef(false);
   const shownRef = useRef(shown);
@@ -111,16 +112,18 @@ export default function PulseHeart({
     const pill = pillRef.current;
     if (!root || !heart || !pill) return;
     const glyph = glyphRef.current;
+    const initial = swell.current;
     root.dataset.running = '';
     let swapped = false;
     let prev = 0;
     const t0 = performance.now();
     const tick = now => {
       const { duration: D, dotSize: dot, overshoot: c, beat: B } = cfg.current;
-      const t = Math.min(1, (now - t0) / D);
+      const t = D > 0 ? Math.min(1, (now - t0) / D) : 1;
       const step = prev ? now - prev : 1000 / 60;
       prev = now;
-      const s = swellOf(t, c);
+      const s = t < OUT ? initial + (1 - initial) * swellOf(t, c) : swellOf(t, c);
+      swell.current = s;
       const k = 1 - (1 - dot) * s;
       if (glyph) glyph.setAttribute('transform', `translate(12 12) scale(${k}) translate(-12 -12)`);
       else heart.style.transform = `scale(${k})`;
@@ -166,16 +169,29 @@ export default function PulseHeart({
     viaPointer.current = false;
   };
   const handleClick = e => {
-    if (disabled || raf.current) return;
+    if (disabled) return;
+    if (raf.current) {
+      cancelAnimationFrame(raf.current);
+      raf.current = 0;
+      clearTimeout(rollTimer.current);
+      setRoll(null);
+    }
     const pointer = viaPointer.current && e.detail !== 0;
     viaPointer.current = false;
     const nextLiked = !liked;
-    const nextCount = total + (nextLiked ? 1 : -1);
+    const nextCount = Math.max(0, total + (nextLiked ? 1 : -1));
     if (!controlled) setInner(nextLiked);
     setTotal(nextCount);
     onChange?.(nextLiked, nextCount);
     if (pointer && !reducedMotion()) run(nextLiked, nextCount);
-    else if (rootRef.current) rootRef.current.dataset.instant = '';
+    else if (rootRef.current) {
+      swell.current = 0;
+      glyphRef.current?.removeAttribute('transform');
+      if (heartRef.current) heartRef.current.style.transform = '';
+      if (pillRef.current) pillRef.current.style.transform = '';
+      delete rootRef.current.dataset.running;
+      rootRef.current.dataset.instant = '';
+    }
   };
 
   const paths = typeof icon === 'string' ? ICONS[icon] || ICONS.heart : null;
@@ -197,7 +213,7 @@ export default function PulseHeart({
       data-liked={String(shown.liked)}
       data-solid={idleOutline ? undefined : ''}
       data-no-count={showCount ? undefined : ''}
-      className={`group relative m-0 inline-flex cursor-pointer touch-manipulation select-none items-center justify-center border-0 bg-transparent p-0 outline-none [font-family:inherit] [color:var(--ph-text)] rounded-[var(--ph-corner)] [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] [transition:transform_160ms_var(--ph-ease-out)] data-[pressed]:[transform:scale(0.97)] focus-visible:outline-offset-[3px] focus-visible:[outline:2px_solid_color-mix(in_srgb,var(--ph-liked)_60%,transparent)] disabled:cursor-default disabled:opacity-[0.55] motion-reduce:transition-none [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11${className ? ` ${className}` : ''}`}
+      className={`group relative m-0 inline-flex cursor-pointer touch-manipulation select-none items-center justify-center border-0 bg-transparent p-0 outline-none [font-family:inherit] [color:var(--ph-text)] rounded-[var(--ph-corner)] [-webkit-tap-highlight-color:transparent] [-webkit-touch-callout:none] [transition:transform_160ms_var(--ph-ease-out)] data-[pressed]:[transform:scale(0.97)] focus-visible:outline-offset-[3px] focus-visible:[outline:1.5px_solid_color-mix(in_srgb,var(--ph-text)_45%,transparent)] disabled:cursor-default disabled:opacity-[0.55] motion-reduce:transition-none [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 ${className}`}
       style={{
         '--ph-size': `${size}px`,
         '--ph-corner': `${corner}px`,
@@ -218,11 +234,11 @@ export default function PulseHeart({
     >
       <span
         ref={pillRef}
-        className="inline-flex origin-center items-center [gap:calc(var(--ph-size)*0.25)] [padding:calc(var(--ph-size)*0.3)] [padding-inline-end:calc(var(--ph-size)*0.4)] group-data-[no-count]:[padding-inline-end:calc(var(--ph-size)*0.3)] rounded-[var(--ph-corner)] [background:var(--ph-pill)] [@media(prefers-contrast:more)]:[box-shadow:inset_0_0_0_1px_color-mix(in_srgb,var(--ph-text)_25%,transparent)]"
+        className="inline-flex origin-center items-center [gap:calc(var(--ph-size)*0.25)] [padding:calc(var(--ph-size)*0.3)] [padding-inline-end:calc(var(--ph-size)*0.4)] group-data-[no-count]:[padding-inline-end:calc(var(--ph-size)*0.3)] rounded-[var(--ph-corner)] [background:var(--ph-pill)] [box-shadow:inset_0_0_0_1px_light-dark(color-mix(in_srgb,currentColor_8%,transparent),transparent),inset_0_2px_1px_-1px_light-dark(#ffffff12,transparent),0_2px_4px_#00000012,0_5px_14px_#0000000a] [transition:background-color_200ms_ease] group-data-[liked=true]:[background:color-mix(in_srgb,var(--ph-liked)_8%,var(--ph-pill))] [@media(prefers-contrast:more)]:[box-shadow:inset_0_0_0_1px_color-mix(in_srgb,var(--ph-text)_25%,transparent)]"
       >
         <span
           ref={heartRef}
-          className="block h-[var(--ph-size)] w-[var(--ph-size)] origin-center [color:var(--ph-idle)] [transition:color_160ms_ease] group-data-[liked=true]:[color:var(--ph-liked)] group-data-[running]:transition-none group-data-[instant]:transition-none motion-reduce:[transition:color_200ms_ease] [&_svg]:block [&_svg]:h-full [&_svg]:w-full [&_svg]:overflow-visible [&_svg]:fill-none [&_svg]:stroke-current [&_svg]:[stroke-width:var(--ph-stroke)] [&_svg]:[stroke-linecap:round] [&_svg]:[stroke-linejoin:round] group-data-[liked=true]:[&_svg]:fill-current group-data-[solid]:[&_svg]:fill-current [@media(hover:hover)_and_(pointer:fine)]:group-enabled:group-hover:group-data-[liked=false]:[color:color-mix(in_srgb,var(--ph-idle)_45%,var(--ph-liked))]"
+          className="block h-[var(--ph-size)] w-[var(--ph-size)] origin-center [color:var(--ph-idle)] [transition:color_160ms_ease] group-data-[liked=true]:[color:var(--ph-liked)] group-data-[liked=true]:[filter:drop-shadow(0_2px_5px_color-mix(in_srgb,var(--ph-liked)_28%,transparent))] group-data-[running]:transition-none group-data-[instant]:transition-none motion-reduce:[transition:color_200ms_ease] [&_svg]:block [&_svg]:h-full [&_svg]:w-full [&_svg]:overflow-visible [&_svg]:fill-none [&_svg]:stroke-current [&_svg]:[stroke-width:var(--ph-stroke)] [&_svg]:[stroke-linecap:round] [&_svg]:[stroke-linejoin:round] group-data-[liked=true]:[&_svg]:fill-current group-data-[solid]:[&_svg]:fill-current [@media(hover:hover)_and_(pointer:fine)]:group-enabled:group-hover:group-data-[liked=false]:[color:color-mix(in_srgb,var(--ph-idle)_45%,var(--ph-liked))]"
           aria-hidden="true"
         >
           {paths ? (
@@ -239,7 +255,7 @@ export default function PulseHeart({
         </span>
         {showCount ? (
           <span
-            className="inline-flex font-semibold leading-none tracking-[-0.1px] tabular-nums [font-size:calc(var(--ph-size)*0.5)] [color:var(--ph-text)] [&>span]:block [&>span]:h-[1em]"
+            className="inline-flex font-semibold leading-none tracking-[-0.03em] tabular-nums [font-size:calc(var(--ph-size)*0.5)] [color:var(--ph-text)] [&>span]:block [&>span]:h-[1em]"
             aria-hidden="true"
           >
             {cells.map((cell, i) =>

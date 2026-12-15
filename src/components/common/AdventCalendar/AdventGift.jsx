@@ -1,6 +1,9 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import usePreviewMediaAllowed from '../../../hooks/usePreviewMediaAllowed';
+import useReducedMotion from '../../../hooks/useReducedMotion';
 import { advAsset } from './assets';
+import { currentDay, DAYS, YEAR } from './days';
 import './AdventCalendar.css';
 
 const loadCalendar = () => import('./AdventCalendar');
@@ -8,15 +11,37 @@ const loadStage = () => import('./stage');
 const AdventCalendar = lazy(loadCalendar);
 
 const LOOP = 8;
-const AVOID = '.sc-card, .ln-sp-card, .nf-categories a';
+const AVOID = [
+  '.sc-card',
+  '.ln-sp-card',
+  '.nf-categories a',
+  '.lh-presets',
+  '.lh-actions',
+  '.lh-audience',
+  '.prox-actions',
+  '.prox-showcase-tabs',
+  '.prox-cmp',
+  '.ln-section-heading',
+  '.ln-features-caption',
+  '.ln-how-window',
+  '.ln-how-controls',
+  '.ln-how-links',
+  '.ln-tools-list',
+  '.browse-card-title',
+  '.docs-quickstart',
+  '.docs-intro-cats',
+  '.docs-intro-setup',
+  '.docs-intro-after',
+  '.docs-intro-ai',
+  '.docs-button-bar',
+  '.prox-faq',
+  '.prox-free-actions',
+  '.ln-prospot-btn'
+].join(', ');
 const DISABLE_OPENING_KEY = 'rb-advent-disable-opening-animation';
 
 const readTheme = () => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
-
-const whenIdle = callback => {
-  if ('requestIdleCallback' in window) return window.requestIdleCallback(callback, { timeout: 2500 });
-  return window.setTimeout(callback, 1200);
-};
+const readGiftDay = () => currentDay({ previewAll: false });
 
 const AdventGift = () => {
   const { pathname, search, hash, state } = useLocation();
@@ -29,6 +54,7 @@ const AdventGift = () => {
   const returnFocusRef = useRef(null);
   const prepareRef = useRef(0);
   const [theme, setTheme] = useState(readTheme);
+  const [day, setDay] = useState(readGiftDay);
   const [video, setVideo] = useState(false);
   const [origin, setOrigin] = useState(null);
   const [away, setAway] = useState(false);
@@ -42,7 +68,8 @@ const AdventGift = () => {
       return false;
     }
   });
-  const reduce = useMemo(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false, []);
+  const reduce = useReducedMotion();
+  const allowVideo = usePreviewMediaAllowed();
   const apple = useMemo(() => /Apple/.test(navigator.vendor || ''), []);
 
   useEffect(() => {
@@ -50,21 +77,6 @@ const AdventGift = () => {
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     return () => observer.disconnect();
   }, []);
-
-  useEffect(() => {
-    if (reduce) return undefined;
-    let id = 0;
-    const start = () => {
-      id = whenIdle(() => setVideo(true));
-    };
-    if (document.readyState === 'complete') start();
-    else window.addEventListener('load', start, { once: true });
-    return () => {
-      window.removeEventListener('load', start);
-      if ('cancelIdleCallback' in window) window.cancelIdleCallback(id);
-      window.clearTimeout(id);
-    };
-  }, [reduce]);
 
   useEffect(
     () => () => {
@@ -77,9 +89,14 @@ const AdventGift = () => {
   useEffect(() => {
     const el = videoRef.current;
     if (!el) return;
-    if (away || tucked) el.pause();
-    else el.play?.().catch(() => {});
-  }, [away, tucked, video, theme]);
+    const update = () => {
+      if (away || tucked || document.hidden) el.pause();
+      else el.play?.().catch(() => {});
+    };
+    update();
+    document.addEventListener('visibilitychange', update);
+    return () => document.removeEventListener('visibilitychange', update);
+  }, [away, tucked, video, theme, allowVideo]);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -120,7 +137,9 @@ const AdventGift = () => {
   }, [pathname]);
 
   const prepare = useCallback(() => {
-    if (prepareRef.current) return;
+    setDay(readGiftDay());
+    if (prepareRef.current || navigator.connection?.saveData) return;
+    if (allowVideo) setVideo(true);
     prepareRef.current = window.setTimeout(() => {
       loadCalendar().catch(() => {});
       if (reduce || openingAnimationDisabled) return;
@@ -130,12 +149,17 @@ const AdventGift = () => {
         })
         .catch(() => {});
     }, 700);
-  }, [reduce, openingAnimationDisabled]);
+  }, [allowVideo, reduce, openingAnimationDisabled]);
 
   const cancelPrepare = useCallback(() => {
     window.clearTimeout(prepareRef.current);
     prepareRef.current = 0;
   }, []);
+
+  const leave = () => {
+    cancelPrepare();
+    if (!openingRef.current && !origin) setVideo(false);
+  };
 
   const openInstantly = useCallback(() => {
     openingRef.current = null;
@@ -208,6 +232,7 @@ const AdventGift = () => {
 
   const closed = useCallback(() => {
     setOrigin(null);
+    setVideo(false);
     setAway(false);
     setBack(true);
     window.setTimeout(() => setBack(false), 720);
@@ -219,6 +244,7 @@ const AdventGift = () => {
   }, []);
 
   const poster = advAsset(`gift-${theme}.webp`);
+  const showDay = day >= 1 && day <= DAYS;
 
   return (
     <div
@@ -233,13 +259,14 @@ const AdventGift = () => {
         className="adv-gift-hit"
         onClick={openGift}
         onPointerEnter={prepare}
-        onPointerLeave={cancelPrepare}
+        onPointerLeave={leave}
+        onBlur={leave}
         onFocus={prepare}
-        aria-label="Open the React Bits advent calendar"
+        aria-label={`Open the React Bits advent calendar${showDay ? `, day ${day} of ${DAYS}` : ''}`}
         aria-haspopup="dialog"
       >
         <span ref={mediaRef} className="adv-gift-media" aria-hidden="true">
-          {video ? (
+          {video && allowVideo ? (
             <video
               key={theme}
               ref={videoRef}
@@ -262,7 +289,10 @@ const AdventGift = () => {
             <img className="adv-gift-video" src={poster} alt="" draggable="false" />
           )}
         </span>
-        <span className="adv-gift-label">Advent Calendar 2026</span>
+        <span className="adv-gift-label" aria-hidden="true">
+          Advent Calendar {YEAR}
+          {showDay && <span className="adv-gift-day">Day {day}</span>}
+        </span>
       </button>
       {origin && (
         <Suspense fallback={null}>

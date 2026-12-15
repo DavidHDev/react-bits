@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Box } from '@chakra-ui/react';
+import { Upload } from 'lucide-react';
+import { toast } from 'sonner';
 import { CodeTab, PreviewTab, TabsLayout } from '../../components/common/TabsLayout';
 import useComponentProps from '../../hooks/useComponentProps';
 import { ComponentPropsProvider } from '../../components/context/ComponentPropsContext';
@@ -21,9 +23,9 @@ import { refineFrame } from '../../constants/code/Micro/refineFrameCode';
 const DEFAULT_PROPS = {
   status: 'queued',
   aspectRatio: '4 / 3',
-  width: 320,
+  width: 416,
   radius: 16,
-  background: '#27272a',
+  background: '#1c1c1e',
   color: '#f5f5f5',
   stageDuration: 400,
   sweep: true,
@@ -48,7 +50,6 @@ const ASPECT_OPTIONS = [
   { value: '3 / 4', label: '3 : 4' }
 ];
 const WALK = [
-  ['queued', 0],
   ['generating', 700],
   ['refining', 2300],
   ['complete', 3500]
@@ -57,6 +58,9 @@ const WALK = [
 const RefineFrameDemo = () => {
   const { props, updateProp, resetProps, hasChanges } = useComponentProps(DEFAULT_PROPS);
   const { status, aspectRatio, width, radius, background, color, stageDuration, sweep, showStatus, hideAfter } = props;
+  const fileInput = useRef(null);
+  const pending = useRef(null);
+  const [upload, setUpload] = useState(null);
 
   const renderedBackground = useColorModeValue(
     background === DEFAULT_PROPS.background ? '#f6f6f6' : background,
@@ -71,13 +75,55 @@ const RefineFrameDemo = () => {
   }, []);
   const walk = useCallback(() => {
     stop();
+    updateProp('status', 'queued');
     WALK.forEach(([next, at]) => timers.current.push(setTimeout(() => updateProp('status', next), at)));
   }, [stop, updateProp]);
   useEffect(() => {
     walk();
-    return stop;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    return () => {
+      stop();
+      pending.current = null;
+    };
+  }, [stop, walk]);
+
+  useEffect(() => {
+    if (upload) return () => URL.revokeObjectURL(upload.url);
+  }, [upload]);
+
+  const chooseImage = async event => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    const url = URL.createObjectURL(file);
+    pending.current = url;
+    const image = new Image();
+    image.src = url;
+    try {
+      await image.decode();
+    } catch {
+      URL.revokeObjectURL(url);
+      if (pending.current === url) {
+        pending.current = null;
+        toast.error('Could not open this image. Try another file.');
+      }
+      return;
+    }
+    if (pending.current !== url) {
+      URL.revokeObjectURL(url);
+      return;
+    }
+    pending.current = null;
+    setUpload({ url, name: file.name });
+    walk();
+  };
+
+  const reset = () => {
+    pending.current = null;
+    setUpload(null);
+    resetProps();
+    walk();
+  };
 
   const propData = useMemo(
     () => [
@@ -85,13 +131,14 @@ const RefineFrameDemo = () => {
         name: 'status',
         type: "'queued' | 'generating' | 'refining' | 'complete' | 'error'",
         default: "'generating'",
-        description: 'The stage. Each change tweens the media to that stage.'
+        description: 'The current stage of the job. Set it to complete to reveal the finished image.'
       },
       {
         name: 'children',
         type: 'ReactNode',
         default: '-',
-        description: 'The media: an img, video or canvas. It fills the frame.'
+        description:
+          'The mist and particles sample the colors of the img. Remote images need crossOrigin="anonymous" and CORS support. Video and canvas use a soft fade.'
       },
       {
         name: 'aspectRatio',
@@ -104,17 +151,27 @@ const RefineFrameDemo = () => {
       {
         name: 'background',
         type: 'string',
-        default: '"#27272a"',
-        description: 'The paper behind the media, and the chip surface.'
+        default: '"#1c1c1e"',
+        description: 'Background behind the image and the status label.'
       },
       {
         name: 'color',
         type: 'string',
         default: '"#f5f5f5"',
-        description: 'The ink: chip text, the sweep and the retry pill.'
+        description: 'Text and icon color for the status label and retry button.'
       },
-      { name: 'stageDuration', type: 'number', default: '400', description: 'Each stage tween, in ms.' },
-      { name: 'sweep', type: 'boolean', default: 'true', description: 'A soft band crosses the frame while it works.' },
+      {
+        name: 'stageDuration',
+        type: 'number',
+        default: '400',
+        description: 'Time in ms for one refinement step. Longer steps slow the reveal.'
+      },
+      {
+        name: 'sweep',
+        type: 'boolean',
+        default: 'true',
+        description: 'Bring the image into focus from one corner. Turn off for a uniform dissolve.'
+      },
       {
         name: 'showStatus',
         type: 'boolean',
@@ -146,10 +203,15 @@ const RefineFrameDemo = () => {
   );
 
   return (
-    <ComponentPropsProvider props={props} defaultProps={DEFAULT_PROPS} resetProps={resetProps} hasChanges={hasChanges}>
+    <ComponentPropsProvider
+      props={props}
+      defaultProps={DEFAULT_PROPS}
+      resetProps={reset}
+      hasChanges={hasChanges || !!upload}
+    >
       <TabsLayout>
         <PreviewTab>
-          <Box position="relative" className="demo-container" h={400} overflow="hidden">
+          <Box position="relative" className="demo-container" minH={400} p="24px" overflow="hidden">
             <RefreshButton onClick={walk} />
             <RefineFrame
               status={status}
@@ -164,11 +226,35 @@ const RefineFrameDemo = () => {
               hideAfter={hideAfter}
               onRetry={walk}
             >
-              <img src={IMAGE} alt="" crossOrigin="anonymous" draggable={false} />
+              <img src={upload?.url ?? IMAGE} alt="" crossOrigin="anonymous" draggable={false} />
             </RefineFrame>
           </Box>
 
           <Customize>
+            <div className="scrubber">
+              <button
+                type="button"
+                className="scrubber-track scrubber-track--select"
+                aria-label={upload ? 'Replace image' : 'Upload image'}
+                title={upload?.name}
+                onClick={() => fileInput.current?.click()}
+              >
+                <span className="scrubber-label">Image</span>
+                <span className="scrubber-select-right">
+                  {upload ? (
+                    <img
+                      src={upload.url}
+                      alt=""
+                      style={{ width: 24, height: 24, borderRadius: 6, objectFit: 'cover' }}
+                    />
+                  ) : (
+                    <Upload size={14} aria-hidden="true" />
+                  )}
+                  <span className="scrubber-value">{upload ? 'Replace' : 'Upload'}</span>
+                </span>
+              </button>
+              <input ref={fileInput} type="file" accept="image/*" hidden onChange={chooseImage} />
+            </div>
             <PreviewSelect
               title="Status"
               options={STATUS_OPTIONS}
@@ -211,7 +297,7 @@ const RefineFrameDemo = () => {
             />
             <PreviewColorPickerCustom title="Ink" color={renderedColor} onChange={val => updateProp('color', val)} />
             <PreviewSlider
-              title="Stage"
+              title="Step duration"
               min={150}
               max={900}
               step={10}
@@ -219,7 +305,7 @@ const RefineFrameDemo = () => {
               valueUnit="ms"
               onChange={val => updateProp('stageDuration', val)}
             />
-            <PreviewSwitch title="Sweep" isChecked={sweep} onChange={val => updateProp('sweep', val)} />
+            <PreviewSwitch title="Directional reveal" isChecked={sweep} onChange={val => updateProp('sweep', val)} />
             <PreviewSwitch title="Show Status" isChecked={showStatus} onChange={val => updateProp('showStatus', val)} />
             <PreviewSlider
               title="Hide After"

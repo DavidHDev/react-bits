@@ -4486,6 +4486,30 @@
     "warmup": 0
   },
   {
+    "slug": "flying-button",
+    "duration": 8.8,
+    "posterTime": 3.5,
+    "warmup": 0,
+    "loop": "crossfade",
+    "frame": "full",
+    "cursor": "auto",
+    "props": {},
+    "lightProps": {},
+    "actions": [
+      {
+        "type": "path",
+        "from": 0.4,
+        "to": 0.85,
+        "points": [
+          [0.76, 0.75],
+          { "selector": ".flying-button__craft" }
+        ],
+        "ease": "inOut"
+      },
+      { "type": "leave", "at": 7.9 }
+    ]
+  },
+  {
     "slug": "specular-button",
     "duration": 6.8,
     "warmup": 0,
@@ -7535,6 +7559,1101 @@
     ]
   },
   {
+    "slug": "signal-orb",
+    "duration": 5.8,
+    "warmup": 0.28,
+    "posterTime": 0.3,
+    "loop": "cut",
+    "frame": {
+      "zoom": 1.24,
+      "cx": 0.5,
+      "cy": 0.52
+    },
+    "cursor": "auto",
+    "props": {},
+    "lightProps": {},
+    "actions": [
+      {
+        "type": "click",
+        "at": 1.3,
+        "selector": "[aria-label=\"Assistant state\"] button:nth-child(2)"
+      },
+      {
+        "type": "click",
+        "at": 2.6,
+        "selector": "[aria-label=\"Assistant state\"] button:nth-child(4)"
+      },
+      {
+        "type": "click",
+        "at": 4.32,
+        "selector": "[aria-label=\"Assistant state\"] button:nth-child(3)"
+      },
+      {
+        "type": "leave",
+        "at": 4.72
+      }
+    ]
+  },
+  {
+    "slug": "focus-lens",
+    "duration": 5.25,
+    "warmup": 0.28,
+    "posterTime": 2.26,
+    "loop": "cut",
+    "frame": {
+      "zoom": 1.16,
+      "cx": 0.5,
+      "cy": 0.5
+    },
+    "cursor": "auto",
+    "props": {},
+    "lightProps": {},
+    "actions": [
+      {
+        "type": "path",
+        "from": 0.48,
+        "to": 2.13,
+        "points": [
+          [0.678, 0.64],
+          [0.58, 0.44],
+          [0.49, 0.47],
+          [0.385, 0.455]
+        ]
+      },
+      {
+        "type": "path",
+        "from": 2.65,
+        "to": 4.6,
+        "points": [
+          [0.385, 0.455],
+          [0.467, 0.56],
+          [0.562, 0.61],
+          [0.606, 0.35],
+          [0.66, 0.25]
+        ]
+      },
+      {
+        "type": "leave",
+        "at": 4.68
+      }
+    ]
+  },
+  {
+    "slug": "chapter-rail",
+    "duration": 6.3,
+    "posterTime": 1.93,
+    "loop": "cut",
+    "frame": {
+      "zoom": 1.16,
+      "cx": 0.5,
+      "cy": 0.38
+    },
+    "cursor": "auto",
+    "props": {},
+    "lightProps": {},
+    "actions": [
+      {
+        "type": "path",
+        "from": 0.46,
+        "to": 1.75,
+        "points": [
+          {
+            "selector": ".chapter-track",
+            "dx": -0.18
+          },
+          {
+            "selector": ".chapter-track",
+            "dx": -0.04
+          },
+          {
+            "selector": ".chapter-track",
+            "dx": 0.07
+          }
+        ],
+        "ease": "inOut"
+      },
+      {
+        "type": "drag",
+        "from": 2.15,
+        "to": 3.54,
+        "points": [
+          {
+            "selector": ".chapter-track",
+            "dx": 0.07
+          },
+          {
+            "selector": ".chapter-track",
+            "dx": 0.13
+          },
+          {
+            "selector": ".chapter-track",
+            "dx": 0.2
+          }
+        ],
+        "ease": "inOut"
+      },
+      {
+        "type": "drag",
+        "from": 4.01,
+        "to": 5.25,
+        "points": [
+          {
+            "selector": ".chapter-track",
+            "dx": 0.2
+          },
+          {
+            "selector": ".chapter-track",
+            "dx": 0.03
+          },
+          {
+            "selector": ".chapter-track",
+            "dx": -0.144
+          }
+        ],
+        "ease": "inOut"
+      },
+      {
+        "type": "leave",
+        "at": 5.47
+      }
+    ],
+    "warmup": 0.2
+  },
+  {
+    "slug": "trim-range",
+    "duration": 8.85,
+    "posterTime": 1.73,
+    "loop": "cut",
+    "frame": {
+      "zoom": 1.09,
+      "cx": 0.5,
+      "cy": 0.5
+    },
+    "cursor": "auto",
+    "props": {},
+    "lightProps": {},
+    "actions": [
+      {
+        "type": "drag",
+        "from": 0.5,
+        "to": 1.28,
+        "points": [
+          {
+            "selector": "[data-trim=\"start\"]",
+            "dx": 0
+          },
+          {
+            "selector": "[data-trim=\"start\"]",
+            "dx": 0.073
+          }
+        ],
+        "ease": "inOut"
+      },
+      {
+        "type": "drag",
+        "from": 1.95,
+        "to": 2.7,
+        "points": [
+          {
+            "selector": "[data-trim=\"end\"]",
+            "dx": 0
+          },
+          {
+            "selector": "[data-trim=\"end\"]",
+            "dx": -0.055
+          }
+        ],
+        "ease": "inOut"
+      },
+      {
+        "type": "drag",
+        "from": 3.2,
+        "to": 4.81,
+        "points": [
+          {
+            "selector": ".trim-window",
+            "dx": 0
+          },
+          {
+            "selector": ".trim-window",
+            "dx": 0.098
+          },
+          {
+            "selector": ".trim-window",
+            "dx": -0.076
+          },
+          {
+            "selector": ".trim-window",
+            "dx": 0
+          }
+        ],
+        "ease": "inOut"
+      },
+      {
+        "type": "click",
+        "at": 5.22,
+        "selector": ".trim-window",
+        "dx": -0.025
+      },
+      {
+        "type": "path",
+        "from": 5.35,
+        "to": 5.87,
+        "points": [
+          {
+            "selector": ".trim-window",
+            "dx": -0.025
+          },
+          {
+            "selector": "[data-trim=\"start\"]",
+            "dx": 0
+          }
+        ]
+      },
+      {
+        "type": "drag",
+        "from": 6.11,
+        "to": 6.83,
+        "points": [
+          {
+            "selector": "[data-trim=\"start\"]",
+            "dx": 0
+          },
+          {
+            "selector": "[data-trim=\"start\"]",
+            "dx": -0.073
+          }
+        ],
+        "ease": "inOut"
+      },
+      {
+        "type": "drag",
+        "from": 7.36,
+        "to": 8.05,
+        "points": [
+          {
+            "selector": "[data-trim=\"end\"]",
+            "dx": 0
+          },
+          {
+            "selector": "[data-trim=\"end\"]",
+            "dx": 0.055
+          }
+        ],
+        "ease": "inOut"
+      },
+      {
+        "type": "leave",
+        "at": 8.25
+      }
+    ],
+    "warmup": 0.2
+  },
+  {
+    "slug": "time-wheel",
+    "duration": 6.46,
+    "posterTime": 2.52,
+    "loop": "cut",
+    "frame": {
+      "zoom": 1.42,
+      "cx": 0.5,
+      "cy": 0.5
+    },
+    "cursor": "auto",
+    "props": {},
+    "lightProps": {},
+    "actions": [
+      {
+        "type": "drag",
+        "from": 0.57,
+        "to": 1.23,
+        "points": [
+          {
+            "selector": "[aria-label=\"Minute\"]",
+            "dy": 0.15
+          },
+          {
+            "selector": "[aria-label=\"Minute\"]",
+            "dy": -0.15
+          }
+        ],
+        "ease": "inOut"
+      },
+      {
+        "type": "drag",
+        "from": 1.72,
+        "to": 2.36,
+        "points": [
+          {
+            "selector": "[aria-label=\"Hour\"]",
+            "dy": 0.1
+          },
+          {
+            "selector": "[aria-label=\"Hour\"]",
+            "dy": -0.1
+          }
+        ],
+        "ease": "inOut"
+      },
+      {
+        "type": "click",
+        "at": 2.94,
+        "selector": "[aria-label=\"Period\"]",
+        "dy": 0.1
+      },
+      {
+        "type": "click",
+        "at": 3.73,
+        "selector": "[aria-label=\"Period\"]",
+        "dy": -0.1
+      },
+      {
+        "type": "drag",
+        "from": 4.26,
+        "to": 4.9,
+        "points": [
+          {
+            "selector": "[aria-label=\"Hour\"]",
+            "dy": -0.1
+          },
+          {
+            "selector": "[aria-label=\"Hour\"]",
+            "dy": 0.1
+          }
+        ],
+        "ease": "inOut"
+      },
+      {
+        "type": "drag",
+        "from": 5.34,
+        "to": 6,
+        "points": [
+          {
+            "selector": "[aria-label=\"Minute\"]",
+            "dy": -0.15
+          },
+          {
+            "selector": "[aria-label=\"Minute\"]",
+            "dy": 0.15
+          }
+        ],
+        "ease": "inOut"
+      },
+      {
+        "type": "leave",
+        "at": 6.04
+      }
+    ],
+    "warmup": 0.2
+  },
+  {
+    "slug": "pin-cluster",
+    "duration": 6.34,
+    "posterTime": 3.34,
+    "loop": "cut",
+    "frame": {
+      "zoom": 1.17,
+      "cx": 0.5,
+      "cy": 0.5
+    },
+    "cursor": "auto",
+    "props": {},
+    "lightProps": {},
+    "actions": [
+      {
+        "type": "click",
+        "at": 0.56,
+        "selector": ".pin-trigger"
+      },
+      {
+        "type": "path",
+        "from": 1.15,
+        "to": 1.46,
+        "points": [
+          {
+            "selector": ".pin-trigger"
+          },
+          {
+            "selector": "[data-place=\"cafe\"]"
+          }
+        ],
+        "ease": "inOut"
+      },
+      {
+        "type": "click",
+        "at": 2.23,
+        "selector": "[data-place=\"garden\"]"
+      },
+      {
+        "type": "click",
+        "at": 3.19,
+        "selector": "[data-place=\"gallery\"]"
+      },
+      {
+        "type": "click",
+        "at": 4.14,
+        "selector": "[data-place=\"dinner\"]"
+      },
+      {
+        "type": "click",
+        "at": 5.01,
+        "selector": "[data-place=\"cafe\"]"
+      },
+      {
+        "type": "click",
+        "at": 5.66,
+        "selector": ".pin-trigger"
+      },
+      {
+        "type": "leave",
+        "at": 5.88
+      }
+    ],
+    "warmup": 0.2
+  },
+  {
+    "slug": "agent-gate",
+    "duration": 6.9,
+    "posterTime": 1.42,
+    "loop": "cut",
+    "frame": {
+      "zoom": 1.29,
+      "cx": 0.5,
+      "cy": 0.5
+    },
+    "cursor": "auto",
+    "props": {},
+    "lightProps": {},
+    "actions": [
+      {
+        "type": "path",
+        "from": 0.1,
+        "to": 0.79,
+        "points": [
+          [0.24, 0.99],
+          [0.4, 0.75],
+          {
+            "selector": ".agent-gate__option[data-scope=\"session\"]",
+            "dx": 0
+          }
+        ],
+        "ease": "inOut"
+      },
+      {
+        "type": "click",
+        "at": 0.93,
+        "selector": ".agent-gate__option[data-scope=\"session\"]",
+        "dx": 0
+      },
+      {
+        "type": "click",
+        "at": 1.95,
+        "selector": ".agent-gate__allow",
+        "dx": 0
+      },
+      {
+        "type": "click",
+        "at": 3.13,
+        "selector": ".agent-gate__undo",
+        "dx": 0
+      },
+      {
+        "type": "click",
+        "at": 4.05,
+        "selector": ".agent-gate__option[data-scope=\"once\"]",
+        "dx": 0
+      },
+      {
+        "type": "click",
+        "at": 4.87,
+        "selector": ".agent-gate__deny",
+        "dx": 0
+      },
+      {
+        "type": "click",
+        "at": 6.02,
+        "selector": ".agent-gate__undo",
+        "dx": 0
+      },
+      {
+        "type": "leave",
+        "at": 6.34
+      }
+    ],
+    "warmup": 0
+  },
+  {
+    "slug": "source-stack",
+    "duration": 6.1,
+    "posterTime": 1.43,
+    "loop": "cut",
+    "frame": {
+      "zoom": 1.33,
+      "cx": 0.5,
+      "cy": 0.5
+    },
+    "cursor": "auto",
+    "props": {},
+    "lightProps": {},
+    "actions": [
+      {
+        "type": "path",
+        "from": 0.1,
+        "to": 0.6,
+        "points": [
+          [0.2, 0.98],
+          [0.44, 0.58],
+          {
+            "selector": ".source-stack__collapse",
+            "dx": 0
+          }
+        ],
+        "ease": "inOut"
+      },
+      {
+        "type": "click",
+        "at": 0.74,
+        "selector": ".source-stack__collapse",
+        "dx": 0
+      },
+      {
+        "type": "click",
+        "at": 2.04,
+        "selector": ".source-stack__arrow:last-child",
+        "dx": 0
+      },
+      {
+        "type": "click",
+        "at": 3.22,
+        "selector": ".source-stack__mark[data-source=\"2\"]",
+        "dx": 0
+      },
+      {
+        "type": "click",
+        "at": 4.18,
+        "selector": ".source-stack__mark[data-source=\"0\"]",
+        "dx": 0
+      },
+      {
+        "type": "click",
+        "at": 5.18,
+        "selector": ".source-stack__collapse",
+        "dx": 0
+      },
+      {
+        "type": "leave",
+        "at": 5.55
+      }
+    ],
+    "warmup": 0
+  },
+  {
+    "slug": "context-meter",
+    "duration": 6.4,
+    "posterTime": 1.3,
+    "loop": "cut",
+    "frame": {
+      "zoom": 1.17,
+      "cx": 0.5,
+      "cy": 0.5
+    },
+    "cursor": "auto",
+    "props": {},
+    "lightProps": {},
+    "actions": [
+      {
+        "type": "path",
+        "from": 0.12,
+        "to": 0.67,
+        "points": [
+          [0.15, 0.88],
+          [0.36, 0.63],
+          {
+            "selector": ".context-meter__toggle",
+            "dx": 0
+          }
+        ],
+        "ease": "inOut"
+      },
+      {
+        "type": "click",
+        "at": 0.79,
+        "selector": ".context-meter__toggle",
+        "dx": 0
+      },
+      {
+        "type": "path",
+        "from": 1.52,
+        "to": 1.89,
+        "points": [
+          [0.5, 0.5],
+          {
+            "selector": ".context-meter__row:nth-child(1)",
+            "dx": -0.064
+          }
+        ],
+        "ease": "inOut"
+      },
+      {
+        "type": "path",
+        "from": 2.28,
+        "to": 2.52,
+        "points": [
+          {
+            "selector": ".context-meter__row:nth-child(1)",
+            "dx": -0.064
+          },
+          {
+            "selector": ".context-meter__row:nth-child(2)",
+            "dx": -0.052
+          }
+        ],
+        "ease": "inOut"
+      },
+      {
+        "type": "path",
+        "from": 2.94,
+        "to": 3.2,
+        "points": [
+          {
+            "selector": ".context-meter__row:nth-child(2)",
+            "dx": -0.052
+          },
+          {
+            "selector": ".context-meter__row:nth-child(3)",
+            "dx": -0.035
+          }
+        ],
+        "ease": "inOut"
+      },
+      {
+        "type": "path",
+        "from": 3.63,
+        "to": 3.88,
+        "points": [
+          {
+            "selector": ".context-meter__row:nth-child(3)",
+            "dx": -0.035
+          },
+          {
+            "selector": ".context-meter__row:nth-child(4)",
+            "dx": -0.035
+          }
+        ],
+        "ease": "inOut"
+      },
+      {
+        "type": "path",
+        "from": 4.25,
+        "to": 4.93,
+        "points": [
+          {
+            "selector": ".context-meter__row:nth-child(4)",
+            "dx": -0.035
+          },
+          [0.77, 0.6],
+          {
+            "selector": ".context-meter__chevron",
+            "dx": 0
+          }
+        ],
+        "ease": "inOut"
+      },
+      {
+        "type": "click",
+        "at": 5.41,
+        "selector": ".context-meter__chevron",
+        "dx": 0
+      },
+      {
+        "type": "leave",
+        "at": 5.68
+      }
+    ],
+    "warmup": 0
+  },
+  {
+    "slug": "rewrite-diff",
+    "duration": 5.7,
+    "posterTime": 0.32,
+    "loop": "cut",
+    "frame": {
+      "zoom": 1.1,
+      "cx": 0.5,
+      "cy": 0.5
+    },
+    "cursor": "auto",
+    "props": {},
+    "lightProps": {},
+    "actions": [
+      {
+        "type": "path",
+        "from": 0.28,
+        "to": 1.1,
+        "points": [
+          [0.19, 0.97],
+          [0.48, 0.76],
+          {
+            "selector": ".rewrite-diff__accept",
+            "dx": 0
+          }
+        ],
+        "ease": "inOut"
+      },
+      {
+        "type": "click",
+        "at": 1.31,
+        "selector": ".rewrite-diff__accept",
+        "dx": 0
+      },
+      {
+        "type": "click",
+        "at": 2.46,
+        "selector": ".rewrite-diff__reject",
+        "dx": 0
+      },
+      {
+        "type": "click",
+        "at": 3.71,
+        "selector": ".rewrite-diff__header .rewrite-diff__undo",
+        "dx": 0
+      },
+      {
+        "type": "click",
+        "at": 4.71,
+        "selector": ".rewrite-diff__actions .rewrite-diff__undo",
+        "dx": 0
+      },
+      {
+        "type": "leave",
+        "at": 5.04
+      }
+    ],
+    "warmup": 0
+  },
+  {
+    "slug": "ghost-complete",
+    "duration": 6.25,
+    "posterTime": 0.18,
+    "loop": "cut",
+    "frame": {
+      "zoom": 1.1,
+      "cx": 0.5,
+      "cy": 0.5
+    },
+    "cursor": "auto",
+    "props": {},
+    "lightProps": {},
+    "actions": [
+      {
+        "type": "click",
+        "at": 0.74,
+        "selector": "button[aria-label='Accept next word']"
+      },
+      {
+        "type": "path",
+        "from": 0.98,
+        "to": 1.42,
+        "points": [
+          [0.399, 0.682],
+          [0.49, 0.78],
+          [0.615, 0.764]
+        ],
+        "ease": "inOut"
+      },
+      {
+        "type": "key",
+        "at": 1.47,
+        "key": "ArrowRight"
+      },
+      {
+        "type": "key",
+        "at": 1.98,
+        "key": "ArrowRight"
+      },
+      {
+        "type": "key",
+        "at": 2.4,
+        "key": "ArrowRight"
+      },
+      {
+        "type": "key",
+        "at": 2.94,
+        "key": "Tab"
+      },
+      {
+        "type": "click",
+        "at": 4.36,
+        "selector": ".ghost-complete__action"
+      },
+      {
+        "type": "click",
+        "at": 5.2,
+        "x": 0.632,
+        "y": 0.817
+      },
+      {
+        "type": "leave",
+        "at": 5.48
+      }
+    ],
+    "warmup": 0.56
+  },
+  {
+    "slug": "mention-deck",
+    "duration": 7,
+    "posterTime": 1.5,
+    "loop": "cut",
+    "frame": {
+      "zoom": 1.23,
+      "cx": 0.5,
+      "cy": 0.54
+    },
+    "cursor": "auto",
+    "props": {},
+    "lightProps": {},
+    "actions": [
+      {
+        "type": "click",
+        "at": 0.52,
+        "selector": ".mention-deck__input"
+      },
+      {
+        "type": "path",
+        "from": 0.92,
+        "to": 1.44,
+        "points": [
+          {
+            "selector": ".mention-deck__input"
+          },
+          [0.61, 0.53],
+          {
+            "selector": ".mention-deck__option:nth-child(2)"
+          }
+        ],
+        "ease": "inOut"
+      },
+      {
+        "type": "click",
+        "at": 1.89,
+        "selector": ".mention-deck__option:nth-child(2)"
+      },
+      {
+        "type": "path",
+        "from": 2.11,
+        "to": 2.54,
+        "points": [
+          [0.53, 0.39],
+          [0.65, 0.53]
+        ],
+        "ease": "inOut"
+      },
+      {
+        "type": "key",
+        "at": 2.85,
+        "key": "@"
+      },
+      {
+        "type": "key",
+        "at": 2.944,
+        "key": "r"
+      },
+      {
+        "type": "key",
+        "at": 3.038,
+        "key": "e"
+      },
+      {
+        "type": "key",
+        "at": 3.75,
+        "key": "Enter"
+      },
+      {
+        "type": "click",
+        "at": 4.88,
+        "selector": "button[aria-label='Remove Research agent']"
+      },
+      {
+        "type": "click",
+        "at": 5.71,
+        "selector": "button[aria-label='Remove Design brief']"
+      },
+      {
+        "type": "click",
+        "at": 6.11,
+        "x": 0.64,
+        "y": 0.52
+      },
+      {
+        "type": "leave",
+        "at": 6.31
+      }
+    ],
+    "warmup": 0.45
+  },
+  {
+    "slug": "key-reveal",
+    "duration": 4.45,
+    "posterTime": 1.8,
+    "loop": "cut",
+    "frame": {
+      "zoom": 1.27,
+      "cx": 0.5,
+      "cy": 0.5
+    },
+    "cursor": "auto",
+    "props": {},
+    "lightProps": {},
+    "actions": [
+      {
+        "type": "path",
+        "from": 0.22,
+        "to": 0.96,
+        "points": [
+          [0.37, 0.94],
+          [0.56, 0.63],
+          {
+            "selector": ".key-reveal__button"
+          }
+        ],
+        "ease": "inOut"
+      },
+      {
+        "type": "click",
+        "at": 1.02,
+        "selector": ".key-reveal__button",
+        "hold": 2.16
+      },
+      {
+        "type": "leave",
+        "at": 3.51
+      }
+    ],
+    "warmup": 0.45
+  },
+  {
+    "slug": "fold-send",
+    "duration": 4.92,
+    "posterTime": 0.18,
+    "loop": "cut",
+    "frame": {
+      "zoom": 2.08,
+      "cx": 0.5,
+      "cy": 0.47
+    },
+    "cursor": "auto",
+    "props": {},
+    "lightProps": {},
+    "actions": [
+      {
+        "type": "click",
+        "at": 0.65,
+        "selector": ".fold-send"
+      },
+      {
+        "type": "path",
+        "from": 0.94,
+        "to": 1.52,
+        "points": [
+          [0.5, 0.51],
+          [0.54, 0.608],
+          [0.615, 0.65]
+        ],
+        "ease": "inOut"
+      },
+      {
+        "type": "leave",
+        "at": 2.46
+      }
+    ],
+    "warmup": 0.38
+  },
+  {
+    "slug": "agent-relay",
+    "duration": 5.8,
+    "warmup": 0.28,
+    "posterTime": 2.73,
+    "loop": "cut",
+    "frame": {
+      "zoom": 1.42,
+      "cx": 0.5,
+      "cy": 0.5
+    },
+    "cursor": "auto",
+    "props": {},
+    "lightProps": {},
+    "actions": [
+      {
+        "type": "click",
+        "at": 1.12,
+        "selector": ".agent-relay__option:nth-child(2)"
+      },
+      {
+        "type": "click",
+        "at": 2.52,
+        "selector": ".agent-relay__option:nth-child(3)"
+      },
+      {
+        "type": "click",
+        "at": 4.32,
+        "selector": ".agent-relay__option:nth-child(1)"
+      },
+      {
+        "type": "leave",
+        "at": 4.7
+      }
+    ]
+  },
+  {
+    "slug": "activity-ribbon",
+    "duration": 5.5,
+    "warmup": 0.28,
+    "posterTime": 1.91,
+    "loop": "cut",
+    "frame": "full",
+    "cursor": "auto",
+    "props": {},
+    "lightProps": {},
+    "actions": [
+      {
+        "type": "path",
+        "from": 0.53,
+        "to": 1.55,
+        "points": [
+          [0.639, 0.59],
+          [0.564, 0.54],
+          [0.47, 0.54],
+          [0.441, 0.5]
+        ]
+      },
+      {
+        "type": "path",
+        "from": 2.14,
+        "to": 4.29,
+        "points": [
+          [0.441, 0.5],
+          [0.387, 0.62],
+          [0.47, 0.56],
+          [0.51, 0.58],
+          [0.538, 0.48]
+        ]
+      },
+      {
+        "type": "path",
+        "from": 4.3,
+        "to": 4.68,
+        "points": [
+          [0.538, 0.48],
+          [0.538, 0.29]
+        ]
+      },
+      {
+        "type": "leave",
+        "at": 4.8
+      }
+    ]
+  },
+  {
     "slug": "squish-switch",
     "duration": 4.2,
     "loop": "cut",
@@ -7611,6 +8730,7 @@
   {
     "slug": "peek-rating",
     "duration": 4.5,
+    "posterTime": 1.68,
     "loop": "cut",
     "frame": "auto",
     "cursor": "auto",
@@ -7758,6 +8878,7 @@
   {
     "slug": "pulse-heart",
     "duration": 4.2,
+    "posterTime": 1.55,
     "loop": "cut",
     "frame": "auto",
     "cursor": "auto",
@@ -7898,6 +9019,7 @@
   {
     "slug": "warm-tooltip",
     "duration": 5,
+    "posterTime": 1.22,
     "loop": "cut",
     "frame": {
       "zoom": 1.45,
@@ -7971,6 +9093,7 @@
   {
     "slug": "fuse-button",
     "duration": 4.8,
+    "posterTime": 2.24,
     "loop": "cut",
     "frame": "auto",
     "cursor": "auto",
@@ -8034,6 +9157,7 @@
   {
     "slug": "scrub-field",
     "duration": 4.7,
+    "posterTime": 1.53,
     "loop": "cut",
     "frame": "auto",
     "cursor": "auto",
@@ -8073,6 +9197,7 @@
   {
     "slug": "lattice-loader",
     "duration": 5.184,
+    "posterTime": 1.22,
     "loop": "cut",
     "frame": "auto",
     "cursor": "none",
@@ -8164,6 +9289,7 @@
   {
     "slug": "code-slots",
     "duration": 6,
+    "posterTime": 2.04,
     "loop": "cut",
     "frame": "auto",
     "cursor": "auto",
@@ -8486,6 +9612,7 @@
   {
     "slug": "glide-select",
     "duration": 5.2,
+    "posterTime": 1.92,
     "loop": "cut",
     "frame": {
       "zoom": 1.5,
@@ -8595,7 +9722,12 @@
     "cursor": "none",
     "props": {},
     "lightProps": {},
-    "actions": [],
+    "actions": [
+      {
+        "type": "refresh",
+        "at": 0
+      }
+    ],
     "warmup": 0
   },
   {
@@ -8664,6 +9796,7 @@
   {
     "slug": "sling-button",
     "duration": 5.4,
+    "posterTime": 1.57,
     "loop": "cut",
     "frame": {
       "zoom": 1.4,
@@ -8781,11 +9914,12 @@
   {
     "slug": "prompt-bar",
     "duration": 6.6,
+    "posterTime": 2.49,
     "loop": "cut",
     "frame": {
-      "zoom": 1.2,
+      "zoom": 1.215,
       "cx": 0.5,
-      "cy": 0.53
+      "cy": 0.632
     },
     "cursor": "auto",
     "props": {},
@@ -8794,80 +9928,145 @@
       {
         "type": "path",
         "from": 0.1,
-        "to": 0.65,
+        "to": 0.55,
         "points": [
-          [0.14, 0.99],
-          [0.19, 0.92],
+          [0.31, 0.99],
           {
-            "selector": "button[aria-label='Add files and sources']"
+            "selector": "button[aria-label='Choose effort']"
           }
         ],
         "ease": "inOut"
       },
       {
         "type": "click",
-        "at": 0.8,
-        "selector": "button[aria-label='Add files and sources']"
+        "at": 0.61,
+        "selector": "button[aria-label='Choose effort']"
       },
       {
-        "type": "path",
-        "from": 1.05,
-        "to": 2.15,
+        "type": "drag",
+        "from": 1.45,
+        "to": 2.06,
         "points": [
           {
-            "selector": "button[aria-label='Add files and sources']"
+            "selector": ".prompt-bar__thumb"
           },
-          [0.4, 0.6375],
-          [0.42, 0.4575],
-          [0.41, 0.2775],
-          [0.4, 0.1875]
-        ],
-        "ease": "inOut"
-      },
-      {
-        "type": "click",
-        "at": 2.35,
-        "x": 0.4,
-        "y": 0.1875
-      },
-      {
-        "type": "path",
-        "from": 2.6,
-        "to": 3.15,
-        "points": [
-          [0.4, 0.1875],
           {
-            "selector": ".prompt-bar__send"
+            "selector": ".prompt-bar__tick:nth-last-child(3)"
+          },
+          {
+            "selector": ".prompt-bar__tick:nth-last-child(2)"
           }
         ],
         "ease": "inOut"
       },
       {
         "type": "click",
-        "at": 3.3,
+        "at": 2.98,
+        "selector": ".prompt-bar__input"
+      },
+      {
+        "type": "key",
+        "key": "D",
+        "at": 3.22
+      },
+      {
+        "type": "key",
+        "key": "r",
+        "at": 3.305
+      },
+      {
+        "type": "key",
+        "key": "a",
+        "at": 3.39
+      },
+      {
+        "type": "key",
+        "key": "f",
+        "at": 3.475
+      },
+      {
+        "type": "key",
+        "key": "t",
+        "at": 3.56
+      },
+      {
+        "type": "key",
+        "key": " ",
+        "at": 3.645
+      },
+      {
+        "type": "key",
+        "key": "a",
+        "at": 3.73
+      },
+      {
+        "type": "key",
+        "key": " ",
+        "at": 3.815
+      },
+      {
+        "type": "key",
+        "key": "l",
+        "at": 3.9
+      },
+      {
+        "type": "key",
+        "key": "a",
+        "at": 3.985
+      },
+      {
+        "type": "key",
+        "key": "u",
+        "at": 4.07
+      },
+      {
+        "type": "key",
+        "key": "n",
+        "at": 4.155
+      },
+      {
+        "type": "key",
+        "key": "c",
+        "at": 4.24
+      },
+      {
+        "type": "key",
+        "key": "h",
+        "at": 4.325
+      },
+      {
+        "type": "key",
+        "key": " ",
+        "at": 4.41
+      },
+      {
+        "type": "key",
+        "key": "p",
+        "at": 4.495
+      },
+      {
+        "type": "key",
+        "key": "l",
+        "at": 4.58
+      },
+      {
+        "type": "key",
+        "key": "a",
+        "at": 4.665
+      },
+      {
+        "type": "key",
+        "key": "n",
+        "at": 4.75
+      },
+      {
+        "type": "click",
+        "at": 5.54,
         "selector": ".prompt-bar__send"
       },
       {
-        "type": "path",
-        "from": 3.55,
-        "to": 4,
-        "points": [
-          {
-            "selector": ".prompt-bar__send"
-          },
-          [0.97, 0.5]
-        ],
-        "ease": "inOut"
-      },
-      {
-        "type": "click",
-        "at": 4.15,
-        "x": 0.97,
-        "y": 0.5
-      },
-      {
         "type": "leave",
-        "at": 4.4
+        "at": 5.82
       }
     ],
     "warmup": 0
@@ -8877,9 +10076,9 @@
     "duration": 5.6,
     "loop": "cut",
     "frame": {
-      "zoom": 1.3,
+      "zoom": 1.14,
       "cx": 0.5,
-      "cy": 0.585
+      "cy": 0.554
     },
     "cursor": "auto",
     "props": {},
@@ -8930,7 +10129,7 @@
           {
             "selector": "button:nth-of-type(1)"
           },
-          [0.5, 0.635]
+          [0.518, 0.635]
         ],
         "ease": "inOut"
       },
@@ -8939,8 +10138,9 @@
         "from": 2.5,
         "to": 3.3,
         "points": [
-          [0.5, 0.635],
-          [0.5, 0.3]
+          [0.518, 0.635],
+          [0.528, 0.455],
+          [0.523, 0.3]
         ],
         "ease": "inOut"
       },
@@ -8949,7 +10149,7 @@
         "from": 3.45,
         "to": 3.9,
         "points": [
-          [0.5, 0.3],
+          [0.523, 0.3],
           {
             "selector": "button:nth-of-type(3)"
           }
@@ -8966,15 +10166,17 @@
         "at": 4.6
       }
     ],
-    "warmup": 0
+    "warmup": 0,
+    "posterTime": 0.08
   },
   {
     "slug": "voice-pill",
     "duration": 5,
+    "posterTime": 2.52,
     "loop": "cut",
     "frame": {
-      "zoom": 1.7,
-      "cx": 0.43,
+      "zoom": 2.15,
+      "cx": 0.45,
       "cy": 0.5
     },
     "cursor": "auto",
@@ -9037,12 +10239,13 @@
   },
   {
     "slug": "thought-line",
-    "duration": 6,
-    "loop": "replay",
+    "duration": 6.7,
+    "posterTime": 1.36,
+    "loop": "cut",
     "frame": {
       "zoom": 1.6,
       "cx": 0.55,
-      "cy": 0.62
+      "cy": 0.54
     },
     "cursor": "none",
     "props": {},
@@ -9053,17 +10256,24 @@
   {
     "slug": "refine-frame",
     "duration": 5.8,
-    "loop": "replay",
+    "posterTime": 2.57,
+    "loop": "cut",
     "frame": "auto",
     "cursor": "none",
     "props": {},
     "lightProps": {},
-    "actions": [],
+    "actions": [
+      {
+        "type": "refresh",
+        "at": 0.02
+      }
+    ],
     "warmup": 0
   },
   {
     "slug": "folder-float",
     "duration": 5,
+    "posterTime": 1.48,
     "loop": "cut",
     "frame": {
       "zoom": 1.3,
@@ -9279,6 +10489,7 @@
   {
     "slug": "tear-ticket",
     "duration": 4.8,
+    "posterTime": 1.19,
     "loop": "replay",
     "frame": {
       "zoom": 1.35,
@@ -9373,6 +10584,7 @@
   {
     "slug": "shredder",
     "duration": 4.6,
+    "posterTime": 2.74,
     "loop": "replay",
     "frame": "auto",
     "cursor": "auto",
