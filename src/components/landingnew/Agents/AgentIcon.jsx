@@ -27,7 +27,7 @@ export default function AgentIcon({ name }) {
         height: 20,
         width: 20,
         background: 'currentColor',
-        mask: 'url(' + (name === 'Claude Code' ? claude : cursor) + ') center / contain no-repeat'
+        mask: 'url("' + (name === 'Claude Code' ? claude : cursor) + '") center / contain no-repeat'
       }}
       aria-hidden="true"
     />
