@@ -20,10 +20,7 @@ const ToolsPage = lazy(loadTools);
 const ProPage = lazy(loadPro);
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 const AdventGiftPage = lazy(() => import('./pages/AdventGiftPage'));
-const ANNOUNCEMENT_ENABLED = import.meta.env.DEV;
-const AnnouncementModal = ANNOUNCEMENT_ENABLED
-  ? lazy(() => import('./components/common/AnnouncementModal/AnnouncementModal'))
-  : null;
+const AnnouncementModal = lazy(() => import('./components/common/AnnouncementModal/AnnouncementModal'));
 const AdventGift = lazy(() => import('./components/common/AdventCalendar/AdventGift'));
 const ChakraScope = lazy(loadChakra);
 
@@ -74,7 +71,7 @@ function AppContent() {
     <>
       <Providers>
         <Suspense fallback={null}>{routes}</Suspense>
-        {AnnouncementModal && (pathname !== '/' || previewAnnouncement) && (
+        {(pathname !== '/' || previewAnnouncement) && (
           <Suspense fallback={null}>
             <AnnouncementModal preview={previewAnnouncement} />
           </Suspense>
