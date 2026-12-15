@@ -164,13 +164,13 @@
 }
 
 @media (min-width: 1280px) {
-  .ln-navbar-actions {
+  .ln-navbar-docs .ln-navbar-actions {
     display: flex;
     gap: inherit;
     width: var(--docs-rail-width);
   }
 
-  .ln-navbar :is(.ln-navbar-github, .ln-navbar-pro) {
+  .ln-navbar-docs :is(.ln-navbar-github, .ln-navbar-pro) {
     flex: 1 0 auto;
     justify-content: center;
   }
@@ -715,21 +715,9 @@
 }
 
 @media (max-width: 359px) {
-  .ln-navbar-logo svg {
+  .ln-navbar-docs .ln-navbar-logo svg {
     width: 88px;
     height: auto;
-  }
-
-  .ln-navbar-landing {
-    --nav-gutter: 12px;
-  }
-
-  .ln-navbar-landing .ln-navbar-right {
-    gap: 4px;
-  }
-
-  .ln-navbar-landing .ln-navbar-pro {
-    padding-inline: 8px;
   }
 }
 

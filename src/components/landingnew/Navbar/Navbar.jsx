@@ -310,17 +310,19 @@ const Navbar = ({ showDocs }) => {
             </button>
           )}
 
-          <Preferences onOpen={() => setMenuOpen(false)} />
+          {showDocs && <Preferences onOpen={() => setMenuOpen(false)} />}
 
           <div className="ln-navbar-actions">
-            <button
-              className="ln-navbar-icon-btn ln-navbar-theme-btn"
-              onClick={toggleColorMode}
-              aria-label={isLightTheme ? 'Switch to dark mode' : 'Switch to light mode'}
-              title={isLightTheme ? 'Dark mode' : 'Light mode'}
-            >
-              {isLightTheme ? <LuMoon size={16} /> : <LuSun size={16} />}
-            </button>
+            {showDocs && (
+              <button
+                className="ln-navbar-icon-btn ln-navbar-theme-btn"
+                onClick={toggleColorMode}
+                aria-label={isLightTheme ? 'Switch to dark mode' : 'Switch to light mode'}
+                title={isLightTheme ? 'Dark mode' : 'Light mode'}
+              >
+                {isLightTheme ? <LuMoon size={16} /> : <LuSun size={16} />}
+              </button>
+            )}
 
             <a
               className="ln-navbar-github"
