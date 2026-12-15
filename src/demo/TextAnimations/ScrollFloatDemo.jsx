@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { scrollBehavior } from '../../utils/motionPreference';
 import { Box, Flex, Text } from '@chakra-ui/react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowDown01Icon } from '@hugeicons/core-free-icons';
@@ -232,11 +233,12 @@ const ScrollFloatDemo = () => {
     hint.style.opacity = String(1 - t * t * (3 - 2 * t));
   };
 
-  useEffect(() => {
-    setScroller(containerRef.current);
+  const attachScroller = useCallback(node => {
+    containerRef.current = node;
+    setScroller(node);
   }, []);
 
-  const replay = () => containerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+  const replay = () => containerRef.current?.scrollTo({ top: 0, behavior: scrollBehavior() });
 
   const applyPreset = value => {
     const base = Object.fromEntries(Object.keys(LOOK).map(name => [name, defaultProps[name]]));
@@ -262,7 +264,7 @@ const ScrollFloatDemo = () => {
             style={{ height: '400px', maxHeight: '400px' }}
             overflowY="scroll"
             overflowX="hidden"
-            ref={containerRef}
+            ref={attachScroller}
             onScroll={fadeHint}
             position="relative"
             display="block"

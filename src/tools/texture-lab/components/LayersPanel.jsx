@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { scrollBehavior } from '../../../utils/motionPreference';
 import {
   Copy01Icon,
   Delete02Icon,
@@ -81,7 +82,9 @@ function PanelScroll({ children }) {
         className="lab-more"
         data-hidden={edges.bottom || !edges.below ? '' : undefined}
         tabIndex={edges.bottom || !edges.below ? -1 : 0}
-        onClick={() => scrollRef.current?.scrollBy({ top: scrollRef.current.clientHeight * 0.7, behavior: 'smooth' })}
+        onClick={() =>
+          scrollRef.current?.scrollBy({ top: scrollRef.current.clientHeight * 0.7, behavior: scrollBehavior() })
+        }
       >
         {edges.below} more
       </button>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { Box, Flex, Text } from '@chakra-ui/react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowDown01Icon } from '@hugeicons/core-free-icons';
@@ -229,8 +229,9 @@ const ScrollRevealDemo = () => {
     hint.style.opacity = String(1 - t * t * (3 - 2 * t));
   };
 
-  useEffect(() => {
-    setScroller(containerRef.current);
+  const attachScroller = useCallback(node => {
+    containerRef.current = node;
+    setScroller(node);
   }, []);
 
   const applyPreset = value => {
@@ -260,7 +261,7 @@ const ScrollRevealDemo = () => {
             style={{ height: '400px', maxHeight: '400px' }}
             overflowY="scroll"
             overflowX="hidden"
-            ref={containerRef}
+            ref={attachScroller}
             onScroll={fadeHint}
             position="relative"
             display="block"

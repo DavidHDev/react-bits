@@ -1,5 +1,6 @@
 import { useEffect, useRef, memo } from 'react';
-import { createRenderGate, prefersReducedMotion } from '../../../utils/renderGate';
+import useReducedMotion from '../../../hooks/useReducedMotion';
+import { createRenderGate } from '../../../utils/renderGate';
 
 const TWO_PI = Math.PI * 2;
 const SETTLE_EPSILON = 0.05;
@@ -34,6 +35,7 @@ const DotField = memo(({
   propsRef.current = { dotRadius, dotSpacing, cursorRadius, cursorForce, bulgeOnly, bulgeStrength, sparkle, waveAmplitude, gradientFrom, gradientTo };
   const rebuildRef = useRef(null);
   const refreshRef = useRef(null);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -41,7 +43,10 @@ const DotField = memo(({
     if (!canvas) return;
     const ctx = canvas.getContext('2d', { alpha: true });
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const reduceMotion = prefersReducedMotion();
+    if (reduceMotion) {
+      engagement.current = 0;
+      glowOpacity.current = 0;
+    }
     let resizeTimer;
     let gradient = null;
 
@@ -312,7 +317,7 @@ const DotField = memo(({
       window.removeEventListener('resize', resize);
       window.removeEventListener('mousemove', onMouseMove);
     };
-  }, []);
+  }, [reduceMotion]);
 
   useEffect(() => {
     rebuildRef.current?.();

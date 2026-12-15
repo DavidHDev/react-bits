@@ -4,6 +4,7 @@ import { Tooltip } from '@chakra-ui/react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowRight01Icon, Menu01Icon } from '@hugeicons/core-free-icons';
 
+import useReducedMotion from '../../../hooks/useReducedMotion';
 import PreviewStageContext from './PreviewStageContext';
 import { DEMO_NARROW_WIDTH, demoModesFor, demoView, viewportIsNarrow } from './demoModes';
 import logo from '../../../assets/logos/react-bits-logo.svg';
@@ -132,6 +133,7 @@ const ModeSwitch = ({ modes, mode, onChange }) => {
 };
 
 const BackgroundContent = ({ headline = 'Build interfaces that feel alive' }) => {
+  const reduced = useReducedMotion();
   const stage = useContext(PreviewStageContext);
   const demo = stage?.demo ?? null;
   const rootRef = useRef(null);
@@ -178,11 +180,11 @@ const BackgroundContent = ({ headline = 'Build interfaces that feel alive' }) =>
   }, [setDemoPresent]);
 
   useLayoutEffect(() => {
-    if (view === current.current) return;
+    if (view === current.current && !reduced) return;
     current.current = view;
     timers.current.forEach(clearTimeout);
     setShape(view);
-    if (!animate.current || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    if (!animate.current || reduced) {
       setClip(view);
       setShown(view);
       setHidden(false);
@@ -197,7 +199,7 @@ const BackgroundContent = ({ headline = 'Build interfaces that feel alive' }) =>
         setHidden(false);
       }, MORPH_MS)
     ];
-  }, [view]);
+  }, [view, reduced]);
 
   const select = next => {
     if (demo) {

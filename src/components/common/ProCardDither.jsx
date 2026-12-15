@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import useReducedMotion from '../../hooks/useReducedMotion';
 
 const CELL = 2;
 const MAX_NOISE_COLUMNS = 144;
@@ -58,6 +59,7 @@ const readTheme = () => (document.documentElement.dataset.theme === 'light' ? 'l
 
 const ProCardDither = ({ className }) => {
   const canvasRef = useRef(null);
+  const reduced = useReducedMotion();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -65,7 +67,6 @@ const ProCardDither = ({ className }) => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     let cols = 0;
     let rows = 0;
     let image = null;
@@ -118,7 +119,7 @@ const ProCardDither = ({ className }) => {
 
     const tick = now => {
       raf = 0;
-      if (!visible || document.hidden || reduced.matches) return;
+      if (!visible || document.hidden || reduced) return;
       if (now - last >= 1000 / FPS) {
         time += Math.min(now - last, 100) / 1000;
         last = now;
@@ -130,7 +131,7 @@ const ProCardDither = ({ className }) => {
     const wake = () => {
       if (!visible || document.hidden || !image) return;
       draw();
-      if (reduced.matches || raf) return;
+      if (reduced || raf) return;
       last = performance.now();
       raf = requestAnimationFrame(tick);
     };
@@ -156,7 +157,6 @@ const ProCardDither = ({ className }) => {
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
     document.addEventListener('visibilitychange', wake);
-    reduced.addEventListener('change', wake);
 
     return () => {
       cancelAnimationFrame(raf);
@@ -164,9 +164,8 @@ const ProCardDither = ({ className }) => {
       viewObserver.disconnect();
       themeObserver.disconnect();
       document.removeEventListener('visibilitychange', wake);
-      reduced.removeEventListener('change', wake);
     };
-  }, []);
+  }, [reduced]);
 
   return <canvas ref={canvasRef} className={className} aria-hidden="true" />;
 };

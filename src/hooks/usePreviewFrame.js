@@ -31,7 +31,7 @@ const readFrame = panel => {
   };
 };
 
-export const usePreviewFrame = (panelRef, enabled) => {
+export const usePreviewFrame = (panelRef, enabled, reduced) => {
   const [frame, setFrame] = useState(null);
 
   useLayoutEffect(() => {
@@ -54,7 +54,7 @@ export const usePreviewFrame = (panelRef, enabled) => {
     observer.observe(panel);
     measure();
     return () => observer.disconnect();
-  }, [enabled, panelRef]);
+  }, [enabled, panelRef, reduced]);
 
   return frame;
 };

@@ -1,4 +1,4 @@
-import { useReducedMotion } from 'motion/react';
+import useReducedMotion from '../../hooks/useReducedMotion';
 import { Box } from '@chakra-ui/react';
 import { CodeTab, PreviewTab, TabsLayout } from '../../components/common/TabsLayout';
 import useComponentProps from '../../hooks/useComponentProps';

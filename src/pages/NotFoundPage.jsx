@@ -10,6 +10,7 @@ import CategoryGallery from '../components/common/NotFound/CategoryGallery';
 import ElectricLogo from '../content/Animations/ElectricLogo/ElectricLogo';
 import { useColorModeValue } from '../components/setup/color-mode';
 import usePageSEO from '../hooks/usePageSEO';
+import useReducedMotion from '../hooks/useReducedMotion';
 import { findComponentBySlug, suggestComponents } from '../utils/routeMatch';
 import markup from '../assets/svg/404.svg?raw';
 
@@ -45,16 +46,13 @@ const BROWNOUT = [
   [240, 1]
 ];
 
-const prefersReducedMotion = () =>
-  typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
-
 const NotFoundPage = () => {
   const { pathname, search, hash } = useLocation();
   const theme = useColorModeValue('light', 'dark');
   const palette = PALETTES[theme];
-  const [reducedMotion, setReducedMotion] = useState(prefersReducedMotion);
-  const [entering, setEntering] = useState(() => !prefersReducedMotion());
-  const [power, setPower] = useState(0);
+  const reducedMotion = useReducedMotion();
+  const [entering, setEntering] = useState(!reducedMotion);
+  const [power, setPower] = useState(reducedMotion ? 1 : 0);
   const [hoveredCategory, setHoveredCategory] = useState(null);
   const [focusedCategory, setFocusedCategory] = useState(null);
   const [galleryCategory, setGalleryCategory] = useState(null);
@@ -122,22 +120,13 @@ const NotFoundPage = () => {
   });
 
   useEffect(() => {
-    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const sync = () => {
-      setReducedMotion(query.matches);
-      if (query.matches) setEntering(false);
-      timers.current.forEach(clearTimeout);
-      timers.current = [];
-      setPower(1);
-    };
-    query.addEventListener('change', sync);
-    return () => query.removeEventListener('change', sync);
-  }, []);
-
-  useEffect(() => {
+    if (reducedMotion) {
+      setEntering(false);
+      return undefined;
+    }
     const timeout = setTimeout(() => setEntering(false), 1900);
     return () => clearTimeout(timeout);
-  }, []);
+  }, [reducedMotion]);
 
   useLayoutEffect(() => {
     const stage = stageRef.current;
@@ -153,20 +142,17 @@ const NotFoundPage = () => {
   const play = useCallback(sequence => {
     timers.current.forEach(clearTimeout);
     timers.current = [];
-    if (prefersReducedMotion()) {
-      setPower(sequence[sequence.length - 1][1]);
-      return;
-    }
     sequence.forEach(([at, level]) => {
       timers.current.push(setTimeout(() => setPower(level), at));
     });
   }, []);
 
   useEffect(() => {
-    play(BOOT);
+    if (entering && !reducedMotion) play(BOOT);
+    else setPower(1);
     const pending = timers;
     return () => pending.current.forEach(clearTimeout);
-  }, [play]);
+  }, [entering, play, reducedMotion]);
 
   const lit = power === 1;
 
@@ -215,6 +201,7 @@ const NotFoundPage = () => {
                 <path d={MARK_PATH} />
               </svg>
               <ElectricLogo
+                key={reducedMotion}
                 onRender={reflectElectricity}
                 src={MARK_SRC}
                 theme={theme}

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import useReducedMotion from '../../../hooks/useReducedMotion';
 import { INK, themeIsLight } from '../engine/velvet';
 import { createOrbRenderer } from '../engine/orb';
 
@@ -10,6 +11,12 @@ const RATES = {
 export default function Orb({ player, className = '' }) {
   const canvasRef = useRef(null);
   const hoverRef = useRef(0);
+  const reduced = useReducedMotion();
+  const reducedRef = useRef(reduced);
+
+  useEffect(() => {
+    reducedRef.current = reduced;
+  }, [reduced]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -18,7 +25,6 @@ export default function Orb({ player, className = '' }) {
     if (!gl) return undefined;
     const renderer = createOrbRenderer(gl);
 
-    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const maxRatio = window.matchMedia?.('(pointer: coarse)').matches ? 1.5 : 2;
     const state = {
       flow: [0.8, 2.3, 4.1],
@@ -108,6 +114,7 @@ export default function Orb({ player, className = '' }) {
       if (player) player.bands(state.raw);
       for (let i = 0; i < 3; i += 1) state.bands[i] = Math.max(state.raw[i], state.bands[i] * fade);
       state.hover += (hoverRef.current - state.hover) * (1 - Math.exp(-dt / 0.15));
+      const still = reducedRef.current;
       const pace = still ? 0.15 : 1 + 6 * state.shown + 3 * state.pulse + 0.6 * state.hover;
       for (let i = 0; i < 3; i += 1) {
         state.flow[i] += dt * RATES.flow[i] * pace;

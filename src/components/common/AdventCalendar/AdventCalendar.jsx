@@ -26,6 +26,7 @@ import {
   weekdayOf,
   writeOpened
 } from './days';
+import useReducedMotion from '../../../hooks/useReducedMotion';
 import { advAsset } from './assets';
 import { fetchGift } from '../../advent/runtime';
 import { meltDoor } from './melt';
@@ -127,7 +128,7 @@ const Info = ({ today, message, theme, register }) => {
   );
 };
 
-const Door = ({ day, delay, state, opened, title, wide, ready, theme, onPick, onKeyDown, register }) => {
+const Door = ({ day, delay, state, opened, title, wide, ready, reduce, theme, onPick, onKeyDown, register }) => {
   const hero = day === DAYS;
   const label = state === 'today' ? 'Today' : hero ? 'Christmas Eve' : weekdayOf(day);
   const doorRef = useRef(null);
@@ -141,7 +142,6 @@ const Door = ({ day, delay, state, opened, title, wide, ready, theme, onPick, on
     if (!opened || before || !ready) return undefined;
     const door = doorRef.current;
     const leaf = leafRef.current;
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     if (!door || !leaf || reduce) {
       setMelted(true);
       return undefined;
@@ -152,7 +152,7 @@ const Door = ({ day, delay, state, opened, title, wide, ready, theme, onPick, on
       frost: theme === 'light' ? '#cdd6e6' : '#eef3ff',
       onDone: () => setMelted(true)
     });
-  }, [opened, ready, day, hero, theme]);
+  }, [opened, ready, day, hero, theme, reduce]);
 
   return (
     <button
@@ -258,7 +258,7 @@ const AdventCalendar = ({
   const [shared, setShared] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [plain, setPlain] = useState(false);
-  const reduce = useMemo(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false, []);
+  const reduce = useReducedMotion();
   const layout = narrow ? LAYOUT_NARROW : LAYOUT_WIDE;
   const theme = origin.theme;
 
@@ -654,6 +654,7 @@ const AdventCalendar = ({
                   title={titles[day]}
                   wide={spanOf(layout, day).cols > 1}
                   ready={ready}
+                  reduce={reduce}
                   theme={theme}
                   onPick={pick}
                   onKeyDown={moveFocus}

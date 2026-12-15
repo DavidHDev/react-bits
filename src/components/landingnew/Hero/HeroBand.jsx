@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, memo } from 'react';
 import * as THREE from 'three';
-import { createRenderGate, prefersReducedMotion } from '../../../utils/renderGate';
+import useReducedMotion from '../../../hooks/useReducedMotion';
+import { createRenderGate } from '../../../utils/renderGate';
 
 const MAX_FPS = 60;
 const FRAME_INTERVAL_MS = 1000 / MAX_FPS - 1;
@@ -120,13 +121,13 @@ const HeroBand = memo(function HeroBand({
   const pointerCurrent = useRef(new THREE.Vector2(0, 0));
   const rectRef = useRef({ left: 0, top: 0, width: 1, height: 1 });
   const redrawRef = useRef(null);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     if (!supported) return;
     const container = containerRef.current;
     if (!container) return;
 
-    const reduceMotion = prefersReducedMotion();
     const scene = new THREE.Scene();
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     const geometry = new THREE.PlaneGeometry(2, 2);
@@ -187,6 +188,7 @@ const HeroBand = memo(function HeroBand({
       renderer.setSize(w, h, false);
       material.uniforms.uCanvas.value.set(w, h);
       rectRef.current = container.getBoundingClientRect();
+      redrawRef.current?.();
     };
 
     handleResize();
@@ -265,7 +267,7 @@ const HeroBand = memo(function HeroBand({
       }
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [supported]);
+  }, [supported, reduceMotion]);
 
   useEffect(() => {
     const material = materialRef.current;
@@ -294,7 +296,7 @@ const HeroBand = memo(function HeroBand({
     material.uniforms.uRot.value.set(Math.cos(rad), Math.sin(rad));
 
     redrawRef.current?.();
-  }, [color, rotation, speed, scale, frequency, warpStrength, noise, bandWidth, yOffset, fadeTop, mouseInfluence, iterations, intensity, lightMode]);
+  }, [color, rotation, speed, scale, frequency, warpStrength, noise, bandWidth, yOffset, fadeTop, mouseInfluence, iterations, intensity, lightMode, reduceMotion]);
 
   if (!supported) return <div className={className} style={style} />;
 

@@ -1,3 +1,5 @@
+import { prefersReducedMotion } from '../../utils/motionPreference';
+
 const NS = 'http://www.w3.org/2000/svg';
 const RES = 6;
 const BOX = { x: -3, y: -5, w: 31, h: 31 };
@@ -373,8 +375,7 @@ export const createPumpkinMorph = (svg, atom) => {
     from = t;
     to = target;
     startAt = performance.now();
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    duration = reduced ? 0 : ms * Math.abs(target - from);
+    duration = prefersReducedMotion() ? 0 : ms * Math.abs(target - from);
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(step);
   };

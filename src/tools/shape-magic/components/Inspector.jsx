@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { scrollBehavior } from '../../../utils/motionPreference';
 import {
   AlignBottomIcon,
   AlignHorizontalCenterIcon,
@@ -757,7 +758,7 @@ export default function Inspector({ doc, selection, thumbs, history, actions, fo
       if (!input) return;
       input.focus();
       input.select();
-      input.closest('.lab-section')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      input.closest('.lab-section')?.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() });
     });
     return () => cancelAnimationFrame(frame);
   }, [focusText]);

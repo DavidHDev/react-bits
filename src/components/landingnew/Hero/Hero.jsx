@@ -354,7 +354,13 @@ const Hero = () => {
 
         <div className="lh-stage" ref={stageRef}>
           <div className="lh-art" data-depth="-12" data-depth-y="-9" aria-hidden="true">
-            <LandingWaves values={values} step={step} visible={visible} animate={!edits && !reduced} />
+            <LandingWaves
+              key={String(reduced)}
+              values={values}
+              step={step}
+              visible={visible}
+              animate={!edits && !reduced}
+            />
           </div>
 
           <Window depth={10} title="Terminal" className="lh-terminal" action={<CopyCommand />}>

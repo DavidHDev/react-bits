@@ -692,6 +692,8 @@
   display: grid;
   gap: 14px;
   width: 264px;
+  max-height: calc(100dvh - var(--docs-header-height) - 8px);
+  overflow-y: auto;
   padding: 14px 10px 10px;
   border-radius: 22px;
   background: var(--bg-card);
@@ -702,7 +704,32 @@
 
 @media (max-width: 768px) {
   .ln-navbar-prefs-wrapper {
-    display: none;
+    position: static;
+  }
+
+  .ln-navbar-prefs-menu {
+    top: 100%;
+    right: var(--nav-gutter);
+    max-width: calc(100% - 2 * var(--nav-gutter));
+  }
+}
+
+@media (max-width: 359px) {
+  .ln-navbar-logo svg {
+    width: 88px;
+    height: auto;
+  }
+
+  .ln-navbar-landing {
+    --nav-gutter: 12px;
+  }
+
+  .ln-navbar-landing .ln-navbar-right {
+    gap: 4px;
+  }
+
+  .ln-navbar-landing .ln-navbar-pro {
+    padding-inline: 8px;
   }
 }
 

@@ -19,6 +19,7 @@ import PreviewSelect from '../../components/common/Preview/PreviewSelect';
 import PreviewSlider from '../../components/common/Preview/PreviewSlider';
 
 import useComponentProps from '../../hooks/useComponentProps';
+import useReducedMotion from '../../hooks/useReducedMotion';
 import { ComponentPropsProvider } from '../../components/context/ComponentPropsContext';
 import { useColorModeValue } from '../../components/setup/color-mode';
 
@@ -215,6 +216,7 @@ const propData = [
 const GlassSurfaceDemo = () => {
   const { props, defaultProps, updateProp, updateProps, resetProps, hasChanges } = useComponentProps(DEFAULT_PROPS);
   const { preset, ...settings } = props;
+  const reduced = useReducedMotion();
   const theme = useColorModeValue('light', 'dark');
   const stageRef = useRef(null);
   const backdropRef = useRef(null);
@@ -279,6 +281,7 @@ const GlassSurfaceDemo = () => {
   useEffect(() => {
     const stage = stageRef.current;
     const state = drift.current;
+    if (reduced) Object.assign(state, { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0 });
     if (!stage) return undefined;
     const observer = new ResizeObserver(() => {
       setStageWidth(stage.clientWidth);
@@ -290,7 +293,7 @@ const GlassSurfaceDemo = () => {
       cancelAnimationFrame(state.frame);
       state.frame = 0;
     };
-  }, []);
+  }, [reduced]);
 
   useEffect(() => {
     if (!upload) return undefined;
@@ -305,7 +308,7 @@ const GlassSurfaceDemo = () => {
       grab.pointerY = event.clientY;
       place();
     }
-    if (stage && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (stage && !reduced) {
       const rect = stage.getBoundingClientRect();
       drift.current.tx = Math.min(1, Math.max(-1, ((event.clientX - rect.left) / rect.width) * 2 - 1));
       drift.current.ty = Math.min(1, Math.max(-1, ((event.clientY - rect.top) / rect.height) * 2 - 1));
@@ -314,6 +317,7 @@ const GlassSurfaceDemo = () => {
   };
 
   const onStageLeave = () => {
+    if (reduced) return;
     drift.current.tx = 0;
     drift.current.ty = 0;
     wake();

@@ -1,4 +1,5 @@
 import { memo, useMemo, useRef } from 'react';
+import { scrollBehavior } from '../../../utils/motionPreference';
 import {
   ArrowDown01Icon,
   ArrowLeft01Icon,
@@ -136,7 +137,9 @@ function PanelScroll({ children }) {
         className="bs-more"
         data-hidden={hidden ? '' : undefined}
         tabIndex={hidden ? -1 : 0}
-        onClick={() => scrollRef.current?.scrollBy({ top: scrollRef.current.clientHeight * 0.7, behavior: 'smooth' })}
+        onClick={() =>
+          scrollRef.current?.scrollBy({ top: scrollRef.current.clientHeight * 0.7, behavior: scrollBehavior() })
+        }
       >
         {edges.below} more
         <Icon icon={ArrowDown01Icon} size={14} />

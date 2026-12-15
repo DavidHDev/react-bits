@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import useReducedMotion from '../../hooks/useReducedMotion';
 
 const VERTEX = `#version 300 es
 out vec2 uv;
@@ -73,11 +74,12 @@ function createLight(canvas) {
 
 export default function ProCardLight() {
   const ref = useRef(null);
+  const reduced = useReducedMotion();
 
   useEffect(() => {
+    if (reduced) return;
     const canvas = ref.current;
     const link = canvas.parentElement;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     let light;
     let visible = false;
     let frame = 0;
@@ -101,7 +103,7 @@ export default function ProCardLight() {
       frame = now < stopAt ? requestAnimationFrame(draw) : 0;
     };
     const sync = () => {
-      if (!visible || reduced.matches || document.hidden) return stop();
+      if (!visible || document.hidden) return stop();
       if (!link.matches(':hover, :focus-visible')) {
         stopAt = performance.now() + 340;
         return;
@@ -127,7 +129,6 @@ export default function ProCardLight() {
     observer.observe(canvas);
     const events = ['pointerenter', 'pointerleave', 'focus', 'blur'];
     events.forEach(event => link.addEventListener(event, sync));
-    reduced.addEventListener('change', sync);
     document.addEventListener('visibilitychange', sync);
     canvas.addEventListener('webglcontextlost', lost);
     canvas.addEventListener('webglcontextrestored', sync);
@@ -136,12 +137,12 @@ export default function ProCardLight() {
       light?.dispose();
       observer.disconnect();
       events.forEach(event => link.removeEventListener(event, sync));
-      reduced.removeEventListener('change', sync);
       document.removeEventListener('visibilitychange', sync);
       canvas.removeEventListener('webglcontextlost', lost);
       canvas.removeEventListener('webglcontextrestored', sync);
     };
-  }, []);
+  }, [reduced]);
 
+  if (reduced) return null;
   return <canvas ref={ref} width={576} height={92} className="pro-card-cta-light" aria-hidden="true" />;
 }

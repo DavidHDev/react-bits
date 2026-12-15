@@ -1,7 +1,7 @@
 import { Button, Icon } from '@chakra-ui/react';
 import { useState, useEffect } from 'react';
 import { FiArrowUp } from 'react-icons/fi';
-import { useReducedMotion } from 'motion/react';
+import useReducedMotion from '../../hooks/useReducedMotion';
 import { toast } from 'sonner';
 
 const MESSAGES = [

@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Menu, Select, useMenuContext, useSelectContext } from '@chakra-ui/react';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
+import useReducedMotion from '../../hooks/useReducedMotion';
 
 const ITEM_CSS = {
   '& [data-part="item"]': {

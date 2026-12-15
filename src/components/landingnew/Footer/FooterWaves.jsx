@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import useReducedMotion from '../../../hooks/useReducedMotion';
 import { useColorModeValue } from '../../setup/color-mode';
 
 const FONT = 'Geist, "Geist Sans", system-ui, sans-serif';
@@ -32,12 +33,13 @@ export default function FooterWaves() {
   const [LiveWaves, setLiveWaves] = useState(null);
   const [failed, setFailed] = useState(false);
   const [cellSize, setCellSize] = useState(9);
-  const [capabilities, setCapabilities] = useState({ gpu: false, fine: false, reduced: true });
+  const [capabilities, setCapabilities] = useState({ gpu: false, fine: false });
+  const reduced = useReducedMotion();
   const color = useColorModeValue('#89898f', '#626267');
   const hoverColor = useColorModeValue('#242427', '#ebebed');
   const backgroundColor = useColorModeValue('#f5f5f6', '#151517');
   const handleError = useCallback(() => setFailed(true), []);
-  const eligible = capabilities.gpu && capabilities.fine && !capabilities.reduced && !failed;
+  const eligible = capabilities.gpu && capabilities.fine && !reduced && !failed;
 
   useEffect(() => {
     const root = rootRef.current;
@@ -78,22 +80,18 @@ export default function FooterWaves() {
 
   useEffect(() => {
     const pointer = window.matchMedia('(hover: hover) and (pointer: fine)');
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const update = () =>
       setCapabilities({
         gpu: Boolean(window.isSecureContext && navigator.gpu),
-        fine: pointer.matches,
-        reduced: motion.matches
+        fine: pointer.matches
       });
     const updateVisibility = () => setPageVisible(!document.hidden);
     update();
     updateVisibility();
     pointer.addEventListener('change', update);
-    motion.addEventListener('change', update);
     document.addEventListener('visibilitychange', updateVisibility);
     return () => {
       pointer.removeEventListener('change', update);
-      motion.removeEventListener('change', update);
       document.removeEventListener('visibilitychange', updateVisibility);
     };
   }, []);
@@ -209,7 +207,7 @@ export default function FooterWaves() {
             glow={0}
             intro={false}
             paused={!visible || !pageVisible}
-            interactive={visible && pageVisible && capabilities.fine && !capabilities.reduced}
+            interactive={visible && pageVisible}
             onError={handleError}
           />
         </div>

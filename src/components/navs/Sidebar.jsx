@@ -1,5 +1,6 @@
 import { useRef, useState, useCallback, useMemo, memo, useEffect, Fragment } from 'react';
-import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react';
+import { AnimatePresence, motion, useMotionValue, useSpring } from 'motion/react';
+import useReducedMotion from '../../hooks/useReducedMotion';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Box, VStack, Text, Stack, Icon } from '@chakra-ui/react';
 import { LayoutGrid, SearchIcon } from 'lucide-react';
@@ -391,10 +392,10 @@ const Sidebar = () => {
     if (isOutOfView) {
       sidebarContainerRef.current.scrollTo({
         top: sidebarContainerRef.current.scrollTop + (elementRect.top - containerRect.top) - SCROLL_OFFSET,
-        behavior: 'smooth'
+        behavior: reduceMotion ? 'instant' : 'smooth'
       });
     }
-  }, [findActiveElement]);
+  }, [findActiveElement, reduceMotion]);
 
   // Handlers
   const handleTransitionNavigation = useCallback(

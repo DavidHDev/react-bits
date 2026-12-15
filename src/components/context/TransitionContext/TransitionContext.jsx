@@ -1,5 +1,7 @@
 import { createContext, useState, useCallback, useRef } from 'react';
 
+import { prefersReducedMotion } from '../../../utils/motionPreference';
+
 const TransitionContext = createContext();
 
 export const TransitionProvider = ({ children }) => {
@@ -31,6 +33,10 @@ export const TransitionProvider = ({ children }) => {
   const startTransition = useCallback(
     async (targetSubcategory, componentMap, onNavigate) => {
       if (isTransitioning) return;
+      if (prefersReducedMotion()) {
+        onNavigate();
+        return;
+      }
       setIsTransitioning(true);
 
       setTransitionPhase('fade-out');

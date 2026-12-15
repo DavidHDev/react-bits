@@ -2,6 +2,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
 import safeParser from 'postcss-safe-parser';
+import { previewMotion, siteMotionStyles } from './scripts/siteMotion.js';
 
 import { fileURLToPath } from 'url';
 import { defineConfig } from 'vite';
@@ -27,7 +28,7 @@ const homeIntro = {
 };
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), homeIntro],
+  plugins: [previewMotion, react(), tailwindcss(), homeIntro],
   server: {
     hmr: true,
     watch: {
@@ -48,7 +49,8 @@ export default defineConfig({
   },
   css: {
     postcss: {
-      parser: safeParser
+      parser: safeParser,
+      plugins: [siteMotionStyles]
     }
   },
   assetsInclude: ['**/*.glb'],

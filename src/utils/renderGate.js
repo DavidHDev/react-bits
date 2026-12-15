@@ -41,9 +41,3 @@ export function createRenderGate(el, { onStart, onStop, rootMargin = '150px' } =
     }
   };
 }
-
-export function prefersReducedMotion() {
-  return typeof window !== 'undefined' && window.matchMedia
-    ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    : false;
-}

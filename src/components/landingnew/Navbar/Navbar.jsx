@@ -10,7 +10,7 @@ import { FaGithub } from 'react-icons/fa6';
 import { LuLayoutGrid, LuSearch, LuSettings2, LuSun, LuMoon } from 'react-icons/lu';
 import { useColorMode } from '../../setup/color-mode';
 import { useSearch } from '../../context/SearchContext/useSearch';
-import CodePreferenceFields from '../../common/CodePreferenceFields';
+import CodePreferenceFields, { MotionPreferenceField } from '../../common/CodePreferenceFields';
 import { CATEGORIES, TOTAL_COMPONENTS } from '../../../constants/Categories';
 import { PRO_SECTIONS } from '../../../constants/Pro';
 import { TOOLS } from '../../../constants/Tools';
@@ -31,7 +31,7 @@ const MOBILE_MORE_LINKS = [
   { label: 'Sponsors', to: '/sponsors' }
 ];
 
-function CodePreferences() {
+function Preferences({ onOpen }) {
   const [open, setOpen] = useState(false);
   const closeTimer = useRef(null);
   const wrapper = useRef(null);
@@ -62,7 +62,10 @@ function CodePreferences() {
       className="ln-navbar-prefs-wrapper"
       onPointerEnter={event => {
         clearTimeout(closeTimer.current);
-        if (event.pointerType === 'mouse') setOpen(true);
+        if (event.pointerType === 'mouse') {
+          onOpen();
+          setOpen(true);
+        }
       }}
       onPointerLeave={event => {
         if (event.pointerType === 'mouse' && !event.currentTarget.querySelector(':focus-visible')) {
@@ -81,6 +84,7 @@ function CodePreferences() {
         aria-expanded={open}
         aria-controls={open ? 'code-preferences' : undefined}
         onClick={event => {
+          onOpen();
           if (event.detail && window.matchMedia('(hover: hover)').matches) setOpen(true);
           else setOpen(current => !current);
         }}
@@ -90,6 +94,7 @@ function CodePreferences() {
       {open && (
         <div className="ln-navbar-prefs-menu" id="code-preferences">
           <CodePreferenceFields />
+          <MotionPreferenceField />
         </div>
       )}
     </div>
@@ -298,16 +303,14 @@ const Navbar = ({ showDocs }) => {
 
         <div className="ln-navbar-right">
           {showDocs && (
-            <>
-              <button className="ln-navbar-icon-btn ln-navbar-search-btn" onClick={toggleSearch} aria-label="Search">
-                <LuSearch size={15} />
-                <span className="ln-navbar-search-text">Search components</span>
-                <kbd className="ln-navbar-kbd">/</kbd>
-              </button>
-
-              <CodePreferences />
-            </>
+            <button className="ln-navbar-icon-btn ln-navbar-search-btn" onClick={toggleSearch} aria-label="Search">
+              <LuSearch size={15} />
+              <span className="ln-navbar-search-text">Search components</span>
+              <kbd className="ln-navbar-kbd">/</kbd>
+            </button>
           )}
+
+          <Preferences onOpen={() => setMenuOpen(false)} />
 
           <div className="ln-navbar-actions">
             <button

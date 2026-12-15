@@ -1,4 +1,5 @@
 import { DARK_DEMO_BG } from '../../constants/demoColors.js';
+import { scrollBehavior } from '../../utils/motionPreference';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Box, Flex, Text } from '@chakra-ui/react';
 import { HugeiconsIcon } from '@hugeicons/react';
@@ -420,7 +421,7 @@ const RoundButton = ({ ink, icon, label, onClick }) => (
 
 const CarouselScene = ({ ink, blur }) => {
   const strip = useRef(null);
-  const move = direction => strip.current?.scrollBy({ left: direction * 212, behavior: 'smooth' });
+  const move = direction => strip.current?.scrollBy({ left: direction * 212, behavior: scrollBehavior() });
 
   useEffect(() => {
     const el = strip.current;

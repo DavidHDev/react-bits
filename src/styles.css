@@ -27,9 +27,14 @@
 }
 
 html {
-  scroll-behavior: smooth;
   min-height: 100%;
   background: var(--bg-body);
+  scroll-behavior: smooth;
+}
+
+/* ScrollTrigger can restore smooth scrolling inline after a refresh. */
+html[data-rb-motion='reduced'] {
+  scroll-behavior: auto !important;
 }
 
 ::selection {

@@ -1,11 +1,12 @@
 import { useEffect } from 'react';
+import useReducedMotion from './useReducedMotion';
 
 const TAU = 0.055;
 
 const useSmoothScroll = (scroller, enabled) => {
+  const reduced = useReducedMotion();
   useEffect(() => {
-    if (!scroller || !enabled) return undefined;
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    if (!scroller || !enabled || reduced) return undefined;
     let target = scroller.scrollTop;
     let middle = target;
     let current = target;
@@ -66,7 +67,7 @@ const useSmoothScroll = (scroller, enabled) => {
       scroller.removeEventListener('wheel', onWheel);
       scroller.removeEventListener('scroll', onScroll);
     };
-  }, [scroller, enabled]);
+  }, [scroller, enabled, reduced]);
 };
 
 export default useSmoothScroll;

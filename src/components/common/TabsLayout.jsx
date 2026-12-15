@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback } from 'react';
+import { MotionConfig } from 'motion/react';
 import TabsFooter from './TabsFooter';
 import CategoryProFooter from './Pro/CategoryProFooter';
 import Customize from './Preview/Customize';
@@ -36,6 +37,7 @@ import PreviewStageContext from './Preview/PreviewStageContext';
 import { demoModesFor, demoView, viewportIsNarrow } from './Preview/demoModes';
 import PreviewResizer, { PreviewStage } from './Preview/PreviewResizer';
 import { usePreviewFrame } from '../../hooks/usePreviewFrame';
+import useReducedMotion from '../../hooks/useReducedMotion';
 import { RelatedComponents } from './DocsOverview';
 import { getComponentSEOByPath } from '../../utils/seo';
 import { buildPrompt, getActiveCode } from '../../utils/aiPrompt';
@@ -283,7 +285,8 @@ const TabsLayout = ({ children, className }) => {
   const previewRef = useRef(null);
   const isPreview = activeTab === 'preview';
   const canResize = category !== 'get-started' && isPreview;
-  const frame = usePreviewFrame(previewRef, canResize);
+  const reduced = useReducedMotion();
+  const frame = usePreviewFrame(previewRef, canResize, reduced);
   const [controlsSlot, setControlsSlot] = useState(null);
   const isBackgrounds = category === 'backgrounds';
   const hasStageControls = isBackgrounds && canResize;
@@ -507,7 +510,9 @@ const TabsLayout = ({ children, className }) => {
       >
         {canResize && <PreviewStage frame={frame} visible={previewWidth !== null || resizing} />}
         <CustomizeActionsContext.Provider value={customizeActions}>
-          <PreviewStageContext.Provider value={previewStage}>{previewContent}</PreviewStageContext.Provider>
+          <MotionConfig key={String(reduced)} reducedMotion={reduced ? 'always' : 'never'}>
+            <PreviewStageContext.Provider value={previewStage}>{previewContent}</PreviewStageContext.Provider>
+          </MotionConfig>
         </CustomizeActionsContext.Provider>
         {hasStageControls && frame && (
           <div
@@ -532,7 +537,7 @@ const TabsLayout = ({ children, className }) => {
       {componentSEO && <RelatedComponents seo={componentSEO} />}
       {category !== 'get-started' && <ComponentPager category={category} subcategory={subcategory} />}
 
-      <TabsFooter />
+      <TabsFooter key={String(reduced)} />
     </Tabs.Root>
   );
 };
