@@ -584,8 +584,8 @@ export default function Carousel({
     };
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable="true"]'))
-        return;
+      if (event.target instanceof HTMLElement && event.target.isContentEditable) return;
+      if (event.target instanceof Element && event.target.closest('input, textarea, select')) return;
       const s = settingsRef.current;
       const keys: Record<string, () => void> = {
         ArrowRight: () => step(1),

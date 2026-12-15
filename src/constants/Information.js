@@ -1214,6 +1214,10 @@ export const componentMetadata = {
     added: '2025-02-13',
     updates: [
       {
+        date: '2026-12-14',
+        note: 'Arrow keys, Home and End now move the caret in editable slide content without switching slides.'
+      },
+      {
         date: '2026-10-09',
         note: 'Rebuilt with momentum swiping, five transitions, photo cards, an autoplay timer and a cleaner frame in both themes.'
       }
