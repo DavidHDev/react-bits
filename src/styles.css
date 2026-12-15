@@ -94,6 +94,9 @@ body {
 }
 
 .app-container {
+  /* The docs rails and their header follow the viewport, even on ultrawide screens. */
+  --nav-max-width: none;
+  --docs-inline-gutter: var(--docs-rail-gutter);
   background: var(--bg-body);
   min-height: 100vh;
   display: flex;
