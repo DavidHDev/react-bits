@@ -4,9 +4,23 @@ import { Blocks, Box, LayoutTemplate, Bot, Component } from 'lucide-react';
 export const PRO_COUNTS = proSummary.counts;
 export const PRO_LIBRARY_SUMMARY = `${PRO_COUNTS.total.toLocaleString('en-US')} components, marketing blocks, app UI patterns, full templates and agent skills`;
 export const PRO_NEW_COUNTS = proSummary.newCounts;
+export const PRO_RELEASES = proSummary.releases;
 export const PRO_TIERS = proSummary.tiers;
 export const PRO_PLAN_ACCESS = proSummary.plans;
 export const PRO_SHOWCASE_ITEMS = proSummary.showcase;
+
+export const PRO_PROMO = {
+  code: 'JOY40',
+  label: '40% off',
+  dates: 'until 31 Dec',
+  start: new Date('2026-12-01T00:00:00+14:00'),
+  end: new Date('2027-01-01T00:00:00-12:00')
+};
+
+export const isProPromoActive = () => {
+  const now = Date.now();
+  return now >= PRO_PROMO.start.getTime() && now < PRO_PROMO.end.getTime();
+};
 
 export const PRO_SECTIONS = [
   {

@@ -217,6 +217,7 @@ const tiers = manifest.tiers.map(({ id, name, lifetime, annual, popular, ctaText
 
 const summary = {
   counts: manifest.counts,
+  releases: manifest.releases,
   newCounts: {
     components: manifest.components.filter(item => item.isNew).length,
     blocks: variantsOf(manifest.blocks).filter(item => item.isNew).length,

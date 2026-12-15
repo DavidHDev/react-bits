@@ -20,8 +20,10 @@ const ToolsPage = lazy(loadTools);
 const ProPage = lazy(loadPro);
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 const AdventGiftPage = lazy(() => import('./pages/AdventGiftPage'));
-const ANNOUNCEMENT_ENABLED = false;
-const AnnouncementModal = lazy(() => import('./components/common/AnnouncementModal/AnnouncementModal'));
+const ANNOUNCEMENT_ENABLED = import.meta.env.DEV;
+const AnnouncementModal = ANNOUNCEMENT_ENABLED
+  ? lazy(() => import('./components/common/AnnouncementModal/AnnouncementModal'))
+  : null;
 const AdventGift = lazy(() => import('./components/common/AdventCalendar/AdventGift'));
 const ChakraScope = lazy(loadChakra);
 
@@ -41,7 +43,8 @@ const ToolsRoute = () => {
 
 function AppContent() {
   usePrefetchOnIntent(PREFETCH_RULES);
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const previewAnnouncement = import.meta.env.DEV && new URLSearchParams(search).has('announcement');
   const routes = (
     <Routes>
       <Route exact path="/" element={<LandingPage />} />
@@ -71,9 +74,9 @@ function AppContent() {
     <>
       <Providers>
         <Suspense fallback={null}>{routes}</Suspense>
-        {ANNOUNCEMENT_ENABLED && pathname !== '/' && (
+        {AnnouncementModal && (pathname !== '/' || previewAnnouncement) && (
           <Suspense fallback={null}>
-            <AnnouncementModal />
+            <AnnouncementModal preview={previewAnnouncement} />
           </Suspense>
         )}
         {!pathname.startsWith('/tools') && (

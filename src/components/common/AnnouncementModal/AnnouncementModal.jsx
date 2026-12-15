@@ -1,21 +1,26 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowUpRight, Pause, Play, Volume2, VolumeX, X } from 'lucide-react';
-import { PRO_NEW_COUNTS } from '../../../constants/Pro';
+import {
+  ArrowUpRight,
+  Component,
+  LayoutDashboard,
+  PanelsTopLeft,
+  Pause,
+  Play,
+  Volume2,
+  VolumeX,
+  X
+} from 'lucide-react';
+import { isProPromoActive, PRO_PROMO, PRO_RELEASES } from '../../../constants/Pro';
 import usePreviewMediaAllowed from '../../../hooks/usePreviewMediaAllowed';
 import useReducedMotion from '../../../hooks/useReducedMotion';
 import { proUrl, trackProClick } from '../../../utils/pro';
 import './AnnouncementModal.css';
 
-const STORAGE_KEY = 'rb-pro-november-2026-release-seen';
+const STORAGE_KEY = 'rb-pro-december-2026-release-seen';
 const SHOW_DELAY = 1500;
-const PROMO_VIDEO = 'https://cdn.reactbits.dev/NOVEMBER_UPDATE.mp4';
-const ADDITIONS = [
-  ['Components', PRO_NEW_COUNTS.components],
-  ['Blocks', PRO_NEW_COUNTS.blocks],
-  ['Agent Kit items', PRO_NEW_COUNTS.agentKit],
-  ['Templates', PRO_NEW_COUNTS.templates]
-];
+const PROMO_VIDEO = 'https://cdn.reactbits.dev/DECEMBERUPDATE.mp4';
+const RELEASE = PRO_RELEASES['2026-12'];
 
 function ReleaseVideo() {
   const videoRef = useRef(null);
@@ -49,7 +54,7 @@ function ReleaseVideo() {
             onPlaying={() => setPlaying(true)}
             onPause={() => setPlaying(false)}
             onError={() => setFailed(true)}
-            aria-label="React Bits Pro November update"
+            aria-label="React Bits Pro December update"
           />
           <div className="announcement-playback">
             <button onClick={togglePlayback} aria-label={playing ? 'Pause video' : 'Play video'}>
@@ -118,62 +123,81 @@ function AnnouncementDialog({ onDismiss }) {
         </button>
         <ReleaseVideo />
         <div className="announcement-content">
-          <div className="announcement-heading">
-            <h2 id="announcement-title">What’s new in Pro</h2>
-            <time dateTime="2026-11">November 2026</time>
+          <h2 id="announcement-title">React Bits Pro, redesigned</h2>
+          <ul id="announcement-description" className="announcement-highlights">
+            <li>
+              <LayoutDashboard aria-hidden="true" />
+              <div>
+                <strong>{RELEASE.appUi} new App UI blocks</strong>
+                UI-SDK and RTL support for every block.
+              </div>
+            </li>
+            <li>
+              <PanelsTopLeft aria-hidden="true" />
+              <div>
+                <strong>{RELEASE.templates} new templates</strong>
+                Every template now ships in Next.js and Astro.
+              </div>
+            </li>
+            <li>
+              <Component aria-hidden="true" />
+              <div>
+                <strong>{RELEASE.reworkedComponents} reworked components</strong>
+                Smoother motion and finer controls.
+              </div>
+            </li>
+          </ul>
+          <div className="announcement-footer">
+            {isProPromoActive() && (
+              <p className="announcement-offer">
+                <strong>{PRO_PROMO.label}</strong> lifetime plans <span>{PRO_PROMO.dates}</span>
+              </p>
+            )}
+            <a
+              className="announcement-changelog"
+              href={proUrl('/changelog', 'announcement-modal-changelog')}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => follow('announcement-modal-changelog')}
+            >
+              Changelog <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
           </div>
-          <p id="announcement-description">
-            Pair product mockups and interactive backgrounds with new layouts for homepages, galleries and stores.
-          </p>
         </div>
-        <dl className="announcement-additions" aria-label="New in this release">
-          {ADDITIONS.map(([label, count]) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>{count}</dd>
-            </div>
-          ))}
-        </dl>
-        <div className="announcement-actions">
-          <a
-            href={proUrl('/changelog', 'announcement-modal-changelog')}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => follow('announcement-modal-changelog')}
-          >
-            Changelog
-          </a>
-          <a
-            className="announcement-primary"
-            href={proUrl('/', 'announcement-modal')}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => follow('announcement-modal')}
-          >
-            Explore React Bits Pro <ArrowUpRight size={16} aria-hidden="true" />
-          </a>
-        </div>
+        <a
+          className="announcement-primary"
+          href={proUrl('/', 'announcement-modal')}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => follow('announcement-modal')}
+        >
+          Explore React Bits Pro <ArrowUpRight size={16} aria-hidden="true" />
+        </a>
       </motion.div>
     </motion.dialog>
   );
 }
 
-export default function AnnouncementModal() {
+export default function AnnouncementModal({ preview = false }) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     try {
-      if (localStorage.getItem(STORAGE_KEY)) return;
+      if (!preview && localStorage.getItem(STORAGE_KEY)) return;
     } catch {}
 
-    const timer = setTimeout(() => {
-      if (!document.querySelector('dialog[open]')) setVisible(true);
-    }, SHOW_DELAY);
+    const timer = setTimeout(
+      () => {
+        if (!document.querySelector('dialog[open]')) setVisible(true);
+      },
+      preview ? 0 : SHOW_DELAY
+    );
     return () => clearTimeout(timer);
-  }, []);
+  }, [preview]);
 
   const dismiss = () => {
     setVisible(false);
+    if (preview) return;
     try {
       localStorage.setItem(STORAGE_KEY, 'true');
     } catch {}

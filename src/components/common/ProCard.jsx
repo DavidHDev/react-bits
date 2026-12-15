@@ -3,24 +3,11 @@ import { useLocation } from 'react-router-dom';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { Copy01Icon, Tick02Icon } from '@hugeicons/core-free-icons';
 import useProImpression from '../../hooks/useProImpression';
-import { PRO_LIBRARY_SUMMARY, PRO_UPSELLS } from '../../constants/Pro';
+import { isProPromoActive, PRO_LIBRARY_SUMMARY, PRO_PROMO as PROMO, PRO_UPSELLS } from '../../constants/Pro';
 import { proLinkProps } from '../../utils/pro';
 import ProCardDither from './ProCardDither';
 import ProCardLight from './ProCardLight';
 import proLogo from '../../assets/logos/react-bits-pro-logo.svg';
-
-const PROMO = {
-  code: 'JOY40',
-  label: '40% off',
-  dates: 'until 31 Dec',
-  start: new Date('2026-12-01T00:00:00+14:00'),
-  end: new Date('2027-01-01T00:00:00-12:00')
-};
-
-const promoActive = () => {
-  const now = Date.now();
-  return now >= PROMO.start.getTime() && now < PROMO.end.getTime();
-};
 
 const ProCardPromo = () => {
   const [copied, setCopied] = useState(false);
@@ -90,7 +77,7 @@ const ProCard = () => {
           <h3 className="pro-card-title">{config.title}</h3>
           <p className="pro-card-desc">{PRO_LIBRARY_SUMMARY}.</p>
 
-          {promoActive() && <ProCardPromo />}
+          {isProPromoActive() && <ProCardPromo />}
 
           <a {...link} className="pro-card-cta">
             <ProCardLight />

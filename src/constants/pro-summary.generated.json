@@ -9,6 +9,15 @@
     "agentKit": 35,
     "total": 1115
   },
+  "releases": {
+    "2026-12": {
+      "components": 5,
+      "reworkedComponents": 141,
+      "appUi": 100,
+      "appUiCategories": 9,
+      "templates": 2
+    }
+  },
   "newCounts": {
     "components": 30,
     "blocks": 100,
