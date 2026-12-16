@@ -5,8 +5,16 @@
     <link>https://reactbits.dev/get-started/changelog</link>
     <description>Keep up with the newest additions to React Bits.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 13 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 16 Dec 2026 12:00:00 GMT</lastBuildDate>
     <atom:link href="https://reactbits.dev/rss.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Updated: Signal Orb</title>
+      <link>https://reactbits.dev/micro/signal-orb</link>
+      <guid isPermaLink="false">reactbits:Micro/SignalOrb@2026-12-16</guid>
+      <pubDate>Wed, 16 Dec 2026 12:00:00 GMT</pubDate>
+      <category>Micro</category>
+      <description>Softer idle motion, a color-matched listening glow and liquid waves for thinking and speaking. Try all four states in the new prompt box view.</description>
+    </item>
     <item>
       <title>New: Activity Ribbon</title>
       <link>https://reactbits.dev/micro/activity-ribbon</link>
@@ -109,7 +117,7 @@
       <guid isPermaLink="false">reactbits:Micro/SignalOrb@added</guid>
       <pubDate>Sun, 13 Dec 2026 12:00:00 GMT</pubDate>
       <category>Micro</category>
-      <description>A voice indicator with drifting clouds that swirl while thinking and rise with speech.</description>
+      <description>A voice orb that glows while listening, rolls a wave through its center while thinking and ripples with speech.</description>
     </item>
     <item>
       <title>New: Source Stack</title>
@@ -798,14 +806,6 @@
       <pubDate>Tue, 10 Nov 2026 12:00:00 GMT</pubDate>
       <category>Animations</category>
       <description>Loads without freezing the page while its effect starts up.</description>
-    </item>
-    <item>
-      <title>Updated: Prism</title>
-      <link>https://reactbits.dev/backgrounds/prism</link>
-      <guid isPermaLink="false">reactbits:Backgrounds/Prism@2026-11-10</guid>
-      <pubDate>Tue, 10 Nov 2026 12:00:00 GMT</pubDate>
-      <category>Backgrounds</category>
-      <description>Now renders in Strict Mode, where it used to stay blank.</description>
     </item>
   </channel>
 </rss>

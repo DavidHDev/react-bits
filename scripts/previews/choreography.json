@@ -7560,37 +7560,42 @@
   },
   {
     "slug": "signal-orb",
-    "duration": 5.8,
+    "duration": 7.2,
     "warmup": 0.28,
-    "posterTime": 0.3,
-    "loop": "cut",
+    "posterTime": 1.82,
+    "loop": "crossfade",
     "frame": {
       "zoom": 1.24,
       "cx": 0.5,
       "cy": 0.52
     },
     "cursor": "auto",
-    "props": {},
+    "props": { "state": "idle" },
     "lightProps": {},
     "actions": [
       {
         "type": "click",
-        "at": 1.3,
+        "at": 1.05,
         "selector": "[aria-label=\"Assistant state\"] button:nth-child(2)"
       },
       {
         "type": "click",
-        "at": 2.6,
+        "at": 2.55,
+        "selector": "[aria-label=\"Assistant state\"] button:nth-child(3)"
+      },
+      {
+        "type": "click",
+        "at": 4.2,
         "selector": "[aria-label=\"Assistant state\"] button:nth-child(4)"
       },
       {
         "type": "click",
-        "at": 4.32,
-        "selector": "[aria-label=\"Assistant state\"] button:nth-child(3)"
+        "at": 5.95,
+        "selector": "[aria-label=\"Assistant state\"] button:nth-child(1)"
       },
       {
         "type": "leave",
-        "at": 4.72
+        "at": 6.35
       }
     ]
   },

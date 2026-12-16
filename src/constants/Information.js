@@ -3179,12 +3179,18 @@ export const componentMetadata = {
 
   'Micro/SignalOrb': {
     videoUrl: '/assets/video/signalorb.webm',
-    description: 'A voice indicator with drifting clouds that swirl while thinking and rise with speech. Connect an audio level or use the built-in rhythm.',
+    description: 'A voice orb that glows while listening, rolls a wave through its center while thinking and ripples with speech. Use a live audio level or the built-in rhythm.',
     category: 'Micro',
     name: 'SignalOrb',
     docsUrl: 'https://reactbits.dev/micro/signal-orb',
     tags: ['ai', 'agent', 'assistant', 'audio', 'voice', 'speaking', 'listening', 'loading', 'orb', 'webgl', 'shader'],
-    added: '2026-12-13'
+    added: '2026-12-13',
+    updates: [
+      {
+        date: '2026-12-16',
+        note: 'Softer idle motion, a color-matched listening glow and liquid waves for thinking and speaking. Try all four states in the new prompt box view.'
+      }
+    ]
   },
   'Micro/AgentRelay': {
     videoUrl: '/assets/video/agentrelay.webm',

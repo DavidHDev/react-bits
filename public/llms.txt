@@ -203,7 +203,7 @@ Notes:
 - [Rubber Segment](https://www.reactbits.dev/micro/rubber-segment): Segmented control whose rubber thumb stretches across the gap and squashes into place. CLI: `RubberSegment`.
 - [Scrub Field](https://www.reactbits.dev/micro/scrub-field): Number chip you drag to scrub, with rubber-band limits and click to type. CLI: `ScrubField`.
 - [Shredder](https://www.reactbits.dev/micro/shredder): A list with a paper shredder at the bottom that cuts dragged rows into curling strips. CLI: `Shredder`.
-- [Signal Orb](https://www.reactbits.dev/micro/signal-orb): A voice indicator with drifting clouds that swirl while thinking and rise with speech. Connect an audio level or use the built-in rhythm. CLI: `SignalOrb`.
+- [Signal Orb](https://www.reactbits.dev/micro/signal-orb): A voice orb that glows while listening, rolls a wave through its center while thinking and ripples with speech. Use a live audio level or the built-in rhythm. CLI: `SignalOrb`.
 - [Slide Commit](https://www.reactbits.dev/micro/slide-commit): Slide-to-confirm handle that spins while your action runs and unfurls into a done pill. CLI: `SlideCommit`.
 - [Sling Button](https://www.reactbits.dev/micro/sling-button): Send button you pull back like a slingshot and release to fire. CLI: `SlingButton`.
 - [Slosh Gauge](https://www.reactbits.dev/micro/slosh-gauge): A vertical level meter with a calibrated scale and a liquid surface that settles as you drag. CLI: `SloshGauge`.

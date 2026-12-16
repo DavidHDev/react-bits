@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+import { ArrowUp, Square } from 'lucide-react';
 import useReducedMotion from '../../hooks/useReducedMotion';
 import { Box } from '@chakra-ui/react';
 import { CodeTab, PreviewTab, TabsLayout } from '../../components/common/TabsLayout';
@@ -13,8 +15,12 @@ import PreviewSlider from '../../components/common/Preview/PreviewSlider';
 import PreviewSwitch from '../../components/common/Preview/PreviewSwitch';
 import SignalOrb from '../../content/Micro/SignalOrb/SignalOrb';
 import { signalOrb } from '../../constants/code/Micro/signalOrbCode';
+import './SignalOrbDemo.css';
 
 const DEFAULT_PROPS = {
+  view: 'orb',
+  promptState: 'idle',
+  promptSize: 48,
   state: 'thinking',
   color: '#2852f5',
   highlight: '#7ec9ff',
@@ -28,9 +34,10 @@ const DEFAULT_PROPS = {
 const propData = [
   {
     name: 'state',
-    type: 'string',
+    type: "'idle' | 'listening' | 'thinking' | 'speaking'",
     default: '"thinking"',
-    description: 'Voice state. The cloud drifts, lifts, spirals or moves to a speech rhythm.'
+    description:
+      'The orb drifts when idle, glows while listening, carries a wave through its center while thinking and ripples with speech.'
   },
   {
     name: 'level',
@@ -41,7 +48,7 @@ const propData = [
   { name: 'color', type: 'string', default: '"#2852f5"', description: 'Deep color of the cloud, in hex.' },
   { name: 'highlight', type: 'string', default: '"#7ec9ff"', description: 'Sky color above the cloud, in hex.' },
   { name: 'size', type: 'number', default: '204', description: 'Diameter in pixels, limited by the parent width.' },
-  { name: 'speed', type: 'number', default: '1', description: 'Speed of the swirling currents.' },
+  { name: 'speed', type: 'number', default: '1', description: 'Speed of the moving currents.' },
   { name: 'intensity', type: 'number', default: '1', description: 'Brightness of the cloud.' },
   { name: 'sensitivity', type: 'number', default: '1', description: 'Response to the audio level.' },
   {
@@ -66,81 +73,182 @@ const propData = [
   { name: 'className', type: 'string', default: '""', description: 'Class applied to the outer element.' }
 ];
 const states = ['idle', 'listening', 'thinking', 'speaking'];
+const voiceSteps = {
+  listening: { label: 'Listening…', duration: 2400, next: 'thinking' },
+  thinking: { label: 'Thinking…', duration: 1800, next: 'speaking' },
+  speaking: { label: 'Speaking…', duration: 3200, next: null }
+};
+
+const PromptBox = ({ orb, onStart, onStop }) => {
+  const [draft, setDraft] = useState('');
+  const active = orb.state !== 'idle';
+
+  const send = () => {
+    if (active || !draft.trim()) return;
+    setDraft('');
+    onStart('thinking');
+  };
+
+  return (
+    <form
+      className="signal-orb-prompt"
+      aria-label="Voice assistant demo"
+      onSubmit={event => {
+        event.preventDefault();
+        if (active) onStop();
+        else send();
+      }}
+      onKeyDown={event => {
+        if (event.key === 'Escape' && active && !event.nativeEvent.isComposing) onStop();
+      }}
+    >
+      <textarea
+        rows={2}
+        aria-label="Prompt"
+        enterKeyHint="send"
+        placeholder="Ask anything"
+        value={draft}
+        onChange={event => setDraft(event.target.value)}
+        onKeyDown={event => {
+          if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return;
+          event.preventDefault();
+          send();
+        }}
+      />
+      <div className="signal-orb-prompt__bar">
+        <label title={active ? 'Stop demo' : 'Simulate a voice prompt without a microphone'}>
+          <SignalOrb
+            {...orb}
+            ariaLabel={active ? 'Stop voice demo' : 'Start voice demo'}
+            onClick={active ? onStop : () => onStart('listening')}
+          />
+          <span role="status">
+            <span key={orb.state}>{voiceSteps[orb.state]?.label ?? 'Try voice demo'}</span>
+          </span>
+        </label>
+        <button
+          type="submit"
+          className="signal-orb-prompt__send"
+          disabled={!active && !draft.trim()}
+          aria-label={active ? 'Stop response' : 'Send prompt'}
+        >
+          {active ? (
+            <Square size={14} fill="currentColor" aria-hidden="true" />
+          ) : (
+            <ArrowUp size={21} aria-hidden="true" />
+          )}
+        </button>
+      </div>
+    </form>
+  );
+};
+
 const SignalOrbDemo = () => {
   const { props, updateProp, resetProps, hasChanges } = useComponentProps(DEFAULT_PROPS);
+  const { view, promptState, promptSize, ...orb } = props;
+  const inPrompt = view === 'prompt-box';
+  const [step, setStep] = useState(null);
+  const preview = inPrompt ? { ...orb, state: step ?? promptState, size: promptSize } : orb;
   const reduce = useReducedMotion();
+
+  useEffect(() => {
+    if (!inPrompt) {
+      setStep(null);
+      return;
+    }
+    if (!step || props.paused) return;
+    const { next, duration } = voiceSteps[step];
+    const timer = setTimeout(() => setStep(next), duration);
+    return () => clearTimeout(timer);
+  }, [inPrompt, step, props.paused]);
+
+  const selectState = state => {
+    setStep(null);
+    updateProp(inPrompt ? 'promptState' : 'state', state);
+  };
+
   return (
-    <ComponentPropsProvider props={props} defaultProps={DEFAULT_PROPS} resetProps={resetProps} hasChanges={hasChanges}>
+    <ComponentPropsProvider
+      props={preview}
+      defaultProps={DEFAULT_PROPS}
+      resetProps={resetProps}
+      hasChanges={hasChanges}
+    >
       <TabsLayout>
         <PreviewTab>
           <Box className="demo-container" h={400} position="relative" overflow="hidden" p="16px">
-            <div style={{ width: '100%', display: 'grid', justifyItems: 'center', gap: 24 }}>
-              <SignalOrb
-                {...props}
-                ariaLabel={`Assistant ${props.state}. Switch voice state`}
-                onClick={() => updateProp('state', states[(states.indexOf(props.state) + 1) % states.length])}
-              />
-              <div
-                style={{
-                  position: 'relative',
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(4,1fr)',
-                  width: 'min(100%,304px)',
-                  padding: 4,
-                  borderRadius: 15,
-                  background: 'light-dark(#f2f2f4,#19191b)',
-                  boxShadow: '0 0 0 1px light-dark(#0000000a,transparent)'
-                }}
-                role="group"
-                aria-label="Assistant state"
-              >
-                {states.map(state => (
-                  <button
-                    type="button"
-                    key={state}
-                    aria-pressed={props.state === state}
-                    onClick={() => updateProp('state', state)}
-                    style={{
-                      position: 'relative',
-                      zIndex: 1,
-                      height: 32,
-                      fontWeight: 500,
-                      letterSpacing: '-.015em',
-                      fontSize: 12,
-                      textTransform: 'capitalize',
-                      color: props.state === state ? 'var(--text-primary)' : 'var(--text-muted)',
-                      borderRadius: 11,
-                      transition: 'color 200ms'
-                    }}
-                  >
-                    {state}
-                  </button>
-                ))}
-                <span
-                  aria-hidden="true"
-                  style={{
-                    position: 'absolute',
-                    top: 4,
-                    left: 4,
-                    bottom: 4,
-                    width: 'calc((100% - 8px) / 4)',
-                    borderRadius: 11,
-                    background: 'light-dark(#fff,#303033)',
-                    boxShadow: '0 1px 3px #0001',
-                    transform: `translateX(${states.indexOf(props.state) * 100}%)`,
-                    transition: reduce ? 'none' : 'transform 340ms cubic-bezier(.2,.82,.23,1.06)'
-                  }}
+            {inPrompt ? (
+              <PromptBox orb={preview} onStart={setStep} onStop={() => selectState('idle')} />
+            ) : (
+              <div style={{ width: '100%', display: 'grid', justifyItems: 'center', gap: 24 }}>
+                <SignalOrb
+                  {...orb}
+                  ariaLabel={`Assistant ${props.state}. Switch voice state`}
+                  onClick={() => updateProp('state', states[(states.indexOf(props.state) + 1) % states.length])}
                 />
+                <div
+                  style={{
+                    position: 'relative',
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(4,1fr)',
+                    width: 'min(100%,304px)',
+                    padding: 4,
+                    borderRadius: 15,
+                    background: 'light-dark(#f2f2f4,#19191b)',
+                    boxShadow: '0 0 0 1px light-dark(#0000000a,transparent)'
+                  }}
+                  role="group"
+                  aria-label="Assistant state"
+                >
+                  {states.map(state => (
+                    <button
+                      type="button"
+                      key={state}
+                      aria-pressed={props.state === state}
+                      onClick={() => selectState(state)}
+                      style={{
+                        position: 'relative',
+                        zIndex: 1,
+                        height: 32,
+                        fontWeight: 500,
+                        letterSpacing: '-.015em',
+                        fontSize: 12,
+                        textTransform: 'capitalize',
+                        color: props.state === state ? 'var(--text-primary)' : 'var(--text-muted)',
+                        borderRadius: 11,
+                        transition: 'color 200ms'
+                      }}
+                    >
+                      {state}
+                    </button>
+                  ))}
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      position: 'absolute',
+                      top: 4,
+                      left: 4,
+                      bottom: 4,
+                      width: 'calc((100% - 8px) / 4)',
+                      borderRadius: 11,
+                      background: 'light-dark(#fff,#303033)',
+                      boxShadow: '0 1px 3px #0001',
+                      transform: `translateX(${states.indexOf(props.state) * 100}%)`,
+                      transition: reduce ? 'none' : 'transform 340ms cubic-bezier(.2,.82,.23,1.06)'
+                    }}
+                  />
+                </div>
               </div>
-            </div>
+            )}
           </Box>
           <Customize>
             <PreviewSelect
-              title="State"
-              options={['idle', 'listening', 'thinking', 'speaking']}
-              value={props.state}
-              onChange={v => updateProp('state', v)}
+              title="View"
+              options={['orb', { value: 'prompt-box', label: 'Prompt box' }]}
+              value={view}
+              onChange={v => updateProp('view', v)}
             />
+            <PreviewSelect title="State" options={states} value={preview.state} onChange={selectState} />
             <PreviewColorPickerCustom title="Color" color={props.color} onChange={v => updateProp('color', v)} />
             <PreviewColorPickerCustom
               title="Highlight"
@@ -149,12 +257,12 @@ const SignalOrbDemo = () => {
             />
             <PreviewSlider
               title="Size"
-              min={56}
-              max={276}
+              min={24}
+              max={inPrompt ? 64 : 276}
               step={4}
               valueUnit="px"
-              value={props.size}
-              onChange={v => updateProp('size', v)}
+              value={preview.size}
+              onChange={v => updateProp(inPrompt ? 'promptSize' : 'size', v)}
             />
             <PreviewSlider
               title="Speed"

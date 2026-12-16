@@ -1,88 +1,120 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import './SignalOrb.css';
-const modes = {
-  idle: [0.23, 0.06, 0.0],
-  listening: [0.46, 0.21, 0.35],
-  thinking: [0.84, 0.94, 0.14],
-  speaking: [0.87, 0.1, 1.0]
-};
+
+const rates = { idle: 0.065, listening: 0.44, thinking: 0.82, speaking: 0.94 };
+
 const FRAGMENT = `#version 300 es
 precision highp float;
 uniform float time;
-uniform float rotation;
-uniform float resolution;
+uniform vec2 resolution;
 uniform vec3 tint;
 uniform vec3 light;
 uniform vec2 cursor;
-uniform vec4 shape;
+uniform vec4 motion;
+uniform float intensity;
 out vec4 color;
 
 float grain(vec2 p) {
- vec3 q = fract(p.xyx * vec3(0.1031,0.103,0.0973));
- q += dot(q,q.yzx+33.33);
- return fract((q.x + q.y)*q.z);
+  vec3 q = fract(p.xyx * vec3(0.1031, 0.103, 0.0973));
+  q += dot(q, q.yzx + 33.33);
+  return fract((q.x + q.y) * q.z);
 }
 
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(grain(i), grain(i + vec2(1, 0)), f.x),
+             mix(grain(i + vec2(0, 1)), grain(i + 1.0), f.x), f.y) - 0.5;
+}
 
-mat2 spin(float a){
- float c=cos(a),s=sin(a);
- return mat2(c,s,-s,c);
+float haze(vec2 p) {
+  mat2 m = mat2(1.69, 1.27, -1.27, 1.69);
+  return noise(p) + 0.48 * noise(m*p) + 0.24 * noise(m*m*p) + 0.12 * noise(m*m*m*p);
 }
-float noise(vec2 p){
- vec2 i=floor(p),f=fract(p);
- f=f*f*(3.0-2.0*f);
- return mix(mix(grain(i),grain(i+vec2(1,0)),f.x),mix(grain(i+vec2(0,1)),grain(i+1.0),f.x),f.y)-0.5;
-}
-float haze(vec2 p){
- mat2 m=mat2(1.69,1.27,-1.27,1.69);
- return noise(p)+0.48*noise(m*p)+0.24*noise(m*m*p)+0.12*noise(m*m*m*p)+0.055*noise(m*m*m*m*p);
-}
-void main(){
- vec2 uv=gl_FragCoord.xy/resolution*2.0-1.0;
- float t=time;
- float energy=shape.x;
- float whirl=shape.y;
- float wave=shape.z;
- float r=length(uv);
- float radius=0.835+whirl*.025+energy*0.133+0.008*sin(t*2.0);
- float coverage=1.0-smoothstep(radius-2.0/resolution,radius,r);
- if(coverage<=0.0){color=vec4(0.0);return;}
- vec2 p=uv/radius;
- float z=sqrt(max(0.0,1.0-dot(p,p)));
- p-=cursor*(0.05+0.14*z);
 
- vec2 q=spin(whirl*1.35*z-rotation+.18*sin(.71*t)-.19)*p*(1.0+.33*(1.0-z));
- vec2 v=q*1.28;
- float pressure=0.25+energy*.48+wave*.14;
- v.y+=sin(q.x*3.2+t*1.4)*pressure*.52;
- v.x+=.22*sin(v.y*2.15+t*.97);
- vec2 currents=vec2(haze(v+vec2(.24*t,.31)),haze(v+vec2(4.,-.27*t)));
- vec2 flow=v+currents*.73;
- float mist=haze(flow*1.38+vec2(-.32*t+.16,0.));
- float fine=haze(flow*4.8+.65*mist-.12*t);
- float voice=energy*wave*(.31+.25*cos(q.x*4.6+t*3.1));
- float h=q.y-voice+.23*sin(2.4*q.x-.6*t)+.48*currents.x+.31*currents.y+.47*mist+.095*fine;
- float f=flow.x*.35+flow.y*.26+.47*mist;
- float seam=mix(.136,.54,smoothstep(-.5,.4,f));
- vec3 milk=mix(light,vec3(1.),.96);
- vec3 deep=tint*vec3(.38,.34,.48);
- vec3 col=mix(deep,tint,smoothstep(-1.07,-.32,h-.45*currents.x));
- col=mix(col,light,.87*smoothstep(-.69,.16,h+.46*mist-.39*f));
- col=mix(col,milk,smoothstep(-seam*1.36,seam,h));
- col=mix(col,light,smoothstep(-.39,1.08,h+1.6*currents.y+.52*f)*.73);
- col=mix(col,milk,.84*exp(-abs(h-.12-mist*.18)/(.06+seam*.5)));
- float path=h+.29*currents.y+.13*mist;
- float slope=1.-smoothstep(.2,.8,abs(path+.14));
- float ridge=exp(-abs(path+.24)/(.036+.26*seam));
- col=mix(col,mix(milk,light,.4),slope*ridge*(clamp(.24+.5*currents.y,0.,.74)));
- float spray=exp(-abs(h+.49+currents.x*.32-.4*q.x)/.29);
- col=mix(col,tint,spray*.36);
- col=mix(col,vec3(1.),.19*(1.-z)*(1.-z));
- col=pow(max(col,vec3(.001)),vec3(1./max(.01,shape.w)));
- col+=(grain(gl_FragCoord.xy)-.5)*.094;
- color=vec4(clamp(col,0.,1.)*coverage,coverage);
+float speechRipple(float a, float t, float energy) {
+  float roll = sin(2.0*a + t*3.1 + 0.6*sin(2.4*t));
+  float swell = sin(3.0*a - t*3.9 + 1.2*sin(1.9*t));
+  float ripple = sin(5.0*a + t*5.8 + roll) + 0.5*sin(7.0*a - t*4.4 + swell);
+  return (0.51 + 0.49*energy) * (0.038*roll + 0.045*swell + 0.019*ripple);
+}
+
+void main() {
+  vec2 uv = gl_FragCoord.xy / resolution.x * 2.0 - 1.0;
+  float t = time;
+  float energy = motion.x, listen = motion.y, wave = motion.z, speak = motion.w;
+  float small = 1.0 - smoothstep(36.0, 124.0, resolution.y);
+  float radius = 0.84 + 0.024*listen + 0.006*sin(t*2.0) + energy*0.076 - 0.018*speak;
+  float ripple = speechRipple(atan(uv.y, uv.x + 0.00001), t, energy);
+  ripple *= speak * smoothstep(0.0, 0.68, length(uv));
+  float peak = max(0.0, radius + ripple - 0.92);
+  radius += ripple - peak * peak / (peak + 0.07);
+
+  vec2 p = uv / radius;
+  float phase = (5.1 - small*0.4)*p.x - 3.2*t + 0.34*sin(p.x*2.4 + t*1.6) - cursor.x*0.7;
+  float crest = sin(phase);
+  float swell = 0.5 + 0.5*sin(2.2*t);
+  p /= vec2(1.0 + wave*0.032, 1.0 - wave*0.059);
+  p.y -= wave * (0.03 + 0.019*swell) * crest;
+  float d = length(p) - 1.0;
+  float aa = max(1.0/resolution.x, 0.5*fwidth(d));
+  float coverage = 1.0 - smoothstep(-aa, aa, d);
+  if (coverage <= 0.0) { color = vec4(0.0); return; }
+
+  vec3 mist = mix(light, vec3(1.0), 0.65);
+  vec3 deep = tint * vec3(0.17, 0.14, 0.28);
+  float z = sqrt(max(0.0, 1.0 - dot(p, p)));
+  float arc = 1.0 - z;
+  vec2 q = p - cursor * vec2(0.12, 0.16) * z;
+  q *= 1.0 + 0.80*arc;
+  float angle = (0.18 + 0.24*sin(0.82*t) + (0.56 + speak*0.32)*z) * (1.0 - 0.63*wave);
+  q = mat2(cos(angle), sin(angle), -sin(angle), cos(angle)) * q;
+  float band = (0.23 + 0.094*swell) * sin(phase + 2.1*arc);
+  q.y -= 0.54*arc;
+  q.y += mix(0.24*sin(q.x*3.6 - t*1.3), -0.46*band, wave) - energy*0.22 + ripple*0.85;
+
+  vec2 drift = vec2(haze(q*1.45 - vec2(t*0.42, 0.7)), haze(q*1.15 + vec2(2.0, t*0.36)));
+  vec2 flow = q + 0.62*drift;
+  float vapor = haze(flow*1.7 - vec2(0.31*t, 0.0));
+  float wisps = haze(flow*vec2(2.6, 6.4) + vapor*0.78 - t*0.16);
+  float h = q.y - 0.54*wave*band + (0.44*drift.y + 0.36*vapor + (1.0-small)*0.092*wisps)*(1.0 - 0.30*wave);
+
+  float shade = 0.26*vapor + 0.35*drift.x - 0.18*drift.y;
+  float offset = p.x + 0.27 + shade;
+  float beam = exp(-1.85*offset*offset);
+  float cloud = h + 0.072*wisps*(1.0-small) + 0.10*drift.y;
+  float height = p.y + 0.61*drift.y + 0.15*vapor;
+  vec3 air = mix(tint, light, 0.49 + 0.41*beam);
+  vec3 sky = mix(air, tint*0.54, smoothstep(0.06, 1.57, height)*(0.77 + 0.23*wave));
+  float density = smoothstep(-0.15, 0.28 + 0.06*wave, cloud);
+  float scatter = smoothstep(-0.41, 0.16, h)*(1.0 - smoothstep(0.12, 0.68, cloud));
+  sky = mix(sky, mist, (0.22 + 0.69*beam - 0.08*wave + 0.09*small)*scatter);
+
+  float wake = p.y + 0.25 - 0.23*sin(phase + 0.84 + 2.3*arc) + 0.26*vapor;
+  float fold = mix(h + 0.34 + 0.37*drift.x - 0.14*flow.x, wake, 0.55*wave);
+  float front = smoothstep(-0.32, 0.13, fold);
+  vec3 base = mix(deep, tint*0.94, smoothstep(-0.95, 0.0, h - shade));
+  base = mix(base, light, 0.52*front*smoothstep(-0.45, 0.21, h + shade + 0.16));
+  vec3 col = mix(base, sky, density);
+  col = mix(col, deep, 0.44*(1.0-front));
+  float layer = 1.0 - smoothstep(0.0, 0.21, abs(fold + 0.07*vapor));
+  col = mix(col, light, layer*(0.035 + 0.20*beam));
+
+  vec3 keyDir = normalize(vec3(-0.50, 0.58, 0.64) + vec3(cursor*0.14, 0.0));
+  float key = dot(vec3(p, z), keyDir);
+  float fill = smoothstep(-0.12, 0.98, dot(p, vec2(0.76, -0.65)));
+  float rim = arc*arc;
+  float diffuse = smoothstep(-0.18, 0.88, key + 0.10*shade);
+  col *= 0.23 + 0.85*diffuse;
+  col = mix(col, mist, 0.18*smoothstep(0.62, 1.0, key + 0.11*shade));
+  col += tint * fill * (0.17 + 0.65*arc);
+  col = mix(col, light, rim*(0.2 + 0.46*fill + 0.52*smoothstep(-0.31, 0.65, key)));
+  col = pow(max(col, vec3(0.001)), vec3(1.0 / max(0.01, intensity)));
+  col += (grain(gl_FragCoord.xy) - 0.5) * 0.068 * (1.0-small);
+  color = vec4(clamp(col, 0.0, 1.0) * coverage, coverage);
 }`;
+
 const VERTEX = `#version 300 es
 void main(){
   vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
@@ -146,16 +178,19 @@ export default function SignalOrb({
     let visible = true;
     let frame = 0,
       previous = 0,
-      time = 0,
-      rotation = 0;
+      time = 0;
     let x = 0,
       y = 0,
       px = 0,
       py = 0;
     let program = null;
     let uniforms = {};
-    let [velocity, whirl, wave] = modes[settings.current.state] ?? modes.thinking;
+    let velocity = rates[settings.current.state] ?? rates.thinking;
+    let listening = Number(settings.current.state === 'listening');
+    let thinking = Number(settings.current.state === 'thinking');
+    let speaking = Number(settings.current.state === 'speaking');
     let energy = 0;
+    let last = settings.current;
     const stop = () => {
       cancelAnimationFrame(frame);
       frame = 0;
@@ -167,55 +202,50 @@ export default function SignalOrb({
       const opts = settings.current;
       const still = media.matches || opts.paused;
       const dt = previous ? Math.min(0.05, (now - previous) / 1000) : 0.016;
+      const freeze = opts.paused && previous !== 0 && last.state === opts.state && last.level === opts.level;
+      const k = still ? Number(!freeze) : 1 - Math.exp(-dt * 7.5);
       previous = now;
-      const k = still ? 1 : 1 - Math.exp(-dt * 5.2);
-      const [rate, swirl, voice] = modes[opts.state] ?? modes.thinking;
-      velocity += (rate - velocity) * k;
-      whirl += (swirl - whirl) * k;
-      wave += (voice - wave) * k;
+      last = opts;
+      velocity += ((rates[opts.state] ?? rates.thinking) - velocity) * k;
+      listening += (Number(opts.state === 'listening') - listening) * k;
+      thinking += (Number(opts.state === 'thinking') - thinking) * k;
+      speaking += (Number(opts.state === 'speaking') - speaking) * k;
       const speech = 0.16 + 0.68 * Math.abs(Math.sin(8 * time) * Math.sin(5.4 * time + 0.72));
-      const signal =
-        opts.level ??
-        (opts.state === 'speaking' ? speech : opts.state === 'listening' ? 0.19 + 0.15 * Math.sin(time * 5) : 0);
-      energy += (Math.max(0, Math.min(1, signal * opts.sensitivity)) - energy) * (still ? 1 : 1 - Math.exp(-dt * 16));
-      if (!still) {
-        const delta = dt * velocity * opts.speed;
-        time += delta;
-        if (opts.state === 'thinking') rotation = (rotation + 0.75 * delta) % (Math.PI * 2);
-        else {
-          const angle = Math.atan2(Math.sin(rotation), Math.cos(rotation));
-          rotation = angle * Math.exp(-dt * 3.6);
-        }
-      }
-      gl.uniform1f(uniforms.rotation, rotation);
+      const signal = opts.level ?? speaking * speech + listening * (0.24 + 0.15 * Math.sin(time * 5));
+      const amplitude = Math.max(0, Math.min(1, signal * opts.sensitivity));
+      if (!freeze) energy += (amplitude - energy) * (still ? 1 : 1 - Math.exp(-dt * 16));
+      if (!still) time += dt * velocity * opts.speed;
       px += ((opts.followPointer && !still ? x : 0) - px) * k;
       py += ((opts.followPointer && !still ? y : 0) - py) * k;
       gl.uniform1f(uniforms.time, time);
       gl.uniform2f(uniforms.cursor, px, py);
-      gl.uniform4f(uniforms.shape, energy, whirl, wave, opts.intensity);
+      gl.uniform4f(uniforms.motion, energy, listening, thinking, speaking);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       if (!still) frame = requestAnimationFrame(paint);
     };
     const sync = () => {
       if (!program) return;
       const opts = settings.current;
+      gl.uniform1f(uniforms.intensity, opts.intensity);
       gl.uniform3fv(uniforms.tint, channel(opts.color));
       gl.uniform3fv(uniforms.light, channel(opts.highlight));
       if (visible && !frame) frame = requestAnimationFrame(paint);
     };
     const resize = () => {
       if (!program) return;
-      const width = Math.max(1, Math.min(900, Math.round(el.clientWidth * Math.min(devicePixelRatio, 2))));
+      const size = el.clientWidth;
+      const density = size < 100 ? 3 : Math.min(devicePixelRatio, 2);
+      const width = Math.max(1, Math.min(900, Math.round(size * density)));
       el.width = el.height = width;
       gl.viewport(0, 0, width, width);
-      gl.uniform1f(uniforms.resolution, width);
+      gl.uniform2f(uniforms.resolution, width, size);
       sync();
     };
     const init = () => {
       program = createProgram(gl);
       if (!program) return;
       uniforms = {};
-      for (const name of ['time', 'rotation', 'resolution', 'tint', 'light', 'cursor', 'shape'])
+      for (const name of ['time', 'intensity', 'resolution', 'tint', 'light', 'cursor', 'motion'])
         uniforms[name] = gl.getUniformLocation(program, name);
       resize();
       el.dataset.ready = '';
@@ -236,8 +266,8 @@ export default function SignalOrb({
       x = y = 0;
     };
     const resizeObserver = new ResizeObserver(resize);
-    const visibility = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+    const visibility = new IntersectionObserver(entries => {
+      visible = entries[entries.length - 1].isIntersecting;
       if (visible) sync();
       else stop();
     });
@@ -266,6 +296,7 @@ export default function SignalOrb({
       }
     };
   }, [clickable]);
+
   const Tag = clickable ? 'button' : 'div';
   return (
     <Tag
@@ -276,6 +307,14 @@ export default function SignalOrb({
       className={`signal-orb ${className}`}
       style={{ width: size, '--so-low': color, '--so-high': highlight }}
     >
+      <span
+        aria-hidden="true"
+        className="signal-orb__glow"
+        style={{
+          opacity: state === 'listening' ? 1 : 0,
+          boxShadow: '0 -4cqw 18cqw 2cqw var(--so-high), 0 4cqw 22cqw 3cqw var(--so-low)'
+        }}
+      />
       <canvas ref={canvas} aria-hidden="true" className="signal-orb__surface" />
     </Tag>
   );
