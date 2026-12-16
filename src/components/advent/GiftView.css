@@ -135,8 +135,11 @@
 }
 
 .agv-files {
+  --agv-files-inset: 6px;
+  --agv-files-radius: 22px;
+  --agv-inner-radius: calc(var(--agv-files-radius) - var(--agv-files-inset));
   overflow: hidden;
-  border-radius: 22px;
+  border-radius: var(--agv-files-radius);
   background: var(--bg-card);
 }
 
@@ -145,7 +148,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 6px;
+  padding: var(--agv-files-inset);
 }
 
 .agv-tabs {
@@ -161,7 +164,7 @@
   height: 32px;
   padding: 0 12px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--agv-inner-radius);
   background: transparent;
   color: var(--text-muted);
   font:
@@ -330,8 +333,8 @@
 }
 
 .agv-code {
-  margin: 0 6px 6px;
-  border-radius: 16px;
+  margin: 0 var(--agv-files-inset) var(--agv-files-inset);
+  border-radius: var(--agv-inner-radius);
   background: var(--bg-body);
 }
 

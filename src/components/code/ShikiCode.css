@@ -1,0 +1,83 @@
+.shiki-code {
+  width: 100%;
+  overflow: auto;
+  border: 1px solid var(--border-secondary);
+  border-radius: var(--radius-lg);
+  background: var(--code-bg);
+  box-shadow: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-primary) transparent;
+}
+
+.shiki-code .shiki,
+.shiki-code .shiki-fallback {
+  width: max-content;
+  min-width: 100%;
+  margin: 0;
+  padding: 1rem 0.875rem;
+  border: 0;
+  background: transparent !important;
+  font-family: 'Google Sans Code', monospace;
+  font-size: 14px;
+  line-height: 1.55;
+  text-shadow: none;
+  tab-size: 2;
+}
+
+.shiki-code .shiki code,
+.shiki-code .shiki-fallback code {
+  display: block;
+}
+
+.shiki-code .line {
+  display: inline-block;
+  min-width: 100%;
+}
+
+.shiki-code.has-line-numbers .shiki code,
+.shiki-code.has-line-numbers .shiki-fallback code {
+  counter-reset: shiki-line;
+}
+
+.shiki-code.has-line-numbers .line {
+  counter-increment: shiki-line;
+}
+
+.shiki-code.has-line-numbers .line::before,
+.shiki-code.has-line-numbers .shiki-fallback code::before {
+  display: inline-block;
+  width: 1.4rem;
+  margin-right: 0.6rem;
+  color: var(--text-dimmed);
+  text-align: right;
+  user-select: none;
+}
+
+.shiki-code.has-line-numbers .line::before {
+  content: counter(shiki-line);
+}
+
+.shiki-code.has-line-numbers .shiki-fallback code::before {
+  content: '1';
+}
+
+:root[data-theme='light'] .shiki-code .shiki,
+:root[data-theme='light'] .shiki-code .shiki span {
+  color: var(--shiki-light) !important;
+  font-style: var(--shiki-light-font-style) !important;
+  font-weight: var(--shiki-light-font-weight) !important;
+  text-decoration: var(--shiki-light-text-decoration) !important;
+}
+
+:root[data-theme='dark'] .shiki-code .shiki,
+:root[data-theme='dark'] .shiki-code .shiki span {
+  color: var(--shiki-dark) !important;
+  font-style: var(--shiki-dark-font-style) !important;
+  font-weight: var(--shiki-dark-font-weight) !important;
+  text-decoration: var(--shiki-dark-text-decoration) !important;
+}
+
+.shiki-code .shiki-fallback {
+  color: var(--text-muted);
+  white-space: pre;
+}

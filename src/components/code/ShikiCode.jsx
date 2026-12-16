@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { highlightCode, peekHighlight } from '../../utils/shiki';
+import './ShikiCode.css';
 
 const ShikiCode = ({ code, language = 'jsx', showLineNumbers = true }) => {
   const source = String(code ?? '');
