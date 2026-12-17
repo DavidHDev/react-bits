@@ -39,17 +39,10 @@ const EASINGS = {
 };
 
 const getDecimalPlaces = num => {
-  const str = num.toString();
-
-  if (str.includes('.')) {
-    const decimals = str.split('.')[1];
-
-    if (parseInt(decimals) !== 0) {
-      return decimals.length;
-    }
-  }
-
-  return 0;
+  const [coefficient, exponent = '0'] = num.toString().split('e');
+  const fraction = coefficient.split('.')[1] ?? '';
+  // 1.25e-7 needs nine decimal places. toFixed accepts at most 100.
+  return Math.min(100, Math.max(0, fraction.length - Number(exponent)));
 };
 
 const unitFor = value => UNITS.find(([size]) => Math.abs(value) >= size * 0.9995) || [1, ''];
@@ -61,18 +54,20 @@ const scaleFor = (value, compact, decimals, places) => {
   return { size, label, digits };
 };
 
-const splitNumber = (value, digits, size) => {
-  const fixed = (Math.abs(value) / size).toFixed(digits);
+const splitNumber = (value, digits, size, decimals) => {
+  const scaled = Math.abs(value) / size;
+  // Pad to the shared width without exposing floating-point noise from the other endpoint.
+  const fixed = scaled.toFixed(decimals ?? Math.min(digits, getDecimalPlaces(scaled)));
   const [int, frac = ''] = fixed.split('.');
-  return { negative: value < 0 && Number(fixed) !== 0, int, frac };
+  return { negative: value < 0 && Number(fixed) !== 0, int, frac: frac.padEnd(digits, '0') };
 };
 
 const group = (int, separator) => (separator ? int.replace(/\B(?=(\d{3})+(?!\d))/g, separator) : int);
 
 const buildRoll = (a, b, spin, { compact, decimals, places, separator }) => {
   const { size, label, digits } = scaleFor(b, compact, decimals, places);
-  const pa = splitNumber(a, digits, size);
-  const pb = splitNumber(b, digits, size);
+  const pa = splitNumber(a, digits, size, decimals);
+  const pb = splitNumber(b, digits, size, decimals);
   const length = Math.max(pa.int.length, pb.int.length);
   const slots = [];
   const columns = [];
@@ -151,7 +146,7 @@ export default function CountUp({
   const formatValue = useCallback(
     latest => {
       const { size, label, digits } = scaleFor(latest, compact, decimals, places);
-      const parts = splitNumber(latest, digits, size);
+      const parts = splitNumber(latest, digits, size, decimals);
       const body = `${parts.negative ? '-' : ''}${group(parts.int, separator)}${parts.frac ? `.${parts.frac}` : ''}`;
       return `${prefix}${body}${label}${suffix}`;
     },
@@ -295,7 +290,7 @@ export default function CountUp({
       };
     } else {
       render = t => {
-        const value = play.from + (play.to - play.from) * ease(progress(t));
+        const value = t >= total ? play.to : play.from + (play.to - play.from) * ease(progress(t));
         valueRef.current = value;
         if (textRef.current) textRef.current.textContent = latestRef.current.formatValue(value);
       };

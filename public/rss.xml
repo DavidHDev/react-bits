@@ -40,6 +40,14 @@
       <description>Arrow keys, Home and End now move the caret in editable slide content without switching slides.</description>
     </item>
     <item>
+      <title>Updated: Count Up</title>
+      <link>https://reactbits.dev/text-animations/count-up</link>
+      <guid isPermaLink="false">reactbits:TextAnimations/CountUp@2026-12-14</guid>
+      <pubDate>Mon, 14 Dec 2026 12:00:00 GMT</pubDate>
+      <category>Text Animations</category>
+      <description>CountUp now keeps small values such as 0.0000001 visible when decimals are set automatically.</description>
+    </item>
+    <item>
       <title>New: Activity Ribbon</title>
       <link>https://reactbits.dev/micro/activity-ribbon</link>
       <guid isPermaLink="false">reactbits:Micro/ActivityRibbon@added</guid>
@@ -798,14 +806,6 @@
       <pubDate>Tue, 10 Nov 2026 12:00:00 GMT</pubDate>
       <category>Animations</category>
       <description>Loads without freezing the page while its effect starts up, and frees graphics memory when removed.</description>
-    </item>
-    <item>
-      <title>Updated: Gradient ASCII</title>
-      <link>https://reactbits.dev/backgrounds/gradient-ascii</link>
-      <guid isPermaLink="false">reactbits:Backgrounds/GradientASCII@2026-11-10</guid>
-      <pubDate>Tue, 10 Nov 2026 12:00:00 GMT</pubDate>
-      <category>Backgrounds</category>
-      <description>Loads without freezing the page while its effect starts up, and now renders in Strict Mode.</description>
     </item>
   </channel>
 </rss>
