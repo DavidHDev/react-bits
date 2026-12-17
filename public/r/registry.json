@@ -10338,6 +10338,72 @@
 			]
 		},
 		{
+			"name": "ParticleRays-JS-CSS",
+			"title": "ParticleRays",
+			"description": "Light rays inspired by Raycast. Hover to make particles sparkle or click to send a ripple.",
+			"type": "registry:component",
+			"dependencies": [],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:file",
+					"path": "ParticleRays.css",
+					"target": "@components/ParticleRays.css"
+				},
+				{
+					"type": "registry:component",
+					"path": "ParticleRays.jsx"
+				}
+			]
+		},
+		{
+			"name": "ParticleRays-JS-TW",
+			"title": "ParticleRays",
+			"description": "Light rays inspired by Raycast. Hover to make particles sparkle or click to send a ripple.",
+			"type": "registry:component",
+			"dependencies": [],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:component",
+					"path": "ParticleRays/ParticleRays.jsx"
+				}
+			]
+		},
+		{
+			"name": "ParticleRays-TS-CSS",
+			"title": "ParticleRays",
+			"description": "Light rays inspired by Raycast. Hover to make particles sparkle or click to send a ripple.",
+			"type": "registry:component",
+			"dependencies": [],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:file",
+					"path": "ParticleRays.css",
+					"target": "@components/ParticleRays.css"
+				},
+				{
+					"type": "registry:component",
+					"path": "ParticleRays.tsx"
+				}
+			]
+		},
+		{
+			"name": "ParticleRays-TS-TW",
+			"title": "ParticleRays",
+			"description": "Light rays inspired by Raycast. Hover to make particles sparkle or click to send a ripple.",
+			"type": "registry:component",
+			"dependencies": [],
+			"registryDependencies": [],
+			"files": [
+				{
+					"type": "registry:component",
+					"path": "ParticleRays/ParticleRays.tsx"
+				}
+			]
+		},
+		{
 			"name": "Heatwave-JS-CSS",
 			"title": "Heatwave",
 			"description": "Arcs of heat that rise from a single point, warm up around the cursor and send a heat wave out on click.",

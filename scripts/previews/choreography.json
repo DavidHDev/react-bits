@@ -7235,6 +7235,43 @@
     ]
   },
   {
+    "slug": "particle-rays",
+    "duration": 6.4,
+    "warmup": 0,
+    "loop": "replay",
+    "frame": "full",
+    "cursor": "none",
+    "props": {},
+    "lightProps": {},
+    "actions": [
+      {
+        "type": "path",
+        "from": 1.65,
+        "to": 2.6,
+        "points": [
+          [0.24, 0.6],
+          [0.47, 0.44],
+          [0.58, 0.28]
+        ],
+        "ease": "inOut"
+      },
+      { "type": "click", "at": 2.62, "x": 0.58, "y": 0.28 },
+      {
+        "type": "path",
+        "from": 3.2,
+        "to": 4.65,
+        "points": [
+          [0.58, 0.28],
+          [0.5, 0.57],
+          [0.43, 0.41]
+        ],
+        "ease": "inOut"
+      },
+      { "type": "click", "at": 4.67, "x": 0.43, "y": 0.41 },
+      { "type": "leave", "at": 5.3 }
+    ]
+  },
+  {
     "slug": "side-rays",
     "duration": 7.5,
     "warmup": 0,

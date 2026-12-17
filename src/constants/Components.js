@@ -256,6 +256,7 @@ const backgrounds = {
   'holo-mosaic': () => import('../demo/Backgrounds/HoloMosaicDemo.jsx'),
   'neon-glyphs': () => import('../demo/Backgrounds/NeonGlyphsDemo.jsx'),
   'line-spiral': () => import('../demo/Backgrounds/LineSpiralDemo.jsx'),
+  'particle-rays': () => import('../demo/Backgrounds/ParticleRaysDemo.jsx'),
   heatwave: () => import('../demo/Backgrounds/HeatwaveDemo.jsx')
 };
 

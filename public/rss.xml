@@ -5,8 +5,16 @@
     <link>https://reactbits.dev/get-started/changelog</link>
     <description>Keep up with the newest additions to React Bits.</description>
     <language>en-us</language>
-    <lastBuildDate>Wed, 16 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 17 Dec 2026 12:00:00 GMT</lastBuildDate>
     <atom:link href="https://reactbits.dev/rss.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>New: Particle Rays</title>
+      <link>https://reactbits.dev/backgrounds/particle-rays</link>
+      <guid isPermaLink="false">reactbits:Backgrounds/ParticleRays@added</guid>
+      <pubDate>Thu, 17 Dec 2026 12:00:00 GMT</pubDate>
+      <category>Backgrounds</category>
+      <description>Light rays inspired by Raycast.</description>
+    </item>
     <item>
       <title>Updated: Signal Orb</title>
       <link>https://reactbits.dev/micro/signal-orb</link>
@@ -14,6 +22,22 @@
       <pubDate>Wed, 16 Dec 2026 12:00:00 GMT</pubDate>
       <category>Micro</category>
       <description>Softer idle motion, a color-matched listening glow and liquid waves for thinking and speaking. Try all four states in the new prompt box view.</description>
+    </item>
+    <item>
+      <title>Updated: Call Chip</title>
+      <link>https://reactbits.dev/micro/call-chip</link>
+      <guid isPermaLink="false">reactbits:Micro/CallChip@2026-12-14</guid>
+      <pubDate>Mon, 14 Dec 2026 12:00:00 GMT</pubDate>
+      <category>Micro</category>
+      <description>The progress fill now starts at zero on first navigation and advances with the timer.</description>
+    </item>
+    <item>
+      <title>Updated: Carousel</title>
+      <link>https://reactbits.dev/components/carousel</link>
+      <guid isPermaLink="false">reactbits:Components/Carousel@2026-12-14</guid>
+      <pubDate>Mon, 14 Dec 2026 12:00:00 GMT</pubDate>
+      <category>Components</category>
+      <description>Arrow keys, Home and End now move the caret in editable slide content without switching slides.</description>
     </item>
     <item>
       <title>New: Activity Ribbon</title>
@@ -456,6 +480,14 @@
       <description>Turns any logo or word into a neon heat map that melts open under the cursor.</description>
     </item>
     <item>
+      <title>Updated: Shuffle</title>
+      <link>https://reactbits.dev/text-animations/shuffle</link>
+      <guid isPermaLink="false">reactbits:TextAnimations/Shuffle@2026-11-22</guid>
+      <pubDate>Sun, 22 Nov 2026 12:00:00 GMT</pubDate>
+      <category>Text Animations</category>
+      <description>Fixed the old text staying on screen when the text prop changes after the first render.</description>
+    </item>
+    <item>
       <title>New: Holo Mosaic</title>
       <link>https://reactbits.dev/backgrounds/holo-mosaic</link>
       <guid isPermaLink="false">reactbits:Backgrounds/HoloMosaic@added</guid>
@@ -774,38 +806,6 @@
       <pubDate>Tue, 10 Nov 2026 12:00:00 GMT</pubDate>
       <category>Backgrounds</category>
       <description>Loads without freezing the page while its effect starts up, and now renders in Strict Mode.</description>
-    </item>
-    <item>
-      <title>Updated: Laser Flow</title>
-      <link>https://reactbits.dev/animations/laser-flow</link>
-      <guid isPermaLink="false">reactbits:Animations/LaserFlow@2026-11-10</guid>
-      <pubDate>Tue, 10 Nov 2026 12:00:00 GMT</pubDate>
-      <category>Animations</category>
-      <description>Loads without freezing the page while its effect starts up, and frees graphics memory when removed.</description>
-    </item>
-    <item>
-      <title>Updated: Magic Rings</title>
-      <link>https://reactbits.dev/backgrounds/magic-rings</link>
-      <guid isPermaLink="false">reactbits:Backgrounds/MagicRings@2026-11-10</guid>
-      <pubDate>Tue, 10 Nov 2026 12:00:00 GMT</pubDate>
-      <category>Backgrounds</category>
-      <description>Loads without freezing the page, switches looks without stalling and frees graphics memory when removed.</description>
-    </item>
-    <item>
-      <title>Updated: Magnet Lines</title>
-      <link>https://reactbits.dev/backgrounds/magnet-lines</link>
-      <guid isPermaLink="false">reactbits:Backgrounds/MagnetLines@2026-11-10</guid>
-      <pubDate>Tue, 10 Nov 2026 12:00:00 GMT</pubDate>
-      <category>Backgrounds</category>
-      <description>Loads without freezing the page, rebuilds its grid up to four times faster and frees graphics memory when removed.</description>
-    </item>
-    <item>
-      <title>Updated: Metallic Paint</title>
-      <link>https://reactbits.dev/animations/metallic-paint</link>
-      <guid isPermaLink="false">reactbits:Animations/MetallicPaint@2026-11-10</guid>
-      <pubDate>Tue, 10 Nov 2026 12:00:00 GMT</pubDate>
-      <category>Animations</category>
-      <description>Loads without freezing the page while its effect starts up.</description>
     </item>
   </channel>
 </rss>

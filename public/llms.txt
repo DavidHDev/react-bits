@@ -269,6 +269,7 @@ Notes:
 - [Molten Metal](https://www.reactbits.dev/backgrounds/molten-metal): Swirling caustic filaments with white-hot cores that heat up under the cursor and flare on click. CLI: `MoltenMetal`.
 - [Neon Glyphs](https://www.reactbits.dev/backgrounds/neon-glyphs): A deep field of glowing neon glyphs floating through a 3D plane, with bloom and a color-split edge fade. CLI: `NeonGlyphs`.
 - [Orb](https://www.reactbits.dev/backgrounds/orb): A glowing ring of swirling color that breathes, trails an orbiting light and reaches toward the cursor. CLI: `Orb`.
+- [Particle Rays](https://www.reactbits.dev/backgrounds/particle-rays): Light rays inspired by Raycast. Hover to make particles sparkle or click to send a ripple. CLI: `ParticleRays`.
 - [Particles](https://www.reactbits.dev/backgrounds/particles): A drifting 3D field of particles with glow, twinkle, constellation lines and cursor interaction. CLI: `Particles`.
 - [Pattern Waves](https://www.reactbits.dev/backgrounds/pattern-waves): A lit halftone surface of dots, lines or glyphs that moves like draped silk. CLI: `PatternWaves`.
 - [Pixel Blast](https://www.reactbits.dev/backgrounds/pixel-blast): Dithered pixel clouds that drift, shimmer and light up under the cursor, with ripples, shapes and a perspective floor. CLI: `PixelBlast`.

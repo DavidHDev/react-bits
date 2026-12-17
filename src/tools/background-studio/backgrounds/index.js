@@ -1997,6 +1997,32 @@ export const BACKGROUNDS = [
     ]
   },
   {
+    id: 'particle-rays',
+    label: 'Particle Rays',
+    component: () => import('../../../content/Backgrounds/ParticleRays/ParticleRays.jsx'),
+    installCommand: 'npx shadcn@latest add "https://reactbits.dev/default/backgrounds/particle-rays"',
+    props: [
+      { name: 'color', type: 'color', default: '#ff4d3d', label: 'Ray Color' },
+      { name: 'particleColor', type: 'color', default: '#ff9270', label: 'Particle Color' },
+      { name: 'intensity', type: 'number', default: 1, min: 0, max: 2, step: 0.05, label: 'Intensity' },
+      { name: 'spread', type: 'number', default: 1, min: 0.25, max: 2.5, step: 0.05, label: 'Spread' },
+      { name: 'length', type: 'number', default: 1, min: 0.25, max: 2.5, step: 0.05, label: 'Length' },
+      { name: 'originX', type: 'number', default: 0.5, min: 0, max: 1, step: 0.01, label: 'Origin X' },
+      { name: 'angle', type: 'number', default: 0, min: -75, max: 75, step: 1, label: 'Angle' },
+      { name: 'rayCount', type: 'number', default: 12, min: 3, max: 32, step: 1, label: 'Ray Count' },
+      { name: 'particleCount', type: 'number', default: 16500, min: 0, max: 30000, step: 500, label: 'Particle Count' },
+      { name: 'particleSize', type: 'number', default: 1, min: 0.25, max: 3, step: 0.05, label: 'Particle Size' },
+      { name: 'speed', type: 'number', default: 1, min: 0, max: 3, step: 0.05, label: 'Speed' },
+      { name: 'sparkle', type: 'number', default: 1, min: 0, max: 3, step: 0.05, label: 'Sparkle' },
+      { name: 'hoverRadius', type: 'number', default: 0.16, min: 0.04, max: 0.5, step: 0.01, label: 'Hover Radius' },
+      { name: 'rippleStrength', type: 'number', default: 1, min: 0, max: 3, step: 0.05, label: 'Ripple Strength' },
+      { name: 'rippleSpeed', type: 'number', default: 1, min: 0.25, max: 3, step: 0.05, label: 'Ripple Speed' },
+      { name: 'intro', type: 'boolean', default: true, label: 'Intro' },
+      { name: 'introDuration', type: 'number', default: 1.6, min: 0.5, max: 5, step: 0.1, label: 'Intro Duration' },
+      { name: 'lightMode', type: 'boolean', default: false, label: 'Light Mode' }
+    ]
+  },
+  {
     id: 'heatwave',
     label: 'Heatwave',
     component: () => import('../../../content/Backgrounds/Heatwave/Heatwave.jsx'),

@@ -2488,6 +2488,15 @@ export const componentMetadata = {
     tags: ['webgl', 'spiral', 'lines', 'tunnel', 'glow', 'interactive'],
     added: '2026-11-30'
   },
+  'Backgrounds/ParticleRays': {
+    videoUrl: '/assets/video/particlerays.webm',
+    description: 'Light rays inspired by Raycast. Hover to make particles sparkle or click to send a ripple.',
+    category: 'Backgrounds',
+    name: 'ParticleRays',
+    docsUrl: 'https://reactbits.dev/backgrounds/particle-rays',
+    tags: ['webgl', 'particles', 'light', 'rays', 'dust', 'sparkle', 'ripple', 'interactive'],
+    added: '2026-12-17'
+  },
   'Backgrounds/Heatwave': {
     videoUrl: '/assets/video/heatwave.webm',
     description: 'Arcs of heat that rise from a single point, warm up around the cursor and send a heat wave out on click.',

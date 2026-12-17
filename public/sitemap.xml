@@ -79,7 +79,7 @@
   </url>
   <url>
     <loc>https://reactbits.dev/text-animations/shuffle</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-11-22</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/text-animations/shiny-text</loc>
@@ -451,7 +451,7 @@
   </url>
   <url>
     <loc>https://reactbits.dev/components/carousel</loc>
-    <lastmod>2026-10-09</lastmod>
+    <lastmod>2026-12-14</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/components/spotlight-card</loc>
@@ -623,7 +623,7 @@
   </url>
   <url>
     <loc>https://reactbits.dev/micro/call-chip</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-14</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/micro/status-mark</loc>
@@ -700,6 +700,10 @@
   <url>
     <loc>https://reactbits.dev/micro/squish-switch</loc>
     <lastmod>2026-12-13</lastmod>
+  </url>
+  <url>
+    <loc>https://reactbits.dev/backgrounds/particle-rays</loc>
+    <lastmod>2026-12-17</lastmod>
   </url>
   <url>
     <loc>https://reactbits.dev/backgrounds/heatwave</loc>
