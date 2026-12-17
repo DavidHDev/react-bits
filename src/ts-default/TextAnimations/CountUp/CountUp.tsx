@@ -122,10 +122,12 @@ const scaleFor = (value: number, compact: boolean, decimals: number | undefined,
   return { size, label, digits };
 };
 
-const splitNumber = (value: number, digits: number, size: number) => {
-  const fixed = (Math.abs(value) / size).toFixed(digits);
+const splitNumber = (value: number, digits: number, size: number, decimals: number | undefined) => {
+  const scaled = Math.abs(value) / size;
+  // Pad to the shared width without exposing floating-point noise from the other endpoint.
+  const fixed = scaled.toFixed(decimals ?? Math.min(digits, getDecimalPlaces(scaled)));
   const [int, frac = ''] = fixed.split('.');
-  return { negative: value < 0 && Number(fixed) !== 0, int, frac };
+  return { negative: value < 0 && Number(fixed) !== 0, int, frac: frac.padEnd(digits, '0') };
 };
 
 const group = (int: string, separator: string) => (separator ? int.replace(/\B(?=(\d{3})+(?!\d))/g, separator) : int);
@@ -142,8 +144,8 @@ const buildRoll = (
   }: { compact: boolean; decimals: number | undefined; places: number; separator: string }
 ): Roll => {
   const { size, label, digits } = scaleFor(b, compact, decimals, places);
-  const pa = splitNumber(a, digits, size);
-  const pb = splitNumber(b, digits, size);
+  const pa = splitNumber(a, digits, size, decimals);
+  const pb = splitNumber(b, digits, size, decimals);
   const length = Math.max(pa.int.length, pb.int.length);
   const slots: Slot[] = [];
   const columns: Column[] = [];
@@ -223,7 +225,7 @@ export default function CountUp({
   const formatValue = useCallback(
     (latest: number) => {
       const { size, label, digits } = scaleFor(latest, compact, decimals, places);
-      const parts = splitNumber(latest, digits, size);
+      const parts = splitNumber(latest, digits, size, decimals);
       const body = `${parts.negative ? '-' : ''}${group(parts.int, separator)}${parts.frac ? `.${parts.frac}` : ''}`;
       return `${prefix}${body}${label}${suffix}`;
     },
@@ -370,7 +372,7 @@ export default function CountUp({
       };
     } else {
       render = (t: number) => {
-        const value = play.from + (play.to - play.from) * ease(progress(t));
+        const value = t >= total ? play.to : play.from + (play.to - play.from) * ease(progress(t));
         valueRef.current = value;
         if (textRef.current) textRef.current.textContent = latestRef.current?.formatValue(value) ?? '';
       };
