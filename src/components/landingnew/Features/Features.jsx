@@ -112,7 +112,7 @@ function StackChoice({ label, options, value, onChange }) {
     <div role="group" aria-label={label} className="ln-feat-choice">
       {options.map(([id, name, icon]) => (
         <button key={id} type="button" aria-pressed={id === value} onClick={() => onChange(id)}>
-          <i data-icon={id} style={{ '--icon': 'url(' + icon + ')' }} aria-hidden="true" />
+          <i data-icon={id} style={{ '--icon': `url("${icon}")` }} aria-hidden="true" />
           {name}
         </button>
       ))}
