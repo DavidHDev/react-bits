@@ -669,6 +669,10 @@ export const componentMetadata = {
     added: '2024-08-13',
     updates: [
       {
+        date: '2026-12-14',
+        note: 'CountUp now keeps small values such as 0.0000001 visible when decimals are set automatically.'
+      },
+      {
         date: '2026-10-13',
         note: 'Numbers can roll into place like an odometer, settle with a spring, shorten to 1.2K or 3.4M and replay on hover.'
       }
