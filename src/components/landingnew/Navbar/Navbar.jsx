@@ -278,7 +278,7 @@ const Navbar = ({ showDocs }) => {
     >
       <div className="ln-navbar-inner">
         <div className="ln-navbar-left">
-          <Link to="/" className="ln-navbar-logo">
+          <Link to="/" className="ln-navbar-logo" aria-label="React Bits home">
             <Logo />
           </Link>
 
