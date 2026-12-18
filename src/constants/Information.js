@@ -571,7 +571,7 @@ export const componentMetadata = {
   },
   'Backgrounds/Antigravity': {
     videoUrl: '/assets/video/antigravity.webm',
-    description: 'A field of particles that lifts into a glowing ring around the cursor and bursts outward on click.',
+    description: 'Colorful dashes follow your cursor. Click to send a ripple. Inspired by Google Antigravity.',
     category: 'Backgrounds',
     name: 'Antigravity',
     docsUrl: 'https://reactbits.dev/backgrounds/antigravity',
@@ -589,6 +589,10 @@ export const componentMetadata = {
       {
         date: '2026-11-10',
         note: 'Loads without freezing the page while its effect starts up, and frees graphics memory when removed.'
+      },
+      {
+        date: '2026-12-18',
+        note: 'Liftoff adds flowing colors, smoother cursor tracking and ripples on click or tap. Try Magnet for a softer purple ring that bursts on release.'
       }
     ]
   },

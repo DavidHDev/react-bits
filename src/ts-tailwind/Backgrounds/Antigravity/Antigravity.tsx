@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 
 type Shape = 'capsule' | 'sphere' | 'box' | 'tetrahedron';
-type ColorMode = 'conic' | 'radial' | 'random';
+type ColorMode = 'flow' | 'conic' | 'radial' | 'random';
 
 export interface AntigravityProps {
   count?: number;
@@ -24,9 +24,11 @@ export interface AntigravityProps {
   depthFactor?: number;
   pulseSpeed?: number;
   particleShape?: Shape;
+  fieldMode?: 'repel' | 'attract';
   fieldStrength?: number;
   ambient?: number;
   interactive?: boolean;
+  clickRipple?: boolean;
   clickBurst?: boolean;
   intro?: boolean;
   lightMode?: boolean;
@@ -55,9 +57,11 @@ interface Settings {
   depth: number;
   pulse: number;
   shape: number;
+  attract: boolean;
   tightness: number;
   ambient: number;
   interactive: boolean;
+  clickRipple: boolean;
   clickBurst: boolean;
   intro: boolean;
   light: boolean;
@@ -76,45 +80,32 @@ interface Linking {
   fragment: WebGLShader;
 }
 
-interface Field {
-  total: number;
-  width: number;
-  height: number;
-  homeX: Float32Array;
-  homeY: Float32Array;
-  band: Float32Array;
-  phase: Float32Array;
-  agility: Float32Array;
-  delay: Float32Array;
-  orbit: Float32Array;
-  x: Float32Array;
-  y: Float32Array;
-  vx: Float32Array;
-  vy: Float32Array;
-  particles: Float32Array;
-  seeds: Float32Array;
-}
-
+// Inspired by the particle field at https://antigravity.google/
 const PIXEL_BUDGET = 2.4e6;
 const WORLD_HEIGHT = 31.5;
 const PALETTE_SIZE = 256;
-const DEFAULT_COLORS = ['#5227FF', '#FF9FFC', '#B497CF'];
+const RIPPLE_COUNT = 4;
+const DEFAULT_COLORS = ['#2C64ED', '#F84240', '#FFD200'];
 const SHAPES: Record<Shape, number> = { capsule: 0, sphere: 1, box: 2, tetrahedron: 3 };
-const COLOR_MODES: Record<ColorMode, number> = { conic: 0, radial: 1, random: 2 };
+const COLOR_MODES: Record<ColorMode, number> = { conic: 0, radial: 1, random: 2, flow: 3 };
 
 const VERTEX = `#version 300 es
 precision highp float;
 layout(location = 0) in vec2 aCorner;
-layout(location = 1) in vec4 aParticle;
-layout(location = 2) in vec4 aSeed;
+layout(location = 1) in vec4 aSeed;
 uniform vec2 uSize;
-uniform float uPixel;
 uniform vec2 uCursor;
+uniform vec3 uWave;
+uniform float uPixel;
 uniform float uRing;
-uniform float uBand;
+uniform float uMagnet;
+uniform float uStrength;
+uniform bool uAttract;
 uniform float uParticle;
 uniform float uAmbient;
 uniform float uTime;
+uniform float uSpin;
+uniform int uLayer;
 uniform float uPulse;
 uniform float uVariance;
 uniform float uDepth;
@@ -123,56 +114,137 @@ uniform float uColorMode;
 uniform float uStops;
 uniform float uHue;
 uniform float uReveal;
-uniform float uStreak;
 uniform float uCharge;
+uniform vec3 uBurst;
+uniform vec3 uRipples[${RIPPLE_COUNT}];
 out vec2 vLocal;
 out vec2 vBounds;
 out float vU;
 out float vAlpha;
 out float vSoft;
 
+const float TAU = 6.28318530718;
+
+float flow(vec2 p, float t) {
+  vec2 q = p * 6.7;
+  q += 0.48 * sin(q.yx * 0.8 + vec2(1.1, -0.75) * t);
+  float field = sin(q.x + t) + cos(q.y - 1.23 * t);
+  field += 0.65 * sin(dot(q, vec2(0.7, 0.96)) - 1.47 * t);
+  field += 0.36 * cos(dot(q, vec2(-1.3, 0.52)) + t * 1.8);
+  return smoothstep(-1.40, 2.74, field);
+}
+
 void main() {
-  vec2 rel = aParticle.xy - uCursor;
-  float dist = length(rel);
-  vec2 radial = dist > 1e-3 ? rel / dist : vec2(1.0, 0.0);
-  vec2 dir = radial;
-  float speed = length(aParticle.zw);
-  float streak = clamp(speed / uStreak, 0.0, 2.5);
-  if (speed > 1e-3) {
-    vec2 heading = aParticle.zw / speed * sign(dot(aParticle.zw, radial) + 1e-4);
-    dir = normalize(mix(radial, heading, smoothstep(0.0, 1.0, streak)));
+  float scale = clamp(uSize.x, 0.76 * uSize.y, uSize.y);
+  vec2 span = vec2(max(uSize.x, 1.54 * scale), uSize.y);
+  vec2 home = (aSeed.xy - 0.5) * span * 1.12;
+  if (!uAttract) {
+    vec2 p = home / scale;
+    home *= 1.02 + 0.5 * dot(p, p) / (1.0 + dot(p, p));
   }
-  float ring = exp(-pow((dist - uRing) / uBand, 2.0));
-  float z = aSeed.x;
-  float depth = 1.0 + z * 0.32 * uDepth;
-  float pulse = 1.0 + sin(uTime * uPulse + aSeed.y) * 0.22 * uVariance;
-  float grow = uAmbient + (1.0 - uAmbient) * ring;
-  float size = uParticle * depth * pulse * (0.85 + 0.3 * aSeed.w) * (1.0 + uCharge * 0.25 * ring);
+  vec2 uv = home / scale;
+  float z = aSeed.z * 2.0 - 1.0;
+  float phase = aSeed.w * TAU;
+  float t = uWave.x;
+  vec2 drift = sin(uv.yx * 6.2 + vec2(t, -0.88 * t) + sin(uv * 4.4 - t * 0.76));
+  drift += 0.5 * cos(uv * 10.1 + uv.yx * 5.0 + 1.5 * t);
+  home += scale * (0.021 * drift + 0.004 * vec2(sin(t + phase), cos(phase - t)));
+
+  vec2 focus = (uCursor - 0.5 * uSize) * (1.0 - z * uDepth * 0.06);
+  vec2 delta = home - focus;
+  float radius = length(delta);
+  vec2 dir = radius > 0.001 ? delta / radius : vec2(1.0, 0.0);
+  float angle = atan(dir.y, dir.x);
+  float reach = max(1.0, uMagnet);
+  float dist, influence, grow;
+  if (uAttract) {
+    influence = 1.0 - smoothstep(0.82, 1.18, radius / reach);
+    float ripple = 0.6 * sin(angle * uWave.z - t) + 0.4 * sin(phase + t * 0.65);
+    // Keep some of the original spacing so the dashes gather in a soft band.
+    float pull = smoothstep(0.0, 0.35, radius / reach) * uStrength / (uStrength + 9.0);
+    float target = uRing + scale * 0.016 * uWave.y * ripple;
+    dist = mix(radius, max(0.0, target), influence * pull);
+    float offset = (dist - uRing) / (scale * 0.19);
+    float band = exp(-offset * offset * (offset < 0.0 ? 2.8 : 1.0));
+    grow = mix(uAmbient, 1.0, band);
+  } else {
+    // The width of the moving front changes more slowly than its local ripples.
+    float beat = 0.15 * sin(t * 0.92 + 0.5) + 0.105 * cos(t * 1.83);
+    float bend = 0.10 * sin(angle * uWave.z + t * 1.35) + 0.075 * sin(angle * 2.0 - t);
+    bend += 0.044 * sin(angle * (uWave.z + 2.0) - 1.76 * t + 0.7);
+    float amplitude = min(uWave.y, 1.0) + max(0.0, uWave.y - 1.0) * 0.3;
+    float wave = max(0.24, 1.0 + amplitude * (beat + bend * min(uWave.z, 1.0)));
+    influence = 1.0 - smoothstep(0.56, 1.14, radius / (reach * wave));
+    float push = 0.29 * influence * smoothstep(0.0, 10.0, uStrength);
+    dist = radius * (1.0 + push);
+    float ring = uRing * wave;
+    float width = max(ring, scale * 0.12) * sqrt(10.0 / max(0.5, uStrength));
+    float offset = (dist - ring) / width;
+    float band = exp(-offset * offset * (offset < 0.0 ? 5.1 : 83.0));
+    float base = mix(0.18 + 1.4 * aSeed.z, 1.52, influence);
+    grow = mix(min(1.0, uAmbient * base), 0.92, band);
+  }
+
+  float opacity = 1.0;
+  if (uLayer != 0) {
+    opacity = uLayer == 1 ? 1.0 - influence : influence;
+    if (uLayer == 2) angle += uSpin;
+  }
+  angle += uCharge * influence * 1.8;
+  dir = vec2(cos(angle), sin(angle));
+  vec2 world = 0.5 * uSize + focus + dir * dist;
+  vec2 away = world - uBurst.xy;
+  world += away * uBurst.z * exp(-dot(away, away) / (reach * reach));
+
+  // Each press sends a soft wave through the existing field, anchored at the press.
+  vec2 displacement = vec2(0.0);
+  float lift = 0.0;
+  for (int i = 0; i < uRipples.length(); i++) {
+    float age = uTime - uRipples[i].z;
+    if (age >= 1.2) continue;
+    vec2 radial = (world - uRipples[i].xy * uSize) / scale;
+    float d = length(radial);
+    float front = age * (1.55 - 0.5 * age);
+    float crest = 1.0 - smoothstep(0.0, 0.12 + 0.06 * age, abs(d - front));
+    float strength = crest * smoothstep(0.0, 0.06, age) * (1.0 - smoothstep(0.18, 1.2, age));
+    displacement += radial / max(0.07, d) * strength;
+    lift += strength;
+  }
+  if (lift > 0.0) {
+    vec2 push = displacement / (1.0 + 0.4 * lift);
+    world += push * (scale * 0.078);
+    dir = normalize(dir + push * dot(dir, push) * 3.0);
+    grow += (1.16 - grow) * min(lift, 1.0) * 0.85;
+  }
+  float pulse = 1.0 + uVariance * (0.32 * sin(uTime * uPulse + phase) + 0.5 * (aSeed.w - 0.5));
+  float size = uParticle * grow * pulse * max(0.1, 1.0 + z * 0.32 * uDepth);
+  size *= smoothstep(0.0, 1.0, uReveal) * (1.0 + uCharge * 0.25 * influence);
+
   vec2 bounds;
   if (uShape < 0.5) {
-    float width = size * 0.17 * mix(0.55, 1.0, ring);
-    bounds = vec2(max(width, size * 0.5 * grow) * (1.0 + streak * 1.2), width);
+    bounds = vec2(0.5 + 0.23 * min(lift, 1.0), uAttract ? 0.17 : 0.23) * size;
   } else if (uShape < 1.5) {
-    bounds = vec2(size * 0.22 * mix(0.45, 1.0, grow));
+    bounds = vec2(0.36 * size);
   } else {
-    bounds = vec2(size * 0.26 * mix(0.45, 1.0, grow));
+    bounds = vec2(0.34 * size);
   }
-  float soft = 1.0 + max(-z, 0.0) * 1.6 * uDepth;
+  float soft = 1.0 + max(-z, 0.0) * max(0.0, uDepth - 0.25);
   vec2 local = aCorner * (bounds + soft * 1.5 / uPixel);
-  vec2 world = aParticle.xy + dir * local.x + vec2(-dir.y, dir.x) * local.y;
+  world += dir * local.x + vec2(-dir.y, dir.x) * local.y;
   gl_Position = vec4(world.x / uSize.x * 2.0 - 1.0, 1.0 - world.y / uSize.y * 2.0, 0.0, 1.0);
   vLocal = local * uPixel;
   vBounds = bounds * uPixel;
   vSoft = soft;
   if (uColorMode < 0.5) {
-    vU = atan(radial.y, radial.x) / 6.28318530718 + uHue + (aSeed.z - 0.5) * 0.06;
+    vU = angle / TAU + uHue;
   } else if (uColorMode < 1.5) {
-    vU = clamp(dist / (uRing * 2.4), 0.0, 1.0) + (aSeed.z - 0.5) * 0.06;
+    vU = clamp(dist / max(uRing * 1.45, 1.0), 0.0, 1.0);
+  } else if (uColorMode < 2.5) {
+    vU = floor(aSeed.w * uStops) / max(uStops - 1.0, 1.0);
   } else {
-    vU = floor(aSeed.z * uStops) / max(uStops - 1.0, 1.0);
+    vU = flow(uv, uHue * 38.0);
   }
-  float fog = 1.0 - max(-z, 0.0) * 0.35 * uDepth;
-  vAlpha = mix(uAmbient, 1.0, ring) * fog * uReveal;
+  vAlpha = opacity * min(1.0, size * uPixel * 1.1);
 }`;
 
 const FRAGMENT = `#version 300 es
@@ -207,7 +279,9 @@ void main() {
   }
   float alpha = clamp(0.5 - d / vSoft, 0.0, 1.0) * vAlpha * uOpacity;
   if (alpha < 0.002) discard;
-  vec3 color = texture(uPalette, vec2(uColorMode < 0.5 ? fract(vU) : vU, uColorMode < 0.5 ? 0.25 : 0.75)).rgb;
+  float width = float(textureSize(uPalette, 0).x);
+  float x = uColorMode < 0.5 ? fract(vU) : (0.5 + vU * (width - 1.0)) / width;
+  vec3 color = texture(uPalette, vec2(x, 0.5)).rgb;
   fragColor = vec4(color * alpha, alpha);
 }`;
 
@@ -252,45 +326,54 @@ const fromOklab = ([L, a, b]: number[]): number[] => {
   ].map(channel => clamp(toSrgb(channel), 0, 1));
 };
 
-const buildPalette = (colors: string[], light: boolean) => {
+const buildPalette = (colors: string[], light: boolean, mode: number) => {
+  const flow = mode === COLOR_MODES.flow;
+  const conic = mode === COLOR_MODES.conic;
   const stops: number[][] = [];
   colors.forEach(color => {
     const parsed = parseColor(color);
     if (!parsed) return;
     const lab = toOklab(parsed);
-    const hue = (Math.atan2(lab[2], lab[1]) * 180) / Math.PI;
-    const warmth = clamp(1 - Math.abs(hue - 85) / 40, 0, 1);
-    const ceiling = 0.62 + 0.14 * warmth * warmth * (3 - 2 * warmth);
-    if (light && lab[0] > ceiling) {
-      const boost = 1 + (lab[0] - ceiling) * 1.6;
-      stops.push([ceiling, lab[1] * boost, lab[2] * boost]);
-    } else {
-      stops.push(lab);
-    }
-  });
-  if (!stops.length) stops.push(toOklab(light ? [0.1, 0.1, 0.12] : [1, 1, 1]));
-  const data = new Uint8Array(PALETTE_SIZE * 2 * 4);
-  const rows = [[...stops, stops[0]], stops.length > 1 ? stops : [stops[0], stops[0]]];
-  rows.forEach((row, index) => {
-    for (let x = 0; x < PALETTE_SIZE; x++) {
-      const t = (x / (PALETTE_SIZE - (index === 0 ? 0 : 1))) * (row.length - 1);
-      const from = Math.min(Math.floor(t), row.length - 2);
-      const k = t - from;
-      const eased = k * k * (3 - 2 * k);
-      const start = row[from];
-      const end = row[from + 1];
-      const chroma = Math.hypot(start[1], start[2]) * (1 - eased) + Math.hypot(end[1], end[2]) * eased;
-      const a = start[1] + (end[1] - start[1]) * eased;
-      const b = start[2] + (end[2] - start[2]) * eased;
-      const length = Math.hypot(a, b);
-      const scale = length > 1e-4 ? chroma / length : 0;
-      const color = fromOklab([start[0] + (end[0] - start[0]) * eased, a * scale, b * scale]);
-      for (let channel = 0; channel < 3; channel++) {
-        data[(index * PALETTE_SIZE + x) * 4 + channel] = Math.round(color[channel] * 255);
+    if (light) {
+      const hue = (Math.atan2(lab[2], lab[1]) * 180) / Math.PI;
+      const warmth = clamp(1 - Math.abs(hue - 85) / 40, 0, 1);
+      const ceiling = 0.62 + (flow ? 0.29 : 0.14) * warmth * warmth * (3 - 2 * warmth);
+      if (lab[0] > ceiling) {
+        const boost = 1 + (lab[0] - ceiling) * 1.6;
+        lab[0] = ceiling;
+        lab[1] *= boost;
+        lab[2] *= boost;
       }
-      data[(index * PALETTE_SIZE + x) * 4 + 3] = 255;
     }
+    stops.push(flow ? fromOklab(lab) : lab);
   });
+  if (!stops.length) {
+    const fallback = light ? [0.1, 0.1, 0.12] : [1, 1, 1];
+    stops.push(flow ? fallback : toOklab(fallback));
+  }
+  if (conic || stops.length === 1) stops.push(stops[0]);
+  const data = new Uint8Array(PALETTE_SIZE * 4);
+  for (let x = 0; x < PALETTE_SIZE; x++) {
+    const t = (x / (conic ? PALETTE_SIZE : PALETTE_SIZE - 1)) * (stops.length - 1);
+    const from = Math.min(Math.floor(t), stops.length - 2);
+    const k = t - from;
+    const start = stops[from];
+    const end = stops[from + 1];
+    const mix = flow ? k : k * k * (3 - 2 * k);
+    const sample = start.map((value, i) => value + mix * (end[i] - value));
+    if (!flow) {
+      const chroma = Math.hypot(start[1], start[2]) * (1 - mix) + Math.hypot(end[1], end[2]) * mix;
+      const length = Math.hypot(sample[1], sample[2]);
+      const scale = length > 1e-4 ? chroma / length : 0;
+      sample[1] *= scale;
+      sample[2] *= scale;
+    }
+    const color = flow ? sample : fromOklab(sample);
+    for (let channel = 0; channel < 3; channel++) {
+      data[x * 4 + channel] = Math.round(color[channel] * 255);
+    }
+    data[x * 4 + 3] = 255;
+  }
   return data;
 };
 
@@ -362,28 +445,30 @@ const retire = (gl: WebGL2RenderingContext, parallel: KHR_parallel_shader_compil
 };
 
 const Antigravity = ({
-  count = 1500,
-  magnetRadius = 9,
-  ringRadius = 7,
+  count = 1000,
+  magnetRadius = 18,
+  ringRadius = 16,
   waveSpeed = 0.4,
   waveAmplitude = 1,
   waveCount = 3,
-  particleSize = 0.9,
+  particleSize = 1,
   lerpSpeed = 0.05,
   color,
   colors = DEFAULT_COLORS,
-  colorMode = 'conic',
+  colorMode = 'flow',
   colorSpeed = 0.05,
   autoAnimate = true,
-  particleVariance = 1,
+  particleVariance = 0.3,
   rotationSpeed = 0,
-  depthFactor = 1,
+  depthFactor = 0.25,
   pulseSpeed = 3,
   particleShape = 'capsule',
+  fieldMode = 'repel',
   fieldStrength = 10,
-  ambient = 0.25,
+  ambient = 0.12,
   interactive = true,
-  clickBurst = true,
+  clickRipple = true,
+  clickBurst = false,
   intro = true,
   lightMode = false,
   opacity = 1,
@@ -407,8 +492,8 @@ const Antigravity = ({
     size: Math.max(0, particleSize),
     follow: clamp(lerpSpeed, 0.001, 1),
     palette,
-    paletteKey: `${palette.join(',')}|${lightMode}`,
-    colorMode: COLOR_MODES[colorMode] ?? COLOR_MODES.conic,
+    paletteKey: `${palette.join(',')}|${lightMode}|${colorMode}`,
+    colorMode: COLOR_MODES[colorMode] ?? COLOR_MODES.flow,
     colorSpeed,
     autoAnimate,
     variance: Math.max(0, particleVariance),
@@ -416,9 +501,11 @@ const Antigravity = ({
     depth: Math.max(0, depthFactor),
     pulse: pulseSpeed,
     shape: SHAPES[particleShape] ?? SHAPES.capsule,
+    attract: fieldMode === 'attract',
     tightness: Math.max(0, fieldStrength),
     ambient: clamp(ambient, 0, 1),
     interactive,
+    clickRipple,
     clickBurst,
     intro,
     light: lightMode,
@@ -450,7 +537,8 @@ const Antigravity = ({
     let shader = gl && linking && !parallel ? finish(gl, linking) : null;
     if (!gl || !linking || (!parallel && !shader)) return;
 
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let reduced = motion.matches;
     const vao = gl.createVertexArray();
     gl.bindVertexArray(vao);
     const cornerBuffer = gl.createBuffer();
@@ -458,16 +546,11 @@ const Antigravity = ({
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    const particleBuffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, particleBuffer);
+    const seedBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, seedBuffer);
     gl.enableVertexAttribArray(1);
     gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, 0);
     gl.vertexAttribDivisor(1, 1);
-    const seedBuffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, seedBuffer);
-    gl.enableVertexAttribArray(2);
-    gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 0, 0);
-    gl.vertexAttribDivisor(2, 1);
 
     const paletteTexture = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, paletteTexture);
@@ -477,9 +560,14 @@ const Antigravity = ({
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 
     const size = { width: 1, height: 1, ratio: 1 };
-    const cursor = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, ready: false };
+    const cursor = { x: 0, y: 0 };
     const pointer = { x: 0, y: 0, inside: false, down: false, moved: -Infinity };
-    let field: Field | null = null;
+    const burst = { x: 0, y: 0, start: -Infinity, strength: 0 };
+    const ripples = new Float32Array(RIPPLE_COUNT * 3).fill(-2);
+    let nextRipple = 0;
+    let total = 0;
+    let spin = 0;
+    let waveTime = 0;
     let paletteKey = '';
     let time = 0;
     let hue = 0;
@@ -500,75 +588,31 @@ const Antigravity = ({
         0,
         gl.RGBA8,
         PALETTE_SIZE,
-        2,
+        1,
         0,
         gl.RGBA,
         gl.UNSIGNED_BYTE,
-        buildPalette(s.palette, s.light)
+        buildPalette(s.palette, s.light, s.colorMode)
       );
     };
 
-    const buildField = (total: number, width: number, height: number, previous: Field | null): Field => {
+    // Stagger the rows once. All subsequent displacement happens in the vertex shader.
+    const buildField = (count: number) => {
       const rand = random(1337);
-      const margin = 0.06;
-      const spanX = width * (1 + margin * 2);
-      const spanY = height * (1 + margin * 2);
-      const cols = Math.max(1, Math.ceil(Math.sqrt((total * spanX) / spanY)));
-      const rows = Math.max(1, Math.ceil(total / cols));
-      const cells = Array.from({ length: cols * rows }, (_, index) => index);
-      for (let index = cells.length - 1; index > 0; index--) {
-        const swap = Math.floor(rand() * (index + 1));
-        [cells[index], cells[swap]] = [cells[swap], cells[index]];
-      }
-      const depths = Array.from({ length: total }, () => rand() * 2 - 1).sort((a, b) => a - b);
-      const next: Field = {
-        total,
-        width,
-        height,
-        homeX: new Float32Array(total),
-        homeY: new Float32Array(total),
-        band: new Float32Array(total),
-        phase: new Float32Array(total),
-        agility: new Float32Array(total),
-        delay: new Float32Array(total),
-        orbit: new Float32Array(total),
-        x: new Float32Array(total),
-        y: new Float32Array(total),
-        vx: new Float32Array(total),
-        vy: new Float32Array(total),
-        particles: new Float32Array(total * 4),
-        seeds: new Float32Array(total * 4)
-      };
-      for (let index = 0; index < total; index++) {
-        const cell = cells[index];
-        const hx = -width * margin + (((cell % cols) + 0.5 + (rand() - 0.5) * 0.85) / cols) * spanX;
-        const hy = -height * margin + ((Math.floor(cell / cols) + 0.5 + (rand() - 0.5) * 0.85) / rows) * spanY;
-        next.homeX[index] = hx;
-        next.homeY[index] = hy;
-        next.band[index] = rand() * 2 - 1;
-        next.phase[index] = rand() * Math.PI * 2;
-        next.agility[index] = 0.75 + rand() * 0.5;
-        next.delay[index] = rand();
-        if (previous && index < previous.total) {
-          next.x[index] = (previous.x[index] / previous.width) * width;
-          next.y[index] = (previous.y[index] / previous.height) * height;
-          next.vx[index] = previous.vx[index];
-          next.vy[index] = previous.vy[index];
-          next.orbit[index] = previous.orbit[index];
-        } else {
-          next.x[index] = hx;
-          next.y[index] = introClock === 0 ? hy + height * (0.45 + next.delay[index] * 0.4) : hy;
-        }
-        next.seeds[index * 4] = depths[index];
-        next.seeds[index * 4 + 1] = next.phase[index];
-        next.seeds[index * 4 + 2] = rand();
-        next.seeds[index * 4 + 3] = rand();
+      const seeds = new Float32Array(count * 4);
+      const columns = Math.max(1, Math.round(Math.sqrt(count * 1.45)));
+      const rows = Math.ceil(count / columns);
+      for (let i = 0; i < count; i++) {
+        const row = Math.floor(i / columns);
+        const col = i % columns;
+        seeds[i * 4] = (col + 0.5 + ((row % 2) - 0.5) * 0.5 + (rand() - 0.5) * 0.49) / columns;
+        seeds[i * 4 + 1] = (row + 0.5 + (rand() - 0.5) * 0.49) / rows;
+        seeds[i * 4 + 2] = rand();
+        seeds[i * 4 + 3] = rand();
       }
       gl.bindBuffer(gl.ARRAY_BUFFER, seedBuffer);
-      gl.bufferData(gl.ARRAY_BUFFER, next.seeds, gl.STATIC_DRAW);
-      gl.bindBuffer(gl.ARRAY_BUFFER, particleBuffer);
-      gl.bufferData(gl.ARRAY_BUFFER, next.particles.byteLength, gl.DYNAMIC_DRAW);
-      return next;
+      gl.bufferData(gl.ARRAY_BUFFER, seeds, gl.STATIC_DRAW);
+      total = count;
     };
 
     let resizePending = false;
@@ -588,99 +632,17 @@ const Antigravity = ({
         canvas.width = width;
         canvas.height = height;
       }
+      cursor.x = total ? (cursor.x * cssWidth) / size.width : cssWidth / 2;
+      cursor.y = total ? (cursor.y * cssHeight) / size.height : cssHeight / 2;
       size.width = cssWidth;
       size.height = cssHeight;
       size.ratio = width / cssWidth;
-      if (!cursor.ready) {
-        cursor.x = cursor.tx = cssWidth / 2;
-        cursor.y = cursor.ty = cssHeight / 2;
-        cursor.ready = true;
-      }
-      if (
-        !field ||
-        field.total !== s.count ||
-        Math.abs(field.width - cssWidth) > 0.5 ||
-        Math.abs(field.height - cssHeight) > 0.5
-      ) {
-        field = buildField(s.count, cssWidth, cssHeight, field);
-      }
+      if (total !== s.count) buildField(s.count);
     };
 
     const resize = () => {
       resizePending = true;
       wake();
-    };
-
-    const simulate = (s: Settings, dt: number) => {
-      if (!field) return;
-      const unit = size.height / WORLD_HEIGHT;
-      const ringPx = s.ring * unit * (1 - 0.38 * charge);
-      const magnetPx = Math.max(s.magnet * unit, 1);
-      const spread = (5 / (s.tightness + 0.1)) * unit;
-      const wavePx = s.waveAmplitude * unit * 0.5;
-      const omegaBase = 2.2 + s.follow * 80;
-      const spinRate = (s.rotation + charge * 3) * (reduced ? 0.3 : 1);
-      const centerX = size.width / 2;
-      const centerY = size.height / 2;
-      const edge = magnetPx * 0.18;
-      const { homeX, homeY, band, phase, agility, delay, orbit, x, y, vx, vy, particles, seeds, total } = field;
-      for (let index = 0; index < total; index++) {
-        const parallax = 1 - seeds[index * 4] * 0.12 * s.depth;
-        const cx = centerX + (cursor.x - centerX) * parallax;
-        const cy = centerY + (cursor.y - centerY) * parallax;
-        const hx = homeX[index];
-        const hy = homeY[index] + Math.sin(time * 0.7 + phase[index]) * unit * 0.12 * s.waveAmplitude;
-        const dx = hx - cx;
-        const dy = hy - cy;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        const capture = 1 - clamp((dist - (magnetPx - edge)) / (edge * 2), 0, 1);
-        const ease = capture * capture * (3 - 2 * capture);
-        let turn = orbit[index] + spinRate * ease * dt;
-        turn -= Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - ease) * Math.min(1, dt * 2.5);
-        orbit[index] = turn;
-        let tx = hx;
-        let ty = hy;
-        if (ease > 0 || Math.abs(turn) > 1e-4) {
-          const angle = Math.atan2(dy, dx) + turn;
-          const wave =
-            wavePx *
-            (0.6 * Math.sin(angle * s.waveCount - time * s.waveSpeed * 2) +
-              0.4 * Math.sin(phase[index] + time * s.waveSpeed * 1.3));
-          const radius = dist + (ringPx + wave + band[index] * spread - dist) * ease;
-          tx = cx + Math.cos(angle) * radius;
-          ty = cy + Math.sin(angle) * radius;
-        }
-        const omega = introClock < delay[index] * 0.9 ? 0 : omegaBase * agility[index];
-        const damping = 1.64 * omega;
-        const stiffness = omega * omega;
-        const steps = Math.min(4, Math.max(1, Math.ceil(omega * dt * 2)));
-        const h = dt / steps;
-        for (let step = 0; step < steps; step++) {
-          vx[index] += ((tx - x[index]) * stiffness - vx[index] * damping) * h;
-          vy[index] += ((ty - y[index]) * stiffness - vy[index] * damping) * h;
-          x[index] += vx[index] * h;
-          y[index] += vy[index] * h;
-        }
-        particles[index * 4] = x[index];
-        particles[index * 4 + 1] = y[index];
-        particles[index * 4 + 2] = vx[index];
-        particles[index * 4 + 3] = vy[index];
-      }
-    };
-
-    const burst = (s: Settings, strength: number) => {
-      if (!field) return;
-      const unit = size.height / WORLD_HEIGHT;
-      const reach = Math.max(s.magnet, s.ring) * unit * 1.8;
-      const { x, y, vx, vy, agility, total } = field;
-      for (let index = 0; index < total; index++) {
-        const dx = x[index] - cursor.x;
-        const dy = y[index] - cursor.y;
-        const dist = Math.sqrt(dx * dx + dy * dy) + 1e-3;
-        const kick = unit * 110 * strength * Math.exp(-Math.pow(dist / reach, 2)) * agility[index];
-        vx[index] += (dx / dist) * kick;
-        vy[index] += (dy / dist) * kick;
-      }
     };
 
     const frame = (now: number) => {
@@ -702,33 +664,39 @@ const Antigravity = ({
         resizePending = false;
         applyResize();
       }
-      if (lost || !field) return;
+      if (lost || !total) return;
       const s = settingsRef.current;
       updatePalette(s);
-      const dt = clamp((now - last) / 1000 || 0, 0, 1 / 30);
+      const dt = clamp((now - last) / 1000 || 0, 0, 1 / 12);
       last = Math.max(last, now);
-      const pace = reduced ? 0.3 : 1;
-      time += dt * pace;
-      hue += dt * s.colorSpeed * pace;
-      if (introClock < 3) introClock += dt;
-      charge = pointer.down ? Math.min(1, charge + dt / 0.9) : Math.max(0, charge - dt * 4);
+      const elapsed = reduced ? 0 : dt;
+      time += elapsed;
+      waveTime += elapsed * s.waveSpeed * 3.75;
+      hue += elapsed * s.colorSpeed;
+      introClock += dt;
+      charge =
+        pointer.down && s.interactive && s.clickBurst ? Math.min(1, charge + dt / 0.9) : Math.max(0, charge - dt * 4);
+      spin = s.rotation ? (spin + elapsed * s.rotation) % (2 * Math.PI) : 0;
 
-      const idle = performance.now() - pointer.moved > 2000 || !pointer.inside;
-      if (s.autoAnimate && !reduced && (idle || !s.interactive)) {
-        cursor.tx = size.width / 2 + Math.sin(time * 0.5) * (size.width / 4);
-        cursor.ty = size.height / 2 + Math.cos(time) * (size.height / 4);
-      } else if (s.interactive && pointer.inside) {
-        cursor.tx = pointer.x;
-        cursor.ty = pointer.y;
-      }
-      cursor.vx += ((cursor.tx - cursor.x) * 49 - cursor.vx * 14) * dt;
-      cursor.vy += ((cursor.ty - cursor.y) * 49 - cursor.vy * 14) * dt;
-      cursor.x += cursor.vx * dt;
-      cursor.y += cursor.vy * dt;
+      const drift = s.autoAnimate && !reduced;
+      const follow = s.interactive && pointer.inside;
+      const idleX = drift ? 0.15 * Math.sin(time * 0.83) + 0.052 * Math.sin(time * 1.57) : 0;
+      const idleY = drift ? 0.14 * Math.sin(time * 1.08 + 0.6) + 0.052 * Math.sin(time * 1.87) : 0;
+      const idleTime = Math.max(0, now - pointer.moved - 1100);
+      const influence = follow ? (drift ? 0.85 * Math.exp(-idleTime / 2300) : 1) : 0;
+      const targetX = size.width * (0.5 + idleX * (1 - 0.65 * influence));
+      const targetY = size.height * (0.5 + idleY * (1 - 0.65 * influence));
+      const ease = reduced ? 1 : 1 - Math.pow(1 - s.follow, dt * 45);
+      cursor.x += (targetX + (pointer.x - size.width / 2) * influence - cursor.x) * ease;
+      cursor.y += (targetY + (pointer.y - size.height / 2) * influence - cursor.y) * ease;
 
-      simulate(s, dt);
-
-      const unit = size.height / WORLD_HEIGHT;
+      const unit = clamp(size.width, 0.76 * size.height, size.height) / WORLD_HEIGHT;
+      const length = s.attract
+        ? unit * 0.6
+        : Math.max(2.6, Math.min(0.76 + size.width * 0.0042, size.height * 0.0089, 10));
+      const contraction = 1 - 0.38 * charge;
+      const age = time - burst.start;
+      const kick = age < 2 ? burst.strength * age * Math.exp(-6 * age) * 22 : 0;
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
@@ -736,8 +704,6 @@ const Antigravity = ({
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.useProgram(shader.program);
       gl.bindVertexArray(vao);
-      gl.bindBuffer(gl.ARRAY_BUFFER, particleBuffer);
-      gl.bufferSubData(gl.ARRAY_BUFFER, 0, field.particles);
       const u = shader.uniforms;
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, paletteTexture);
@@ -745,11 +711,15 @@ const Antigravity = ({
       gl.uniform2f(u.uSize, size.width, size.height);
       gl.uniform1f(u.uPixel, size.ratio);
       gl.uniform2f(u.uCursor, cursor.x, cursor.y);
-      gl.uniform1f(u.uRing, s.ring * unit * (1 - 0.38 * charge));
-      gl.uniform1f(u.uBand, Math.max(unit * 6, 1));
-      gl.uniform1f(u.uParticle, s.size * unit * 0.6);
+      gl.uniform3f(u.uWave, waveTime, s.waveAmplitude, s.waveCount);
+      gl.uniform1f(u.uRing, s.ring * unit * contraction);
+      gl.uniform1f(u.uMagnet, s.magnet * unit * contraction);
+      gl.uniform1f(u.uStrength, s.tightness);
+      gl.uniform1i(u.uAttract, s.attract ? 1 : 0);
+      gl.uniform1f(u.uParticle, s.size * length);
       gl.uniform1f(u.uAmbient, s.ambient);
       gl.uniform1f(u.uTime, time);
+      gl.uniform1f(u.uSpin, spin);
       gl.uniform1f(u.uPulse, s.pulse);
       gl.uniform1f(u.uVariance, s.variance);
       gl.uniform1f(u.uDepth, s.depth);
@@ -757,13 +727,21 @@ const Antigravity = ({
       gl.uniform1f(u.uColorMode, s.colorMode);
       gl.uniform1f(u.uStops, s.palette.length);
       gl.uniform1f(u.uHue, hue);
-      gl.uniform1f(u.uReveal, introClock < 3 ? clamp(introClock / 0.6, 0, 1) : 1);
-      gl.uniform1f(u.uStreak, unit * 30);
+      gl.uniform1f(u.uReveal, Math.min(1, introClock / 1.05));
       gl.uniform1f(u.uCharge, charge);
+      gl.uniform3f(u.uBurst, burst.x, burst.y, kick);
+      if (reduced || !s.interactive || !s.clickRipple) ripples.fill(-2);
+      gl.uniform3fv(u['uRipples[0]'], ripples);
       gl.uniform1f(u.uOpacity, s.opacity);
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, field.total);
+      // Crossfade the rotating field into the stationary edge without winding up the perimeter.
+      gl.uniform1i(u.uLayer, spin ? 1 : 0);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, total);
+      if (spin) {
+        gl.uniform1i(u.uLayer, 2);
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, total);
+      }
 
-      if (visible && pageVisible) raf = requestAnimationFrame(frame);
+      if (visible && pageVisible && !reduced) raf = requestAnimationFrame(frame);
     };
 
     const wake = () => {
@@ -771,10 +749,19 @@ const Antigravity = ({
       last = performance.now();
       raf = requestAnimationFrame(frame);
     };
-    wakeRef.current = () => {
-      resize();
+    wakeRef.current = resize;
+
+    const onMotionChange = () => {
+      reduced = motion.matches;
+      if (reduced) {
+        introClock = Infinity;
+        charge = 0;
+        burst.start = -Infinity;
+        pointer.down = false;
+      }
       wake();
     };
+    motion.addEventListener('change', onMotionChange);
 
     const locate = (event: PointerEvent) => {
       const rect = container.getBoundingClientRect();
@@ -790,36 +777,59 @@ const Antigravity = ({
     };
 
     const onPointerMove = (event: PointerEvent) => {
+      if (!settingsRef.current.interactive) return;
       const spot = locate(event);
+      const wasInside = pointer.inside;
       pointer.inside = spot.inside;
-      if (!spot.inside) return;
+      if (!spot.inside) {
+        if (reduced && wasInside) wake();
+        return;
+      }
       pointer.x = spot.x;
       pointer.y = spot.y;
       pointer.moved = performance.now();
+      if (reduced) wake();
     };
     const onPointerDown = (event: PointerEvent) => {
       const s = settingsRef.current;
+      if (!s.interactive || event.button !== 0) return;
       const spot = locate(event);
-      if (!spot.inside || !s.interactive) return;
+      if (!spot.inside) return;
       pointer.x = spot.x;
       pointer.y = spot.y;
       pointer.inside = true;
       pointer.moved = performance.now();
-      if (s.clickBurst && !reduced) pointer.down = true;
+      if (reduced) return wake();
+      if (s.clickRipple) {
+        ripples[nextRipple] = spot.x / size.width;
+        ripples[nextRipple + 1] = spot.y / size.height;
+        ripples[nextRipple + 2] = time;
+        nextRipple = (nextRipple + 3) % ripples.length;
+      }
+      if (s.clickBurst) pointer.down = true;
     };
     const onPointerUp = (event: PointerEvent) => {
-      if (pointer.down) burst(settingsRef.current, 0.45 + charge);
+      if (pointer.down) {
+        burst.x = cursor.x;
+        burst.y = cursor.y;
+        burst.start = time;
+        burst.strength = 0.45 + charge;
+      }
       pointer.down = false;
-      if (event.pointerType !== 'mouse') pointer.inside = false;
+      if (event.pointerType !== 'mouse') {
+        pointer.inside = false;
+        if (reduced) wake();
+      }
     };
     const onLeave = () => {
       pointer.inside = false;
       pointer.down = false;
+      if (reduced) wake();
     };
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
     window.addEventListener('pointerup', onPointerUp, { passive: true });
-    window.addEventListener('pointercancel', onPointerUp, { passive: true });
+    window.addEventListener('pointercancel', onLeave, { passive: true });
     document.documentElement.addEventListener('pointerleave', onLeave);
 
     const onLost = (event: Event) => {
@@ -832,10 +842,7 @@ const Antigravity = ({
     canvas.addEventListener('webglcontextlost', onLost);
     canvas.addEventListener('webglcontextrestored', onRestored);
 
-    const resizeObserver = new ResizeObserver(() => {
-      resize();
-      wake();
-    });
+    const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
 
     const intersection = new IntersectionObserver(entries => {
@@ -851,24 +858,23 @@ const Antigravity = ({
     document.addEventListener('visibilitychange', onVisibility);
 
     resize();
-    wake();
 
     return () => {
       cancelAnimationFrame(raf);
       wakeRef.current = null;
+      motion.removeEventListener('change', onMotionChange);
       resizeObserver.disconnect();
       intersection.disconnect();
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointerup', onPointerUp);
-      window.removeEventListener('pointercancel', onPointerUp);
+      window.removeEventListener('pointercancel', onLeave);
       document.documentElement.removeEventListener('pointerleave', onLeave);
       document.removeEventListener('visibilitychange', onVisibility);
       canvas.removeEventListener('webglcontextlost', onLost);
       canvas.removeEventListener('webglcontextrestored', onRestored);
       if (!gl.isContextLost()) {
         gl.deleteBuffer(cornerBuffer);
-        gl.deleteBuffer(particleBuffer);
         gl.deleteBuffer(seedBuffer);
         gl.deleteTexture(paletteTexture);
         gl.deleteVertexArray(vao);

@@ -2132,7 +2132,7 @@
 		{
 			"name": "Antigravity-JS-CSS",
 			"title": "Antigravity",
-			"description": "A field of particles that lifts into a glowing ring around the cursor and bursts outward on click.",
+			"description": "Colorful dashes follow your cursor. Click to send a ripple. Inspired by Google Antigravity.",
 			"type": "registry:component",
 			"dependencies": [],
 			"registryDependencies": [],
@@ -2151,7 +2151,7 @@
 		{
 			"name": "Antigravity-JS-TW",
 			"title": "Antigravity",
-			"description": "A field of particles that lifts into a glowing ring around the cursor and bursts outward on click.",
+			"description": "Colorful dashes follow your cursor. Click to send a ripple. Inspired by Google Antigravity.",
 			"type": "registry:component",
 			"dependencies": [],
 			"registryDependencies": [],
@@ -2165,7 +2165,7 @@
 		{
 			"name": "Antigravity-TS-CSS",
 			"title": "Antigravity",
-			"description": "A field of particles that lifts into a glowing ring around the cursor and bursts outward on click.",
+			"description": "Colorful dashes follow your cursor. Click to send a ripple. Inspired by Google Antigravity.",
 			"type": "registry:component",
 			"dependencies": [],
 			"registryDependencies": [],
@@ -2184,7 +2184,7 @@
 		{
 			"name": "Antigravity-TS-TW",
 			"title": "Antigravity",
-			"description": "A field of particles that lifts into a glowing ring around the cursor and bursts outward on click.",
+			"description": "Colorful dashes follow your cursor. Click to send a ripple. Inspired by Google Antigravity.",
 			"type": "registry:component",
 			"dependencies": [],
 			"registryDependencies": [],

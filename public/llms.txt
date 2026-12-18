@@ -225,7 +225,7 @@ Notes:
 
 - [Acid Squares](https://www.reactbits.dev/backgrounds/acid-squares): A rolling field of glossy squares that ripples under two drifting colored lights. CLI: `AcidSquares`.
 - [Aero Shards](https://www.reactbits.dev/backgrounds/aero-shards): Silk ribbons of thick glass shards streaming on layered depths among survey markers, catching light along their edges. CLI: `AeroShards`.
-- [Antigravity](https://www.reactbits.dev/backgrounds/antigravity): A field of particles that lifts into a glowing ring around the cursor and bursts outward on click. CLI: `Antigravity`.
+- [Antigravity](https://www.reactbits.dev/backgrounds/antigravity): Colorful dashes follow your cursor. Click to send a ripple. Inspired by Google Antigravity. CLI: `Antigravity`.
 - [Aurora](https://www.reactbits.dev/backgrounds/aurora): A soft, calm aurora that flows across the top of the page and drifts toward the cursor. CLI: `Aurora`.
 - [Balatro](https://www.reactbits.dev/backgrounds/balatro): The swirling Balatro paint shader, with crisp pixels, a cursor that stirs the paint and click whirlpools. CLI: `Balatro`.
 - [Ballpit](https://www.reactbits.dev/backgrounds/ballpit): A soft-lit pit of physics balls you can shove with the cursor, grab, throw and blast apart. CLI: `Ballpit`.

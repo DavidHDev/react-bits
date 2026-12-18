@@ -5,8 +5,16 @@
     <link>https://reactbits.dev/get-started/changelog</link>
     <description>Keep up with the newest additions to React Bits.</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 17 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 18 Dec 2026 12:00:00 GMT</lastBuildDate>
     <atom:link href="https://reactbits.dev/rss.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Updated: Antigravity</title>
+      <link>https://reactbits.dev/backgrounds/antigravity</link>
+      <guid isPermaLink="false">reactbits:Backgrounds/Antigravity@2026-12-18</guid>
+      <pubDate>Fri, 18 Dec 2026 12:00:00 GMT</pubDate>
+      <category>Backgrounds</category>
+      <description>Liftoff adds flowing colors, smoother cursor tracking and ripples on click or tap. Try Magnet for a softer purple ring that bursts on release.</description>
+    </item>
     <item>
       <title>New: Particle Rays</title>
       <link>https://reactbits.dev/backgrounds/particle-rays</link>
@@ -798,14 +806,6 @@
       <pubDate>Tue, 10 Nov 2026 12:00:00 GMT</pubDate>
       <category>Backgrounds</category>
       <description>Loads without freezing the page, renders in Strict Mode and frees graphics memory when removed.</description>
-    </item>
-    <item>
-      <title>Updated: Ghost Cursor</title>
-      <link>https://reactbits.dev/animations/ghost-cursor</link>
-      <guid isPermaLink="false">reactbits:Animations/GhostCursor@2026-11-10</guid>
-      <pubDate>Tue, 10 Nov 2026 12:00:00 GMT</pubDate>
-      <category>Animations</category>
-      <description>Loads without freezing the page while its effect starts up, and frees graphics memory when removed.</description>
     </item>
   </channel>
 </rss>

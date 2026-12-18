@@ -9,12 +9,14 @@ export const antigravity = {
 
 <div style={{ width: '100%', height: '400px', position: 'relative' }}>
   <Antigravity
-    colors={['#5227FF', '#FF9FFC', '#B497CF']}
-    count={1500}
-    magnetRadius={9}
-    ringRadius={7}
-    particleSize={0.9}
+    colors={['#2C64ED', '#F84240', '#FFD200']}
+    colorMode="flow"
+    count={1000}
+    magnetRadius={18}
+    ringRadius={16}
+    particleSize={1}
     autoAnimate={true}
+    clickRipple={true}
   />
 </div>`,
   code,

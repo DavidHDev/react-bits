@@ -21,16 +21,16 @@ import { antigravity } from '../../constants/code/Backgrounds/antigravityCode';
 import { LOOK, PRESET_OPTIONS, presetProps } from './presets/Antigravity';
 
 const DEFAULT_PROPS = {
-  preset: 'magnet',
+  preset: 'liftoff',
   ...LOOK,
   autoAnimate: true,
   interactive: true,
-  clickBurst: true,
   intro: true,
   lightMode: false
 };
 
 const COLOR_MODE_OPTIONS = [
+  { value: 'flow', label: 'Flow' },
   { value: 'conic', label: 'Conic' },
   { value: 'radial', label: 'Radial' },
   { value: 'random', label: 'Random' }
@@ -43,12 +43,17 @@ const SHAPE_OPTIONS = [
   { value: 'tetrahedron', label: 'Tetrahedron' }
 ];
 
+const FIELD_MODE_OPTIONS = [
+  { value: 'repel', label: 'Repel' },
+  { value: 'attract', label: 'Attract' }
+];
+
 const propData = [
   {
     name: 'colors',
     type: 'string[]',
-    default: "['#5227FF', '#FF9FFC', '#B497CF']",
-    description: 'Palette the particles are colored from. How it is spread depends on colorMode.'
+    default: "['#2C64ED', '#F84240', '#FFD200']",
+    description: 'Colors used by the particle field.'
   },
   {
     name: 'color',
@@ -58,38 +63,44 @@ const propData = [
   },
   {
     name: 'colorMode',
-    type: "'conic' | 'radial' | 'random'",
-    default: "'conic'",
+    type: "'flow' | 'conic' | 'radial' | 'random'",
+    default: "'flow'",
     description:
-      'Spreads the palette around the cursor, outward from the ring, or gives each particle a random color from it.'
+      'Colors drift across the field, wrap around the ring, radiate from its center or vary randomly by particle.'
   },
   {
     name: 'colorSpeed',
     type: 'number',
     default: '0.05',
-    description: 'How fast the conic palette turns around the cursor. 0 keeps it still.'
+    description: 'How fast colors drift in flow mode or rotate in conic mode.'
   },
   {
     name: 'particleShape',
     type: "'capsule' | 'sphere' | 'box' | 'tetrahedron'",
     default: "'capsule'",
-    description: 'Shape of the particles. Capsules stretch into dashes that point at the cursor.'
+    description: 'Capsules stretch into dashes that point toward the center of the ring.'
   },
-  { name: 'count', type: 'number', default: '1500', description: 'Number of particles in the field.' },
-  { name: 'particleSize', type: 'number', default: '0.9', description: 'Size of the particles.' },
+  { name: 'count', type: 'number', default: '1000', description: 'Number of particles in the field.' },
+  { name: 'particleSize', type: 'number', default: '1', description: 'Size of the particles.' },
   {
     name: 'particleVariance',
     type: 'number',
-    default: '1',
+    default: '0.3',
     description: 'How much each particle pulses in size, from 0 to 1.'
+  },
+  {
+    name: 'fieldMode',
+    type: "'repel' | 'attract'",
+    default: "'repel'",
+    description: 'Repel pushes particles away from the moving center. Attract draws them toward the ring.'
   },
   {
     name: 'magnetRadius',
     type: 'number',
-    default: '9',
-    description: 'Size of the area around the cursor whose particles get pulled into the ring.'
+    default: '18',
+    description: 'Radius around the center where the field affects particles.'
   },
-  { name: 'ringRadius', type: 'number', default: '7', description: 'Radius of the ring the particles form.' },
+  { name: 'ringRadius', type: 'number', default: '16', description: 'Radius of the ring the particles form.' },
   {
     name: 'fieldStrength',
     type: 'number',
@@ -106,7 +117,7 @@ const propData = [
     name: 'waveCount',
     type: 'number',
     default: '3',
-    description: 'Number of ripples around the ring. Pair with a high waveAmplitude for a flower shape.'
+    description: 'Number of ripples around the ring.'
   },
   { name: 'waveSpeed', type: 'number', default: '0.4', description: 'How fast the ripples travel around the ring.' },
   {
@@ -119,40 +130,46 @@ const propData = [
   {
     name: 'depthFactor',
     type: 'number',
-    default: '1',
-    description: 'Strength of the 3D depth. Particles in front grow, particles behind shrink and soften.'
+    default: '0.25',
+    description: 'Makes closer particles larger and softens distant ones.'
   },
   {
     name: 'ambient',
     type: 'number',
-    default: '0.25',
+    default: '0.12',
     description: 'How visible the particles away from the ring are, from 0 to 1.'
   },
   {
     name: 'lerpSpeed',
     type: 'number',
     default: '0.05',
-    description: 'How quickly the particles follow the cursor. Lower values leave longer trails.'
+    description: 'How quickly the field catches up to the pointer.'
   },
   {
     name: 'autoAnimate',
     type: 'boolean',
     default: 'true',
-    description: 'The ring drifts around on its own after a couple of seconds without cursor movement.'
+    description: 'Lets the ring drift on its own while the pointer is idle.'
   },
   {
     name: 'interactive',
     type: 'boolean',
     default: 'true',
-    description: 'The ring follows the cursor or finger. Turn off for a purely ambient background.'
+    description: 'Enables pointer tracking, click ripples and bursts.'
+  },
+  {
+    name: 'clickRipple',
+    type: 'boolean',
+    default: 'true',
+    description: 'Sends a ripple through the particles from wherever you click or tap.'
   },
   {
     name: 'clickBurst',
     type: 'boolean',
-    default: 'true',
-    description: 'Pressing pulls the ring in and spins it faster. Releasing blasts the particles outward.'
+    default: 'false',
+    description: 'Hold to draw the ring inward and release to scatter the particles.'
   },
-  { name: 'intro', type: 'boolean', default: 'true', description: 'The particles float up into place on mount.' },
+  { name: 'intro', type: 'boolean', default: 'true', description: 'Gently reveals the particle field on mount.' },
   {
     name: 'lightMode',
     type: 'boolean',
@@ -252,10 +269,16 @@ const AntigravityDemo = () => {
               value={settings.particleVariance}
               onChange={value => updateProp('particleVariance', value)}
             />
+            <PreviewSelect
+              title="Field Mode"
+              options={FIELD_MODE_OPTIONS}
+              value={settings.fieldMode}
+              onChange={value => updateProp('fieldMode', value)}
+            />
             <PreviewSlider
               title="Magnet Radius"
               min={2}
-              max={20}
+              max={28}
               step={0.5}
               value={settings.magnetRadius}
               onChange={value => updateProp('magnetRadius', value)}
@@ -263,7 +286,7 @@ const AntigravityDemo = () => {
             <PreviewSlider
               title="Ring Radius"
               min={0}
-              max={16}
+              max={24}
               step={0.5}
               value={settings.ringRadius}
               onChange={value => updateProp('ringRadius', value)}
@@ -349,6 +372,11 @@ const AntigravityDemo = () => {
               title="Interactive"
               isChecked={settings.interactive}
               onChange={value => updateProp('interactive', value)}
+            />
+            <PreviewSwitch
+              title="Click Ripple"
+              isChecked={settings.clickRipple}
+              onChange={value => updateProp('clickRipple', value)}
             />
             <PreviewSwitch
               title="Click Burst"

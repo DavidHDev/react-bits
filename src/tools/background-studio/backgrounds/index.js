@@ -2654,7 +2654,7 @@ export const BACKGROUNDS = [
       {
         name: 'colors',
         type: 'colorArray',
-        default: ['#5227FF', '#FF9FFC', '#B497CF'],
+        default: ['#2C64ED', '#F84240', '#FFD200'],
         label: 'Colors',
         minItems: 1,
         maxItems: 6
@@ -2662,8 +2662,8 @@ export const BACKGROUNDS = [
       {
         name: 'colorMode',
         type: 'select',
-        default: 'conic',
-        options: ['conic', 'radial', 'random'],
+        default: 'flow',
+        options: ['flow', 'conic', 'radial', 'random'],
         label: 'Color Mode'
       },
       {
@@ -2674,31 +2674,39 @@ export const BACKGROUNDS = [
         label: 'Particle Shape'
       },
       { name: 'colorSpeed', type: 'number', default: 0.05, min: 0, max: 0.5, step: 0.01, label: 'Color Speed' },
-      { name: 'count', type: 'number', default: 1500, min: 100, max: 5000, step: 50, label: 'Count' },
-      { name: 'particleSize', type: 'number', default: 0.9, min: 0.3, max: 3, step: 0.05, label: 'Particle Size' },
+      { name: 'count', type: 'number', default: 1000, min: 100, max: 5000, step: 50, label: 'Count' },
+      { name: 'particleSize', type: 'number', default: 1, min: 0.3, max: 3, step: 0.05, label: 'Particle Size' },
       {
         name: 'particleVariance',
         type: 'number',
-        default: 1,
+        default: 0.3,
         min: 0,
         max: 1,
         step: 0.05,
         label: 'Particle Variance'
       },
-      { name: 'magnetRadius', type: 'number', default: 9, min: 2, max: 20, step: 0.5, label: 'Magnet Radius' },
-      { name: 'ringRadius', type: 'number', default: 7, min: 0, max: 16, step: 0.5, label: 'Ring Radius' },
+      {
+        name: 'fieldMode',
+        type: 'select',
+        default: 'repel',
+        options: ['repel', 'attract'],
+        label: 'Field Mode'
+      },
+      { name: 'magnetRadius', type: 'number', default: 18, min: 2, max: 28, step: 0.5, label: 'Magnet Radius' },
+      { name: 'ringRadius', type: 'number', default: 16, min: 0, max: 24, step: 0.5, label: 'Ring Radius' },
       { name: 'fieldStrength', type: 'number', default: 10, min: 1, max: 40, step: 0.5, label: 'Field Strength' },
       { name: 'waveAmplitude', type: 'number', default: 1, min: 0, max: 8, step: 0.1, label: 'Wave Amplitude' },
       { name: 'waveCount', type: 'number', default: 3, min: 0, max: 12, step: 1, label: 'Wave Count' },
       { name: 'waveSpeed', type: 'number', default: 0.4, min: 0, max: 3, step: 0.05, label: 'Wave Speed' },
       { name: 'rotationSpeed', type: 'number', default: 0, min: -3, max: 3, step: 0.05, label: 'Rotation Speed' },
       { name: 'pulseSpeed', type: 'number', default: 3, min: 0, max: 10, step: 0.1, label: 'Pulse Speed' },
-      { name: 'depthFactor', type: 'number', default: 1, min: 0, max: 3, step: 0.05, label: 'Depth Factor' },
-      { name: 'ambient', type: 'number', default: 0.25, min: 0, max: 1, step: 0.01, label: 'Ambient' },
+      { name: 'depthFactor', type: 'number', default: 0.25, min: 0, max: 3, step: 0.05, label: 'Depth Factor' },
+      { name: 'ambient', type: 'number', default: 0.12, min: 0, max: 1, step: 0.01, label: 'Ambient' },
       { name: 'lerpSpeed', type: 'number', default: 0.05, min: 0.01, max: 0.3, step: 0.01, label: 'Lerp Speed' },
       { name: 'autoAnimate', type: 'boolean', default: true, label: 'Auto Animate' },
       { name: 'interactive', type: 'boolean', default: true, label: 'Interactive' },
-      { name: 'clickBurst', type: 'boolean', default: true, label: 'Click Burst' },
+      { name: 'clickRipple', type: 'boolean', default: true, label: 'Click Ripple' },
+      { name: 'clickBurst', type: 'boolean', default: false, label: 'Click Burst' },
       { name: 'intro', type: 'boolean', default: true, label: 'Intro' },
       { name: 'lightMode', type: 'boolean', default: false, label: 'Light Mode' }
     ]
