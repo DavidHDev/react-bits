@@ -84,6 +84,7 @@ const textAnimations = {
 };
 
 const components = {
+  'liquid-drag': () => import('../demo/Components/LiquidDragDemo'),
   'stack': () => import('../demo/Components/StackDemo'),
   'dock': () => import('../demo/Components/DockDemo'),
   'spotlight-card': () => import('../demo/Components/SpotlightCardDemo'),

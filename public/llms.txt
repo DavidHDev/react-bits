@@ -151,6 +151,7 @@ Notes:
 - [Infinite Spiral](https://www.reactbits.dev/components/infinite-spiral): An endlessly looping 3D helix of images with adjustable motion, depth and spacing. CLI: `InfiniteSpiral`.
 - [Lanyard](https://www.reactbits.dev/components/lanyard): Swinging 3D badge on a stretchy woven band that you can drag, throw or click to flip. CLI: `Lanyard`.
 - [Line Sidebar](https://www.reactbits.dev/components/line-sidebar): Static list navigation with a cursor-proximity effect that shifts and highlights nearby items. CLI: `LineSidebar`.
+- [Liquid Drag](https://www.reactbits.dev/components/liquid-drag): Drag through a carousel of images and titles that bend like glass under your pointer. CLI: `LiquidDrag`.
 - [Magic Bento](https://www.reactbits.dev/components/magic-bento): A bento grid of feature cards with live artwork, edge light that follows the cursor and a click wave. CLI: `MagicBento`.
 - [Masonry](https://www.reactbits.dev/components/masonry): A masonry gallery that springs into place, reflows as it resizes and opens images in a lightbox. CLI: `Masonry`.
 - [Model Viewer](https://www.reactbits.dev/components/model-viewer): A product-style 3D model viewer that frames itself and floats over a soft shadow. CLI: `ModelViewer`.

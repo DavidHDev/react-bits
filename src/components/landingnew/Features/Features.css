@@ -42,7 +42,7 @@
   opacity: 0.74;
 }
 .ln-features-caption {
-  padding: 8px clamp(19px, 5.6cqw, 26px) 25px;
+  padding: 0 clamp(19px, 5.6cqw, 26px) 25px;
 }
 .ln-features-caption h3 {
   margin: 0;
@@ -55,6 +55,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding-block: 8px;
   color: var(--landing-ink);
 }
 .ln-features-caption a::after {
@@ -79,11 +80,12 @@
   text-wrap: balance;
   font-weight: 400;
   line-height: 1.55;
-  margin: 8px 0 0;
+  margin: 0;
   color: var(--landing-muted);
 }
-.ln-features-art:has(:is(a, button)) {
-  z-index: 1;
+/* Keep the stretched link inside the caption when the artwork has its own controls. */
+.ln-features-art:has(:is(a, button)) + .ln-features-caption {
+  position: relative;
 }
 .ln-features-card :is(a, button):focus-visible {
   outline: var(--focus-ring);

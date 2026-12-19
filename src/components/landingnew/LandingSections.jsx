@@ -29,7 +29,10 @@ export default function LandingSections() {
       <Sponsors />
       <Testimonials />
       <FAQ />
-      <Footer lead={<CTA />} />
     </>
   );
+}
+
+export function LandingFooter() {
+  return <Footer lead={<CTA />} />;
 }

@@ -1250,6 +1250,15 @@ export const componentMetadata = {
       }
     ]
   },
+  'Components/LiquidDrag': {
+    videoUrl: '/assets/video/liquiddrag.webm',
+    description: 'Drag through a carousel of images and titles that bend like glass under your pointer.',
+    category: 'Components',
+    name: 'LiquidDrag',
+    docsUrl: 'https://reactbits.dev/components/liquid-drag',
+    tags: ['carousel', 'slider', 'gallery', 'drag', 'swipe', 'liquid', 'refraction', 'webgl'],
+    added: '2026-12-19'
+  },
   'Components/HoloCard': {
     videoUrl: '/assets/video/holocard.webm',
     description: 'Collectible trading card with a real holographic foil and glitter that sparkles as it tilts.',

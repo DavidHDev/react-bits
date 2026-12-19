@@ -89,6 +89,7 @@ export const CATEGORIES = [
   {
     name: 'Components',
     subcategories: [
+      'Liquid Drag',
       'Holo Card',
       'Circular Carousel',
       'Flex Carousel',

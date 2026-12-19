@@ -2868,6 +2868,35 @@
     "warmup": 0
   },
   {
+    "slug": "liquid-drag",
+    "duration": 7.6,
+    "warmup": 0.5,
+    "loop": "cut",
+    "frame": "full",
+    "cursor": "auto",
+    "props": {},
+    "lightProps": {},
+    "actions": [
+      {
+        "type": "drag",
+        "from": 0.55,
+        "to": 2.15,
+        "points": [
+          [0.84, 0.58],
+          [0.66, 0.54],
+          [0.52, 0.41],
+          [0.4, 0.5],
+          [0.16, 0.62]
+        ],
+        "ease": "inOut"
+      },
+      { "type": "click", "at": 3.25, "selector": ".liquid-drag__next" },
+      { "type": "click", "at": 4.85, "selector": ".liquid-drag__next" },
+      { "type": "click", "at": 6.1, "selector": ".liquid-drag__next" },
+      { "type": "leave", "at": 7.1 }
+    ]
+  },
+  {
     "slug": "holo-card",
     "duration": 7,
     "loop": "crossfade",
