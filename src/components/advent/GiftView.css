@@ -93,6 +93,12 @@
   height: clamp(520px, 78vh, 820px);
 }
 
+/* The Code Themes preview can use a different theme from the page. */
+.agv-stage .ctd-window ::selection {
+  background-color: var(--ct-accent);
+  color: var(--ct-bg);
+}
+
 .agv-get {
   margin-top: 56px;
 }
