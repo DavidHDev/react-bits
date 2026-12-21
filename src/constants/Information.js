@@ -2751,6 +2751,10 @@ export const componentMetadata = {
       {
         date: '2026-11-08',
         note: 'Responds to container size changes and prevents canvas flicker while resizing.'
+      },
+      {
+        date: '2026-12-21',
+        note: 'Pauses rendering while offscreen or in a hidden tab, and shows a static frame when reduced motion is preferred.'
       }
     ]
   },
