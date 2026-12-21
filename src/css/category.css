@@ -233,9 +233,7 @@
   --surface-ghost-hover: rgba(24, 24, 27, 0.075);
   --surface-ghost-track: rgba(24, 24, 27, 0.035);
   background: #fff;
-  border-color: var(--shell-border);
   color: var(--text-primary);
-  box-shadow: var(--shadow-panel);
 }
 
 :root[data-theme='light'] .category-components .demo-container .pixel-card {
@@ -1228,8 +1226,9 @@ a.sc-sponsor:is(:hover, :focus-visible) img {
 
 .preview-panel {
   position: relative;
-  --preview-radius: 20px;
+  --preview-radius: 22px;
   --preview-inset: 6px;
+  --preview-control-inset: calc(2 * var(--preview-inset));
   --stage-border: var(--preview-border);
   --stage-line: var(--border-secondary);
   --stage-fill: var(--bg-card);
@@ -1242,7 +1241,12 @@ a.sc-sponsor:is(:hover, :focus-visible) img {
 .preview-panel .demo-container {
   position: relative;
   max-width: min(100%, var(--preview-width, 100%));
+  border: var(--preview-inset) solid var(--stage-fill);
   transition: max-width var(--resize-ease);
+}
+
+:root[data-theme='light'] .preview-panel .demo-container:not(:is(:fullscreen, :-webkit-full-screen)) {
+  box-shadow: var(--shadow-frame), var(--shadow-inset);
 }
 
 .preview-stage {
@@ -1655,7 +1659,7 @@ a.sc-sponsor:is(:hover, :focus-visible) img {
   align-items: center;
   justify-content: center;
   border: 0;
-  border-radius: calc(var(--preview-radius) - var(--preview-inset));
+  border-radius: calc(var(--preview-radius) - var(--preview-control-inset));
   background: var(--tool-float);
   box-shadow: var(--tool-float-shadow);
   color: var(--tool-muted);
@@ -1694,7 +1698,7 @@ a.sc-sponsor:is(:hover, :focus-visible) img {
   align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
-  padding: var(--preview-inset);
+  padding: var(--preview-control-inset);
   pointer-events: none;
 }
 
