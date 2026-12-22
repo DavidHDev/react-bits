@@ -2318,6 +2318,9 @@ const engine = {
   beforePaint: null,
   stop: null,
   retire: undefined,
+  resting: false,
+  spent: 0,
+  due: 0,
   turns: new Map()
 };
 
@@ -2801,7 +2804,7 @@ const refreshPlate = (sheet, stage) => {
   const zoom = clamp(sheet.material().zoom, 1, 1.6);
   const settled = beneath.every(other => plate.lower.get(other) === other.drawn);
   const same = plate.zoom === zoom && plate.dpr === engine.dpr && plate.cut === cutout;
-  const fresh = plate.sharp && !plate.live && settled && same;
+  const fresh = plate.sharp && (!plate.live || engine.resting) && settled && same;
   if (fresh && plate.area && holds(plate.area, wanted)) {
     if (plate.version === page.version || isSame(page, plate.list, itemsIn(plate.area))) {
       plate.version = page.version;
@@ -2820,7 +2823,9 @@ const refreshPlate = (sheet, stage) => {
   const area = moved && !itemsIn(roomy).some(item => item.sealed) ? roomy : areaAround(8);
   const list = itemsIn(area);
   const scale = Math.min(engine.dpr * zoom, Math.sqrt(MAX_PIXELS / (area.w * area.h)));
+  const began = performance.now();
   sheet.blind = list.some(item => item.sealed) || !copyPage(sheet, list, area, scale);
+  if (plate.live) engine.spent += performance.now() - began;
   plate.version = page.version;
   if (sheet.blind) {
     stage.release(plate);
@@ -2976,6 +2981,8 @@ const update = (stage, now) => {
   engine.time = now;
   engine.dpr = Math.min(window.devicePixelRatio || 1, 3);
   engine.turns.clear();
+  engine.resting = performance.now() < engine.due;
+  engine.spent = 0;
   catchFrames(stage);
   for (const sheet of engine.sheets.values()) {
     sheet.watch();
@@ -2986,6 +2993,9 @@ const update = (stage, now) => {
     for (const sheet of page.order) busy = drawSheet(sheet, stage, now) || busy;
   }
   stage.flush();
+  // Firefox reads a whole canvas back from the GPU for every copy. Copies that fit in a frame run every
+  // frame. Slower ones rest for twice the time they went over, so the page keeps its frame rate.
+  if (engine.spent > 12) engine.due = performance.now() + Math.min(250, (engine.spent - 12) * 2);
   if ((busy || performance.now() < engine.awake) && !engine.frame) engine.frame = requestAnimationFrame(tick);
 };
 
