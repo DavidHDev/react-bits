@@ -5,8 +5,16 @@
     <link>https://reactbits.dev/get-started/changelog</link>
     <description>Keep up with the newest additions to React Bits.</description>
     <language>en-us</language>
-    <lastBuildDate>Sat, 19 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 22 Dec 2026 12:00:00 GMT</lastBuildDate>
     <atom:link href="https://reactbits.dev/rss.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Updated: Glass Surface</title>
+      <link>https://reactbits.dev/components/glass-surface</link>
+      <guid isPermaLink="false">reactbits:Components/GlassSurface@2026-12-22</guid>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <category>Components</category>
+      <description>Rebuilt from scratch. The glass now stretches when you press it, melts into nearby pieces and looks the same in every browser. Most settings have new names.</description>
+    </item>
     <item>
       <title>New: Liquid Drag</title>
       <link>https://reactbits.dev/components/liquid-drag</link>
@@ -798,14 +806,6 @@
       <pubDate>Tue, 10 Nov 2026 12:00:00 GMT</pubDate>
       <category>Backgrounds</category>
       <description>Physics runs about 20% faster, and it now renders in Strict Mode.</description>
-    </item>
-    <item>
-      <title>Updated: Color Bends</title>
-      <link>https://reactbits.dev/backgrounds/color-bends</link>
-      <guid isPermaLink="false">reactbits:Backgrounds/ColorBends@2026-11-10</guid>
-      <pubDate>Tue, 10 Nov 2026 12:00:00 GMT</pubDate>
-      <category>Backgrounds</category>
-      <description>Settings now update without restarting the animation, the full warp range draws, and it pauses while off screen.</description>
     </item>
   </channel>
 </rss>

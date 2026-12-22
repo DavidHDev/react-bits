@@ -144,7 +144,7 @@ Notes:
 - [Flying Posters](https://www.reactbits.dev/components/flying-posters): 3D posters that twist and flip as you scroll or drag through an endless column. CLI: `FlyingPosters`.
 - [Folder](https://www.reactbits.dev/components/folder): Folder that drops its flap open or swings open like a book, with pages you can pick. CLI: `Folder`.
 - [Glass Icons](https://www.reactbits.dev/components/glass-icons): Liquid glass icons that bend the color behind them, for app grids, docks and social links. CLI: `GlassIcons`.
-- [Glass Surface](https://www.reactbits.dev/components/glass-surface): Apple-style liquid glass that bends what is behind it, in a rounded panel or any logo shape. CLI: `GlassSurface`.
+- [Glass Surface](https://www.reactbits.dev/components/glass-surface): Apple-style liquid glass that bends, blurs and lights up whatever is behind it, in any browser and any shape. CLI: `GlassSurface`.
 - [Gooey Nav](https://www.reactbits.dev/components/gooey-nav): A navigation bar whose active pill breaks into goo that flows over to the item you pick. CLI: `GooeyNav`.
 - [Holo Card](https://www.reactbits.dev/components/holo-card): Collectible trading card with a real holographic foil and glitter that sparkles as it tilts. CLI: `HoloCard`.
 - [Infinite Menu](https://www.reactbits.dev/components/infinite-menu): A draggable sphere of image tiles that snaps the nearest one forward and shows its title. CLI: `InfiniteMenu`.

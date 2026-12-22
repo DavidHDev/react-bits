@@ -6380,7 +6380,7 @@
 		{
 			"name": "GlassSurface-JS-CSS",
 			"title": "GlassSurface",
-			"description": "Apple-style liquid glass that bends what is behind it, in a rounded panel or any logo shape.",
+			"description": "Apple-style liquid glass that bends, blurs and lights up whatever is behind it, in any browser and any shape.",
 			"type": "registry:component",
 			"dependencies": [],
 			"registryDependencies": [],
@@ -6399,7 +6399,7 @@
 		{
 			"name": "GlassSurface-JS-TW",
 			"title": "GlassSurface",
-			"description": "Apple-style liquid glass that bends what is behind it, in a rounded panel or any logo shape.",
+			"description": "Apple-style liquid glass that bends, blurs and lights up whatever is behind it, in any browser and any shape.",
 			"type": "registry:component",
 			"dependencies": [],
 			"registryDependencies": [],
@@ -6413,7 +6413,7 @@
 		{
 			"name": "GlassSurface-TS-CSS",
 			"title": "GlassSurface",
-			"description": "Apple-style liquid glass that bends what is behind it, in a rounded panel or any logo shape.",
+			"description": "Apple-style liquid glass that bends, blurs and lights up whatever is behind it, in any browser and any shape.",
 			"type": "registry:component",
 			"dependencies": [],
 			"registryDependencies": [],
@@ -6432,7 +6432,7 @@
 		{
 			"name": "GlassSurface-TS-TW",
 			"title": "GlassSurface",
-			"description": "Apple-style liquid glass that bends what is behind it, in a rounded panel or any logo shape.",
+			"description": "Apple-style liquid glass that bends, blurs and lights up whatever is behind it, in any browser and any shape.",
 			"type": "registry:component",
 			"dependencies": [],
 			"registryDependencies": [],

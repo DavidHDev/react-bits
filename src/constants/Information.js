@@ -1511,7 +1511,7 @@ export const componentMetadata = {
   },
   'Components/GlassSurface': {
     videoUrl: '/assets/video/glasssurface.webm',
-    description: 'Apple-style liquid glass that bends what is behind it, in a rounded panel or any logo shape.',
+    description: 'Apple-style liquid glass that bends, blurs and lights up whatever is behind it, in any browser and any shape.',
     category: 'Components',
     name: 'GlassSurface',
     docsUrl: 'https://reactbits.dev/components/glass-surface',
@@ -1525,6 +1525,10 @@ export const componentMetadata = {
       {
         date: '2026-12-06',
         note: 'Safari and Firefox now bend anything behind the glass, text and layouts included, and match Chrome.'
+      },
+      {
+        date: '2026-12-22',
+        note: 'Rebuilt from scratch. The glass now stretches when you press it, melts into nearby pieces and looks the same in every browser. Most settings have new names.'
       }
     ]
   },
