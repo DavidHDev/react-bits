@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
   AiChat02Icon,
+  AiMagicIcon,
   ArrowRight02Icon,
   ArrowTurnBackwardIcon,
   ArrowUpRight01Icon,
@@ -263,6 +264,15 @@ const Introduction = () => {
               Set up MCP <HugeiconsIcon icon={ArrowRight02Icon} size={15} aria-hidden="true" />
             </Link>{' '}
             <p>Let your agent find and install components through the shadcn MCP server.</p>
+          </div>
+        </li>
+        <li>
+          <HugeiconsIcon icon={AiMagicIcon} size={19} aria-hidden="true" />
+          <div>
+            <Link to="/get-started/skill">
+              Install the skill <HugeiconsIcon icon={ArrowRight02Icon} size={15} aria-hidden="true" />
+            </Link>{' '}
+            <p>Teach your agent which components to use, how to combine them and when to keep things still.</p>
           </div>
         </li>
         <li>

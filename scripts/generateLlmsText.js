@@ -2,6 +2,7 @@
 import fs from 'fs';
 import path from 'path';
 import process from 'process';
+import { SKILL_PATH } from '../src/constants/skill.js';
 import { componentMetadata } from '../src/constants/Information.js';
 
 const OUTPUT_FILENAME = 'llms.txt';
@@ -107,6 +108,16 @@ const DOC_LINKS = [
     label: 'MCP Setup',
     url: 'https://www.reactbits.dev/get-started/mcp',
     note: 'Set up a MCP server to help you with development.'
+  },
+  {
+    label: 'React Bits Skill',
+    url: 'https://reactbits.dev/get-started/skill',
+    note: 'Install the official skill for choosing, composing and optimizing free React Bits components.'
+  },
+  {
+    label: 'SKILL.md',
+    url: `https://reactbits.dev${SKILL_PATH}`,
+    note: 'Read the complete skill as Markdown.'
   },
   {
     label: 'Pro catalogue',

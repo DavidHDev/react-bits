@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { standaloneSkill } from './standaloneSkill.js';
 import { getSeoRoutes, getSeoAliases, getSeoRedirects, getRouteFile } from './seoRoutes.js';
 import { getLastModified } from './generateSitemap.js';
 import { escapeHtml, renderContent } from './prerenderContent.js';
+import { SKILL_COMMAND, SKILL_PATH } from '../src/constants/skill.js';
 import { getComponentCatalog } from '../src/utils/catalog.js';
 import { CATEGORY_SEO, getComponentSEO, getComponentSEOByPath } from '../src/utils/seo.js';
 import worker from '../worker/index.js';
@@ -19,6 +23,7 @@ test('covers every component, category, tool and core docs route without duplica
     '/get-started/introduction',
     '/get-started/installation',
     '/get-started/mcp',
+    '/get-started/skill',
     '/get-started/changelog',
     '/tools',
     '/tools/background-studio',
@@ -38,6 +43,47 @@ test('aliases and redirects always lead to canonical routes', () => {
       page => page.path === '/c/text-animations/split-text' && page.canonicalPath === '/text-animations/split-text'
     )
   );
+});
+
+test('the skill and install command are discoverable without JavaScript', () => {
+  const skill = renderContent(pages.find(page => page.path === '/get-started/skill'));
+  assert.ok(skill.includes(escapeHtml(SKILL_COMMAND)));
+  assert.ok(skill.includes(`href="${SKILL_PATH}"`));
+  assert.ok(
+    renderContent(pages.find(page => page.path === '/get-started/introduction')).includes('href="/get-started/skill"')
+  );
+});
+
+test('the standalone skill includes every guide once with working in-document links', () => {
+  const root = new URL('../', import.meta.url);
+  const references = new URL('references/', new URL(SKILL_PATH.slice(1), root));
+  const skill = standaloneSkill(fileURLToPath(root));
+  assert.doesNotMatch(skill, /\]\(references\//);
+  const files = readdirSync(references).filter(file => file.endsWith('.md'));
+  assert.ok(files.length);
+  for (const file of files) {
+    const guide = readFileSync(new URL(file, references), 'utf8').trim();
+    const heading = guide.split('\n')[0];
+    const anchor = heading.slice(2).toLowerCase().replaceAll(' ', '-');
+    assert.ok(skill.includes(`](#${anchor})`), file);
+    assert.equal(skill.split(`\n#${heading}\n`).length, 2, file);
+    assert.ok(skill.replace(/^#(?=#)/gm, '').includes(guide), file);
+  }
+});
+
+test('skill installation examples resolve to real items in the free registry', () => {
+  const root = new URL('../', import.meta.url);
+  const readItem = name => JSON.parse(readFileSync(new URL(`public/r/${name}.json`, root), 'utf8'));
+  const names = new Set(readItem('registry').items.map(item => item.name));
+  const skill = standaloneSkill(fileURLToPath(root));
+  const examples = new Set(skill.match(/\b[A-Z]\w+-(?:JS|TS)(?:-CSS|-TW)?\b/g));
+  assert.ok(examples.size);
+  for (const name of examples) {
+    assert.ok(names.has(name), name);
+    const item = readItem(name);
+    assert.equal(item.name, name);
+    assert.ok(item.files.length && item.files.every(file => file.content?.trim()), name);
+  }
 });
 
 test('component text and related links match the shared catalog', () => {

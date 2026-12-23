@@ -546,6 +546,30 @@
   transform: scale(0.94);
 }
 
+.docs-skill-install .docs-cmd-line {
+  flex: 1;
+}
+
+.docs-skill-install .docs-cmd-code {
+  white-space: normal;
+  text-wrap: balance;
+}
+
+.docs-skill-install .docs-cmd-code span {
+  white-space: nowrap;
+}
+
+.docs-skill-install .docs-cmd-head:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.docs-skill-actions {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
 .docs-link-tile {
   display: flex;
   align-items: center;

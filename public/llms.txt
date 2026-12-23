@@ -15,6 +15,8 @@ Important notes for agents:
 - [Introduction](https://www.reactbits.dev/get-started/introduction): What React Bits is, its five categories, the four flavours (JS or TS, CSS or Tailwind), AI features, free tools and the license.
 - [Installation](https://www.reactbits.dev/get-started/installation): Manual copy and CLI commands (jsrepo, shadcn).
 - [MCP Setup](https://www.reactbits.dev/get-started/mcp): Set up a MCP server to help you with development.
+- [React Bits Skill](https://reactbits.dev/get-started/skill): Install the official skill for choosing, composing and optimizing free React Bits components.
+- [SKILL.md](https://reactbits.dev/skills/react-bits/SKILL.md): Read the complete skill as Markdown.
 - [Pro catalogue](https://www.reactbits.dev/pro): On-domain previews of React Bits Pro: components, blocks, app UI, templates, agent kit.
 
 ## Official ports

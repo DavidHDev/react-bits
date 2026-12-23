@@ -152,7 +152,7 @@ const McpServer = () => {
       </a>
 
       <DocsButtonBar
-        next={{ label: 'Browse Components', route: '/get-started/index' }}
+        next={{ label: 'Skill', route: '/get-started/skill' }}
         previous={{ label: 'Installation', route: '/get-started/installation' }}
       />
     </section>

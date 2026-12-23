@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { SKILL_PATH, SKILL_COMMAND, SKILL_PROMPTS } from '../src/constants/skill.js';
 import { CATEGORY_SEO } from '../src/utils/seo.js';
 import { TOOLS } from '../src/constants/Tools.js';
 import { getChangelogEntries } from '../src/utils/changelog.js';
@@ -56,7 +57,7 @@ const pageBody = page => {
     case '/get-started/introduction':
       return `<h2>What is inside</h2>${categories()}
         <h2>Choose your stack</h2>${paragraph('Choose JavaScript or TypeScript with plain CSS or Tailwind. Your preferences apply to every Code tab and install command.')}<pre><code>npx shadcn@latest add @react-bits/SplitText-JS-CSS</code></pre>
-        <h2>Working with AI</h2>${paragraph('Copy a prompt, code or install command from a component page, or copy any docs page as Markdown.')}<p>${link('/get-started/mcp', 'Set up MCP')} to find and install components with your agent. ${link('/llms.txt', 'Open llms.txt')} for a plain-text index of the library.</p>
+        <h2>Working with AI</h2>${paragraph('Copy a prompt, code or install command from a component page, or copy any docs page as Markdown.')}<p>${link('/get-started/mcp', 'Set up MCP')} to find and install components with your agent. ${link('/get-started/skill', 'Install the React Bits skill')} for help choosing and composing components. ${link('/llms.txt', 'Open llms.txt')} for a plain-text index of the library.</p>
         <h2>Free tools</h2>${grid(TOOLS.map(tool => ({ name: tool.label, path: tool.path, description: tool.description })))}
         <h2>License</h2>${paragraph('Free for personal and commercial work under the MIT + Commons Clause license. Use the components in any app, website or product, but do not sell, sublicense or redistribute the components themselves.')}
         <h2>Official ports</h2><p>React Bits is also available for Vue, Svelte and Solid: ${link('https://vue-bits.dev/', 'Vue Bits')}, ${link('https://sveltebits.xyz/', 'Svelte Bits')} and ${link('https://solid-bits.dev/', 'Solid Bits')}.</p>
@@ -65,6 +66,12 @@ const pageBody = page => {
       return `<h2>Registry configuration</h2><pre><code>${escapeHtml(JSON.stringify({ registries: { '@react-bits': 'https://reactbits.dev/r/{name}.json' } }, null, 2))}</code></pre>
         ${paragraph('Add the registry to components.json. Follow the shadcn MCP setup for your coding client.')}
         ${link('https://ui.shadcn.com/docs/mcp', 'shadcn MCP documentation')}`;
+    case '/get-started/skill':
+      return `<h2>Install the skill</h2>${paragraph('Run this in your project to install the skill and its guides.')}
+        <pre><code>${escapeHtml(SKILL_COMMAND)}</code></pre>
+        <p>${link(SKILL_PATH, 'Download SKILL.md')} and save the all-in-one file as <code>react-bits/SKILL.md</code> in your agent’s skills folder.</p>
+        <h2>Try a prompt</h2><ul>${SKILL_PROMPTS.map(prompt => `<li>${escapeHtml(prompt)}</li>`).join('')}</ul>
+        <h2>Do I need MCP?</h2><p>No. Your agent can use the registry directly. The optional ${link('/get-started/mcp', 'MCP server')} helps it search, inspect components and prepare install commands.</p>`;
     case '/pro': {
       const { counts } = JSON.parse(
         readFileSync(new URL('../src/constants/pro-summary.generated.json', import.meta.url), 'utf8')

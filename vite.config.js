@@ -1,6 +1,8 @@
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
+import { standaloneSkill } from './scripts/standaloneSkill.js';
+import { SKILL_PATH } from './src/constants/skill.js';
 import safeParser from 'postcss-safe-parser';
 import { previewMotion, siteMotionStyles } from './scripts/siteMotion.js';
 
@@ -27,8 +29,27 @@ const homeIntro = {
   }
 };
 
+const skillFile = {
+  name: 'react-bits-skill',
+  configureServer(server) {
+    server.middlewares.use((request, response, next) => {
+      if (request.url !== SKILL_PATH) return next();
+      response.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+      response.end(standaloneSkill(__dirname));
+    });
+  },
+  load(id) {
+    if (!id.endsWith(`${SKILL_PATH}?standalone`)) return;
+    const skill = standaloneSkill(__dirname, file => this.addWatchFile(file));
+    return `export default ${JSON.stringify(skill)}`;
+  },
+  generateBundle() {
+    this.emitFile({ type: 'asset', fileName: SKILL_PATH.slice(1), source: standaloneSkill(__dirname) });
+  }
+};
+
 export default defineConfig({
-  plugins: [previewMotion, react(), tailwindcss(), homeIntro],
+  plugins: [previewMotion, react(), tailwindcss(), homeIntro, skillFile],
   server: {
     hmr: true,
     watch: {

@@ -4,6 +4,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getSeoRoutes, getSeoAliases, getSeoRedirects, getRouteFile } from './seoRoutes.js';
 import { escapeHtml } from './prerenderContent.js';
+import { SKILL_PATH } from '../src/constants/skill.js';
+import { standaloneSkill } from './standaloneSkill.js';
 import { SITE_URL } from '../src/utils/seo.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -12,7 +14,14 @@ const pages = getSeoRoutes();
 const aliases = getSeoAliases(pages);
 const routes = [...pages, ...aliases];
 const validPaths = new Set([...routes.map(page => page.path), ...getSeoRedirects(pages).map(item => item.from)]);
-if (fs.statSync(path.join(dist, 'llms.txt'), { throwIfNoEntry: false })?.isFile()) validPaths.add('/llms.txt');
+for (const asset of ['/llms.txt', SKILL_PATH]) {
+  if (fs.statSync(path.join(dist, asset), { throwIfNoEntry: false })?.isFile()) validPaths.add(asset);
+}
+assert.equal(
+  fs.readFileSync(path.join(dist, SKILL_PATH), 'utf8'),
+  standaloneSkill(root),
+  'Skill download differs from source'
+);
 
 for (const page of routes) {
   const file = path.join(dist, getRouteFile(page.path));

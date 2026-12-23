@@ -175,7 +175,7 @@ export function sectionToMarkdown(section, { sourceUrl } = {}) {
   const body = blocksOf(section);
 
   const source = sourceUrl || absoluteUrl(window.location.pathname);
-  const attribution = `> Source: ${source}\n> React Bits — an open source collection of animated React components.`;
+  const attribution = `> Source: ${source}\n> React Bits is an open source collection of animated React components.`;
 
   const [firstLine, ...rest] = body.split('\n\n');
   if (firstLine && firstLine.startsWith('# ')) {

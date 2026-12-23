@@ -22,6 +22,14 @@ export const PAGE_METADATA = {
       'Connect your coding agent to the React Bits registry through the shadcn MCP server to discover and install components.',
     intro: 'Connect your coding agent to the React Bits registry through the shadcn MCP server.'
   },
+  '/get-started/skill': {
+    title: 'React Bits Skill for AI Coding Agents | React Bits',
+    heading: 'Skill',
+    description:
+      'Install the official React Bits skill to help your AI coding agent choose free React components, compose a page and tune motion for performance and accessibility.',
+    intro:
+      'Teach your coding agent to choose free React Bits components, frame a headline with motion and bring a whole page together.'
+  },
   '/get-started/changelog': {
     title: 'React Bits Changelog | New Components and Updates',
     heading: 'Changelog',

@@ -91,9 +91,20 @@ const components = categories.flatMap(({ name: category, subcategories }) =>
   })
 );
 
+const searchItems = [
+  ...components,
+  {
+    name: 'React Bits Skill',
+    href: '/get-started/skill',
+    category: 'Get Started',
+    tags: ['skills', 'skill.md', 'ai', 'agent', 'codex', 'claude code', 'cursor'],
+    icon: AiMagicIcon
+  }
+];
+
 function searchComponents(query) {
   const results = [];
-  for (const item of components) {
+  for (const item of searchItems) {
     const match = rankComponentSearch(item, query);
     if (match)
       results.push({ ...item, context: getComponentMatchLabel(item.category, match.type), score: match.score });
@@ -104,7 +115,7 @@ function searchComponents(query) {
 function getGroups(query, manifest, history) {
   if (!query) {
     const recents = history
-      .map(href => components.find(item => item.href === href) ?? findProResult(manifest, href))
+      .map(href => searchItems.find(item => item.href === href) ?? findProResult(manifest, href))
       .filter(Boolean);
     return [
       { title: 'Recent', items: recents },
