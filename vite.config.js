@@ -48,7 +48,14 @@ const skillFile = {
 };
 
 export default defineConfig({
-  plugins: [previewMotion, react(), tailwindcss(), homeIntro, skillFile],
+  plugins: [
+    previewMotion,
+    // The landing worker shares this standalone renderer. React Refresh requires a window.
+    react({ exclude: /\/src\/tailwind\/Backgrounds\/GradientWaves\/GradientWaves\.jsx$/ }),
+    tailwindcss(),
+    homeIntro,
+    skillFile
+  ],
   server: {
     hmr: true,
     watch: {

@@ -133,7 +133,7 @@ const main = async () => {
 
   const index = fs.readFileSync(path.join(root, 'dist/index.html'), 'utf8');
   const script = index.match(/<script\b[^>]*src="(\/assets\/[^"?]+\.js)"/)?.[1];
-  const stylesheet = index.match(/<link\b[^>]*href="(\/assets\/[^"?]+\.css)"/)?.[1];
+  const stylesheet = index.match(/<style data-rb-entry="(\/assets\/[^"?]+\.css)"/)?.[1];
   assert.ok(script && stylesheet, 'Built document must reference JavaScript and CSS assets');
   for (const [pathname, type] of [
     ['/r/SplitText-TS-TW.json', /^application\/json\b/],

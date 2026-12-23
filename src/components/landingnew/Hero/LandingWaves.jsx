@@ -1,4 +1,6 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import useReducedMotion from '../../../hooks/useReducedMotion';
+import WorkerWaves from './WorkerWaves';
 import './LandingWaves.css';
 
 const GradientWaves = lazy(() => import('../../../content/Backgrounds/GradientWaves/GradientWaves'));
@@ -12,7 +14,12 @@ const mix = (a, b, t) => {
   return `#${((channel(16) << 16) | (channel(8) << 8) | channel(0)).toString(16).padStart(6, '0')}`;
 };
 
-function Waves({ values, dpr, quality, visible, animate }) {
+function Waves({ values, dpr, quality, visible, animate, onLoss }) {
+  const reduced = useReducedMotion();
+  const [offscreen, setOffscreen] = useState(() =>
+    Boolean(window.Worker && HTMLCanvasElement.prototype.transferControlToOffscreen)
+  );
+  const fallback = useCallback(() => setOffscreen(false), []);
   const [frame, setFrame] = useState(values);
   const current = useRef(values);
 
@@ -43,13 +50,16 @@ function Waves({ values, dpr, quality, visible, animate }) {
     return () => cancelAnimationFrame(id);
   }, [values, visible, animate]);
 
-  return <GradientWaves {...(animate ? frame : values)} dpr={dpr} quality={quality} intro paused={!visible} />;
+  const props = { values: animate ? frame : values, dpr, quality, visible };
+  if (offscreen && !reduced) return <WorkerWaves {...props} onFallback={fallback} onLoss={onLoss} />;
+  return <GradientWaves {...props.values} dpr={dpr} quality={quality} intro paused={!visible} />;
 }
 
 export default function LandingWaves({ values, step, visible, animate = false }) {
   const ref = useRef(null);
   const [started, setStarted] = useState(false);
   const [failed, setFailed] = useState(false);
+  const onLoss = useCallback(() => setFailed(true), []);
   const [area, setArea] = useState(900000);
   const dpr = Math.min(step.dpr, Math.sqrt(step.pixels / area));
 
@@ -67,7 +77,6 @@ export default function LandingWaves({ values, step, visible, animate = false })
 
   useEffect(() => {
     const node = ref.current;
-    const onLoss = () => setFailed(true);
     const observer = new ResizeObserver(([{ contentRect }]) => {
       if (contentRect.width && contentRect.height) setArea(contentRect.width * contentRect.height);
     });
@@ -77,7 +86,7 @@ export default function LandingWaves({ values, step, visible, animate = false })
       observer.disconnect();
       node.removeEventListener('webglcontextlost', onLoss, true);
     };
-  }, []);
+  }, [onLoss]);
 
   return (
     <div
@@ -88,7 +97,7 @@ export default function LandingWaves({ values, step, visible, animate = false })
     >
       <Suspense fallback={null}>
         {started && !failed && (
-          <Waves values={values} dpr={dpr} quality={step.quality} visible={visible} animate={animate} />
+          <Waves values={values} dpr={dpr} quality={step.quality} visible={visible} animate={animate} onLoss={onLoss} />
         )}
       </Suspense>
     </div>

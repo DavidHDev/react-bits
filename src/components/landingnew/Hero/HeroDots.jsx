@@ -40,7 +40,8 @@ export default function HeroDots({ values, hover, motion }) {
   useEffect(() => {
     if (!visible || !motion) return;
     const canvas = canvasRef.current;
-    const ctx = canvas.getContext('2d');
+    // Keep the tiny 2D fills on a CPU surface so they don't queue behind the ray marcher.
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) return;
 
     const stage = canvas.parentElement.querySelector('.lh-stage');
@@ -67,7 +68,6 @@ export default function HeroDots({ values, hover, motion }) {
       if (!hover) canvas.style.height = band + 'px';
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(surface * dpr);
-      ctx.scale(canvas.width / width, canvas.height / surface);
       radius = Math.max(160, Math.min(288, width * 0.26));
       spots = DRIFTS.slice(0, width < 1024 ? 2 : 3).map(spot => ({ ...spot }));
       const cell = mobile ? 8 : 11;
@@ -172,6 +172,7 @@ export default function HeroDots({ values, hover, motion }) {
       const drive = (presence * 5200 * Math.tanh(speed / 900)) / Math.max(1, speed);
       while (waves.length && now - waves[0].start > 600) waves.shift();
 
+      ctx.setTransform(canvas.width / width, 0, 0, canvas.height / surface, 0, 0);
       ctx.clearRect(0, 0, width, surface);
       ctx.fillStyle = `rgb(${color.map(Math.round).join(' ')})`;
       for (const dot of dots) {
