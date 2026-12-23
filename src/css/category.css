@@ -9,6 +9,8 @@
   --app-gutter: var(--docs-inline-gutter);
   --content-col-max: 1080px;
   --docs-rail-radius: 22px;
+  /* Keep the rails' outer outlines and shadows clear of the fixed header. */
+  --docs-rail-top: calc(var(--docs-header-height) + 4px);
   --content-inset-left: calc(var(--sidebar-width) + var(--content-gap));
   --content-inset-right: calc(var(--right-panel-width) + var(--content-gap));
   padding-left: var(--content-inset-left);
@@ -36,13 +38,13 @@
 .right-panel {
   position: fixed;
   right: var(--docs-inline-gutter);
-  top: var(--docs-header-height);
+  top: var(--docs-rail-top);
   width: var(--right-panel-width, 300px);
   z-index: 0;
 }
 
 .right-panel-inner {
-  max-height: calc(100vh - var(--docs-header-height) - var(--docs-gutter));
+  max-height: calc(100vh - var(--docs-rail-top) - var(--docs-gutter));
   overflow-y: auto;
   padding-top: 0;
 }
@@ -52,7 +54,7 @@
   :root[data-theme='light'] .right-panel-inner {
     margin: -8px -12px -12px;
     padding: 8px 12px 12px;
-    max-height: calc(100vh - var(--docs-header-height) - var(--docs-gutter) + 20px);
+    max-height: calc(100vh - var(--docs-rail-top) - var(--docs-gutter) + 20px);
   }
 }
 

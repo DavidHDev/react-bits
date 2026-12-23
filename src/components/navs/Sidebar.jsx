@@ -529,7 +529,7 @@ const Sidebar = () => {
         as="nav"
         aria-label="Documentation"
         position="fixed"
-        top="var(--docs-header-height)"
+        top="var(--docs-rail-top)"
         left="var(--docs-inline-gutter)"
         bottom="var(--docs-rail-gutter)"
         w={{ base: 0, md: '256px' }}
