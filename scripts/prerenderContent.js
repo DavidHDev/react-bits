@@ -96,10 +96,13 @@ const pageBody = page => {
   }
 };
 
-export const renderContent = (page, intro = '') => `${intro}<div class="rb-static" data-prerendered="true">
+export const renderContent = (page, intro = '') => {
+  const tag = intro ? 'div' : 'main';
+  return `${intro}<div class="rb-static" data-prerendered="true">
   <header>${link('/', 'React Bits')}<nav aria-label="Main navigation">
     ${link('/get-started/index', 'Components')}${link('/get-started/installation', 'Installation')}${link('/tools', 'Tools')}${link('/pro', 'Pro')}
   </nav></header>
-  <main>${intro ? '' : `<h1>${escapeHtml(page.heading)}</h1>`}${paragraph(page.intro ?? page.description)}${pageBody(page)}</main>
+  <${tag}>${intro ? '' : `<h1>${escapeHtml(page.heading)}</h1>`}${paragraph(page.intro ?? page.description)}${pageBody(page)}</${tag}>
   <footer>${link('/get-started/index', 'Browse all components')} · ${link('https://github.com/DavidHDev/react-bits', 'Source on GitHub')}</footer>
 </div>`;
+};

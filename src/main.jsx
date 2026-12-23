@@ -11,9 +11,17 @@ initInputModeTracking();
 preventFocusZoom();
 initActivityReporting();
 
-ReactDOM.createRoot(document.getElementById('root')).render(
+const root = document.getElementById('root');
+const app = (
   <Provider>
     <App />
     <BootReady />
   </Provider>
 );
+
+if (window.location.pathname === '/' && root.querySelector('.rb-intro')) {
+  root.querySelector('.rb-static')?.remove();
+  ReactDOM.hydrateRoot(root, app);
+} else {
+  ReactDOM.createRoot(root).render(app);
+}

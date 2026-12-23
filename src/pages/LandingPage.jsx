@@ -1,4 +1,6 @@
 import { lazy, Suspense } from 'react';
+import LandingShell from '@/components/landingnew/LandingShell';
+import useHydrated from '../hooks/useHydrated';
 import Navbar from '@/components/landingnew/Navbar/Navbar';
 import Hero from '@/components/landingnew/Hero/Hero';
 import useScrollToTop from '../hooks/useScrollToTop';
@@ -22,18 +24,23 @@ export default function LandingPage() {
   useScrollToTop();
   usePageSEO(HOME_SEO);
 
+  const hydrated = useHydrated();
+  if (!hydrated) return <LandingShell />;
+
   return (
-    <div className="landing-wrapper">
-      <Navbar />
-      <main>
-        <Hero />
+    <LandingShell
+      navbar={<Navbar />}
+      preview={<Hero />}
+      sections={
         <Suspense fallback={null}>
           <LandingSections />
         </Suspense>
-      </main>
-      <Suspense fallback={null}>
-        <LandingFooter />
-      </Suspense>
-    </div>
+      }
+      footer={
+        <Suspense fallback={null}>
+          <LandingFooter />
+        </Suspense>
+      }
+    />
   );
 }

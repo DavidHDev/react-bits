@@ -114,9 +114,10 @@ test('prerendered content is readable and escaped', () => {
 
 test('the static home intro supplies the only heading and keeps the catalog links', () => {
   const page = pages.find(page => page.kind === 'home');
-  const intro = '<header><h1 class="lh-title">React Bits</h1></header>';
+  const intro = '<main><header><h1 class="lh-title">React Bits</h1></header></main>';
   const html = renderContent(page, intro);
   assert.ok(html.startsWith(intro));
+  assert.equal((html.match(/<main\b/g) ?? []).length, 1);
   assert.equal((html.match(/<h1\b/g) ?? []).length, 1);
   assert.match(html, /data-prerendered="true"/);
   assert.ok(html.includes('href="/get-started/index"'));

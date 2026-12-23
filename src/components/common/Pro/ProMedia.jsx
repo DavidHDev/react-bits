@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import useReducedMotion from '../../../hooks/useReducedMotion';
 import { useColorModeValue } from '../../setup/color-mode';
+import '../../../css/pro.css';
 
 const resolveMedia = (path, baseUrl) =>
   path?.startsWith('/') ? path : path ? new URL(path, `${baseUrl.replace(/\/$/, '')}/`).href : '';

@@ -11,7 +11,6 @@ import useReducedMotion from '../../../hooks/useReducedMotion';
 import LandingWaves from './LandingWaves';
 import { buildStudioUrl } from '../../common/Preview/studio-url';
 import { LOOK, PRESET_OPTIONS, presetProps } from '../../../demo/Backgrounds/presets/GradientWaves';
-import HeroIntro from './HeroIntro';
 import HeroDots from './HeroDots';
 import './HeroFrame.css';
 
@@ -347,117 +346,113 @@ const Hero = () => {
   );
 
   return (
-    <section className="ln-hero lh" style={{ '--lh-accent': values.waveColor }}>
+    <>
       <HeroDots motion={!reduced && !step.lite} hover={hover} values={values} />
-      <div className="lh-inner">
-        <HeroIntro />
+      <div className="lh-stage" ref={stageRef} style={{ '--lh-accent': values.waveColor }}>
+        <div className="lh-art" data-depth="-12" data-depth-y="-9" aria-hidden="true">
+          <LandingWaves
+            key={String(reduced)}
+            values={values}
+            step={step}
+            visible={visible}
+            animate={!edits && !reduced}
+          />
+        </div>
 
-        <div className="lh-stage" ref={stageRef}>
-          <div className="lh-art" data-depth="-12" data-depth-y="-9" aria-hidden="true">
-            <LandingWaves
-              key={String(reduced)}
-              values={values}
-              step={step}
-              visible={visible}
-              animate={!edits && !reduced}
-            />
-          </div>
+        <Window depth={10} title="Terminal" className="lh-terminal" action={<CopyCommand />}>
+          <Terminal reduced={reduced} />
+        </Window>
 
-          <Window depth={10} title="Terminal" className="lh-terminal" action={<CopyCommand />}>
-            <Terminal reduced={reduced} />
-          </Window>
-
-          <Window depth={14} title="Hero.jsx" className="lh-code">
-            <pre className="lh-pre">
-              <code>
-                <span className="lh-line">
-                  <span className="lh-kw">import</span> GradientWaves <span className="lh-kw">from</span>{' '}
-                  <span className="lh-str">&apos;./GradientWaves&apos;</span>;
-                </span>
-                <span className="lh-line"> </span>
-                <span className="lh-line">
-                  <span className="lh-kw">export default function</span> Hero() {'{'}
-                </span>
-                <span className="lh-line">
-                  {'  '}
-                  <span className="lh-kw">return</span> (
-                </span>
-                <span className="lh-line">{'    '}&lt;GradientWaves</span>
-                {FIELDS.map(field => (
-                  <span className="lh-line" key={field.name}>
-                    {'      '}
-                    <span className="lh-attr">{field.name}</span>
-                    <span className="lh-punc">=</span>
-                    {field.type === 'color' ? (
-                      <ScrubColor
+        <Window depth={14} title="Hero.jsx" className="lh-code">
+          <pre className="lh-pre">
+            <code>
+              <span className="lh-line">
+                <span className="lh-kw">import</span> GradientWaves <span className="lh-kw">from</span>{' '}
+                <span className="lh-str">&apos;./GradientWaves&apos;</span>;
+              </span>
+              <span className="lh-line"> </span>
+              <span className="lh-line">
+                <span className="lh-kw">export default function</span> Hero() {'{'}
+              </span>
+              <span className="lh-line">
+                {'  '}
+                <span className="lh-kw">return</span> (
+              </span>
+              <span className="lh-line">{'    '}&lt;GradientWaves</span>
+              {FIELDS.map(field => (
+                <span className="lh-line" key={field.name}>
+                  {'      '}
+                  <span className="lh-attr">{field.name}</span>
+                  <span className="lh-punc">=</span>
+                  {field.type === 'color' ? (
+                    <ScrubColor
+                      value={values[field.name]}
+                      label={field.label}
+                      swatches={SWATCHES[light ? 'light' : 'dark']}
+                      onChange={value => set(field.name, value)}
+                    />
+                  ) : (
+                    <>
+                      <span className="lh-punc">{'{'}</span>
+                      <ScrubNumber
                         value={values[field.name]}
-                        label={field.label}
-                        swatches={SWATCHES[light ? 'light' : 'dark']}
+                        field={field}
                         onChange={value => set(field.name, value)}
                       />
-                    ) : (
-                      <>
-                        <span className="lh-punc">{'{'}</span>
-                        <ScrubNumber
-                          value={values[field.name]}
-                          field={field}
-                          onChange={value => set(field.name, value)}
-                        />
-                        <span className="lh-punc">{'}'}</span>
-                      </>
-                    )}
-                  </span>
-                ))}
-                <span className="lh-line">{'    '}/&gt;</span>
-                <span className="lh-line">{'  '});</span>
-                <span className="lh-line">{'}'}</span>
-              </code>
-            </pre>
-          </Window>
-
-          <Window
-            depth={22}
-            title="Presets"
-            className="lh-presets"
-            onPointerEnter={() => setHold(true)}
-            onPointerLeave={() => setHold(false)}
-            status={
-              <Link to={studioUrl} className="lh-studio">
-                Open in Background Studio
-                <HugeiconsIcon icon={ArrowUpRight01Icon} size={14} strokeWidth={1.8} />
-              </Link>
-            }
-          >
-            <div className="lh-preset-list" role="radiogroup" aria-label="Presets">
-              <span
-                className="lh-preset-thumb"
-                aria-hidden="true"
-                data-hidden={activeIndex < 0 ? '' : undefined}
-                style={{ '--i': Math.max(0, activeIndex) }}
-              />
-              {presets.map(option => (
-                <button
-                  key={option.value}
-                  type="button"
-                  role="radio"
-                  aria-checked={!edits && preset === option.value}
-                  className="lh-preset"
-                  onClick={() => pick(option.value)}
-                >
-                  <span className="lh-preset-swatches" aria-hidden="true">
-                    {option.colors.map((color, index) => (
-                      <i key={`${color}-${index}`} style={{ background: color }} />
-                    ))}
-                  </span>
-                  <span className="lh-preset-name">{option.label}</span>
-                  <span className="lh-preset-hint">{option.hint}</span>
-                </button>
+                      <span className="lh-punc">{'}'}</span>
+                    </>
+                  )}
+                </span>
               ))}
-            </div>
-          </Window>
-        </div>
+              <span className="lh-line">{'    '}/&gt;</span>
+              <span className="lh-line">{'  '});</span>
+              <span className="lh-line">{'}'}</span>
+            </code>
+          </pre>
+        </Window>
+
+        <Window
+          depth={22}
+          title="Presets"
+          className="lh-presets"
+          onPointerEnter={() => setHold(true)}
+          onPointerLeave={() => setHold(false)}
+          status={
+            <Link to={studioUrl} className="lh-studio">
+              Open in Background Studio
+              <HugeiconsIcon icon={ArrowUpRight01Icon} size={14} strokeWidth={1.8} />
+            </Link>
+          }
+        >
+          <div className="lh-preset-list" role="radiogroup" aria-label="Presets">
+            <span
+              className="lh-preset-thumb"
+              aria-hidden="true"
+              data-hidden={activeIndex < 0 ? '' : undefined}
+              style={{ '--i': Math.max(0, activeIndex) }}
+            />
+            {presets.map(option => (
+              <button
+                key={option.value}
+                type="button"
+                role="radio"
+                aria-checked={!edits && preset === option.value}
+                className="lh-preset"
+                onClick={() => pick(option.value)}
+              >
+                <span className="lh-preset-swatches" aria-hidden="true">
+                  {option.colors.map((color, index) => (
+                    <i key={`${color}-${index}`} style={{ background: color }} />
+                  ))}
+                </span>
+                <span className="lh-preset-name">{option.label}</span>
+                <span className="lh-preset-hint">{option.hint}</span>
+              </button>
+            ))}
+          </div>
+        </Window>
       </div>
-    </section>
+    </>
   );
 };
 

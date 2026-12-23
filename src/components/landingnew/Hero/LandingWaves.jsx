@@ -48,9 +48,22 @@ function Waves({ values, dpr, quality, visible, animate }) {
 
 export default function LandingWaves({ values, step, visible, animate = false }) {
   const ref = useRef(null);
+  const [started, setStarted] = useState(false);
   const [failed, setFailed] = useState(false);
   const [area, setArea] = useState(900000);
   const dpr = Math.min(step.dpr, Math.sqrt(step.pixels / area));
+
+  useEffect(() => {
+    if (!visible || started) return;
+    // Let the page paint first, then start the same shader on every WebGL device.
+    const start = () => setStarted(true);
+    if (window.requestIdleCallback) {
+      const id = window.requestIdleCallback(start, { timeout: 200 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = requestAnimationFrame(start);
+    return () => cancelAnimationFrame(id);
+  }, [visible, started]);
 
   useEffect(() => {
     const node = ref.current;
@@ -74,7 +87,9 @@ export default function LandingWaves({ values, step, visible, animate = false })
       style={{ '--horizon': values.horizonColor, '--wave': values.waveColor }}
     >
       <Suspense fallback={null}>
-        {!failed && <Waves values={values} dpr={dpr} quality={step.quality} visible={visible} animate={animate} />}
+        {started && !failed && (
+          <Waves values={values} dpr={dpr} quality={step.quality} visible={visible} animate={animate} />
+        )}
       </Suspense>
     </div>
   );

@@ -8,10 +8,11 @@ import { previewMotion, siteMotionStyles } from './scripts/siteMotion.js';
 
 import { fileURLToPath } from 'url';
 import { defineConfig } from 'vite';
-import { createElement } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { createElement, Suspense } from 'react';
+import { renderToString } from 'react-dom/server';
 import { StaticRouter } from 'react-router-dom/server.js';
-import HeroIntro from './src/components/landingnew/Hero/HeroIntro.jsx';
+import LandingShell from './src/components/landingnew/LandingShell.jsx';
+import { Provider } from './src/components/setup/provider.jsx';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -20,12 +21,10 @@ const homeIntro = {
   apply: 'build',
   transformIndexHtml(html, { filename }) {
     if (filename !== path.resolve(__dirname, 'index.html')) return html;
-    const intro = renderToStaticMarkup(createElement(StaticRouter, { location: '/' }, createElement(HeroIntro)));
-    return html.replace(
-      '<div id="root"></div>',
-      () =>
-        `<div id="root"><!--rb-intro--><div class="landing-wrapper rb-intro"><div class="lh"><div class="lh-inner">${intro}</div></div></div><!--/rb-intro--></div>`
-    );
+    const shell = createElement(Suspense, null, createElement(LandingShell));
+    const router = createElement(StaticRouter, { location: '/' }, shell);
+    const intro = renderToString(createElement(Provider, null, router));
+    return html.replace('<div id="root"></div>', () => `<div id="root"><!--rb-intro-->${intro}<!--/rb-intro--></div>`);
   }
 };
 

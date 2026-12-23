@@ -3,6 +3,7 @@ import { LuArrowUpRight } from 'react-icons/lu';
 import { PRO_COUNTS, PRO_SECTIONS, PRO_SHOWCASE_ITEMS } from '../../../constants/Pro';
 import { proLinkProps } from '../../../utils/pro';
 import { useColorModeValue } from '../../setup/color-mode';
+import '../../../css/pro.css';
 
 const PILLAR_PICKS = {
   components: ['depth-image', 'glass-tiles', 'metallic-swirl'],

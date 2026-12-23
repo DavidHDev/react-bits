@@ -1,7 +1,7 @@
 .lh {
   --lh-ink: var(--landing-ink);
   --lh-muted: rgba(248, 248, 248, 0.6);
-  --lh-faint: rgba(248, 248, 248, 0.38);
+  --lh-faint: rgba(248, 248, 248, 0.52);
   --lh-hover: rgba(255, 255, 255, 0.06);
   --lh-primary: var(--landing-ink);
   --lh-primary-hover: #ffffff;
@@ -14,7 +14,6 @@
   --lh-window-highlight: rgba(255, 255, 255, 0.07);
   --lh-well: rgba(8, 8, 11, 0.58);
   --lh-well-edge: rgba(255, 255, 255, 0.055);
-  --lh-code-kw: rgba(248, 248, 248, 0.42);
   --lh-code-str: rgba(248, 248, 248, 0.62);
   --lh-row-active: rgba(255, 255, 255, 0.065);
   --lh-menu: rgba(39, 39, 41, 0.96);
@@ -22,7 +21,6 @@
   --lh-menu-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.65), 0 3px 10px rgba(0, 0, 0, 0.3);
   position: relative;
   width: 100%;
-  padding-bottom: var(--landing-space);
   overflow: hidden;
   color: var(--lh-ink);
   font-family: 'Geist', sans-serif;
@@ -30,7 +28,7 @@
 :root[data-theme='light'] .lh {
   --lh-ink: #17151c;
   --lh-muted: #5b5866;
-  --lh-faint: #9b98a4;
+  --lh-faint: #686572;
   --lh-hover: rgba(24, 24, 27, 0.045);
   --lh-primary: #18171c;
   --lh-primary-hover: #000000;
@@ -43,8 +41,7 @@
   --lh-window-highlight: rgba(255, 255, 255, 0.95);
   --lh-well: rgba(255, 255, 255, 0.82);
   --lh-well-edge: rgba(24, 24, 27, 0.06);
-  --lh-code-kw: rgba(23, 21, 28, 0.42);
-  --lh-code-str: rgba(23, 21, 28, 0.62);
+  --lh-code-str: rgba(23, 21, 28, 0.7);
   --lh-row-active: rgba(24, 24, 27, 0.055);
   --lh-menu: rgba(248, 248, 250, 0.94);
   --lh-menu-edge: rgba(24, 24, 27, 0.1);
@@ -56,7 +53,7 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 0;
+  z-index: -1;
   pointer-events: none;
 }
 
@@ -91,9 +88,7 @@
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: calc(var(--landing-width) + 2 * var(--landing-gutter));
-  margin: 0 auto;
-  padding: clamp(124px, 15vh, 168px) var(--landing-gutter) 0;
+  padding: clamp(124px, 15vh, 168px) var(--landing-gutter) var(--landing-space);
 }
 
 .lh-top {
@@ -152,21 +147,21 @@
   justify-self: start;
   line-height: 20px;
   white-space: nowrap;
-  opacity: 0;
-  filter: blur(3px);
-  transform: translateY(10px);
-  transition:
-    opacity 360ms var(--ease-out),
-    filter 360ms var(--ease-out),
-    transform 460ms var(--ease-out);
+  visibility: hidden;
+  transform: translateY(100%);
+}
+.lh-chip-label:where(.is-in, .is-out) {
+  visibility: visible;
+  transition: transform 460ms var(--ease-out);
 }
 .lh-chip-label.is-in {
-  opacity: 1;
-  filter: none;
   transform: none;
 }
 .lh-chip-label.is-out {
-  transform: translateY(-10px);
+  transform: translateY(-100%);
+}
+.lh-chip:is(:hover, :focus) :is(.lh-chip-roll, .lh-chip-label) {
+  transition: none;
 }
 .lh-chip svg {
   color: var(--lh-muted);
@@ -297,7 +292,8 @@
 .lh-stage {
   position: relative;
   height: clamp(540px, 48vw, 648px);
-  margin-top: clamp(48px, 6.25vw, 80px);
+  max-width: var(--landing-width);
+  margin: clamp(48px, 6.25vw, 80px) auto 0;
   overflow: hidden;
   border-radius: 28px;
   border: 6px solid var(--landing-surface);
@@ -465,7 +461,7 @@
   text-align: right;
 }
 .lh-kw {
-  color: var(--lh-code-kw);
+  color: var(--lh-faint);
 }
 .lh-str {
   color: var(--lh-code-str);
@@ -705,8 +701,10 @@ button.lh-scrub {
   color: var(--lh-ink);
 }
 
+/* Let the first label size the chip while the rest are measured during hydration. */
 .rb-intro .lh-chip-label:not(.is-in) {
-  display: none;
+  position: absolute;
+  width: max-content;
 }
 @keyframes lh-window-in {
   from {
@@ -748,11 +746,8 @@ button.lh-scrub {
 }
 
 @media (max-width: 768px) {
-  .lh {
-    padding-bottom: 48px;
-  }
   .lh-inner {
-    padding-top: 112px;
+    padding-block: 112px 48px;
   }
   .lh-top {
     align-items: flex-start;
@@ -858,8 +853,14 @@ button.lh-scrub {
   .lh-art .ln-waves {
     animation: none;
   }
+  .lh-chip,
+  .lh-chip svg,
   .lh-chip-roll,
   .lh-chip-label {
     transition: none;
+  }
+  .lh-chip:active,
+  .lh-chip:hover svg {
+    transform: none;
   }
 }
