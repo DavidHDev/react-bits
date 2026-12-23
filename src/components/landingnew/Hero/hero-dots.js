@@ -18,7 +18,7 @@ export function createDots(canvas, hover) {
   // Avoid queuing thousands of tiny 2D fills behind the WebGL preview.
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!ctx) return null;
-  const pointer = { x: 0, y: 0, time: -Infinity, vx: 0, vy: 0 };
+  const pointer = { x: 0, y: 0, time: -Infinity, seen: -Infinity, vx: 0, vy: 0 };
   const waves = [];
   let width, band, surface, radius, spots, mobile, span;
   const reveal = { x: 0, y: 0, opacity: 0 };
@@ -29,13 +29,15 @@ export function createDots(canvas, hover) {
   let offset = 0;
   let previous = 0;
   let frame = 0;
+  let size = null;
+  let lite = false;
 
-  const layout = size => {
+  const layout = () => {
+    if (!size?.width || !size.band || !size.surface) return;
     ({ width, band, surface } = size);
     mobile = width <= 768;
     span = mobile ? 228 : band;
-    if (!width || !band || !surface) return;
-    const dpr = Math.min(size.dpr, 1.5, Math.sqrt(2700000 / (width * band)));
+    const dpr = Math.min(size.dpr, lite ? 1 : 1.5, Math.sqrt(2700000 / (width * band)));
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(surface * dpr);
     radius = Math.max(160, Math.min(288, width * 0.26));
@@ -84,7 +86,7 @@ export function createDots(canvas, hover) {
 
   const move = point => {
     if (!point) {
-      pointer.time = -Infinity;
+      pointer.time = pointer.seen = -Infinity;
       return;
     }
     const dt = point.time - pointer.time;
@@ -92,17 +94,17 @@ export function createDots(canvas, hover) {
     pointer.vx = (point.x - pointer.x) * scale;
     pointer.vy = (point.y - pointer.y) * scale;
     Object.assign(pointer, point);
+    pointer.seen = performance.now();
   };
 
   // The spotlight, burst, and pointer all affect the same resting points.
   // Only the final displaced position of each point is painted.
-  const draw = timestamp => {
+  const draw = now => {
     frame = requestAnimationFrame(draw);
     if (!dots.length || !target) return;
-    // The document and worker animation clocks have different time origins.
-    const now = performance.timeOrigin + timestamp;
+    if (lite && now - previous < 30) return;
     intro ??= now;
-    const dt = Math.min(0.033, (now - previous) / 1000);
+    const dt = Math.min(0.05, (now - previous) / 1000);
     previous = now;
     const ease = 1 - Math.exp(-dt / 0.2);
     flow += (target.speed - flow) * ease;
@@ -122,7 +124,7 @@ export function createDots(canvas, hover) {
     }
 
     const py = pointer.y + offset;
-    const below = pointer.time !== -Infinity && py >= band && py <= surface;
+    const below = pointer.seen !== -Infinity && py >= band && py <= surface;
     if (below) {
       const follow = reveal.opacity < 0.01 ? 1 : 1 - Math.exp(-dt / 0.08);
       reveal.x += (pointer.x - reveal.x) * follow;
@@ -130,7 +132,7 @@ export function createDots(canvas, hover) {
     }
     reveal.opacity += ((below ? smooth((py - band) / 96) : 0) - reveal.opacity) * ease;
     const revealRadius = radius * 1.2;
-    const presence = smooth((1800 - (now - pointer.time)) / 500);
+    const presence = smooth((1800 - (now - pointer.seen)) / 500);
     const speed = Math.hypot(pointer.vx, pointer.vy);
     const drive = (presence * 5200 * Math.tanh(speed / 900)) / Math.max(1, speed);
     while (waves.length && now - waves[0].start > 600) waves.shift();
@@ -216,12 +218,19 @@ export function createDots(canvas, hover) {
         amplitude = target.amplitude;
       }
     }
-    if (data.size) layout(data.size);
+    if (data.size) {
+      size = data.size;
+      layout();
+    }
+    if ('lite' in data && data.lite !== lite) {
+      lite = data.lite;
+      layout();
+    }
     if ('offset' in data) offset = data.offset;
     if ('point' in data) move(data.point);
     if (data.wave) {
       if (waves.length >= 3) waves.shift();
-      waves.push(data.wave);
+      waves.push({ ...data.wave, start: performance.now() });
     }
     if (data.visible === false) {
       cancelAnimationFrame(frame);

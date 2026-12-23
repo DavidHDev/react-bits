@@ -12,7 +12,7 @@ function waveStyle({ horizonColor, waveColor, lightMode, speed, amplitude }) {
   return { color, speed, amplitude };
 }
 
-export default function HeroDots({ values, hover, motion }) {
+export default function HeroDots({ values, hover, motion, lite }) {
   const [ref, visible] = useInView('0px');
   const [offscreen, setOffscreen] = useState(() =>
     Boolean(window.Worker && HTMLCanvasElement.prototype.transferControlToOffscreen)
@@ -51,6 +51,10 @@ export default function HeroDots({ values, hover, motion }) {
   }, [values, hover, motion, offscreen]);
 
   useEffect(() => {
+    send.current?.({ lite });
+  }, [lite, hover, motion, offscreen]);
+
+  useEffect(() => {
     const update = send.current;
     if (!update || !visible) return;
     const host = ref.current;
@@ -71,13 +75,13 @@ export default function HeroDots({ values, hover, motion }) {
 
     const move = event => {
       if (event.pointerType === 'touch') return;
-      update({ point: { x: event.clientX, y: event.clientY, time: performance.timeOrigin + event.timeStamp } });
+      update({ point: { x: event.clientX, y: event.clientY, time: event.timeStamp } });
     };
     const leave = () => update({ point: null });
     const pulse = event => {
       const y = event.pageY - top;
       if (event.button !== 0 || y < 0 || y > band || event.pointerType === 'touch') return;
-      update({ wave: { x: event.clientX, y, start: performance.timeOrigin + event.timeStamp } });
+      update({ wave: { x: event.clientX, y } });
     };
     const scroll = () => update({ offset: window.scrollY - top });
     if (hover) {

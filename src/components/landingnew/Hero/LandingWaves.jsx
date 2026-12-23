@@ -59,7 +59,11 @@ export default function LandingWaves({ values, step, visible, animate = false })
   const ref = useRef(null);
   const [started, setStarted] = useState(false);
   const [failed, setFailed] = useState(false);
-  const onLoss = useCallback(() => setFailed(true), []);
+  const losses = useRef(0);
+  const onLoss = useCallback(() => {
+    losses.current++;
+    setFailed(true);
+  }, []);
   const [area, setArea] = useState(900000);
   const dpr = Math.min(step.dpr, Math.sqrt(step.pixels / area));
 
@@ -74,6 +78,12 @@ export default function LandingWaves({ values, step, visible, animate = false })
     const id = requestAnimationFrame(start);
     return () => cancelAnimationFrame(id);
   }, [visible, started]);
+
+  useEffect(() => {
+    if (!failed || !visible || losses.current > 3) return undefined;
+    const timer = window.setTimeout(() => setFailed(false), 1000 * losses.current);
+    return () => window.clearTimeout(timer);
+  }, [failed, visible]);
 
   useEffect(() => {
     const node = ref.current;

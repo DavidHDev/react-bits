@@ -1,5 +1,6 @@
 const STORAGE_KEY = 'react-bits-motion';
 const device = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)');
+let deviceReduced = Boolean(device && device.matches);
 const listeners = new Set();
 
 const normalize = value => (value === 'reduced' || value === 'full' ? value : 'system');
@@ -15,8 +16,7 @@ function readPreference() {
 let preference = typeof window !== 'undefined' ? readPreference() : 'system';
 
 export const getMotionPreference = () => preference;
-export const prefersReducedMotion = () =>
-  preference === 'system' ? Boolean(device?.matches) : preference === 'reduced';
+export const prefersReducedMotion = () => (preference === 'system' ? deviceReduced : preference === 'reduced');
 
 export const scrollBehavior = () => (prefersReducedMotion() ? 'instant' : 'smooth');
 
@@ -54,6 +54,7 @@ if (typeof window !== 'undefined') {
     preference = 'full';
   } else {
     device?.addEventListener?.('change', () => {
+      deviceReduced = Boolean(device.matches);
       if (preference === 'system') sync();
     });
     window.addEventListener('storage', event => {

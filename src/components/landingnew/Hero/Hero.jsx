@@ -347,7 +347,7 @@ const Hero = () => {
 
   return (
     <>
-      <HeroDots motion={!reduced && !step.lite} hover={hover} values={values} />
+      <HeroDots motion={!reduced} lite={step.lite} hover={hover} values={values} />
       <div className="lh-stage" ref={stageRef} style={{ '--lh-accent': values.waveColor }}>
         <div className="lh-art" data-depth="-12" data-depth-y="-9" aria-hidden="true">
           <LandingWaves
