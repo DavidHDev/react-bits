@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { HugeiconsIcon } from '@hugeicons/react';
 import ArrowRight02Icon from '@hugeicons/core-free-icons/ArrowRight02Icon';
@@ -27,10 +27,11 @@ const HeroChip = () => {
   const [widths, setWidths] = useState([]);
   const labelRefs = useRef([]);
 
-  useLayoutEffect(() => {
-    const measure = () => setWidths(labelRefs.current.map(el => (el ? Math.ceil(el.scrollWidth) : 0)));
-    measure();
-    document.fonts?.ready.then(measure);
+  useEffect(() => {
+    const labels = [...labelRefs.current];
+    const observer = new ResizeObserver(() => setWidths(labels.map(el => el.scrollWidth)));
+    labels.forEach(label => observer.observe(label));
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {

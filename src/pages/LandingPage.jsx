@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useDeferredValue } from 'react';
 import LandingShell from '@/components/landingnew/LandingShell';
 import useHydrated from '../hooks/useHydrated';
 import Navbar from '@/components/landingnew/Navbar/Navbar';
@@ -24,8 +24,9 @@ export default function LandingPage() {
   useScrollToTop();
   usePageSEO(HOME_SEO);
 
-  const hydrated = useHydrated();
-  if (!hydrated) return <LandingShell />;
+  // Keep the prerendered links usable while React mounts the interactive preview in the background.
+  const interactive = useDeferredValue(useHydrated());
+  if (!interactive) return <LandingShell />;
 
   return (
     <LandingShell

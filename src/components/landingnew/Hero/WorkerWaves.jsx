@@ -23,11 +23,12 @@ export default function WorkerWaves({ values, dpr, quality, visible, onFallback,
     }
     workerRef.current = worker;
     node.appendChild(canvas);
-    const measure = () =>
-      worker.postMessage({ size: [node.clientWidth, node.clientHeight, window.devicePixelRatio || 1] });
-    const observer = new ResizeObserver(measure);
+    const observer = new ResizeObserver(([{ contentRect }]) => {
+      worker.postMessage({
+        size: [Math.round(contentRect.width), Math.round(contentRect.height), window.devicePixelRatio || 1]
+      });
+    });
     observer.observe(node);
-    measure();
     return () => {
       observer.disconnect();
       workerRef.current = null;

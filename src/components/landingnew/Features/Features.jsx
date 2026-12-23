@@ -8,31 +8,22 @@ import { GITHUB_URL } from '../../../constants/Site';
 import useNearOnce from '../../../hooks/useNearOnce';
 import { formatStars, useStars } from '../../../hooks/useStars';
 import { TOTAL_COMPONENTS } from '../../../constants/Categories';
-import { componentMetadata } from '../../../constants/Information';
+import previews from '../previewData';
 import rbLogo from '../../../assets/logos/react-bits-logo-small.svg';
 import { LANGUAGES, STYLES } from '../../../constants/codePreferences';
 import CopyAction from '../CopyAction';
 import AgentIcon from '../Agents/AgentIcon';
 import './Features.css';
 
-const COVERS = [
-  'Backgrounds/HoloMosaic',
-  'Backgrounds/LineSpiral',
-  'Animations/DitherVeil',
-  'Backgrounds/LiquidChrome',
-  'Components/MorphSlider'
-];
-
 function Collection() {
   const [ref, near] = useNearOnce('160px 0px');
   return (
     <div ref={ref} className="ln-feat-covers">
-      {COVERS.map((key, index) => {
-        const { name, docsUrl, videoUrl } = componentMetadata[key];
+      {previews.covers.map(({ name, path, videoUrl }, index) => {
         return (
           <Link
-            key={key}
-            to={new URL(docsUrl).pathname}
+            key={path}
+            to={path}
             style={{ '--n': index - 2, '--d': Math.abs(index - 2) }}
             aria-label={name.replace(/([a-z])([A-Z])/g, '$1 $2')}
           >
@@ -75,31 +66,24 @@ function Editors() {
 }
 
 const COLLECTIONS = [
-  ['Text Animations', 'text-animations', Type, ['TechText', 'EchoText', 'DepthText']],
-  ['Animations', 'animations', Sparkles, ['DitherVeil', 'CrystalizedBall', 'ElectricLogo']],
-  ['Backgrounds', 'backgrounds', Layers, ['HoloMosaic', 'GradientWaves', 'LineSpiral']],
-  ['Components', 'components', Boxes, ['FlexCarousel', 'CircularCarousel', 'MorphSlider']],
-  ['Micro', 'micro', MousePointerClick, ['PulseHeart', 'SquishSwitch', 'TearTicket']]
+  ['Text Animations', 'text-animations', Type],
+  ['Animations', 'animations', Sparkles],
+  ['Backgrounds', 'backgrounds', Layers],
+  ['Components', 'components', Boxes],
+  ['Micro', 'micro', MousePointerClick]
 ];
 
 function Discover() {
   const [ref, near] = useNearOnce('320px 0px');
   return (
     <nav ref={ref} className="ln-feat-collections" aria-label="Component categories">
-      {COLLECTIONS.map(([name, slug, Icon, samples]) => (
+      {COLLECTIONS.map(([name, slug, Icon]) => (
         <Link key={slug} to={'/c/' + slug}>
           <Icon size={16} strokeWidth={1.6} aria-hidden="true" />
           {name}
           <span>
             {near &&
-              samples.map(sample => (
-                <img
-                  key={sample}
-                  src={componentMetadata[name.replace(' ', '') + '/' + sample].videoUrl.replace('.webm', '.webp')}
-                  alt=""
-                  decoding="async"
-                />
-              ))}
+              previews.samples[name.replace(' ', '')].map(src => <img key={src} src={src} alt="" decoding="async" />)}
           </span>
         </Link>
       ))}

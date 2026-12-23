@@ -12,13 +12,20 @@ import { createElement, Suspense } from 'react';
 import { renderToString } from 'react-dom/server';
 import { StaticRouter } from 'react-router-dom/server.js';
 import LandingShell from './src/components/landingnew/LandingShell.jsx';
+import previewData from './src/components/landingnew/previewData.js';
 import { Provider } from './src/components/setup/provider.jsx';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-const homeIntro = {
-  name: 'home-intro',
+const homePage = {
+  name: 'home-page',
   apply: 'build',
+  load(id) {
+    // Send only the previews used by the homepage, without the docs catalog and changelogs.
+    if (id === path.resolve(__dirname, 'src/components/landingnew/previewData.js')) {
+      return `export default ${JSON.stringify(previewData)}`;
+    }
+  },
   transformIndexHtml(html, { filename }) {
     if (filename !== path.resolve(__dirname, 'index.html')) return html;
     const shell = createElement(Suspense, null, createElement(LandingShell));
@@ -53,7 +60,7 @@ export default defineConfig({
     // The landing worker shares this standalone renderer. React Refresh requires a window.
     react({ exclude: /\/src\/tailwind\/Backgrounds\/GradientWaves\/GradientWaves\.jsx$/ }),
     tailwindcss(),
-    homeIntro,
+    homePage,
     skillFile
   ],
   server: {

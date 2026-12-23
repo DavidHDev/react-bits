@@ -77,6 +77,31 @@
   transition: background-color var(--transition-base);
 }
 
+/* Preserve links and search while deferring layout of distant sections. The browser
+   remembers each section's measured height after the first time it scrolls into view. */
+.landing-wrapper main > .ln-demo-section ~ section,
+.landing-wrapper > .ln-footer--lead {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 650px;
+}
+
+.landing-wrapper :is(.ln-test-section, .ln-footer--lead) {
+  contain-intrinsic-block-size: auto 850px;
+}
+@media (max-width: 960px) {
+  .landing-wrapper main > .ln-demo-section ~ section {
+    contain-intrinsic-block-size: auto 850px;
+  }
+  .landing-wrapper main > .ln-demo-section ~ .ln-prospot-section {
+    contain-intrinsic-block-size: auto 1300px;
+  }
+}
+@media (max-width: 600px) {
+  .landing-wrapper main > .ln-demo-section ~ .ln-prospot-section {
+    contain-intrinsic-block-size: auto 1800px;
+  }
+}
+
 .landing-wrapper .ln-sp-card:is(:hover, :focus-visible) {
   background-color: color-mix(in srgb, var(--landing-surface), var(--landing-ink) 4%);
 }

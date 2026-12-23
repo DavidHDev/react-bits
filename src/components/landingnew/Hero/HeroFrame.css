@@ -137,12 +137,15 @@
 }
 .lh-chip-roll {
   display: inline-grid;
+  position: relative;
   align-items: center;
   height: 20px;
   overflow: hidden;
   transition: width 460ms var(--ease-out);
 }
 .lh-chip-label {
+  position: absolute;
+  width: max-content;
   grid-area: 1 / 1;
   justify-self: start;
   line-height: 20px;
@@ -155,6 +158,7 @@
   transition: transform 460ms var(--ease-out);
 }
 .lh-chip-label.is-in {
+  position: relative;
   transform: none;
 }
 .lh-chip-label.is-out {
@@ -701,11 +705,6 @@ button.lh-scrub {
   color: var(--lh-ink);
 }
 
-/* Let the first label size the chip while the rest are measured during hydration. */
-.rb-intro .lh-chip-label:not(.is-in) {
-  position: absolute;
-  width: max-content;
-}
 @keyframes lh-window-in {
   from {
     opacity: 0;

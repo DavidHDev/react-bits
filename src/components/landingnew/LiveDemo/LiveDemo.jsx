@@ -2,43 +2,27 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { TOTAL_COMPONENTS } from '../../../constants/Categories';
-import { componentMetadata } from '../../../constants/Information';
+import previews from '../previewData';
 import { useColorMode } from '../../setup/color-mode';
 import useInView from '../../../hooks/useInView';
 import useNearOnce from '../../../hooks/useNearOnce';
 import usePreviewMediaAllowed from '../../../hooks/usePreviewMediaAllowed';
 import './LiveDemo.css';
 
-const EXCLUDED_PREVIEWS = new Set(['GlowCursor', 'DriftWall']);
-const NEWEST = Object.values(componentMetadata)
-  .filter(
-    item =>
-      item.category !== 'Micro' && !item.hidden && item.videoUrl && item.added && !EXCLUDED_PREVIEWS.has(item.name)
-  )
-  .sort((a, b) => b.added.localeCompare(a.added) || a.name.localeCompare(b.name));
-
-const ROWS = [
-  { speed: -0.039, start: 0.41, ranks: [17, 12, 4, 2, 10, 13, 11] },
-  { speed: 0.048, start: -0.1, ranks: [16, 6, 0, 14, 15, 5, 7] },
-  { speed: -0.038, start: -0.38, ranks: [20, 18, 8, 1, 3, 19, 9] },
-  { speed: 0.044, start: 0.24, ranks: [26, 21, 22, 25, 23, 24, 27] }
-];
-
-const CLIPS = ROWS.flatMap(({ ranks, speed, start }, row) =>
-  ranks.map((rank, index) => {
-    const { name, docsUrl, videoUrl } = NEWEST[rank];
-    const offset = index - Math.floor(ranks.length / 2) + start;
+const CLIPS = previews.rows.flatMap(({ clips, speed, start }, row) =>
+  clips.map(({ name, path, videoUrl }, index) => {
+    const offset = index - Math.floor(clips.length / 2) + start;
     const direction = Math.sign(speed);
     return {
       row,
       style: {
-        '--row': row - (ROWS.length - 1) / 2,
-        '--steps': ranks.length * direction,
-        animationDuration: `${ranks.length / Math.abs(speed)}s`,
-        animationDelay: `${-(ranks.length / 2 + offset * direction) / Math.abs(speed)}s`
+        '--row': row - (previews.rows.length - 1) / 2,
+        '--steps': clips.length * direction,
+        animationDuration: `${clips.length / Math.abs(speed)}s`,
+        animationDelay: `${-(clips.length / 2 + offset * direction) / Math.abs(speed)}s`
       },
       label: name.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2'),
-      path: new URL(docsUrl).pathname,
+      path,
       source: videoUrl.replace(/\.webm$/, '')
     };
   })
