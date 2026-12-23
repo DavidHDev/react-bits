@@ -1529,6 +1529,10 @@ export const componentMetadata = {
       {
         date: '2026-12-22',
         note: 'Rebuilt from scratch. The glass now stretches when you press it, melts into nearby pieces and looks the same in every browser. Most settings have new names.'
+      },
+      {
+        date: '2026-12-22',
+        note: 'The page stays smoother in Firefox when a canvas, like an animated background, runs behind the glass.'
       }
     ]
   },
