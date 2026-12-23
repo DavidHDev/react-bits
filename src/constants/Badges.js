@@ -25,6 +25,8 @@ const recentlyUpdated = catalog.filter(
   ({ entry }) => !isRecent(entry.meta.added, NEW_FOR_DAYS) && isRecent(latestUpdate(entry.meta), UPDATED_FOR_DAYS)
 );
 
-export const NEW = recentlyAdded.map(({ name }) => name);
+const newDocs = isRecent('2026-12-23', NEW_FOR_DAYS) ? ['Skill'] : [];
+
+export const NEW = [...newDocs, ...recentlyAdded.map(({ name }) => name)];
 export const NEW_KEYS = new Set(recentlyAdded.map(({ entry }) => entry.key));
 export const UPDATED = recentlyUpdated.map(({ name }) => name);
