@@ -43,7 +43,12 @@
       }
     </style>
     <!-- Google tag (gtag.js) -->
-    <script async fetchpriority="low" src="https://www.googletagmanager.com/gtag/js?id=G-1GF5NXTV27"></script>
+    <link
+      rel="preload"
+      as="script"
+      fetchpriority="low"
+      href="https://www.googletagmanager.com/gtag/js?id=G-1GF5NXTV27"
+    />
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag() {
@@ -54,6 +59,20 @@
         // Keeps the session intact when users cross over to the Pro app.
         linker: { domains: ['reactbits.dev', 'pro.reactbits.dev'] }
       });
+      (() => {
+        let loaded = false;
+        const load = () => {
+          if (loaded) return;
+          loaded = true;
+          const script = document.createElement('script');
+          script.async = true;
+          script.src = 'https://www.googletagmanager.com/gtag/js?id=G-1GF5NXTV27';
+          document.head.append(script);
+        };
+        if (document.hidden || !window.PerformanceObserver) return load();
+        new PerformanceObserver(load).observe({ type: 'paint', buffered: true });
+        window.addEventListener('load', () => setTimeout(load, 1000));
+      })();
     </script>
     <script src="/center-stage.js" async fetchpriority="low"></script>
 
