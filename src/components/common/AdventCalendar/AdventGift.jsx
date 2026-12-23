@@ -108,10 +108,9 @@ const AdventGift = () => {
       entries.forEach(entry => hits.set(entry.target, entry.isIntersecting));
       setTucked([...hits.values()].some(Boolean));
     };
-    const build = () => {
+    const build = r => {
       observer?.disconnect();
       hits.clear();
-      const r = host.getBoundingClientRect();
       const inset = [r.top, window.innerWidth - r.right, window.innerHeight - r.bottom, r.left];
       const rootMargin = inset.map(v => `${Math.min(0, -Math.round(v - 10))}px`).join(' ');
       observer = new IntersectionObserver(update, { rootMargin });
@@ -121,17 +120,26 @@ const AdventGift = () => {
       document.querySelectorAll(AVOID).forEach(el => {
         if (watched.has(el)) return;
         watched.add(el);
-        observer.observe(el);
+        observer?.observe(el);
       });
     };
-    build();
+    const locate = new IntersectionObserver(([entry]) => {
+      locate.disconnect();
+      build(entry.boundingClientRect);
+    });
+    const measure = () => {
+      locate.disconnect();
+      locate.observe(host);
+    };
+    measure();
     scan();
     const timers = [400, 1200, 3000, 6000].map(ms => window.setTimeout(scan, ms));
-    window.addEventListener('resize', build);
+    window.addEventListener('resize', measure);
     return () => {
       timers.forEach(id => window.clearTimeout(id));
-      window.removeEventListener('resize', build);
-      observer.disconnect();
+      window.removeEventListener('resize', measure);
+      locate.disconnect();
+      observer?.disconnect();
       setTucked(false);
     };
   }, [pathname]);
