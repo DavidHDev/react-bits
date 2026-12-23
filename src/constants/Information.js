@@ -1332,7 +1332,13 @@ export const componentMetadata = {
     name: 'DriftWall',
     docsUrl: 'https://reactbits.dev/components/drift-wall',
     tags: [],
-    added: '2026-08-04'
+    added: '2026-08-04',
+    updates: [
+      {
+        date: '2026-12-23',
+        note: 'Keeps drifting from where it is when the wall changes height or its parent re-renders, instead of jumping back to the start.'
+      }
+    ]
   },
   'Components/CircularGallery': {
     videoUrl: '/assets/video/circulargallery.webm',
