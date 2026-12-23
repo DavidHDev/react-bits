@@ -37,6 +37,10 @@ for (const page of routes) {
   assert.equal((html.match(/<main\b/g) ?? []).length, 1, `${page.path}: main landmark`);
   assert.equal(html.includes('<!--rb-intro-->'), page.kind === 'home', `${page.path}: home intro`);
   assert.equal(html.includes('<style data-rb-entry='), page.kind === 'home', `${page.path}: inline entry CSS`);
+  if (page.kind === 'home') {
+    assert.doesNotMatch(html, /<link rel="stylesheet" crossorigin/, 'home: blocking stylesheet');
+    assert.doesNotMatch(html, /<script type="module" crossorigin src/, 'home: hydration competes with first paint');
+  }
   assert.ok(html.includes('data-prerendered="true"'), `${page.path}: body`);
   assert.ok(html.includes('id="rb-boot-script"'), `${page.path}: first-paint boot script`);
   assert.ok(html.includes('id="rb-boot-style"'), `${page.path}: first-paint boot styles`);
