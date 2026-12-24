@@ -1409,7 +1409,13 @@ export const componentMetadata = {
     name: 'DomeGallery',
     docsUrl: 'https://reactbits.dev/components/dome-gallery',
     tags: [],
-    added: '2025-08-29'
+    added: '2025-08-29',
+    updates: [
+      {
+        date: '2026-12-24',
+        note: 'Works with the keyboard. Tab turns the dome to each image, Enter or Space opens it, and Escape returns to where you were.'
+      }
+    ]
   },
   'Components/ElasticSlider': {
     videoUrl: '/assets/video/elasticslider.webm',
