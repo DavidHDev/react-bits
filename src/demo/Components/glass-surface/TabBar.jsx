@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { animate, motion, useMotionValue, useSpring, useTransform, useVelocity } from 'motion/react';
+import { animate, motion, useMotionValue, useTransform } from 'motion/react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
   Cancel01Icon,
@@ -11,7 +11,7 @@ import {
 } from '@hugeicons/core-free-icons';
 import GlassSurface, { GlassGroup } from '../../../content/Components/GlassSurface/GlassSurface';
 import Backdrop from './Backdrop';
-import { clamp, holdPointer, materialOf, photoOf } from './scene';
+import { clamp, holdPointer, materialOf, photoOf, useSteadySpring } from './scene';
 
 const TABS = [
   { label: 'Home', icon: Home09Icon, photo: 'lake', solid: true },
@@ -64,9 +64,9 @@ const TabBar = ({ glass, width, light, still, showFps }) => {
   const [melting, setMelting] = useState(false);
   const [touched, setTouched] = useState(false);
 
-  const at = useSpring(0, GLIDE);
-  const lift = useSpring(0, LIFT);
-  const open = useSpring(0, MORPH);
+  const at = useSteadySpring(0, GLIDE);
+  const lift = useSteadySpring(0, LIFT);
+  const open = useSteadySpring(0, MORPH);
   const spot = useMotionValue(0);
   const barWidth = useTransform(open, v => full + (height - full) * v);
   const fieldWidth = useTransform(open, v => height + (full - height) * v);
@@ -82,9 +82,8 @@ const TabBar = ({ glass, width, light, still, showFps }) => {
     lensOpacity,
     v => `color-mix(in srgb, var(--lifted) ${(v * 100).toFixed(1)}%, var(--resting))`
   );
-  const speed = useVelocity(at);
-  const rush = useTransform(speed, v => Math.min(1, (Math.abs(v) * tab) / 900));
-  const stretch = useSpring(rush, STRETCH);
+  const rush = useTransform(at.speed, v => Math.min(1, (Math.abs(v) * tab) / 900));
+  const stretch = useSteadySpring(rush, STRETCH);
   const lens = useTransform([at, lift, stretch], ([x, l, s]) => {
     const past = x - Math.min(LAST, Math.max(0, x));
     const w = (tab + l * GROW) * (1 + s * l * 0.13) - Math.abs(past) * tab * 0.5;

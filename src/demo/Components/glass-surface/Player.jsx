@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import { animate, motion, useMotionValue, useSpring, useTransform, useVelocity } from 'motion/react';
+import { animate, motion, useMotionValue, useTransform } from 'motion/react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { FavouriteIcon, NextIcon, PauseIcon, PlayIcon, PreviousIcon } from '@hugeicons/core-free-icons';
 import GlassSurface from '../../../content/Components/GlassSurface/GlassSurface';
 import Backdrop from './Backdrop';
 import Crossfade from './Crossfade';
-import { clamp, holdPointer, photoOf } from './scene';
+import { clamp, holdPointer, photoOf, speedOf, useSteadySpring } from './scene';
 
 const TRACKS = [
   { title: 'Salt Water', artist: 'The Pier', photo: 'catalina', length: 214 },
@@ -35,11 +35,10 @@ const Player = ({ glass, width, light, showFps }) => {
   const [held, setHeld] = useState(false);
   const { title, artist, photo, length } = TRACKS[index];
 
-  const at = useSpring(START / TRACKS[0].length, { stiffness: 700, damping: 60 });
+  const at = useSteadySpring(START / TRACKS[0].length, { stiffness: 700, damping: 60 });
   const grip = useMotionValue(0);
-  const speed = useVelocity(at);
-  const rush = useTransform(speed, v => Math.min(1, (Math.abs(v) * reach) / 1000));
-  const stretch = useSpring(rush, STRETCH);
+  const rush = useTransform(at.speed, v => Math.min(1, (Math.abs(v) * reach) / 1000));
+  const stretch = useSteadySpring(rush, STRETCH);
   const knobWidth = useTransform([grip, stretch], ([v, s]) => KNOB * (1 + v * 0.58) * (1 + v * s * 0.1));
   const knobHeight = useTransform([grip, stretch], ([v, s]) => 24 * (1 + v * 0.58) * (1 - v * s * 0.1));
   const knobX = useTransform([at, knobWidth], ([v, w]) => v * reach + (KNOB - w) / 2);
@@ -71,11 +70,11 @@ const Player = ({ glass, width, light, showFps }) => {
     const { left } = event.currentTarget.getBoundingClientRect();
     const seek = ({ clientX }) => setSeconds(clamp((clientX - left - KNOB / 2) / reach) * length);
     setHeld(true);
-    animate(grip, 1, LIFT);
+    animate(grip, 1, { ...LIFT, velocity: speedOf(grip) });
     seek(event);
     holdPointer(event, seek, () => {
       setHeld(false);
-      animate(grip, 0, SETTLE);
+      animate(grip, 0, { ...SETTLE, velocity: speedOf(grip) });
     });
   };
 

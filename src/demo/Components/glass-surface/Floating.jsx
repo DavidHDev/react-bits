@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { motion, useMotionValue, useSpring, useTransform } from 'motion/react';
-import { holdPointer } from './scene';
+import { motion, useMotionValue, useTransform } from 'motion/react';
+import { holdPointer, useSteadySpring } from './scene';
 
 const LEAN = { x: 24, y: 16 };
 const DRIFT = { stiffness: 50, damping: 14 };
@@ -11,10 +11,10 @@ const within = (value, limit) => Math.min(limit, Math.max(-limit, value));
 
 const Floating = ({ stageRef, still, children }) => {
   const ref = useRef(null);
-  const leanX = useSpring(0, DRIFT);
-  const leanY = useSpring(0, DRIFT);
-  const dragX = useSpring(0, GRAB);
-  const dragY = useSpring(0, GRAB);
+  const leanX = useSteadySpring(0, DRIFT);
+  const leanY = useSteadySpring(0, DRIFT);
+  const dragX = useSteadySpring(0, GRAB);
+  const dragY = useSteadySpring(0, GRAB);
   const limit = useMotionValue({ x: 0, y: 0 });
   const x = useTransform([leanX, dragX, limit], ([lean, drag, edge]) => within(lean + drag, edge.x));
   const y = useTransform([leanY, dragY, limit], ([lean, drag, edge]) => within(lean + drag, edge.y));

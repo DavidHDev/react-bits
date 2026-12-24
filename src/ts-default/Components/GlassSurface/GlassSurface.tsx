@@ -170,6 +170,7 @@ interface Item {
   live: boolean;
   sealed: boolean;
   plain: boolean;
+  murky: boolean;
   draw: (ctx: Context, scale: number) => void;
 }
 
@@ -217,7 +218,16 @@ interface Target {
   h: number;
 }
 
+interface Fade {
+  node: Element;
+  look: string;
+  low: WebGLTexture;
+  high: WebGLTexture;
+}
+
 interface Plate {
+  fade: Fade | null;
+  churn: number;
   canvas: HTMLCanvasElement | null;
   sharp: WebGLTexture | null;
   soft: Target | null;
@@ -491,6 +501,17 @@ out vec4 outColor;
 void main() {
   vec4 color = texture(uSource, vec2(vPos.x, 1.0 - vPos.y));
   outColor = vec4(clamp(uTone * color.rgb + uShift * color.a, 0.0, color.a), color.a) * uAlpha;
+}`;
+
+const BLEND = `#version 300 es
+precision highp float;
+uniform sampler2D uSource;
+uniform sampler2D uOther;
+uniform float uAlpha;
+out vec4 outColor;
+void main() {
+  ivec2 at = ivec2(gl_FragCoord.xy);
+  outColor = mix(texelFetch(uSource, at, 0), texelFetch(uOther, at, 0), uAlpha);
 }`;
 
 const SEEN = `#version 300 es
@@ -979,6 +1000,27 @@ const lastFrame = (node: HTMLCanvasElement) => {
   const film = films.get(node);
   return film && !film.lasting ? film.kept.canvas : node;
 };
+
+const misses = { count: 0 };
+
+const FACE = [
+  'backgroundColor',
+  'backgroundImage',
+  'backgroundPosition',
+  'backgroundSize',
+  'borderColor',
+  'borderRadius',
+  'borderWidth',
+  'boxShadow',
+  'clipPath',
+  'color',
+  'filter',
+  'mixBlendMode',
+  'objectFit',
+  'objectPosition',
+  'outline',
+  'visibility'
+] as const;
 
 const prints = new WeakMap<HTMLImageElement, Print>();
 
@@ -1905,10 +1947,10 @@ const readPage = (page: Page, areas: Map<Sheet, Box>, glasses: Map<Element, Shee
     state: PaintState,
     box: Place,
     draw: Item['draw'],
-    { pad = 1, live = false, sealed = false, plain = false } = {}
+    { pad = 1, live = false, sealed = false, plain = false, murky = false } = {}
   ) => {
     const reach = grow({ x: box.x, y: box.y, w: box.right - box.x, h: box.bottom - box.y }, pad + state.spill);
-    entries.push({ node: state.owner || node, state, box, draw, live, sealed, plain, reach });
+    entries.push({ node: state.owner || node, state, box, draw, live, sealed, plain, murky, reach });
   };
 
   const addText = (node: Text, state: PaintState, entries: (Item | Mark)[]) => {
@@ -1963,6 +2005,7 @@ const readPage = (page: Page, areas: Map<Sheet, Box>, glasses: Map<Element, Shee
       const frame = still ? { ...view, x: view.x - box.x, y: view.y - box.y } : undefined;
       const draw = (ctx: Context, scale: number) => {
         const source = vector ? vectorSource(node, style, box.w, box.h) : mediaSource(node, state.alpha);
+        if (media && !source) misses.count++;
         if (vector && !source) return;
         if (behind) toneBehind(ctx, filter, style, box.w, box.h, scale);
         paintBox(ctx, style, box.w, box.h, scale, { source, view: frame, bare });
@@ -1973,7 +2016,8 @@ const readPage = (page: Page, areas: Map<Sheet, Box>, glasses: Map<Element, Shee
         pad: shadowReach(style),
         live,
         sealed,
-        plain
+        plain,
+        murky: behind
       });
     }
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag)) addField(node, state, box, entries);
@@ -2506,10 +2550,11 @@ const createStage = () => {
   const probe = build(PROBE);
   const seen = build(SEEN);
   const toner = build(TONE);
+  const blender = build(BLEND);
   const glass = build(GLASS);
 
   const ready = () => {
-    for (const item of [frost, probe, seen, toner, glass]) {
+    for (const item of [frost, probe, seen, toner, blender, glass]) {
       if (item.ready) continue;
       const { program, slots } = item;
       if (parallel && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) return false;
@@ -2572,6 +2617,7 @@ const createStage = () => {
   const swatch = newTarget();
   const glimpse = newTexture();
   const pixels = gl.createBuffer();
+  const easel = gl.createFramebuffer();
 
   const bind = (item: typeof glass, name: string, unit: number, texture?: WebGLTexture | null) => {
     gl.activeTexture(gl.TEXTURE0 + unit);
@@ -2592,6 +2638,37 @@ const createStage = () => {
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, source);
     gl.generateMipmap(gl.TEXTURE_2D);
+  };
+
+  const uploadEnd = (source: HTMLCanvasElement) => {
+    const texture = newTexture();
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, source);
+    return texture;
+  };
+
+  const blend = (plate: Plate, { low, high }: Fade, alpha: number) => {
+    const { width, height } = plate.canvas!;
+    if (!plate.sharp) {
+      plate.sharp = newTexture(gl.LINEAR_MIPMAP_LINEAR);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, easel);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, plate.sharp, 0);
+    use(blender, { uSize: [1, 1], uAlpha: alpha });
+    bind(blender, 'uSource', 0, low);
+    bind(blender, 'uOther', 1, high);
+    paint(easel, 0, 0, width, height);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, plate.sharp);
+    gl.generateMipmap(gl.TEXTURE_2D);
+  };
+
+  const endFade = (plate: Plate) => {
+    if (!plate.fade) return;
+    gl.deleteTexture(plate.fade.low);
+    gl.deleteTexture(plate.fade.high);
+    plate.fade = null;
   };
 
   const uploadShape = ({ values, w, h }: Outline) => {
@@ -2626,7 +2703,7 @@ const createStage = () => {
   const spots = new Float32Array(MAX_PIECES * 4);
   const forms = new Float32Array(MAX_PIECES * 4);
 
-  const atlas = { x: 0, y: 0, row: 0, jobs: [] as (Box & { sheet: Sheet })[] };
+  const atlas = { x: 0, y: 0, row: 0, wide: 0, jobs: [] as (Box & { sheet: Sheet })[] };
   const copy = newCanvas().getContext('2d')!;
 
   const flush = () => {
@@ -2637,7 +2714,8 @@ const createStage = () => {
       resizeCanvas(from, canvas.width, canvas.height);
       const tall = atlas.y + atlas.row;
       copy.globalCompositeOperation = 'copy';
-      copy.drawImage(canvas, 0, 0, canvas.width, tall, 0, 0, canvas.width, tall);
+      const { wide } = atlas;
+      copy.drawImage(canvas, 0, 0, wide, tall, 0, 0, wide, tall);
     }
     for (const { sheet, x, y, w, h } of jobs) {
       const { canvas: own, ctx } = sheet;
@@ -2651,7 +2729,7 @@ const createStage = () => {
       });
       sheet.drawn++;
     }
-    Object.assign(atlas, { x: 0, y: 0, row: 0, jobs: [] });
+    Object.assign(atlas, { x: 0, y: 0, row: 0, wide: 0, jobs: [] });
   };
 
   const work: Pick<Plate, 'canvas' | 'sharp' | 'soft' | 'wide'> = { canvas: null, sharp: null, soft: null, wide: null };
@@ -2688,6 +2766,7 @@ const createStage = () => {
     const job = { sheet, x: atlas.x, y: atlas.y, w, h };
     atlas.jobs.push(job);
     atlas.x += w;
+    atlas.wide = Math.max(atlas.wide, atlas.x);
     atlas.row = Math.max(atlas.row, h);
     return job;
   };
@@ -2796,6 +2875,7 @@ const createStage = () => {
   };
 
   const release = (plate: Plate) => {
+    endFade(plate);
     gl.deleteTexture(plate.sharp);
     for (const target of [plate.soft, plate.wide]) {
       if (!target) continue;
@@ -2805,7 +2885,24 @@ const createStage = () => {
     Object.assign(plate, { sharp: null, soft: null, wide: null, canvas: null, list: null });
   };
 
-  return { canvas, gl, ready, upload, uploadShape, soften, tone, draw, flush, isWaiting, sample, develop, release };
+  return {
+    canvas,
+    gl,
+    ready,
+    upload,
+    uploadEnd,
+    uploadShape,
+    blend,
+    endFade,
+    soften,
+    tone,
+    draw,
+    flush,
+    isWaiting,
+    sample,
+    develop,
+    release
+  };
 };
 const engine = {
   stage: null as Stage | null,
@@ -3324,7 +3421,7 @@ const clearSheet = (sheet: Sheet) => {
   Object.assign(sheet, { sign: '', frame: null });
 };
 
-const isSame = ({ changed }: Page, before: Item[] | null, after: Item[]) =>
+const isSame = ({ changed }: Page, before: Item[] | null, after: Item[], except?: Element) =>
   before?.length === after.length &&
   after.every(({ node, box, state }, i) => {
     const old = before[i];
@@ -3332,22 +3429,106 @@ const isSame = ({ changed }: Page, before: Item[] | null, after: Item[]) =>
     const still = box.x === x && box.y === y && box.right === right && box.bottom === bottom;
     return still && node === old.node && state.alpha === old.state.alpha;
   }) &&
-  ![...changed].some(node => after.some(item => node.contains(item.node)));
+  ![...changed].some(node => node !== except && after.some(item => node.contains(item.node)));
+
+const sharedOf = (sheet: Sheet) => {
+  const { page } = sheet;
+  const mark = page.entries[page.marks.get(sheet) ?? -1];
+  return mark && 'effects' in mark ? mark.effects : [];
+};
+
+const paintPlate = (sheet: Sheet, list: Item[], area: Box, scale: number) => {
+  const { plate, page } = sheet;
+  plate.canvas ??= newCanvas();
+  resizeCanvas(plate.canvas, Math.max(1, Math.round(area.w * scale)), Math.max(1, Math.round(area.h * scale)));
+  const ctx = plate.canvas.getContext('2d', { alpha: false })!;
+  plate.live = paintItems(ctx, list, area, scale, page.backing, sharedOf(sheet));
+  return plate.canvas;
+};
 
 const copyPage = (sheet: Sheet, list: Item[], area: Box, scale: number) => {
-  const { plate, page } = sheet;
-  const mark = page.entries[page.marks.get(sheet) ?? -1];
-  const shared = mark && 'effects' in mark ? mark.effects : [];
+  const stage = engine.stage!;
   try {
-    plate.canvas ??= newCanvas();
-    resizeCanvas(plate.canvas, Math.max(1, Math.round(area.w * scale)), Math.max(1, Math.round(area.h * scale)));
-    const ctx = plate.canvas.getContext('2d', { alpha: false })!;
-    plate.live = paintItems(ctx, list, area, scale, page.backing, shared);
-    engine.stage!.upload(plate, plate.canvas);
+    stage.endFade(sheet.plate);
+    stage.upload(sheet.plate, paintPlate(sheet, list, area, scale));
     return true;
   } catch {
     return false;
   }
+};
+
+const faceOf = ({ node, box, state: { style } }: Item) => {
+  const source = node instanceof HTMLImageElement ? node.currentSrc : '';
+  const size = [box.x, box.y, box.right, box.bottom, ...box.m];
+  return [source, ...size, ...FACE.map(name => style[name])].join('|');
+};
+
+const canFade = (sheet: Sheet, list: Item[], item: Item) => {
+  const { effects, style } = item.state;
+  const own = effects[effects.length - 1];
+  const others = list.filter(other => other !== item);
+  return (
+    Number(style.opacity) < 1 &&
+    own?.alpha === Number(style.opacity) &&
+    !sharedOf(sheet).includes(own) &&
+    !others.some(other => item.node.contains(other.node)) &&
+    !effects.some(({ tone }) => tone) &&
+    list.every(
+      ({ live, murky, state }) => !live && !murky && state.effects.every(({ blend }) => blend === 'source-over')
+    )
+  );
+};
+
+const openFade = (sheet: Sheet, stage: Stage, list: Item[], item: Item): Fade | null => {
+  const { plate, page } = sheet;
+  const { area, scale } = plate;
+  const before = plate.list!;
+  const rest = list.filter(other => other !== item);
+  const pure = !before.some(({ node }) => node === item.node);
+  const past = before.filter(({ node }) => node !== item.node);
+  if (!isSame(page, past, rest, item.node) || !canFade(sheet, list, item)) return null;
+  const own = item.state.effects[item.state.effects.length - 1];
+  const { alpha } = own;
+  const missed = misses.count;
+  let low: WebGLTexture | null = null;
+  try {
+    own.alpha = 1;
+    const high = stage.uploadEnd(paintPlate(sheet, list, area!, scale));
+    own.alpha = alpha;
+    if (misses.count > missed) {
+      stage.gl.deleteTexture(high);
+      return null;
+    }
+    if (pure) {
+      low = plate.sharp;
+      plate.sharp = null;
+    } else low = stage.uploadEnd(paintPlate(sheet, rest, area!, scale));
+    return { node: item.node, look: faceOf(item), low: low!, high };
+  } catch {
+    own.alpha = alpha;
+    return null;
+  }
+};
+
+const fadePlate = (sheet: Sheet, stage: Stage, list: Item[]) => {
+  const { plate, page } = sheet;
+  const { fade } = plate;
+  const known = fade && list.find(({ node }) => node === fade.node);
+  const [rest, past] = [list, plate.list!].map(all => all.filter(({ node }) => node !== fade?.node));
+  const kept = fade && isSame(page, past, rest, fade.node) && (!known || faceOf(known) === fade.look);
+  if (!kept) {
+    const next = list.filter(({ node }) => page.changed.has(node));
+    if (next.length !== 1) return false;
+    const opened = openFade(sheet, stage, list, next[0]);
+    if (!opened) return false;
+    stage.endFade(plate);
+    plate.fade = opened;
+  }
+  const item = list.find(({ node }) => node === plate.fade!.node);
+  stage.blend(plate, plate.fade!, item ? Number(item.state.style.opacity) : 0);
+  Object.assign(plate, { list, version: page.version, frost: -1, misty: false });
+  blurPlate(sheet, stage);
+  return true;
 };
 
 const blurPlate = ({ plate, haze, bodies }: Sheet, stage: Stage) => {
@@ -3399,7 +3580,9 @@ const refreshPlate = (sheet: Sheet, stage: Stage) => {
   const { page, plate } = sheet;
   const corner = sheet.corner!;
   const body = regionOf(sheet);
-  const wanted = overlap(grow(body, 88), sheet.root);
+  const { haze, bodies } = sheet;
+  const reach = bodies.some(({ tint }) => tint.a > 0) || haze > 8 ? 88 : 64;
+  const wanted = overlap(grow(body, reach), sheet.root);
   if (wanted.w < 1 || wanted.h < 1) return false;
   const end = page.marks.get(sheet) ?? page.entries.length;
   const { cutout } = sheet.look;
@@ -3421,8 +3604,15 @@ const refreshPlate = (sheet: Sheet, stage: Stage) => {
   const usable = plate.sharp && same && (!plate.live || isResting()) && plate.area && holds(plate.area, wanted);
   if (usable && (plate.version === page.version || isSame(page, plate.list, itemsIn(plate.area!)))) {
     plate.version = page.version;
-    if (settled && plate.detail >= detail) return blurPlate(sheet, stage);
+    if (settled && plate.detail >= detail) {
+      plate.churn = 0;
+      return blurPlate(sheet, stage);
+    }
   } else engine.moved = engine.time;
+  if (usable && settled && plate.list && plate.detail >= detail && fadePlate(sheet, stage, itemsIn(plate.area!))) {
+    return true;
+  }
+  plate.churn++;
   const snap = (value: number) => Math.floor(value * engine.dpr) / engine.dpr;
   const areaAround = (margin: number) => {
     const wider = overlap(grow(wanted, margin), sheet.root);
@@ -3432,7 +3622,7 @@ const refreshPlate = (sheet: Sheet, stage: Stage) => {
   };
   const moved = plate.area && !holds(plate.area, wanted);
   const roomy = areaAround(120);
-  const area = moved && !itemsIn(roomy).some(item => item.sealed) ? roomy : areaAround(8);
+  const area = moved && plate.churn < 3 && !itemsIn(roomy).some(item => item.sealed) ? roomy : areaAround(8);
   const list = itemsIn(area);
   const scale = Math.min(engine.dpr * zoom * detail, Math.sqrt(MAX_PIXELS / (area.w * area.h)));
   const began = performance.now();
@@ -3561,9 +3751,21 @@ const updatePanes = ({ look, canvas, bodies, outline, panes, blind, haze }: Shee
   });
 };
 
+const isVeiled = ({ host, page }: Sheet) => {
+  for (let node: Element | null = host; node && node !== page.root; node = parentOf(node)) {
+    if (getComputedStyle(node).opacity === '0') return true;
+  }
+  return false;
+};
+
 const drawSheet = (sheet: Sheet, stage: Stage, now: number) => {
   if (!sheet.visible || !sheet.view || !sheet.body || (sheet.shaped && !sheet.outline)) {
     if (sheet.sign) clearSheet(sheet);
+    return false;
+  }
+  if (isVeiled(sheet)) {
+    if (sheet.sign) sheet.ctx.clearRect(0, 0, sheet.canvas.width, sheet.canvas.height);
+    sheet.sign = '';
     return false;
   }
   const refreshed = refreshPlate(sheet, stage);
@@ -3599,7 +3801,7 @@ const update = (stage: Stage, now: number) => {
   if (engine.steady) tunePace(now, now - engine.time);
   engine.time = now;
   engine.detail = now - engine.moved > 160 ? 1 : PACES[engine.pace.level].detail;
-  engine.dpr = Math.min(window.devicePixelRatio || 1, 3);
+  engine.dpr = Math.min(window.devicePixelRatio || 1, 2);
   engine.turns.clear();
   engine.resting = performance.now() < engine.due;
   engine.spent = 0;
@@ -3825,7 +4027,9 @@ const createSheet = ({
       dpr: 1,
       frost: -1,
       misty: false,
-      version: -1
+      version: -1,
+      fade: null,
+      churn: 0
     },
     panes: [],
     outline: null,

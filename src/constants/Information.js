@@ -1545,7 +1545,7 @@ export const componentMetadata = {
       },
       {
         date: '2026-12-24',
-        note: 'Scrolls and moves more smoothly, most of all in Firefox and on long pages. You can also show a live frame rate above the glass.'
+        note: 'Scrolls and moves more smoothly, most of all in Firefox, on phones and on long pages. You can also show a live frame rate above the glass.'
       }
     ]
   },

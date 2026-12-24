@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
-import { animate, useMotionValue, useSpring } from 'motion/react';
+import { animate, useMotionValue } from 'motion/react';
 import GlassSurface from '../../../content/Components/GlassSurface/GlassSurface';
 import Backdrop from './Backdrop';
-import { clamp, holdPointer } from './scene';
+import { clamp, holdPointer, speedOf, useSteadySpring } from './scene';
 
 const HEIGHT = 268;
 const ROW = 46;
@@ -79,10 +79,10 @@ const Wheel = ({ name, label, start, faces, width, loop = true, onTurn }) => {
       ({ clientY }) => {
         if (moved < 4) {
           const angle = Math.asin(Math.min(1, Math.max(-1, (clientY - box.top - box.height / 2) / RADIUS)));
-          animate(offset, bound(Math.round(from + (angle * RADIUS) / ROW)), SNAP);
+          animate(offset, bound(Math.round(from + (angle * RADIUS) / ROW)), { ...SNAP, velocity: speedOf(offset) });
           return;
         }
-        const velocity = Math.min(40, Math.max(-40, offset.getVelocity()));
+        const velocity = Math.min(40, Math.max(-40, speedOf(offset)));
         animate(offset, bound(Math.round(offset.get() + velocity * 0.22)), { ...SPIN, velocity });
       }
     );
@@ -92,7 +92,7 @@ const Wheel = ({ name, label, start, faces, width, loop = true, onTurn }) => {
     const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
     if (!step) return;
     event.preventDefault();
-    animate(offset, bound(Math.round(offset.get()) + step), SNAP);
+    animate(offset, bound(Math.round(offset.get()) + step), { ...SNAP, velocity: speedOf(offset) });
   };
 
   const top = (HEIGHT - LENS) / 2;
@@ -136,7 +136,7 @@ const Wheel = ({ name, label, start, faces, width, loop = true, onTurn }) => {
 const Picker = ({ glass, width, light, showFps }) => {
   const half = light ? 0 : 1;
   const time = useRef({ hour: 9, minute: 41, half });
-  const night = useSpring(half, { stiffness: 60, damping: 18 });
+  const night = useSteadySpring(half, { stiffness: 60, damping: 18 });
   const card = Math.min(348, width - 32);
 
   const onTurn = useCallback(

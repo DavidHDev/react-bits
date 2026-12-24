@@ -37,6 +37,7 @@
 .glass-picker {
   user-select: none;
   -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 :is(.glass-tabs, .glass-controls, .glass-player),

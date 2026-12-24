@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { motion, useSpring, useTransform } from 'motion/react';
+import { motion, useTransform } from 'motion/react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
   AirdropIcon,
@@ -14,7 +14,7 @@ import {
 } from '@hugeicons/core-free-icons';
 import GlassSurface, { GlassGroup } from '../../../content/Components/GlassSurface/GlassSurface';
 import Backdrop from './Backdrop';
-import { clamp, holdPointer, materialOf } from './scene';
+import { clamp, holdPointer, materialOf, useSteadySpring } from './scene';
 
 const TOGGLES = [
   { label: 'Airplane mode', icon: Airplane01Icon },
@@ -34,7 +34,7 @@ const PULL = { stiffness: 340, damping: 19 };
 
 const Level = ({ glass, label, icon, level, height, radius, size, area }) => {
   const [value, setValue] = useState(level.get());
-  const pull = useSpring(0, PULL);
+  const pull = useSteadySpring(0, PULL);
   const top = useTransform(pull, v => -Math.max(v, 0));
   const bottom = useTransform(pull, v => Math.min(v, 0));
   const side = useTransform(pull, v => Math.abs(v) * 0.14);
@@ -102,8 +102,8 @@ const Controls = ({ glass, width, light, showFps, photo = 'sequoia' }) => {
   const radius = Math.round(unit * 0.44);
   const size = Math.round(unit * 0.3);
   const [on, setOn] = useState({ 'Wi-Fi': true, Bluetooth: true });
-  const bright = useSpring(0.72, LEVEL);
-  const volume = useSpring(0.36, LEVEL);
+  const bright = useSteadySpring(0.72, LEVEL);
+  const volume = useSteadySpring(0.36, LEVEL);
   const dim = useTransform(bright, [0, 1], [0.72, 0]);
   const level = { glass, height: double - RIM * 2, radius, size };
 
