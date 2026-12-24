@@ -47,7 +47,7 @@ const Tabs = ({ tab, index, small, iconOpacity, scale = 1 }) =>
     </motion.span>
   ));
 
-const TabBar = ({ glass, width, light, still }) => {
+const TabBar = ({ glass, width, light, still, showFps }) => {
   const small = width < 560;
   const height = small ? 60 : 84;
   const gap = small ? 10 : 12;
@@ -191,6 +191,7 @@ const TabBar = ({ glass, width, light, still }) => {
     <Backdrop photo={TABS[index].photo} light={light}>
       <GlassGroup
         {...materialOf(glass)}
+        showFps={showFps}
         merge={melting ? Math.max(MELT, glass.merge) : glass.merge}
         className="glass-tabs"
         style={{ height, gap }}

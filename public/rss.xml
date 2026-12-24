@@ -5,8 +5,16 @@
     <link>https://reactbits.dev/get-started/changelog</link>
     <description>Keep up with the newest additions to React Bits.</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 22 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 12:00:00 GMT</lastBuildDate>
     <atom:link href="https://reactbits.dev/rss.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>New: Neon Text</title>
+      <link>https://reactbits.dev/text-animations/neon-text</link>
+      <guid isPermaLink="false">reactbits:TextAnimations/NeonText@added</guid>
+      <pubDate>Thu, 24 Dec 2026 12:00:00 GMT</pubDate>
+      <category>Text Animations</category>
+      <description>Any text as a realistic neon sign, with glowing glass tubes, flicker and an optional acrylic backing.</description>
+    </item>
     <item>
       <title>Updated: Glass Surface</title>
       <link>https://reactbits.dev/components/glass-surface</link>
@@ -798,14 +806,6 @@
       <pubDate>Tue, 10 Nov 2026 12:00:00 GMT</pubDate>
       <category>Backgrounds</category>
       <description>Loads without freezing the page while its effect starts up, and frees graphics memory when removed.</description>
-    </item>
-    <item>
-      <title>Updated: Ballpit</title>
-      <link>https://reactbits.dev/backgrounds/ballpit</link>
-      <guid isPermaLink="false">reactbits:Backgrounds/Ballpit@2026-11-10</guid>
-      <pubDate>Tue, 10 Nov 2026 12:00:00 GMT</pubDate>
-      <category>Backgrounds</category>
-      <description>Physics runs about 20% faster, and it now renders in Strict Mode.</description>
     </item>
   </channel>
 </rss>

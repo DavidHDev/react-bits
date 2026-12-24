@@ -95,7 +95,7 @@ const Level = ({ glass, label, icon, level, height, radius, size, area }) => {
   );
 };
 
-const Controls = ({ glass, width, light, photo = 'sequoia' }) => {
+const Controls = ({ glass, width, light, showFps, photo = 'sequoia' }) => {
   const gap = width < 420 ? 10 : 14;
   const unit = Math.min(92, Math.floor((width - 32 - gap * 3) / 4));
   const double = unit * 2 + gap;
@@ -113,6 +113,7 @@ const Controls = ({ glass, width, light, photo = 'sequoia' }) => {
     <Backdrop photo={photo} light={light} dim={dim}>
       <GlassGroup
         {...materialOf(glass)}
+        showFps={showFps}
         merge={glass.merge}
         className="glass-controls"
         style={{ gap, gridTemplateColumns: `repeat(4, ${unit}px)`, gridAutoRows: unit }}

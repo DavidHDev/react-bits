@@ -2217,6 +2217,46 @@
     "warmup": 0
   },
   {
+    "slug": "neon-text",
+    "duration": 7,
+    "loop": "replay",
+    "frame": "full",
+    "cursor": "auto",
+    "props": {},
+    "lightProps": {},
+    "actions": [
+      {
+        "type": "path",
+        "from": 1.9,
+        "to": 3.4,
+        "points": [
+          [0.12, 0.84],
+          [0.24, 0.5],
+          [0.44, 0.42],
+          [0.63, 0.5]
+        ],
+        "ease": "inOut"
+      },
+      {
+        "type": "click",
+        "at": 3.7,
+        "x": 0.63,
+        "y": 0.5
+      },
+      {
+        "type": "path",
+        "from": 4.5,
+        "to": 6,
+        "points": [
+          [0.63, 0.5],
+          [0.8, 0.44],
+          [0.9, 0.7]
+        ],
+        "ease": "inOut"
+      }
+    ]
+  },
+  {
     "slug": "tech-text",
     "duration": 6.4,
     "loop": "replay",

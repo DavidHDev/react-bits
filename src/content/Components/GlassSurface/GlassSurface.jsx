@@ -14,6 +14,12 @@ import './GlassSurface.css';
 const MAX_PIECES = 16;
 const MAX_PIXELS = 3.2e6;
 const UNIT = [1, 0, 0, 1];
+const PACES = [
+  { detail: 1, share: 1 },
+  { detail: 0.8, share: 2 },
+  { detail: 0.65, share: 3 },
+  { detail: 0.5, share: 4 }
+];
 const SHADES = {
   dark: { r: 1, g: 1, b: 1, a: 1 },
   light: { r: 0.1, g: 0.1, b: 0.105, a: 1 }
@@ -54,6 +60,8 @@ const meets = (a, b) => a.x < b.x + b.w && a.y < b.y + b.h && a.x + a.w > b.x &&
 
 const holds = (a, b) =>
   a.x <= b.x + 0.5 && a.y <= b.y + 0.5 && a.x + a.w >= b.x + b.w - 0.5 && a.y + a.h >= b.y + b.h - 0.5;
+
+const isSameBox = (a, b) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y) + Math.abs(a.w - b.w) + Math.abs(a.h - b.h) < 0.1;
 
 const spring = (value = 0) => ({ value, speed: 0, target: value });
 
@@ -619,10 +627,45 @@ const lastFrame = node => {
   return film && !film.lasting ? film.kept.canvas : node;
 };
 
-const mediaSource = node => {
+const prints = new WeakMap();
+
+const shelf = new Map();
+
+const developed = url => {
+  const print =
+    shelf.get(url) ||
+    fetch(url, { cache: 'force-cache' })
+      .then(reply => reply.blob())
+      .then(blob => createImageBitmap(blob));
+  shelf.delete(url);
+  shelf.set(url, print);
+  if (shelf.size > 4) shelf.delete(shelf.keys().next().value);
+  return print;
+};
+
+const printOf = (node, alpha) => {
+  const { naturalWidth: w, naturalHeight: h } = node;
+  const url = node.currentSrc || node.src;
+  const known = prints.get(node);
+  if (known?.url === url) return known.source || (alpha < 0.25 ? null : node);
+  if ((alpha > 0.1 && !shelf.has(url)) || w * h < 2.5e5) return node;
+  const print = { url, source: null };
+  const finish = source => {
+    print.source = source;
+    engine.pages.forEach(page => page.root.contains(node) && notice(page, [node]));
+  };
+  prints.set(node, print);
+  developed(url).then(
+    bitmap => finish(bitmap.width === w && bitmap.height === h ? bitmap : node),
+    () => finish(node)
+  );
+  return null;
+};
+
+const mediaSource = (node, alpha = 1) => {
   if (node instanceof HTMLImageElement) {
     if (!node.complete || !node.naturalWidth) return null;
-    if (isReadable(node)) return node;
+    if (isReadable(node)) return printOf(node, alpha);
     const photo = fetchPhoto(node.currentSrc || node.src);
     return photo.ready ? photo.image : null;
   }
@@ -1020,7 +1063,7 @@ const castShadow = (ctx, color, blur, x, y) => {
   ctx.shadowOffsetY = b * x + d * y;
 };
 
-const paintShadows = (ctx, style, w, h, radii) => {
+const traceShadows = (ctx, style, w, h, radii) => {
   for (const { x, y, blur, spread, color, inset } of shadowsOf(style.boxShadow).reverse()) {
     if (inset || isClear(color) || (!blur && !spread && !x && !y)) continue;
     ctx.save();
@@ -1038,6 +1081,37 @@ const paintShadows = (ctx, style, w, h, radii) => {
     ctx.fill();
     ctx.restore();
   }
+};
+
+const casts = new Map();
+
+const castOf = (key, w, h, scale, paint) => {
+  const known = casts.get(key);
+  const wide = Math.ceil(w * scale);
+  const tall = Math.ceil(h * scale);
+  if (known === undefined && wide * tall < 6e5) casts.set(key, null);
+  if (casts.size > 16) casts.delete(casts.keys().next().value);
+  if (known !== null) return known;
+  const ctx = newCanvas(wide, tall).getContext('2d');
+  ctx.scale(scale, scale);
+  paint(ctx);
+  casts.set(key, ctx.canvas);
+  return ctx.canvas;
+};
+
+const paintShadows = (ctx, style, w, h, radii) => {
+  if (shadowsOf(style.boxShadow).every(({ inset, color }) => inset || isClear(color))) return;
+  const { a, b, c, d } = ctx.getTransform();
+  const scale = Math.sqrt(Math.abs(a * d - b * c));
+  const pad = Math.ceil(shadowReach(style));
+  const corners = radii.map(({ x, y }) => `${x} ${y}`).join();
+  const key = [style.boxShadow, corners, w.toFixed(2), h.toFixed(2), scale.toFixed(3)].join('|');
+  const cast = castOf(key, w + pad * 2, h + pad * 2, scale, to => {
+    to.translate(pad, pad);
+    traceShadows(to, style, w, h, radii);
+  });
+  if (cast) ctx.drawImage(cast, -pad, -pad, cast.width / scale, cast.height / scale);
+  else traceShadows(ctx, style, w, h, radii);
 };
 
 const paintBorder = (ctx, style, w, h, radii) => {
@@ -1338,15 +1412,16 @@ const canvasOwner = () => {
   return isClear(backgroundColor) && backgroundImage === 'none' ? body : page;
 };
 
-const readPage = (root, areas, glasses) => {
+const readPage = (page, areas, glasses) => {
+  const { root, reaches, bald, movers } = page;
   const origin = root.getBoundingClientRect();
   const dots = window.devicePixelRatio || 1;
   const snap = value => Math.round(value * dots) / dots;
   const range = document.createRange();
-  const page = document.documentElement;
-  const whole = root === page;
+  const top = document.documentElement;
+  const whole = root === top;
   const fixes = !CSS.supports('-webkit-touch-callout', 'none');
-  const view = { x: -origin.left, y: -origin.top, w: page.clientWidth, h: page.clientHeight };
+  const view = { x: -origin.left, y: -origin.top, w: top.clientWidth, h: top.clientHeight };
   const loosened = whole ? [root, getComputedStyle(root).overflowX === 'visible' ? document.body : root] : [];
   const owner = whole ? canvasOwner() : null;
   const raised = [];
@@ -1365,12 +1440,39 @@ const readPage = (root, areas, glasses) => {
     textFill: null
   };
 
-  const isNear = ({ left, top, right, bottom }) => {
-    for (const { x, y, w, h } of areas.values()) {
-      const across = left - origin.left < x + w && right - origin.left > x;
-      if (across && top - origin.top < y + h && bottom - origin.top > y) return true;
+  let span = null;
+  let hits = 0;
+  let restless = false;
+
+  const isWithin = box => [...areas.values()].some(area => meets(box, area));
+
+  const isNear = ({ left, top: up, width, height }) => {
+    const box = { x: left - origin.left, y: up - origin.top, w: width, h: height };
+    const near = isWithin(box);
+    if (near) hits++;
+    else span = span ? join(span, box) : box;
+    return near;
+  };
+
+  const recall = (node, { left, top: up, width, height }, run) => {
+    const home = { x: left - origin.left, y: up - origin.top, w: width, h: height };
+    const past = reaches.get(node);
+    const known = past && isSameBox(past.home, home) ? past.span : null;
+    const outer = span;
+    const before = hits;
+    if (restless) {
+      run();
+      return;
     }
-    return false;
+    if (known && !isWithin(grow(known, 80))) {
+      span = outer ? join(outer, known) : known;
+      return;
+    }
+    span = null;
+    run();
+    if (span && hits === before) reaches.set(node, { home, span });
+    else reaches.delete(node);
+    span = outer && span ? join(outer, span) : outer || span;
   };
 
   const place = (rect, m, w, h) => {
@@ -1479,7 +1581,7 @@ const readPage = (root, areas, glasses) => {
       const still = fixes && style.backgroundAttachment.includes('fixed');
       const frame = still ? { ...view, x: view.x - box.x, y: view.y - box.y } : undefined;
       const draw = (ctx, scale) => {
-        const source = vector ? vectorSource(node, style, box.w, box.h) : mediaSource(node);
+        const source = vector ? vectorSource(node, style, box.w, box.h) : mediaSource(node, state.alpha);
         if (vector && !source) return;
         if (behind) toneBehind(ctx, filter, style, box.w, box.h, scale);
         paintBox(ctx, style, box.w, box.h, scale, { source, view: frame, bare });
@@ -1499,14 +1601,14 @@ const readPage = (root, areas, glasses) => {
 
   const addPseudo = (name, node, state, stack) => {
     const look = getComputedStyle(node, name);
-    if (!look.content || /^(none|normal)$/.test(look.content) || look.display === 'none') return;
+    if (!look.content || /^(none|normal)$/.test(look.content) || look.display === 'none') return false;
     const fixed = look.position === 'fixed';
-    if (!(fixed || look.position === 'absolute') || look.opacity === '0') return;
+    if (!(fixed || look.position === 'absolute') || look.opacity === '0') return true;
     const outer = (size, sides) =>
       px(size) + (look.boxSizing === 'border-box' ? 0 : sides.reduce((sum, side) => sum + px(side), 0));
     const w = outer(look.width, [look.paddingLeft, look.paddingRight, look.borderLeftWidth, look.borderRightWidth]);
     const h = outer(look.height, [look.paddingTop, look.paddingBottom, look.borderTopWidth, look.borderBottomWidth]);
-    if (!w || !h) return;
+    if (!w || !h) return true;
 
     const turn = matrixOf(look);
     const parent = fixed ? UNIT : state.m;
@@ -1522,7 +1624,7 @@ const readPage = (root, areas, glasses) => {
     const wide = Math.abs(m[0]) * w + Math.abs(m[2]) * h;
     const tall = Math.abs(m[1]) * w + Math.abs(m[3]) * h;
     const rect = new DOMRect(center.x - wide / 2 + origin.left, center.y - tall / 2 + origin.top, wide, tall);
-    if (!isNear(rect)) return;
+    if (!isNear(rect)) return true;
 
     const box = place(rect, m, w, h);
     const own = dress({ ...state, m, style: look, pinned: state.pinned || fixed }, look, maskOf(look), box);
@@ -1536,6 +1638,7 @@ const readPage = (root, areas, glasses) => {
       });
     }
     stack.push({ z: Number(look.zIndex) || 0, entries });
+    return true;
   };
 
   const addShade = (node, entries) => {
@@ -1555,7 +1658,7 @@ const readPage = (root, areas, glasses) => {
       if (state.ink && /\S/.test(node.data)) addText(node, state, flow);
       return;
     }
-    if (!(node instanceof Element) || SKIPPED.test(node.tagName)) return;
+    if (!(node instanceof Element) || SKIPPED.test(node.tagName) || node.hasAttribute('data-glass-fps')) return;
     const element = node;
     const style = getComputedStyle(element);
     if (style.display === 'none' || style.opacity === '0') return;
@@ -1566,6 +1669,15 @@ const readPage = (root, areas, glasses) => {
     const cuts =
       !loose && (style.overflowX !== 'visible' || style.overflowY !== 'visible') && !loosened.includes(element);
     const spot = { node: element, style, mask, rect, loose, solid, cuts };
+    const calm = restless;
+    restless ||= /fixed|sticky/.test(style.position) || movers.has(element);
+    if (restless) hits++;
+    enter(spot, state, flow, stack);
+    restless = calm;
+  };
+
+  const enter = (spot, state, flow, stack) => {
+    const { node: element, style, rect, solid, cuts } = spot;
     if (/fixed|absolute/.test(style.position) && isRaised(element)) {
       const layer = [];
       raised.push(layer);
@@ -1578,7 +1690,14 @@ const readPage = (root, areas, glasses) => {
       if (cuts || !count) return;
       const { scrollWidth, scrollHeight } = element;
       if (count > 24 && !isNear(new DOMRect(rect.left, rect.top, scrollWidth, scrollHeight))) return;
+      recall(element, rect, () => arrange(spot, state, flow, stack));
+      return;
     }
+    arrange(spot, state, flow, stack);
+  };
+
+  const arrange = (spot, state, flow, stack) => {
+    const { style, mask, loose } = spot;
     const lifted = style.position !== 'static' || (style.zIndex !== 'auto' && state.aligned);
     const ranked = lifted && style.zIndex !== 'auto';
     const isolated = ranked || /fixed|sticky/.test(style.position) || isEffect(style, mask);
@@ -1627,14 +1746,15 @@ const readPage = (root, areas, glasses) => {
       inner.textFill = (ctx, line) =>
         gradientFill(ctx, layer, { x: box.x - line.x, y: box.y - line.y, w: box.w, h: box.h }, dots)?.paint || null;
     }
-    if (!loose) addPseudo('::before', node, inner, stack);
+    const bare = loose || bald.has(node);
+    const unled = bare || !addPseudo('::before', node, inner, stack);
     if (node.shadowRoot) inner.owner = state.owner || node;
     for (const child of (node.shadowRoot || node).childNodes) {
       if (child instanceof HTMLSlotElement) {
         for (const slotted of child.assignedNodes()) visit(slotted, inner, flow, stack);
       } else visit(child, inner, flow, stack);
     }
-    if (!loose) addPseudo('::after', node, inner, stack);
+    if (!bare && !addPseudo('::after', node, inner, stack) && unled) bald.add(node);
   };
 
   const entries = [];
@@ -2320,6 +2440,10 @@ const engine = {
   retire: undefined,
   resting: false,
   spent: 0,
+  pace: { gaps: [], level: 0, start: 0, hold: 0, retry: 0, wait: 1500, stuck: 0, rising: false },
+  detail: 1,
+  moved: 0,
+  steady: false,
   due: 0,
   turns: new Map()
 };
@@ -2380,13 +2504,33 @@ const matters = ({ root, sheets }, node) => {
   return !w || above.some(sheet => meets(box, grow(regionOf(sheet), 70)));
 };
 
-const notice = (page, nodes) => {
+const forget = ({ reaches }, nodes) => {
+  for (const node of nodes) {
+    for (const known of reaches.keys()) if (node.contains(known) || known.contains(node)) reaches.delete(known);
+  }
+};
+
+const isLight = ({ type, attributeName, addedNodes, removedNodes }) => {
+  if (type === 'attributes') return /^(style|aria-value)/.test(attributeName);
+  return type === 'characterData' || [...addedNodes, ...removedNodes].every(node => node instanceof Text);
+};
+
+const notice = (page, nodes, { hover = false, light = false } = {}) => {
   const elements = new Set();
   for (const node of nodes) {
     const element = node instanceof Element ? node : node instanceof Node ? node.parentElement : null;
     if (element && !inStage(element)) elements.add(element);
   }
   if (!elements.size) return;
+  if (elements.size > 60) {
+    page.shifted = true;
+    page.bald.clear();
+  } else if (hover || light) forget(page, elements);
+  else {
+    const homes = new Set([...elements].map(element => element.parentElement || element));
+    forget(page, homes);
+    for (const home of homes) for (const node of page.bald) if (home.contains(node)) page.bald.delete(node);
+  }
   if (elements.size > 60) page.touched.add(page.root);
   else {
     for (const element of elements) {
@@ -2411,6 +2555,10 @@ const openPage = root => {
   if (known) return known;
   const page = {
     root,
+    reaches: new Map(),
+    bald: new Set(),
+    shifted: true,
+    linked: false,
     sheets: new Set(),
     order: [],
     entries: [],
@@ -2442,6 +2590,7 @@ const openPage = root => {
   };
   const onChange = event => notice(page, [event.target]);
   const onMotion = () => {
+    page.shifted = true;
     page.moving = true;
     wake();
   };
@@ -2454,7 +2603,7 @@ const openPage = root => {
       return top;
     };
     if (to.contains(from)) return;
-    notice(page, [topmost(to, from), from && root.contains(from) ? topmost(from, to) : null]);
+    notice(page, [topmost(to, from), from && root.contains(from) ? topmost(from, to) : null], { hover: true });
   };
   const events = [
     ...['transitionrun', 'animationstart'].map(name => [name, onMotion]),
@@ -2474,13 +2623,43 @@ const openPage = root => {
   ];
   events.forEach(([name, run]) => root.addEventListener(name, run, { capture: true, passive: true }));
   document.fonts?.addEventListener('loadingdone', onFonts);
-  const watcher = new MutationObserver(records => notice(page, new Set(records.map(record => record.target))));
+  const watcher = new MutationObserver(records =>
+    notice(page, new Set(records.map(record => record.target)), {
+      light: records.every(isLight)
+    })
+  );
   watcher.observe(root, { subtree: true, childList: true, characterData: true, attributes: true });
   const sizes = new ResizeObserver(onRefresh);
   sizes.observe(root);
   engine.pages.set(root, page);
   return page;
 };
+
+const cropOf = ({ host }, { root }) => {
+  const origin = root.getBoundingClientRect();
+  let frame = null;
+  let { position } = getComputedStyle(host);
+  for (let node = host.parentElement; node && node !== root && node !== document.body; node = node.parentElement) {
+    if (position === 'fixed') break;
+    const style = getComputedStyle(node);
+    const placed = style.position !== 'static';
+    if (position === 'absolute' && !placed) continue;
+    position = style.position;
+    if (style.overflowX === 'visible' || style.overflowY === 'visible') continue;
+    const { left, top, width, height } = node.getBoundingClientRect();
+    const box = { x: left - origin.left, y: top - origin.top, w: width, h: height };
+    frame = frame ? overlap(frame, box) : box;
+  }
+  return frame;
+};
+
+const reachOf = (sheet, page, near) => {
+  const frame = cropOf(sheet, page);
+  const wide = grow(near, 200);
+  return frame ? join(grow(near, 30), overlap(wide, frame)) : wide;
+};
+
+const isPaced = () => engine.turn % PACES[engine.pace.level].share > 0;
 
 const scan = (page, now) => {
   const { root } = page;
@@ -2495,6 +2674,7 @@ const scan = (page, now) => {
       if (seen) page.touched.add(node);
       page.moving ||= movers.has(node) && Boolean(seen || carries(node));
     }
+    forget(page, movers);
     page.movers = movers;
     page.stale ||= page.touched.size > 0;
     if (page.moving) wake();
@@ -2502,14 +2682,16 @@ const scan = (page, now) => {
   const near = shown.map(sheet => overlap(grow(regionOf(sheet), 60), sheet.root));
   if (near.every(area => page.scanned.some(known => holds(known, area)))) {
     if (!page.stale && !(page.doubt && now > page.seen + 400)) return;
-    if (now < page.next) {
+    if (now < page.next || isPaced()) {
       wake();
       return;
     }
   }
   const began = performance.now();
-  const areas = new Map(shown.map((sheet, i) => [sheet, grow(near[i], 200)]));
-  Object.assign(page, readPage(root, areas, engine.sheets), {
+  const areas = new Map(shown.map((sheet, i) => [sheet, reachOf(sheet, page, near[i])]));
+  if (page.shifted || page.linked) page.reaches.clear();
+  page.shifted = false;
+  Object.assign(page, readPage(page, areas, engine.sheets), {
     scanned: [...areas.values()],
     backing: backingOf(root),
     changed: page.touched,
@@ -2520,7 +2702,8 @@ const scan = (page, now) => {
     moving: true,
     seen: now
   });
-  page.pinned ||= motionsOf(page).some(({ timeline }) => timeline !== document.timeline);
+  page.linked = motionsOf(page).some(({ timeline }) => timeline !== document.timeline);
+  page.pinned ||= page.linked;
   page.next = now + (performance.now() - began) * 4;
   const rank = sheet => page.marks.get(sheet) ?? page.entries.length;
   page.order = [...page.sheets].sort((a, b) => rank(a) - rank(b));
@@ -2786,6 +2969,42 @@ const blurPlate = ({ plate, haze, bodies }, stage) => {
   return true;
 };
 
+const tunePace = (now, gap) => {
+  const { pace } = engine;
+  if (gap <= 0 || gap > 250) {
+    pace.gaps = [];
+    return;
+  }
+  pace.gaps.push(gap);
+  if (pace.gaps.length < 10) return;
+  const mean = pace.gaps.reduce((sum, value) => sum + value, 0) / pace.gaps.length;
+  const late = pace.gaps.filter(value => value > 20).length > 1;
+  const last = PACES.length - 1;
+  pace.gaps = [];
+  if (!late) {
+    if (!pace.level || now < pace.retry) return;
+    pace.level--;
+    pace.rising = true;
+    pace.retry = now + pace.wait;
+  } else if (now < pace.hold) {
+    return;
+  } else if (pace.level === last) {
+    if (mean < pace.start * 0.97 || ++pace.stuck < 4) return;
+    pace.stuck = 0;
+    pace.level = 0;
+    pace.hold = now + 15000;
+  } else {
+    if (!pace.level) pace.start = mean;
+    pace.wait = pace.rising ? Math.min(pace.wait * 2, 30000) : 1500;
+    pace.level = Math.min(last, pace.level + (mean > 30 ? 2 : 1));
+    pace.rising = false;
+    pace.stuck = 0;
+    pace.retry = now + pace.wait;
+  }
+};
+
+const isResting = () => engine.resting || isPaced();
+
 const refreshPlate = (sheet, stage) => {
   const { page, plate } = sheet;
   const corner = sheet.corner;
@@ -2804,13 +3023,12 @@ const refreshPlate = (sheet, stage) => {
   const zoom = clamp(sheet.material().zoom, 1, 1.6);
   const settled = beneath.every(other => plate.lower.get(other) === other.drawn);
   const same = plate.zoom === zoom && plate.dpr === engine.dpr && plate.cut === cutout;
-  const fresh = plate.sharp && (!plate.live || engine.resting) && settled && same;
-  if (fresh && plate.area && holds(plate.area, wanted)) {
-    if (plate.version === page.version || isSame(page, plate.list, itemsIn(plate.area))) {
-      plate.version = page.version;
-      return blurPlate(sheet, stage);
-    }
-  }
+  const { detail } = engine;
+  const usable = plate.sharp && same && (!plate.live || isResting()) && plate.area && holds(plate.area, wanted);
+  if (usable && (plate.version === page.version || isSame(page, plate.list, itemsIn(plate.area)))) {
+    plate.version = page.version;
+    if (settled && plate.detail >= detail) return blurPlate(sheet, stage);
+  } else engine.moved = engine.time;
   const snap = value => Math.floor(value * engine.dpr) / engine.dpr;
   const areaAround = margin => {
     const wider = overlap(grow(wanted, margin), sheet.root);
@@ -2822,7 +3040,7 @@ const refreshPlate = (sheet, stage) => {
   const roomy = areaAround(120);
   const area = moved && !itemsIn(roomy).some(item => item.sealed) ? roomy : areaAround(8);
   const list = itemsIn(area);
-  const scale = Math.min(engine.dpr * zoom, Math.sqrt(MAX_PIXELS / (area.w * area.h)));
+  const scale = Math.min(engine.dpr * zoom * detail, Math.sqrt(MAX_PIXELS / (area.w * area.h)));
   const began = performance.now();
   sheet.blind = list.some(item => item.sealed) || !copyPage(sheet, list, area, scale);
   if (plate.live) engine.spent += performance.now() - began;
@@ -2838,6 +3056,7 @@ const refreshPlate = (sheet, stage) => {
     scale,
     list,
     zoom,
+    detail,
     cut: cutout,
     lower: drawn,
     dpr: engine.dpr,
@@ -2956,12 +3175,17 @@ const drawSheet = (sheet, stage, now) => {
   const refreshed = refreshPlate(sheet, stage);
   const sign = signatureOf(sheet);
   let busy = false;
-  if (refreshed || sign !== sheet.sign) {
+  const { detail } = engine;
+  if (sign !== sheet.sign) engine.moved = now;
+  const changed = sign !== sheet.sign || sheet.detail < detail;
+  const paced = sheet.plate.live && PACES[engine.pace.level].share > 1;
+  if (refreshed && paced && !changed) sheet.owed = true;
+  else if (refreshed || changed || sheet.owed) {
     const { w, h } = sheet.view;
-    stage.draw(sheet, Math.min(engine.dpr * Math.max(sheet.gain, 0.5), Math.sqrt(MAX_PIXELS / (w * h))));
+    stage.draw(sheet, Math.min(engine.dpr * Math.max(sheet.gain, 0.5) * detail, Math.sqrt(MAX_PIXELS / (w * h))));
     updatePanes(sheet);
     busy = !sheet.shown;
-    Object.assign(sheet, { sign, inkDue: true, shown: true });
+    Object.assign(sheet, { sign, detail, owed: false, inkDue: true, shown: true });
   }
   return readInk(sheet, stage, now) || sheet.plate.live || busy;
 };
@@ -2978,7 +3202,9 @@ const catchFrames = stage => {
 const update = (stage, now) => {
   const dt = clamp((now - engine.time) / 1000, 0, 0.05);
   let busy = false;
+  if (engine.steady) tunePace(now, now - engine.time);
   engine.time = now;
+  engine.detail = now - engine.moved > 160 ? 1 : PACES[engine.pace.level].detail;
   engine.dpr = Math.min(window.devicePixelRatio || 1, 3);
   engine.turns.clear();
   engine.resting = performance.now() < engine.due;
@@ -2993,10 +3219,9 @@ const update = (stage, now) => {
     for (const sheet of page.order) busy = drawSheet(sheet, stage, now) || busy;
   }
   stage.flush();
-  // Firefox reads a whole canvas back from the GPU for every copy. Copies that fit in a frame run every
-  // frame. Slower ones rest for twice the time they went over, so the page keeps its frame rate.
   if (engine.spent > 12) engine.due = performance.now() + Math.min(250, (engine.spent - 12) * 2);
-  if ((busy || performance.now() < engine.awake) && !engine.frame) engine.frame = requestAnimationFrame(tick);
+  engine.steady = busy || engine.detail < 1 || performance.now() < engine.awake;
+  if (engine.steady && !engine.frame) engine.frame = requestAnimationFrame(tick);
 };
 
 const fail = () => {
@@ -3062,7 +3287,9 @@ const watchDrift = () => {
       const shown = [...page.sheets].filter(sheet => sheet.visible);
       if (shown.some(sheet => sheet.body)) {
         page.moving = true;
-        due ||= page.doubt || animated(page).some(node => matters(page, node));
+        const movers = animated(page);
+        forget(page, movers);
+        due ||= page.doubt || movers.some(node => matters(page, node));
       }
       for (const sheet of shown) {
         const { left, top, width, height } = sheet.host.getBoundingClientRect();
@@ -3094,9 +3321,17 @@ const start = () => {
     const whole = target === document;
     for (const page of engine.pages.values()) {
       if (whole ? !page.pinned : !page.root.contains(target)) continue;
+      page.shifted ||= !whole;
       page.touched.add(whole ? page.root : target);
       page.stale = true;
     }
+    wake();
+  };
+  const onResize = () => {
+    engine.pages.forEach(page => {
+      page.shifted = true;
+      page.bald.clear();
+    });
     wake();
   };
   const events = [
@@ -3105,7 +3340,7 @@ const start = () => {
     [window, 'pointerup', onPointer],
     [window, 'pointercancel', onPointer],
     [window, 'scroll', onScroll],
-    [window, 'resize', () => wake()],
+    [window, 'resize', onResize],
     [calm, 'change', onPreference],
     [solid, 'change', onPreference],
     [stark, 'change', onPreference],
@@ -3123,6 +3358,7 @@ const start = () => {
     engine.turns.clear();
     engine.retire = setTimeout(() => {
       photos.clear();
+      casts.clear();
       engine.stage?.gl.getExtension('WEBGL_lose_context')?.loseContext();
     }, 4000);
   };
@@ -3178,6 +3414,7 @@ const createSheet = ({ host, canvas, pieces, root, shaped, material, onPlain }) 
       list: null,
       lower: new Map(),
       live: false,
+      detail: 1,
       cut: false,
       scale: 1,
       zoom: 1,
@@ -3202,6 +3439,8 @@ const createSheet = ({ host, canvas, pieces, root, shaped, material, onPlain }) 
     visible: true,
     shown: false,
     blind: false,
+    detail: 1,
+    owed: false,
     drawn: 0,
     inkAt: 0,
     inkDue: false,
@@ -3327,7 +3566,31 @@ const holdPiece = (piece, event) => {
 };
 const Group = createContext(null);
 
-const GlassCanvas = ({ hostRef, pieces, look, backdrop, shape }) => {
+const FpsCounter = () => {
+  const labelRef = useRef(null);
+
+  useEffect(() => {
+    const label = labelRef.current;
+    let [since, last, frames] = [0, 0, 0];
+    const count = now => {
+      frame = requestAnimationFrame(count);
+      frames++;
+      if (!last || now - last > 1000) [since, frames] = [now, 0];
+      last = now;
+      if (now - since < 500) return;
+      const above = label.parentElement.getBoundingClientRect().top > 36;
+      label.textContent = `${Math.round((frames * 1000) / (now - since))} fps`;
+      Object.assign(label.style, above ? { top: '', bottom: '' } : { top: 'calc(100% + 10px)', bottom: 'auto' });
+      [since, frames] = [now, 0];
+    };
+    let frame = requestAnimationFrame(count);
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  return <span ref={labelRef} className="glass-surface__fps" data-glass-fps="" />;
+};
+
+const GlassCanvas = ({ hostRef, pieces, look, backdrop, shape, showFps }) => {
   const canvasRef = useRef(null);
   const sheetRef = useRef(null);
   const tracedRef = useRef(null);
@@ -3401,6 +3664,7 @@ const GlassCanvas = ({ hostRef, pieces, look, backdrop, shape }) => {
   return (
     <div className="glass-surface__stage" data-glass-stage="" aria-hidden="true">
       <canvas ref={canvasRef} className="glass-surface__canvas" />
+      {showFps && <FpsCounter />}
     </div>
   );
 };
@@ -3422,6 +3686,7 @@ export const GlassGroup = forwardRef(
       lightAngle = 315,
       shadow = 0.5,
       followPointer = true,
+      showFps = false,
       className = '',
       ...rest
     },
@@ -3440,6 +3705,7 @@ export const GlassGroup = forwardRef(
           pieces={pieces}
           look={{ ...material, followPointer, merge, cutout: false }}
           backdrop={backdrop}
+          showFps={showFps}
         />
         <Group.Provider value={pieces}>{children}</Group.Provider>
       </div>
@@ -3475,6 +3741,7 @@ const GlassSurface = forwardRef(
       adaptive = true,
       intro = true,
       introDelay = 0,
+      showFps = false,
       className = '',
       style,
       onPointerDown,
@@ -3537,6 +3804,7 @@ const GlassSurface = forwardRef(
             look={{ ...material, followPointer, merge: 0, cutout }}
             backdrop={backdrop}
             shape={shape}
+            showFps={showFps}
           />
         )}
         <div ref={contentRef} className="glass-surface__content" style={delay === null ? undefined : { opacity: 0 }}>

@@ -1024,6 +1024,15 @@ export const componentMetadata = {
       }
     ]
   },
+  'TextAnimations/NeonText': {
+    videoUrl: '/assets/video/neontext.webm',
+    description: 'Any text as a realistic neon sign, with glowing glass tubes, flicker and an optional acrylic backing.',
+    category: 'TextAnimations',
+    name: 'NeonText',
+    docsUrl: 'https://reactbits.dev/text-animations/neon-text',
+    tags: [],
+    added: '2026-12-24'
+  },
   'TextAnimations/TechText': {
     videoUrl: '/assets/video/techtext.webm',
     description: 'A wordmark whose letters turn into dashed vector paths under the cursor.',
@@ -1533,6 +1542,10 @@ export const componentMetadata = {
       {
         date: '2026-12-22',
         note: 'The page stays smoother in Firefox when a canvas, like an animated background, runs behind the glass.'
+      },
+      {
+        date: '2026-12-24',
+        note: 'Scrolls and moves more smoothly, most of all in Firefox and on long pages. You can also show a live frame rate above the glass.'
       }
     ]
   },

@@ -27,7 +27,7 @@ const drawTime = async time => {
   return canvas.toDataURL();
 };
 
-const Clock = ({ glass, width, light, stageRef, still, photo = 'tahoe' }) => {
+const Clock = ({ glass, width, light, stageRef, still, showFps, photo = 'tahoe' }) => {
   const [time, setTime] = useState(timeNow);
   const [shape, setShape] = useState(null);
   const face = Math.min(620, width - 32);
@@ -51,6 +51,7 @@ const Clock = ({ glass, width, light, stageRef, still, photo = 'tahoe' }) => {
         {shape && (
           <GlassSurface
             {...glass}
+            showFps={showFps}
             shape={shape}
             width={face}
             height={(face * FACE.height) / FACE.width}

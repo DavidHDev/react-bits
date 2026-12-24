@@ -57,6 +57,7 @@ Notes:
 - [Glitch Text](https://www.reactbits.dev/text-animations/glitch-text): RGB split and distortion glitch effect with jitter effects. CLI: `GlitchText`.
 - [Gradient Text](https://www.reactbits.dev/text-animations/gradient-text): Living gradients inside your text: a sliding sweep, a drifting mesh or a swinging conic fan. CLI: `GradientText`.
 - [Masked Heading](https://www.reactbits.dev/text-animations/masked-heading): A headline with a drifting colour mesh or image showing through, revealed word by word. CLI: `MaskedHeading`.
+- [Neon Text](https://www.reactbits.dev/text-animations/neon-text): Any text as a realistic neon sign, with glowing glass tubes, flicker and an optional acrylic backing. CLI: `NeonText`.
 - [Particle Text](https://www.reactbits.dev/text-animations/particle-text): Text assembles from drifting particles that scatter and reform on demand. CLI: `ParticleText`.
 - [Rotating Text](https://www.reactbits.dev/text-animations/rotating-text): Cycles through multiple phrases with 3D rotate / flip transitions. CLI: `RotatingText`.
 - [Scrambled Text](https://www.reactbits.dev/text-animations/scrambled-text): Detects cursor position and applies a distortion effect to text. CLI: `ScrambledText`.

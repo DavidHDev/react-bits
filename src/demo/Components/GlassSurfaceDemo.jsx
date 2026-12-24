@@ -66,7 +66,7 @@ const PRESETS = {
   logo: { ...CRYSTAL, depth: 34 }
 };
 
-const DEFAULT_PROPS = { preset: 'tabs', ...PRESETS.tabs };
+const DEFAULT_PROPS = { preset: 'tabs', ...PRESETS.tabs, showFps: true };
 
 const SCENES = { tabs: TabBar, controls: Controls, player: Player, picker: Picker, clock: Clock, logo: Logo };
 
@@ -248,6 +248,13 @@ const propData = [
     description:
       'For GlassGroup, a wrapper that draws up to 16 glass pieces as one and melts them together as they get close. Sets how far apart they start to join, in px. Inside a group, set refraction, frost, zoom, light and color props on the group, and size, tint and elasticity on each piece.'
   },
+  {
+    name: 'showFps',
+    type: 'boolean',
+    default: 'false',
+    description:
+      "Shows the page's live frame rate next to the glass. Inside a GlassGroup, set it on the group. Useful while you build, best left off on a live site."
+  },
   { name: 'className', type: 'string', default: "''", description: 'Extra class names for the glass.' },
   { name: 'style', type: 'CSSProperties', default: '-', description: 'Inline styles for the glass.' }
 ];
@@ -261,7 +268,7 @@ const GlassSurfaceDemo = () => {
   const [width, setWidth] = useState(0);
   const [upload, setUpload] = useState(null);
 
-  const { preset: picked, ...glass } = props;
+  const { preset: picked, showFps, ...glass } = props;
   const preset = SCENES[picked] ? picked : 'tabs';
   const Scene = SCENES[preset];
 
@@ -293,7 +300,7 @@ const GlassSurfaceDemo = () => {
       defaultProps={DEFAULT_PROPS}
       resetProps={resetAll}
       hasChanges={hasChanges}
-      demoOnlyProps={glass.merge > 0 ? ['preset'] : ['preset', 'merge']}
+      demoOnlyProps={glass.merge > 0 ? ['preset', 'showFps'] : ['preset', 'showFps', 'merge']}
     >
       <TabsLayout>
         <PreviewTab>
@@ -314,6 +321,7 @@ const GlassSurfaceDemo = () => {
                 light={light}
                 stageRef={stageRef}
                 still={still}
+                showFps={showFps}
                 shape={upload?.url || logo}
               />
             )}
@@ -370,6 +378,7 @@ const GlassSurfaceDemo = () => {
               isChecked={glass.followPointer}
               onChange={value => updateProp('followPointer', value)}
             />
+            <PreviewSwitch title="Show FPS" isChecked={showFps} onChange={value => updateProp('showFps', value)} />
           </Customize>
 
           <PropTable data={propData} />

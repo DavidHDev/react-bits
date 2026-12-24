@@ -22,7 +22,7 @@ const TAP = { scale: 0.82 };
 
 const timeOf = seconds => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 
-const Player = ({ glass, width, light }) => {
+const Player = ({ glass, width, light, showFps }) => {
   const card = Math.min(400, width - 32);
   const pad = card < 350 ? 18 : 22;
   const reach = card - pad * 2 - KNOB;
@@ -88,7 +88,14 @@ const Player = ({ glass, width, light }) => {
 
   return (
     <Backdrop photo={photo} light={light}>
-      <GlassSurface {...glass} className="glass-player" width={card} height="auto" borderRadius={glass.borderRadius}>
+      <GlassSurface
+        {...glass}
+        showFps={showFps}
+        className="glass-player"
+        width={card}
+        height="auto"
+        borderRadius={glass.borderRadius}
+      >
         <div className="glass-player__body" style={{ padding: pad }}>
           <div className="glass-player__head">
             <div className="glass-player__art" style={art}>

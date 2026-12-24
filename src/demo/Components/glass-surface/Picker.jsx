@@ -133,7 +133,7 @@ const Wheel = ({ name, label, start, faces, width, loop = true, onTurn }) => {
   );
 };
 
-const Picker = ({ glass, width, light }) => {
+const Picker = ({ glass, width, light, showFps }) => {
   const half = light ? 0 : 1;
   const time = useRef({ hour: 9, minute: 41, half });
   const night = useSpring(half, { stiffness: 60, damping: 18 });
@@ -153,6 +153,7 @@ const Picker = ({ glass, width, light }) => {
     <Backdrop photo="mojave" night={night}>
       <GlassSurface
         {...glass}
+        showFps={showFps}
         width={card}
         height={HEIGHT}
         borderRadius={glass.borderRadius}

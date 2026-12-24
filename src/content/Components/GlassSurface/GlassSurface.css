@@ -24,6 +24,26 @@
   max-width: none;
 }
 
+.glass-surface__fps {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  padding: 2px 8px;
+  border-radius: 7px;
+  background: rgb(17 17 19 / 0.7);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 18px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.glass-surface__fps:empty {
+  display: none;
+}
+
 .glass-surface__content {
   position: relative;
   display: flex;
