@@ -1943,7 +1943,13 @@ export const componentMetadata = {
     name: 'StaggeredMenu',
     docsUrl: 'https://reactbits.dev/components/staggered-menu',
     tags: [],
-    added: '2025-09-04'
+    added: '2025-09-04',
+    updates: [
+      {
+        date: '2026-12-24',
+        note: 'The TypeScript and CSS version now calls the latest onMenuOpen and onMenuClose callbacks instead of the first ones it received.'
+      }
+    ]
   },
   'Components/ReflectiveCard': {
     videoUrl: '/assets/video/reflectivecard.webm',
