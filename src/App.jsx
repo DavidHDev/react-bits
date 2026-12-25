@@ -73,9 +73,9 @@ function AppContent() {
     <>
       <Providers>
         <Suspense fallback={null}>{routes}</Suspense>
-        {(pathname !== '/' || previewAnnouncement) && (
+        {previewAnnouncement && (
           <Suspense fallback={null}>
-            <AnnouncementModal preview={previewAnnouncement} />
+            <AnnouncementModal preview />
           </Suspense>
         )}
         {hydrated && !pathname.startsWith('/tools') && (
