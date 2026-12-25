@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  Children,
   createContext,
   forwardRef,
   useContext,
@@ -11,18 +12,10 @@ import {
   useState
 } from 'react';
 const MAX_PIECES = 16;
-const MAX_PIXELS = 3.2e6;
+const MAX_ITEMS = 8;
+const MAX_PIXELS = 8.4e6;
 const UNIT = [1, 0, 0, 1];
-const PACES = [
-  { detail: 1, share: 1 },
-  { detail: 0.8, share: 2 },
-  { detail: 0.65, share: 3 },
-  { detail: 0.5, share: 4 }
-];
-const SHADES = {
-  dark: { r: 1, g: 1, b: 1, a: 1 },
-  light: { r: 0.1, g: 0.1, b: 0.105, a: 1 }
-};
+const PACES = [1, 2, 3, 4];
 
 const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 const mix = (a, b, t) => a + (b - a) * t;
@@ -89,7 +82,27 @@ const glide = (now, next, dt) => {
   return busy;
 };
 
+const gainOf = m => Math.sqrt(Math.abs(m[0] * m[3] - m[1] * m[2])) || 1;
+
 const newCanvas = (width = 1, height = 1) => Object.assign(document.createElement('canvas'), { width, height });
+
+let honest = null;
+
+const canRead = () => {
+  if (honest !== null) return honest;
+  const ctx = newCanvas(4, 4).getContext('2d', { willReadFrequently: true });
+  ctx.fillStyle = 'rgb(60 143 90)';
+  ctx.fillRect(0, 0, 4, 4);
+  honest = ctx.getImageData(0, 0, 4, 4).data.every((value, i) => value === [60, 143, 90, 255][i % 4]);
+  return honest;
+};
+
+const tuckCanvas = home => {
+  const canvas = newCanvas();
+  canvas.style.display = 'none';
+  home.append(canvas);
+  return canvas;
+};
 
 const resizeCanvas = (canvas, width, height) => {
   if (canvas.width === width && canvas.height === height) return false;
@@ -192,62 +205,70 @@ void main() {
   outColor = vec4(pow(sum / 16.0, vec3(1.0 / 2.2)), 1.0);
 }`;
 
-const GLASS = `#version 300 es
-precision highp float;
-in vec2 vPos;
-uniform vec2 uSize;
-uniform float uScale;
-uniform float uLive;
-uniform sampler2D uPlate;
-uniform sampler2D uFrosted;
-uniform sampler2D uAmbient;
-uniform sampler2D uShape;
-uniform vec4 uPlateRect;
-uniform mat2 uPage;
-uniform vec2 uPageOrigin;
-uniform vec4 uShapeRect;
-uniform int uCount;
-uniform vec4 uBox[${MAX_PIECES}];
-uniform vec4 uFlex[${MAX_PIECES}];
-uniform vec4 uTint[${MAX_PIECES}];
-uniform vec4 uTouch[${MAX_PIECES}];
-uniform vec4 uForm[${MAX_PIECES}];
-uniform float uMerge;
-uniform float uSpan;
-uniform float uDensity;
-uniform float uZoom;
-uniform float uDispersion;
-uniform float uFrost;
-uniform float uSaturation;
-uniform float uBrightness;
-uniform float uShine;
-uniform float uShadow;
-uniform vec2 uLight;
-out vec4 outColor;
-
+const SHAPE = `
 const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
+
+float swell(float s) {
+  float up = clamp((s + 0.615) / 0.708, 0.0, 1.0);
+  float down = clamp((s - 0.093) / 0.635, 0.0, 1.0);
+  float fall = 1.0 - down * down;
+  return up * up * fall * fall * fall * fall;
+}
 
 vec3 roundBox(vec2 p, vec2 halfSize, float radius) {
   float limit = min(halfSize.x, halfSize.y);
   float r = min(radius, limit);
-  float R = max(min(r * 1.5, limit), 0.001);
-  float n = -1.0 / log2(1.0 - 0.29289 * r / R);
   vec2 side = vec2(p.x < 0.0 ? -1.0 : 1.0, p.y < 0.0 ? -1.0 : 1.0);
-  vec2 q = abs(p) - halfSize + R;
+  vec2 q = abs(p) - halfSize + r;
+  vec2 room = clamp((halfSize - r) / max(r * 0.528, 0.001), 0.0, 1.0);
+  float dent = r * 0.018;
   if (q.x > 0.0 && q.y > 0.0) {
-    float l = pow(pow(q.x, n) + pow(q.y, n), 1.0 / n);
-    vec2 g = pow(q / l, vec2(n - 1.0));
-    float k = length(g);
-    return vec3((l - R) / k, g / k * side);
+    float l = length(q);
+    vec2 g = q / l;
+    vec2 s = g * (1.0 + g * g / 6.0);
+    return vec3(l - r + dent * (swell(s.x) * room.x + swell(s.y) * room.y), g * side);
   }
   float a = max(q.x, q.y);
   float k = clamp(-a, 0.001, limit * 0.6);
   float t = max(k - abs(q.x - q.y), 0.0) / k;
   float w = 0.5 * t * t;
   vec2 g = q.x > q.y ? vec2(1.0 - w, w) : vec2(w, 1.0 - w);
-  return vec3(a + t * t * t * k / 6.0 - R, normalize(g) * side);
+  float bulge = q.x > q.y ? swell(q.y / max(r, 0.001)) * room.y : swell(q.x / max(r, 0.001)) * room.x;
+  return vec3(a + t * t * t * k / 6.0 - r + dent * bulge, normalize(g) * side);
 }
 
+float bendAt(float inside, float bevel, float amount) {
+  float u = 1.0 - clamp(inside / bevel, 0.0, 1.0);
+  return amount * (1.0 - sqrt(max(1.0 - u * u, 0.0)));
+}
+
+vec3 vivid(vec3 color, float amount) {
+  return mix(vec3(dot(color, LUMA)), color, amount);
+}
+
+float below(float x) {
+  return 1.0 / (1.0 + exp(-1.7 * x));
+}
+
+vec3 glint(vec3 color, float clear) {
+  return clamp(mix(vivid(color, 1.176) * 0.9116 + 0.1471, vivid(color, 1.052) * 1.2665 + 0.2, clear), 0.0, 1.0);
+}
+
+float gleam(float depth, float along, float scale) {
+  float a = degrees(acos(min(abs(along), 1.0)));
+  float near = max(1.0 - a / 80.0, 0.0);
+  float far = max(1.0 - a / 52.0, 0.0);
+  float sharp = 1.57 * exp(-1.35 * depth) * clamp((1.0 - depth) * scale + 0.5, 0.0, 1.0);
+  float soft = 0.4 * pow(max(1.0 - depth / 8.0, 0.0), 2.6);
+  return sharp * near * (0.82 + 0.18 * near * near * near) + soft * far;
+}
+
+vec3 lamp(vec3 color, float wash, float spot) {
+  return mix(mix(color, vivid(color, 1.2) + 0.05, wash), vec3(1.0), spot);
+}
+`;
+
+const SPLINE = `
 vec4 spline(sampler2D map, vec2 uv, float lod) {
   vec2 size = vec2(textureSize(map, int(lod)));
   vec2 p = uv * size - 0.5;
@@ -266,7 +287,46 @@ vec4 spline(sampler2D map, vec2 uv, float lod) {
   return (textureLod(map, vec2(u.x, u.y), lod) * a.x + textureLod(map, vec2(v.x, u.y), lod) * b.x) * a.y +
     (textureLod(map, vec2(u.x, v.y), lod) * a.x + textureLod(map, vec2(v.x, v.y), lod) * b.x) * b.y;
 }
+`;
 
+const GLASS = `#version 300 es
+precision highp float;
+in vec2 vPos;
+uniform vec2 uSize;
+uniform float uScale;
+uniform float uLive;
+uniform sampler2D uPlate;
+uniform sampler2D uFrosted;
+uniform sampler2D uHalf;
+uniform sampler2D uFill;
+uniform sampler2D uShape;
+uniform vec4 uPlateRect;
+uniform mat2 uPage;
+uniform vec2 uPageOrigin;
+uniform vec4 uShapeRect;
+uniform int uCount;
+uniform vec4 uBox[${MAX_PIECES}];
+uniform vec4 uFlex[${MAX_PIECES}];
+uniform vec4 uForm[${MAX_PIECES}];
+uniform vec4 uMood[${MAX_PIECES}];
+uniform vec4 uTint[${MAX_PIECES}];
+uniform vec4 uDeep[${MAX_PIECES}];
+uniform vec4 uTouch[${MAX_PIECES}];
+uniform vec4 uEcho[${MAX_PIECES}];
+uniform vec4 uLamp[${MAX_PIECES}];
+uniform float uMerge;
+uniform float uDensity;
+uniform float uZoom;
+uniform float uDispersion;
+uniform float uHaze;
+uniform vec2 uFrost;
+uniform float uSaturation;
+uniform float uBrightness;
+uniform float uShine;
+uniform float uShadow;
+uniform vec2 uLight;
+out vec4 outColor;
+${SHAPE}${SPLINE}
 float traced(vec2 q, vec2 halfSize) {
   return spline(uShape, q / (2.0 * halfSize * uShapeRect.xy) + 0.5, 0.0).r * 2.0 * halfSize.x;
 }
@@ -279,7 +339,7 @@ vec3 pieceField(int i, vec2 p) {
   if (uShapeRect.z > 0.0) {
     vec2 e = vec2(1.0, 0.0);
     vec2 g = vec2(traced(q + e.xy, box.zw) - traced(q - e.xy, box.zw), traced(q + e.yx, box.zw) - traced(q - e.yx, box.zw)) * -0.5;
-    return vec3(-traced(q, box.zw), flex.x * g.x + flex.y * g.y, flex.z * g.x + flex.w * g.y);
+    return vec3(-traced(q, box.zw), flex.x * g.x + flex.y * g.y, flex.z * g.x + flex.w * g.y) / sqrt(max(abs(flex.x * flex.w - flex.y * flex.z), 0.0001));
   }
   vec3 f = roundBox(q, box.zw, uForm[i].x);
   vec2 g = vec2(flex.x * f.y + flex.y * f.z, flex.z * f.y + flex.w * f.z);
@@ -287,13 +347,28 @@ vec3 pieceField(int i, vec2 p) {
   return vec3(f.x / k, g / k);
 }
 
+float spotAt(vec2 at, vec4 touch) {
+  vec2 away = at - touch.xy;
+  return touch.w * exp(-dot(away, away) / (2.5 * touch.z * touch.z));
+}
+
+vec2 localAt(int i, vec2 p) {
+  vec4 flex = uFlex[i];
+  vec2 d = p - uBox[i].xy;
+  return vec2(flex.x * d.x + flex.z * d.y, flex.y * d.x + flex.w * d.y);
+}
+
+float outside(vec2 q, vec2 halfSize) {
+  vec2 off = abs(q) - halfSize;
+  return max(off.x, off.y);
+}
+
 float fallAt(vec2 p) {
   float fall = 1e4;
   for (int i = 0; i < uCount; i++) {
-    vec4 flex = uFlex[i];
     vec2 halfSize = uBox[i].zw;
-    vec2 d = p - uBox[i].xy;
-    vec2 q = vec2(flex.x * d.x + flex.z * d.y, flex.y * d.x + flex.w * d.y);
+    vec2 q = localAt(i, p);
+    if (outside(q, halfSize) > 72.0) continue;
     float gap = roundBox(q, halfSize, uForm[i].x).x;
     if (uShapeRect.z > 0.0) {
       gap = 0.0;
@@ -307,11 +382,6 @@ float fallAt(vec2 p) {
   return fall;
 }
 
-float bendAt(float inside, float bevel, float amount) {
-  float u = 1.0 - clamp(inside / bevel, 0.0, 1.0);
-  return amount * (1.0 - sqrt(max(1.0 - u * u, 0.0)));
-}
-
 vec2 toPlate(vec2 p) {
   return (uPage * p + uPageOrigin - uPlateRect.xy) / uPlateRect.zw;
 }
@@ -321,8 +391,8 @@ vec3 haloAt(vec2 p, float radius) {
   return spline(uPlate, clamp(toPlate(p), 0.0, 1.0), lod).rgb;
 }
 
-vec3 vivid(vec3 color, float amount) {
-  return mix(vec3(dot(color, LUMA)), color, amount);
+vec3 stain(vec3 color, vec3 light, vec4 deep) {
+  return clamp(mix(deep.rgb, light, mix(vec3(dot(color, LUMA)), color, deep.a)), 0.0, 1.0);
 }
 
 float grain(vec2 p) {
@@ -334,12 +404,22 @@ void main() {
   vec3 field = vec3(1e4, 0.0, 0.0);
   vec2 center = vec2(0.0);
   vec4 tint = vec4(0.0);
+  vec4 deep = vec4(0.0);
   vec3 form = vec3(0.0);
-  float glow = 0.0;
-  float aura = 0.0;
+  vec4 mood = vec4(0.0);
+  float wash = 0.0;
+  float spot = 0.0;
   float mass = 0.0;
   float reach = max(uMerge * 3.0, 0.001);
+  float beyond = 1e4;
+  int nearest = 0;
   for (int i = 0; i < uCount; i++) {
+    float apart = outside(localAt(i, p), uBox[i].zw);
+    if (apart > max(uMerge * 6.0, 16.0)) {
+      if (apart < beyond) nearest = i;
+      beyond = min(beyond, apart);
+      continue;
+    }
     vec3 f = pieceField(i, p);
     float gap = max(reach - abs(field.x - f.x), 0.0) / reach;
     float w = 0.5 * gap * gap;
@@ -348,37 +428,69 @@ void main() {
     vec2 g = first ? mix(f.yz, field.yz, w) : mix(field.yz, f.yz, w);
     field = vec3(d, g);
     float share = exp(-max(f.x, 0.0) / max(uMerge * 0.5, 1.0)) * smoothstep(0.0, 0.05, uForm[i].y) + 1e-5;
-    vec4 press = uTouch[i];
-    vec2 away = p - press.xy;
-    float bulk = clamp((min(uBox[i].z, uBox[i].w) - 22.0) / 58.0, 0.0, 1.0);
-    aura += press.w * press.w * (1.0 - bulk) * 0.34 * share;
-    glow += press.w * mix(0.3, 0.2, bulk) * exp(-dot(away, away) / max(press.z * press.z, 1.0));
+    if (uLamp[i].x + uTouch[i].w + uEcho[i].w > 0.0) {
+      vec2 d = p - uBox[i].xy;
+      vec2 at = vec2(uFlex[i].x * d.x + uFlex[i].z * d.y, uFlex[i].y * d.x + uFlex[i].w * d.y);
+      float own = clamp(1.0 - f.x * uScale, 0.0, 1.0);
+      if (uLamp[i].z > 0.0) {
+        vec2 lit = vec2(uLamp[i].y, uBox[i].w);
+        float past = roundBox(at + vec2(uBox[i].z - lit.x, 0.0), lit, uForm[i].x).x;
+        own *= 1.0 - smoothstep(-0.5, 0.5, past / uLamp[i].z);
+      }
+      wash = max(wash, uLamp[i].x * own);
+      spot = max(spot, min(spotAt(at, uTouch[i]) + spotAt(at, uEcho[i]), 1.0) * own);
+    }
     center += uBox[i].xy * share;
     tint += vec4(uTint[i].rgb * uTint[i].a, uTint[i].a) * share;
+    deep += uDeep[i] * uTint[i].a * share;
     form += uForm[i].yzw * share;
+    mood += uMood[i] * share;
     mass += share;
   }
-  glow += aura / mass;
+  if (mass == 0.0) {
+    mass = 1.0;
+    form = uForm[nearest].yzw;
+    mood = uMood[nearest];
+  }
   center /= mass;
   tint /= mass;
+  deep /= mass;
   form /= mass;
-  if (tint.a > 0.0) tint.rgb /= tint.a;
+  mood /= mass;
+  if (tint.a > 0.0) {
+    tint.rgb /= tint.a;
+    deep /= tint.a;
+  }
 
   float presence = form.x;
+  float veil = mood.x * presence;
+  float shade = mood.y;
+  float bulk = clamp((mood.z - 64.0) / 96.0, 0.0, 1.0);
   float edge = field.x * uScale;
   float cover = clamp(0.5 - edge, 0.0, 1.0);
-  float bulk = clamp((uSpan - 48.0) / 112.0, 0.0, 1.0);
+  float side = field.y * uLight.y - field.z * uLight.x;
+  side *= side;
 
   vec4 ground = vec4(0.0);
-  if (uShadow > 0.0 && cover < 1.0) {
-    float soft = 1.0 - smoothstep(-14.0, 26.0, fallAt(p - vec2(0.0, 8.0)));
-    float dark = 0.16 + max(uShadow - 0.5, 0.0);
-    float weight = min(uShadow, 1.0) * mix(1.0, 0.6, bulk) * soft * presence;
-    ground = vec4(0.0, 0.0, 0.0, weight * dark);
-    if (uLive > 0.5) {
-      float fill = max(dark, 0.45);
-      vec3 fallen = min(vivid(haloAt(p - field.yz * 12.0, 24.0), 1.3), haloAt(p, 3.0));
-      ground = vec4(max(fallen, 0.0) * (1.0 - dark / fill), 1.0) * weight * fill;
+  if (cover < 1.0) {
+    if (uShadow > 0.0) {
+      float weight = 0.6 * uShadow * veil * mix(0.04, mix(0.4, 0.6, shade), bulk);
+      float dropped = max(uShadow * 2.0 - 1.0, 0.0) * mix(0.3, 0.45, shade) * presence;
+      float fall = fallAt(p - vec2(0.0, 8.0));
+      ground.a = weight * (1.0 - below(fall / mix(2.83, 17.0, bulk))) + dropped * (1.0 - below(fall / mix(9.0, 17.0, bulk)));
+      ground.a = min(ground.a, 1.0);
+    }
+    float rim = clamp(0.5 - edge + 0.5333 * uScale, 0.0, 1.0);
+    if (rim > 0.0) {
+      float dark = side * smoothstep(0.04, 0.22, side);
+      float light = 0.312 + 0.688 * side * (1.1 - 0.1 * side);
+      float weight = 0.9 * mix(light, dark, max(shade, 1.0 - mood.x)) * min(uShine, 1.0);
+      vec3 page = uLive > 0.5 ? textureLod(uPlate, toPlate(p), 0.0).rgb : vec3(0.5);
+      vec3 line = page * (0.0943 + 0.6077 * page) * (1.0 - ground.a);
+      float soak = tint.a * (1.0 - shade);
+      line = mix(line, stain(mix(page, line, weight), tint.rgb, deep), soak);
+      weight = rim * mix(weight, 1.0, soak) * presence;
+      ground = vec4(line, 1.0) * weight + ground * (1.0 - weight);
     }
   }
 
@@ -388,91 +500,332 @@ void main() {
   }
 
   float inside = max(-field.x, 0.0);
+  float lip = clamp(1.0 - inside, 0.0, 1.0);
   float zoom = mix(1.0, uZoom, presence);
   float amount = form.z * presence;
   float shifted = bendAt(inside, form.y, amount);
   float change = bendAt(inside + 1.0 / uScale, form.y, amount) - shifted;
   vec2 shift = -field.yz * shifted;
-  vec2 uv = toPlate(center + (p - center) / zoom);
+  vec2 from = center + (p - center) / zoom;
+  vec2 uv = toPlate(from);
   vec2 bend = uPage * shift / zoom / uPlateRect.zw;
-  vec2 dx = uPage * (vec2(1.0 / uScale, 0.0) + field.yz * field.y * change) / zoom / uPlateRect.zw;
-  vec2 dy = uPage * (vec2(0.0, -1.0 / uScale) - field.yz * field.z * change) / zoom / uPlateRect.zw;
-
-  float veil = tint.a * presence;
-  float frosted = min(veil * 1.5, 1.0);
-  float smoke = clamp(veil * 1.6 * (1.0 - dot(tint.rgb, LUMA)), 0.0, 1.0);
-  vec3 body = vec3(0.5);
+  float mist = 4.75 * uFrost.x;
+  float blur = 1.0 + lip * mist * 0.6 * uScale;
+  vec2 dx = uPage * (vec2(1.0 / uScale, 0.0) + field.yz * field.y * change) * blur / zoom / uPlateRect.zw;
+  vec2 dy = uPage * (vec2(0.0, -1.0 / uScale) - field.yz * field.z * change) * blur / zoom / uPlateRect.zw;
+  vec4 glass = vec4(mix(vec3(0.94), vec3(0.1), shade), 0.0);
 
   if (uLive > 0.5) {
-    float haze = smoothstep(0.0, 1.0, uFrost * presence) * mix(0.5, 1.0, clamp(inside / form.y * 0.8, 0.0, 1.0));
-    body = vec3(0.0);
-    if (haze < 1.0) {
-      float spread = length(shift) / zoom * uDispersion * 0.48 * uScale;
-      int taps = uDispersion > 0.0 ? int(clamp(spread, 3.0, 14.0)) : 1;
+    vec3 body = vec3(0.0);
+    float haze = 0.0;
+    if (uHaze > 0.0) {
+      float deep = clamp((inside - 1.0) / max(mood.z * 0.5 - 1.0, 1.0), 0.0, 1.0);
+      float level = mix(1.43, 7.6 * bulk, veil) * uFrost.x * mix(0.5, 1.0, deep);
+      haze = clamp((level * level + uFrost.y * uFrost.y) / (uHaze * uHaze), 0.0, 1.0) * presence;
+    }
+    if (haze < 0.25) {
+      int taps = uDispersion > 0.0 ? 7 : 1;
       vec3 total = vec3(0.0);
       for (int i = 0; i < taps; i++) {
-        float w = (float(i) + 0.5) / float(taps);
-        vec3 weight = max(1.0 - abs(w - vec3(0.17, 0.5, 0.83)) * 2.6, 0.02);
-        body += textureGrad(uPlate, uv + bend * (1.0 + (w - 0.5) * 0.48 * uDispersion), dx, dy).rgb * weight;
+        float k = taps > 1 ? float(i) - 3.0 : 0.0;
+        vec3 weight = taps > 1 ? vec3(max(-k, 0.0) / 6.0, (3.0 - abs(k)) / 9.0, max(k, 0.0) / 6.0) : vec3(1.0);
+        body += textureGrad(uPlate, uv + bend * (1.0 + k * 0.08 * uDispersion), dx, dy).rgb * weight;
         total += weight;
       }
       body /= total;
     }
     if (haze > 0.0) {
-      vec3 soft = spline(uFrosted, uv + bend, 0.0).rgb;
-      if (uDispersion > 0.0) {
-        soft.r = spline(uFrosted, uv + bend * (1.0 - uDispersion * 0.24), 0.0).r;
-        soft.b = spline(uFrosted, uv + bend * (1.0 + uDispersion * 0.24), 0.0).b;
+      float split = 0.24 * uDispersion;
+      vec3 mild = spline(uHalf, uv + bend, 0.0).rgb;
+      if (split > 0.0) {
+        mild.r = spline(uHalf, uv + bend * (1.0 - split), 0.0).r;
+        mild.b = spline(uHalf, uv + bend * (1.0 + split), 0.0).b;
       }
-      body = mix(body, soft, haze);
+      if (haze < 0.25) body = mix(body, mild, haze * 4.0);
+      else body = mix(mild, spline(uFrosted, uv + bend, 0.0).rgb, (haze - 0.25) / 0.75);
     }
-    if (frosted > 0.0) body = mix(body, spline(uAmbient, uv + bend, 0.0).rgb, 0.52 * frosted);
-    body = max(vivid(body, uSaturation * (1.0 + 2.0 * veil * frosted)), 0.0) * uBrightness;
-    body += body * (1.0 - min(body, 1.4)) * 0.2 * min(veil * 1.4, 1.0);
-  }
+    if (lip > 0.0 && veil > 0.0) {
+      float far = bendAt(inside, 16.0 + 16.0 * bulk, 16.0 + 24.0 * bulk);
+      body = mix(body, haloAt(p + field.yz * far, mist), 0.6 * lip * veil);
+    }
+    float fog = uFrost.x * veil;
+    if (fog > 0.0) {
+      vec3 fill = spline(uFill, uv, 0.0).rgb;
+      body = mix(body, fill, 0.5 * fog);
+      body = mix(body, mix(max(body, fill), min(body, fill), shade), 0.9 * fog);
+    }
+    float luma = dot(body, LUMA);
+    float cap = mix(1.0, mix(0.94, mix(0.6, 0.35, clamp(bulk * 2.4, 0.0, 1.0)), shade), veil);
+    float dim = 1.0 - (1.0 - cap) * luma;
+    body = vec3(dim * luma) + pow(dim, 0.77) * (body - luma);
+    luma *= dim;
+    float white = mix(1.08, mix(1.03, 1.125, shade), veil);
+    float black = mix(0.125, mix(0.4, 0.125, shade), veil);
+    float keen = mix(1.06, mix(1.2, 1.3, shade), veil) * uSaturation;
+    body = clamp(vec3(mix(black, white, luma)) + keen * (body - luma), 0.0, 1.0);
+    body = mix(body, vec3(1.0), 0.2 * veil * (1.0 - shade));
+    if (bulk > 0.0 && veil > 0.0) {
+      float spread = 0.35 * mood.z;
+      vec3 wide = haloAt(p + field.yz * bendAt(inside, spread, spread), 1.95 * spread);
+      float glow = dot(wide, LUMA);
+      vec3 bleed = vec3(mix(mix(0.9, 0.125, shade), mix(1.0, 0.5, shade), glow)) + mix(1.2, 1.0, shade) * (wide - glow);
+      float drift = mix(dot(body, LUMA), 1.0 - dot(body, LUMA), shade);
+      drift *= drift;
+      body = mix(body, bleed, mix(0.5, 0.8, shade) * bulk * veil * drift * drift);
+    }
+    glass = vec4(body * uBrightness, 1.0);
+  } else glass = vec4(glass.rgb, 1.0) * mix(0.16, 0.5, veil);
 
-  vec4 glass = uLive > 0.5 ? vec4(mix(body, tint.rgb, veil), 1.0) : vec4(tint.rgb * veil, veil);
-
-  float spill = clamp((uSpan - 64.0) / 96.0, 0.0, 1.0) * min(veil * 1.4, 1.0) * uLive;
-  if (spill > 0.0) {
-    float far = min(uSpan * 0.35, 70.0);
-    float u = 1.0 - clamp(inside / far, 0.0, 1.0);
-    float curve = 1.0 - sqrt(max(1.0 - u * u, 0.0));
-    vec3 near = vivid(haloAt(p + field.yz * far * curve, min(uSpan * 0.3, 60.0)), 1.2);
-    vec3 pale = min(glass.rgb, 0.9 + near * 0.1);
-    glass.rgb = mix(glass.rgb, mix(pale, near * 0.5, smoke), spill * mix(0.5, 0.36, smoke) * u);
-  }
-
-  vec3 face = glass.a > 0.0 ? clamp(glass.rgb / glass.a, 0.0, 1.0) : vec3(0.5);
-  float shine = uShine * presence;
-  float pole = dot(field.yz, uLight);
-  pole *= pole;
-  float aim = pow(pole, mix(0.45, 0.3, clamp((uSpan - 120.0) / 180.0, 0.0, 1.0)));
-  float ring = (cover - clamp(0.5 - edge - uScale, 0.0, 1.0)) / cover;
-  float line = clamp(0.5 - edge - uScale, 0.0, 1.0) - clamp(0.5 - edge - 2.0 * uScale, 0.0, 1.0);
-  float depth = pow(max(1.0 - inside / (form.y * 0.5), 0.0), 1.6) * max(shine - 1.0, 0.0);
-  float luma = dot(face, LUMA);
-  float dusk = mix(1.0 - smoothstep(0.2, 0.55, luma), smoke, frosted);
-  vec3 rim = clamp(mix(0.9 + 1.5 * face - 1.4 * luma, 0.15 + 3.0 * face - 1.65 * luma, dusk), 0.0, 1.0);
-  float strength = mix(0.64 * aim, mix(0.5, 0.38, smoke) + 0.18 * aim, frosted) * ring;
-  strength += line * max(2.0 - inside, 0.0) * 0.16 * frosted;
-  float lit = clamp(strength * shine, 0.0, 0.95);
-  lit += (1.0 - lit) * min(depth * pole * 0.3, 1.0);
-  float shade = min(depth * (1.0 - pole) * 0.14, 1.0);
-  glow = clamp(glow * mix(1.0, 0.6, smoke) * presence, 0.0, 1.0);
-  vec3 lamp = mix(vec3(1.0), rim / max(max(rim.r, rim.g), max(rim.b, 0.01)), 0.7);
-  glass = vec4(glass.rgb * (1.0 - shade), glass.a + shade * (1.0 - glass.a));
-  glass = vec4(glass.rgb * (1.0 - lit) + rim * lit, glass.a + lit * (1.0 - glass.a));
-  glass = vec4(glass.rgb * (1.0 - glow) + lamp * glow, glass.a + glow * (1.0 - glass.a));
+  float dip = inside + 8.0 * field.z;
+  float ring = 0.06 * veil * (below(dip / 5.0) - below((dip - 4.0) / 5.0));
+  glass.rgb *= 1.0 - ring;
+  if (tint.a > 0.0) glass = mix(glass, vec4(stain(glass.rgb, tint.rgb, deep), 1.0), tint.a * presence);
+  glass = mix(glass, vec4(mix(vec3(0.97), vec3(0.11), shade), 1.0), mood.w * presence);
+  float lit = gleam(inside, dot(field.yz, uLight), uScale) * uShine * presence;
+  glass.rgb = min(glass.rgb, 1.0);
+  glass.rgb = clamp(glass.rgb + lit * (glint(glass.rgb, 1.0 - veil) - glass.rgb), 0.0, 1.0);
+  if (wash + spot > 0.0) glass.rgb = clamp(lamp(glass.rgb, wash, spot), 0.0, 1.0);
   glass.rgb += (grain(gl_FragCoord.xy) - 0.5) / 255.0 * glass.a;
 
   glass = vec4(clamp(glass.rgb, 0.0, 1.0), glass.a) * cover * smoothstep(0.0, 0.35, presence);
   outColor = glass + ground * (1.0 - glass.a);
 }`;
+
+const LENS = `#version 300 es
+precision highp float;
+in vec2 vPos;
+uniform vec2 uSize;
+uniform float uScale;
+uniform float uLive;
+uniform vec2 uOrigin;
+uniform sampler2D uPlate;
+uniform sampler2D uPrint;
+uniform sampler2D uInk;
+uniform vec4 uPlateRect;
+uniform mat2 uPage;
+uniform vec2 uPageOrigin;
+uniform vec4 uPrintRect;
+uniform vec4 uInkRect;
+uniform vec2 uHalf;
+uniform vec2 uCenter;
+uniform vec4 uBack;
+uniform vec2 uHome;
+uniform vec4 uTurn;
+uniform vec4 uGrid;
+uniform vec4 uItems[${MAX_ITEMS}];
+uniform int uCount;
+uniform vec4 uWarp;
+uniform vec4 uBody;
+uniform vec4 uReach;
+uniform vec2 uSlant;
+uniform vec4 uShell;
+uniform vec4 uPill;
+uniform vec4 uRest;
+uniform vec4 uDrop;
+uniform float uInkRow;
+uniform float uFine;
+uniform float uShine;
+uniform vec2 uRim;
+uniform vec2 uLight;
+out vec4 outColor;
+${SHAPE}
+vec2 turn(vec4 m, vec2 v) {
+  return vec2(m.x * v.x + m.z * v.y, m.y * v.x + m.w * v.y);
+}
+
+vec4 printAt(vec2 h) {
+  vec2 uv = (h - uPrintRect.xy) / uPrintRect.zw;
+  vec2 gap = abs(uv - 0.5);
+  if (max(gap.x, gap.y) > 0.5) return vec4(0.0);
+  return textureLod(uPrint, vec2(uv.x, 1.0 - uv.y), 0.0);
+}
+
+vec4 inkAt(vec2 b, float row) {
+  vec2 uv = (b - uInkRect.xy) / uInkRect.zw;
+  vec2 gap = abs(uv - 0.5);
+  if (max(gap.x, gap.y) > 0.5) return vec4(0.0);
+  return textureLod(uInk, vec2(uv.x, (uv.y + row) * uInkRow), 0.0);
+}
+
+vec3 behind(vec2 q, float bare) {
+  vec2 h = uHome + turn(uTurn, q);
+  vec4 glass = printAt(h);
+  vec3 page = vec3(0.0);
+  if (glass.a < 0.999 && uLive > 0.5) {
+    vec2 uv = (uPage * h + uPageOrigin - uPlateRect.xy) / uPlateRect.zw;
+    page = textureLod(uPlate, uv, 0.0).rgb;
+  }
+  vec3 color = glass.rgb + page * (1.0 - glass.a);
+  if (bare <= 0.0) return color;
+  vec4 ink = inkAt(uGrid.xy + uGrid.zw * q, uReach.w) * bare;
+  return ink.rgb + color * (1.0 - ink.a);
+}
+
+vec4 copyAt(vec2 q) {
+  vec2 b = uGrid.xy + uGrid.zw * q;
+  vec4 item = vec4(b, 1e4, 1e4);
+  float least = 1e9;
+  for (int i = 0; i < uCount; i++) {
+    float gap = distance(b, uItems[i].xy);
+    if (gap >= least) continue;
+    least = gap;
+    item = uItems[i];
+  }
+  vec2 off = (b - item.xy) / uWarp.w;
+  if (abs(off.x) > item.z || abs(off.y) > item.w) return vec4(0.0);
+  return inkAt(item.xy + off, 0.0);
+}
+
+vec3 pillOf(vec3 color) {
+  vec3 light = vec3(
+    dot(color, vec3(1.185, -0.0502, -0.005)),
+    dot(color, vec3(-0.0149, 1.15, -0.0051)),
+    dot(color, vec3(-0.0149, -0.05, 1.195))
+  ) - 0.2;
+  vec3 dark = vec3(
+    dot(color, vec3(1.13, -0.2361, -0.0237)),
+    dot(color, vec3(-0.0701, 0.964, -0.0238)),
+    dot(color, vec3(-0.0702, -0.236, 1.176))
+  ) - 0.07;
+  return clamp(mix(light, dark, uShell.w), 0.0, 1.0);
+}
+
+vec3 restAt(vec2 q) {
+  if (uRest.y < 0.5) return uPill.rgb;
+  vec3 sum = behind(q, uShell.z) * 0.2;
+  for (int i = 0; i < 12; i++) {
+    float reach = sqrt((float(i) + 0.5) / 12.0);
+    float a = float(i) * 2.39996;
+    vec2 at = q + vec2(cos(a), sin(a)) * reach * uRest.z * 2.0;
+    sum += behind(clamp(at, -uHalf, uHalf), uShell.z) * 0.8 / 12.0;
+  }
+  return pillOf(sum);
+}
+
+vec3 alive(vec3 tone, vec3 under) {
+  float high = max(max(tone.r, tone.g), max(tone.b, 0.001));
+  float low = min(min(tone.r, tone.g), tone.b);
+  float range = high - low;
+  float middle = dot(tone, vec3(1.0)) - high - low;
+  float turnOf = range > 0.001 ? (middle - low) / range : 0.0;
+  float own = 0.5 * low / high;
+  vec3 gone = 1.0 - under;
+  vec3 rest = 1.0 - tone;
+  float still = 1.0 - turnOf;
+  float dim = (0.188 - 0.036 * still * still) * dot(gone, rest) / max(dot(rest, vec3(1.0)), 0.001);
+  float lift = (0.682 - 0.16 * turnOf) * range / (high * high) * dot(under, tone) / max(dot(tone, vec3(1.0)), 0.001);
+  return clamp(mix(tone - dim * (1.0 + tone) - own * gone, tone + lift + own * under, uShell.w), 0.0, 1.0);
+}
+
+vec2 leaning(vec3 f, vec2 q) {
+  vec2 out2 = q / uHalf;
+  return normalize(mix(f.yz, out2 / max(length(out2), 0.001), 0.5));
+}
+
+float ringAt(vec2 q) {
+  float lift = uBody.w;
+  float blur = 1.0 + 2.0 * lift;
+  float dip = -roundBox(q - vec2(0.0, 8.0 * lift), uHalf, uHalf.y).x;
+  return uShell.x * lift * (below(dip / blur) - below((dip - 4.0 * lift) / blur));
+}
+
+float fallAt(vec2 q) {
+  float lift = uBody.w;
+  if (lift <= 0.0) return 0.0;
+  float dip = -roundBox(q - vec2(0.0, 7.0 * lift), uHalf, uHalf.y).x;
+  return 0.06 * lift * (1.0 - below(dip / (3.0 * lift)));
+}
+
+float outline(float edge) {
+  float gap = uRim.x * uBody.w - edge;
+  float band = clamp(0.5 + edge * uFine, 0.0, 1.0) - clamp(0.5 - gap * uFine, 0.0, 1.0);
+  return band * (1.0 - uRim.y * clamp(gap / max(uBody.w, 0.01), 0.0, 1.0));
+}
+
+vec3 shade(vec3 color, vec2 n) {
+  float side = sqrt(max(1.0 - pow(dot(n, uLight), 2.0), 0.0));
+  float weight = min(uShine, 1.0) * (0.8 + 0.2 * uBody.w) * (1.0 + 1.06 * max(side - 0.5, 0.0));
+  return color * (1.0 - weight * (0.6 - 0.4 * color));
+}
+
+vec3 whole(vec2 q, vec3 rest) {
+  vec3 f = roundBox(q, uHalf, uHalf.y);
+  float inside = max(-f.x, 0.0);
+  float within = clamp(0.5 - f.x * uFine, 0.0, 1.0);
+  vec3 color = rest;
+  if (within > 0.0) {
+    vec2 a = q - f.yz * bendAt(inside, uBody.y, uBody.x);
+    vec3 g = roundBox(a, uHalf, uHalf.y);
+    vec2 b = a + leaning(g, a) * bendAt(max(-g.x, 0.0), uWarp.y, uWarp.x);
+    color = behind(b, max(uShell.z, clamp(0.5 + roundBox(b, uHalf, uHalf.y).x * uFine, 0.0, 1.0)));
+    if (uRest.y > 0.5) color = mix(color, pillOf(color), uRest.x);
+    color = mix(color, rest, uRest.x * mix(uPill.a, 1.0, uRest.y));
+    color = mix(color, vec3(1.0), uShell.y);
+  }
+  float solid = max(within, uRest.x * uPill.a * (1.0 - uRest.y));
+  if (solid < 1.0) color = mix(behind(q, 1.0), color, solid);
+  color *= 1.0 - ringAt(q);
+  color = mix(color, shade(color, f.yz), outline(f.x));
+  if (within <= 0.0) return color;
+  vec2 b = q - f.yz * bendAt(inside, uReach.y, uReach.x);
+  float fall = fallAt(b) * within;
+  if (uShell.z > 0.5) return color * (1.0 - fall);
+  vec3 h = roundBox(b, uHalf, uHalf.y);
+  vec4 ink = copyAt(b - leaning(h, b) * bendAt(max(-h.x, 0.0), uReach.z, uWarp.z)) * within;
+  if (ink.a > 0.0) {
+    if (uRest.w > 0.5) ink.rgb = alive(min(ink.rgb / ink.a, 1.0), color) * ink.a;
+    color = ink.rgb + color * (1.0 - ink.a);
+  }
+  return color * (1.0 - fall);
+}
+
+void main() {
+  vec2 p = uOrigin + vec2(vPos.x, uSize.y - vPos.y);
+  vec2 q = turn(uBack, p - uCenter);
+  vec3 f = roundBox(q, uHalf, uHalf.y);
+  float cover = clamp(0.5 - f.x * uFine, 0.0, 1.0);
+  float lift = uBody.w;
+  vec4 ground = vec4(0.0);
+  if (cover < 1.0 && uDrop.x > 0.0) {
+    ground.a = uDrop.x * below(-roundBox(q - vec2(0.0, uDrop.z), uHalf, uHalf.y).x / uDrop.y);
+  }
+  if (cover < 1.0 && lift > 0.0) {
+    ground.a = max(ground.a, ringAt(q));
+    float weight = outline(f.x);
+    if (weight > 0.0) {
+      ground = vec4(shade(behind(q, 1.0) * (1.0 - ground.a), f.yz), 1.0) * weight + ground * (1.0 - weight);
+    }
+  }
+  if (cover <= 0.0) {
+    outColor = ground;
+    return;
+  }
+
+  float inside = max(-f.x, 0.0);
+  vec3 rest = uRest.x > 0.0 ? restAt(q) : vec3(0.0);
+  vec3 color = whole(q, rest);
+  float split = lift * clamp(1.0 - inside / (uReach.x + 0.45), 0.0, 1.0);
+  if (split > 0.0 && uBody.z > 0.0) {
+    vec2 slide = vec2(1.1415 * dot(f.zy, uSlant), dot(f.yz, vec2(uSlant.x, -uSlant.y)) / 1.1415) * uBody.z;
+    vec3 fan = vec3(0.0, color.g / 3.0, 0.0);
+    for (int i = -3; i <= 3; i++) {
+      if (i == 0) continue;
+      float k = float(i);
+      fan += whole(q + slide * k / 3.0, rest) * vec3(max(k, 0.0) / 6.0, (3.0 - abs(k)) / 9.0, max(-k, 0.0) / 6.0);
+    }
+    color = mix(color, fan, split);
+  }
+
+  float shine = gleam(inside, dot(f.yz, uLight), uFine) * uShine * lift * lift;
+  color = min(color, 1.0);
+  color = clamp(color + shine * (glint(color, 0.0) - color), 0.0, 1.0);
+  outColor = vec4(color, 1.0) * cover + ground * (1.0 - cover);
+}`;
 const LENGTH = /^-?[\d.]+px$/;
 const SIDES = ['Top', 'Right', 'Bottom', 'Left'];
 const CORNERS = ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius'];
 const VECTOR_STYLES = [
+  'color',
   'fill',
   'stroke',
   'stroke-width',
@@ -542,12 +895,13 @@ const isLocal = url => {
   }
 };
 
-const loadPhoto = url => {
+const loadPhoto = (url, owner) => {
   const photo = { image: new Image(), ready: false, failed: false };
   const { image } = photo;
   const finish = state => () => {
     photo[state] = true;
-    engine.pages.forEach(page => notice(page, [page.root]));
+    misses.loads++;
+    engine.pages.forEach(page => (!owner || page.root.contains(owner)) && notice(page, [owner || page.root]));
   };
   if (/^https?:/.test(url) && !isLocal(url)) image.crossOrigin = 'anonymous';
   image.onload = finish('ready');
@@ -637,7 +991,7 @@ const lastFrame = node => {
   return film && !film.lasting ? film.kept.canvas : node;
 };
 
-const misses = { count: 0 };
+const misses = { count: 0, loads: 0, lost: 0 };
 
 const FACE = [
   'backgroundColor',
@@ -932,7 +1286,7 @@ const paintLayers = (ctx, style, home, area, scale, view) => {
   };
   for (let i = layers.length - 1; i >= 0; i--) {
     const layer = layers[i];
-    const url = layer.match(/^url\("?(.*?)"?\)$/s)?.[1].replace(/\\(.)/g, '$1');
+    const url = layer.match(/^url\("?([\s\S]*?)"?\)$/)?.[1].replace(/\\(.)/g, '$1');
     if (!url && !layer.includes('gradient(')) continue;
     const photo = url ? fetchPhoto(url) : null;
     if (photo && !photo.ready) continue;
@@ -1114,6 +1468,24 @@ const traceShadows = (ctx, style, w, h, radii) => {
   }
 };
 
+const paintInsets = (ctx, style, w, h) => {
+  const [top, right, bottom, left] = borderOf(style);
+  const radii = cornersOf(style, w, h, Math.max(top, left));
+  for (const { x, y, blur, spread, color, inset } of shadowsOf(style.boxShadow).reverse()) {
+    if (!inset || isClear(color)) continue;
+    const thin = radii.map(radius => ({ x: Math.max(0, radius.x - spread), y: Math.max(0, radius.y - spread) }));
+    const [wide, tall] = [w - left - right - spread * 2, h - top - bottom - spread * 2];
+    ctx.save();
+    ctx.clip(innerPath(style, w, h));
+    castShadow(ctx, color, blur, x + 12000, y);
+    ctx.beginPath();
+    ctx.rect(-16000, -4000, w + 8000, h + 8000);
+    if (wide > 0 && tall > 0) roundPath(ctx, left + spread - 12000, top + spread, wide, tall, thin);
+    ctx.fill('evenodd');
+    ctx.restore();
+  }
+};
+
 const casts = new Map();
 
 const castOf = (key, w, h, scale, paint) => {
@@ -1151,6 +1523,16 @@ const paintBorder = (ctx, style, w, h, radii) => {
   if (top === right && top === bottom && top === left && style.borderTopColor === style.borderBottomColor) {
     if (isClear(style.borderTopColor)) return;
     ctx.beginPath();
+    if (/dashed|dotted/.test(style.borderTopStyle)) {
+      const dot = style.borderTopStyle === 'dotted';
+      ctx.save();
+      Object.assign(ctx, { lineWidth: top, lineCap: dot ? 'round' : 'butt', strokeStyle: style.borderTopColor });
+      ctx.setLineDash(dot ? [0.01, top * 2] : [top * 2, top * 2]);
+      roundPath(ctx, top / 2, top / 2, w - top, h - top, cornersOf(style, w, h, top / 2));
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
     roundPath(ctx, 0, 0, w, h, radii);
     roundPath(ctx, top, top, w - top * 2, h - top * 2, cornersOf(style, w, h, top));
     ctx.fillStyle = style.borderTopColor;
@@ -1166,6 +1548,23 @@ const paintBorder = (ctx, style, w, h, radii) => {
   edge(style.borderBottomColor, 0, h - bottom, w, bottom);
   edge(style.borderLeftColor, 0, 0, left, h);
   edge(style.borderRightColor, w - right, 0, right, h);
+};
+
+const ringOf = ({ outlineStyle, outlineWidth }) => (/^(none|auto)?$/.test(outlineStyle || '') ? 0 : px(outlineWidth));
+
+const paintOutline = (ctx, style, w, h, radii) => {
+  const width = ringOf(style);
+  if (!width || isClear(style.outlineColor)) return;
+  const gap = px(style.outlineOffset);
+  const trace = by => {
+    const wider = radii.map(({ x, y }) => ({ x: x && Math.max(0, x + by), y: y && Math.max(0, y + by) }));
+    roundPath(ctx, -by, -by, w + by * 2, h + by * 2, wider);
+  };
+  ctx.beginPath();
+  trace(gap + width);
+  trace(gap);
+  ctx.fillStyle = style.outlineColor;
+  ctx.fill('evenodd');
 };
 
 const paintBox = (ctx, style, w, h, scale, { source = null, view = undefined, bare = clipsText(style) } = {}) => {
@@ -1197,7 +1596,9 @@ const paintBox = (ctx, style, w, h, scale, { source = null, view = undefined, ba
     }
     ctx.restore();
   }
+  if (style.boxShadow.includes('inset')) paintInsets(ctx, style, w, h);
   paintBorder(ctx, style, w, h, radii);
+  paintOutline(ctx, style, w, h, radii);
 };
 
 const applyTone = (ctx, tone, scale) => {
@@ -1280,36 +1681,70 @@ const caseOf = (text, mode) => {
 
 const rises = new Map();
 
-const baselineOf = (ctx, style, h) => {
-  const face = `${style.fontStyle} ${style.fontWeight} 1000px ${style.fontFamily}`;
-  if (!rises.has(face)) {
-    ctx.font = face;
-    const { fontBoundingBoxAscent, fontBoundingBoxDescent } = ctx.measureText('x');
-    rises.set(face, { x: fontBoundingBoxAscent / 1000, y: fontBoundingBoxDescent / 1000 });
-  }
-  const { x, y } = rises.get(face);
-  const size = px(style.fontSize);
-  const fits = [1, window.devicePixelRatio || 1].map(k => [Math.round(x * size * k) / k, Math.round(y * size * k) / k]);
-  const [ascent, descent] = fits.find(([up, down]) => Math.abs(up + down - h) < 0.02) || fits[0];
-  return (h - ascent - descent) / 2 + ascent;
+const faceName = ({ fontStyle, fontWeight, fontSize, fontFamily }) => {
+  const own = /^(-apple-system|system-ui|blinkmac)/i.test(fontFamily) && Number(fontWeight) >= 550;
+  return `${fontStyle} ${own ? Math.max(Number(fontWeight), 600) : fontWeight} ${fontSize} ${fontFamily}`;
 };
 
-const paintText = (ctx, raw, style, w, h, fill) => {
+const measureRise = style => {
+  const line = document.createElement('div');
+  const foot = document.createElement('span');
+  const text = document.createTextNode('x');
+  line.style.cssText = 'position:absolute;left:0;top:0;white-space:nowrap';
+  foot.style.cssText = 'display:inline-block;width:0;height:0';
+  Object.assign(line.style, {
+    fontStyle: style.fontStyle,
+    fontWeight: style.fontWeight,
+    fontSize: style.fontSize,
+    fontFamily: style.fontFamily
+  });
+  line.append(text, foot);
+  engine.desk.append(line);
+  const range = document.createRange();
+  range.selectNodeContents(text);
+  const { top, height } = range.getBoundingClientRect();
+  const rise = foot.getBoundingClientRect().bottom - top;
+  line.remove();
+  return { rise, tall: height };
+};
+
+const baselineOf = (style, h) => {
+  const face = `${faceName(style)} ${window.devicePixelRatio}`;
+  const known = rises.get(face) || measureRise(style);
+  rises.set(face, known);
+  return (h - known.tall) / 2 + known.rise;
+};
+
+const paintText = (ctx, raw, style, w, h, { fill = null, room = 0 } = {}) => {
   const ink = style.webkitTextFillColor || style.color;
-  if (!fill && isClear(ink)) return;
+  const thread = px(style.webkitTextStrokeWidth);
+  if (!fill && !thread && isClear(ink)) return;
   const spacing = px(style.letterSpacing);
   const spaced = 'letterSpacing' in ctx;
-  const baseline = baselineOf(ctx, style, h);
-  ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+  const baseline = baselineOf(style, h);
+  ctx.font = faceName(style);
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
   ctx.direction = style.direction === 'rtl' ? 'rtl' : 'ltr';
   if (spaced) ctx.letterSpacing = `${spacing}px`;
+  if ('fontVariantCaps' in ctx) ctx.fontVariantCaps = style.fontVariantCaps || 'normal';
   const measure = value => ctx.measureText(value).width + (spaced ? 0 : spacing * value.length);
   const miss = value => (w ? Math.abs(measure(value) - w) : -value.length);
-  const text = [raw, raw.trimStart(), raw.trimEnd(), raw.trim()].reduce((best, value) =>
+  let text = [raw, raw.trimStart(), raw.trimEnd(), raw.trim()].reduce((best, value) =>
     miss(value) < miss(best) ? value : best
   );
+  if (room) {
+    let kept = text.length;
+    while (kept > 1 && measure(`${text.slice(0, kept)}\u2026`) > room) kept--;
+    text = `${text.slice(0, kept)}\u2026`;
+    w = 0;
+  }
+  const print = (value, x, at) => {
+    if (fill || !isClear(ink)) ctx.fillText(value, x, at);
+    if (!thread) return;
+    Object.assign(ctx, { lineWidth: thread, lineJoin: 'miter', strokeStyle: style.webkitTextStrokeColor });
+    ctx.strokeText(value, x, at);
+  };
   const { b, c, d, f } = ctx.getTransform();
   const snap = at => (b || c ? at : (Math.round(d * at + f) - f) / d);
   const y = snap(baseline);
@@ -1325,7 +1760,7 @@ const paintText = (ctx, raw, style, w, h, fill) => {
     const extra = apart ? (w - width) / (pieces.length - 1) : 0;
     let x = 0;
     for (const piece of pieces) {
-      ctx.fillText(piece, x, y);
+      print(piece, x, y);
       x += measure(piece) + extra;
     }
   } else if (width > 0) {
@@ -1333,7 +1768,7 @@ const paintText = (ctx, raw, style, w, h, fill) => {
     const off = Math.abs(stretch - 1);
     ctx.save();
     if (off > 0.002 && off < 0.2) ctx.scale(stretch, 1);
-    ctx.fillText(text, 0, y);
+    print(text, 0, y);
     ctx.restore();
   }
   const size = px(style.fontSize);
@@ -1349,12 +1784,56 @@ const paintText = (ctx, raw, style, w, h, fill) => {
 };
 
 const vectors = new WeakMap();
+const drawings = new Map();
+
+const paintKey = node => {
+  const { color, fill, stroke, strokeWidth, opacity, display } = getComputedStyle(node);
+  return [color, fill, stroke, strokeWidth, opacity, display].join();
+};
+
+const linksOf = ({ attributes }) =>
+  [...attributes].flatMap(({ name, value }) =>
+    /href$/.test(name) ? [value] : [...value.matchAll(/url\(["']?(#[^"')]+)["']?\)/g)].map(([, link]) => link)
+  );
+
+const gatherLinks = (copy, home) => {
+  const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+  let torn = false;
+  const seek = root => {
+    for (const link of [root, ...root.querySelectorAll('*')].flatMap(linksOf)) {
+      if (link[0] !== '#') torn ||= !link.startsWith('data:');
+      const id = link.slice(1);
+      if (link[0] !== '#' || [copy, defs].some(node => node.querySelector(`[id="${CSS.escape(id)}"]`))) continue;
+      const twin = home.getElementById(id)?.cloneNode(true);
+      torn ||= !twin;
+      if (!twin) continue;
+      defs.append(twin);
+      seek(twin);
+    }
+  };
+  seek(copy);
+  if (defs.childElementCount) copy.prepend(defs);
+  return torn;
+};
+
+const isTorn = node => {
+  const known = vectors.get(node);
+  return !known || known.torn || known.photo.failed;
+};
 
 const vectorSource = (node, style, w, h) => {
-  const key = [node.outerHTML, style.color, style.fill, style.stroke, Math.round(w), Math.round(h)].join('|');
+  const inner = [...node.querySelectorAll('*')].slice(0, 24).map(paintKey);
+  const key = [node.outerHTML, style.color, style.fill, style.stroke, ...inner, Math.round(w), Math.round(h)].join('|');
   const known = vectors.get(node);
   const last = known?.photo.ready ? known.photo.image : known?.last || null;
   if (known?.key === key) return last;
+  const drawn = drawings.get(key);
+  if (drawn?.photo.ready) {
+    drawings.delete(key);
+    drawings.set(key, drawn);
+    vectors.set(node, drawn);
+    return drawn.photo.image;
+  }
   const copy = node.cloneNode(true);
   const from = [node, ...node.querySelectorAll('*')];
   const to = [copy, ...copy.querySelectorAll('*')];
@@ -1364,7 +1843,10 @@ const vectorSource = (node, style, w, h) => {
       to[i].removeAttribute('class');
       to[i].removeAttribute('style');
       for (const name of VECTOR_STYLES) {
-        const value = computed.getPropertyValue(name);
+        const value = computed
+          .getPropertyValue(name)
+          .replace(/url\(["']?[^"')#]*#/g, 'url(#')
+          .replace(/["']\)/g, ')');
         if (value && (i || name !== 'opacity')) to[i].setAttribute(name, value);
       }
     });
@@ -1373,8 +1855,12 @@ const vectorSource = (node, style, w, h) => {
   copy.setAttribute('width', String(w));
   copy.setAttribute('height', String(h));
   if (!copy.getAttribute('viewBox')) copy.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  const torn = gatherLinks(copy, node.getRootNode());
   const markup = encodeURIComponent(new XMLSerializer().serializeToString(copy));
-  vectors.set(node, { key, photo: loadPhoto(`data:image/svg+xml;charset=utf-8,${markup}`), last });
+  const fresh = { key, photo: loadPhoto(`data:image/svg+xml;charset=utf-8,${markup}`, node), last, torn };
+  vectors.set(node, fresh);
+  drawings.set(key, fresh);
+  if (drawings.size > 80) drawings.delete(drawings.keys().next().value);
   return last;
 };
 const SKIPPED = /^(SCRIPT|STYLE|LINK|META|TITLE|HEAD|NOSCRIPT|TEMPLATE|AUDIO|BR|WBR)$/;
@@ -1382,12 +1868,15 @@ const SEALED = /^(IFRAME|OBJECT|EMBED)$/;
 const BLENDS = { normal: 'source-over', 'plus-lighter': 'lighter' };
 const TURNS = ['transform', 'translate', 'rotate', 'scale', 'filter', 'perspective'];
 
+const zooms = () => 'currentCSSZoom' in document.documentElement;
+
 const matrixOf = style => {
   let m = null;
   const add = next => {
     m = m ? times(m, next) : next;
   };
-  const { rotate, scale, transform } = style;
+  const { rotate, scale, transform, zoom } = style;
+  if (zoom && zoom !== '1' && Number(zoom) > 0 && zooms()) add([Number(zoom), 0, 0, Number(zoom)]);
   if (rotate && rotate !== 'none') add(turned((px(rotate.split(' ').pop()) * Math.PI) / 180));
   if (scale && scale !== 'none') {
     const [x, y = x] = scale.split(' ').map(Number);
@@ -1455,6 +1944,7 @@ const readPage = (page, areas, glasses) => {
   const view = { x: -origin.left, y: -origin.top, w: top.clientWidth, h: top.clientHeight };
   const loosened = whole ? [root, getComputedStyle(root).overflowX === 'visible' ? document.body : root] : [];
   const owner = whole ? canvasOwner() : null;
+  const shared = [...areas.keys()].every(({ host }) => root.contains(host) || host.contains(root));
   const raised = [];
   const ground = {
     m: turnOf(parentOf(root)),
@@ -1524,10 +2014,11 @@ const readPage = (page, areas, glasses) => {
       return { x: cx + m[0] * dx + m[2] * dy, y: cy + m[1] * dx + m[3] * dy };
     };
 
-  const dress = (state, style, mask, box) => {
-    const alpha = Number(style.opacity);
-    const blend = BLENDS[style.mixBlendMode] || style.mixBlendMode;
-    const tone = style.filter === 'none' ? null : readTone(style.filter);
+  const dress = (state, style, mask, box, plain = false) => {
+    const alpha = plain ? 1 : Number(style.opacity);
+    const mode = plain ? 'normal' : style.mixBlendMode;
+    const blend = BLENDS[mode] || mode;
+    const tone = plain || style.filter === 'none' ? null : readTone(style.filter);
     const cut = style.clipPath || 'none';
     const masked = mask !== 'none';
     const hollow = masked && /exclude|subtract|xor|source-out/.test(vendor(style, 'mask-composite'));
@@ -1570,6 +2061,10 @@ const readPage = (page, areas, glasses) => {
 
   const addText = (node, state, entries) => {
     const { m, style, textFill } = state;
+    const cut = m === UNIT && style.textOverflow === 'ellipsis' && style.overflowX !== 'visible';
+    const edge = cut
+      ? node.parentElement.getBoundingClientRect().right - px(style.paddingRight) - px(style.borderRightWidth)
+      : Infinity;
     for (const { text, rect } of readLines(node, range, style.whiteSpace, isNear)) {
       if (!rect.width || !isNear(rect)) continue;
       const [w, h] = unturn(m, rect.width, rect.height);
@@ -1580,7 +2075,8 @@ const readPage = (page, areas, glasses) => {
         Object.assign(box, { cx, cy, w: rect.width, h: rect.height });
       }
       const words = caseOf(text, style.textTransform);
-      const draw = ctx => paintText(ctx, words, style, box.w, box.h, textFill?.(ctx, box));
+      const room = rect.right > edge + 0.5 ? Math.max(1, edge - rect.left) : 0;
+      const draw = ctx => paintText(ctx, words, style, box.w, box.h, { fill: textFill?.(ctx, box), room });
       add(entries, node.parentElement, state, box, draw, { plain: true });
     }
   };
@@ -1589,7 +2085,11 @@ const readPage = (page, areas, glasses) => {
     const { style } = state;
     const { type, value: typed, placeholder = '' } = node;
     const value = node instanceof HTMLSelectElement ? node.selectedOptions[0]?.label || '' : typed;
-    if (!(value || placeholder) || /checkbox|radio|range|color|file|hidden/.test(type)) return;
+    if (/checkbox|radio|range|color|file/.test(type)) {
+      if (vendor(style, 'appearance') !== 'none') add(entries, node, state, box, () => misses.lost++);
+      return;
+    }
+    if (!(value || placeholder) || type === 'hidden') return;
     const line = px(style.lineHeight) || px(style.fontSize) * 1.2;
     const top = node.tagName === 'TEXTAREA' ? px(style.paddingTop) : (box.h - line) / 2;
     add(entries, node, state, box, ctx => {
@@ -1614,13 +2114,15 @@ const readPage = (page, areas, glasses) => {
     const filter = vendor(style, 'backdrop-filter') || 'none';
     const behind = filter !== 'none' && !glasses.has(node);
     const bare = clipsText(style) || (whole && (node === root || node === owner));
-    const paints = paintsOf(style) + Number(media || vector);
+    const ring = ringOf(style);
+    const paints = paintsOf(style) + Number(media || vector) + Number(ring > 0);
     if (paints || sealed || behind) {
       const still = fixes && style.backgroundAttachment.includes('fixed');
       const frame = still ? { ...view, x: view.x - box.x, y: view.y - box.y } : undefined;
       const draw = (ctx, scale) => {
         const source = vector ? vectorSource(node, style, box.w, box.h) : mediaSource(node, state.alpha);
         if (media && !source) misses.count++;
+        if (vector && isTorn(node)) misses.lost++;
         if (vector && !source) return;
         if (behind) toneBehind(ctx, filter, style, box.w, box.h, scale);
         paintBox(ctx, style, box.w, box.h, scale, { source, view: frame, bare });
@@ -1628,7 +2130,7 @@ const readPage = (page, areas, glasses) => {
       const live = tag === 'VIDEO' ? !node.paused : tag === 'CANVAS' && !inStage(node);
       const plain = paints < 2 && !behind;
       add(entries, node, still ? { ...state, pinned: true } : state, box, draw, {
-        pad: shadowReach(style),
+        pad: Math.max(shadowReach(style), ring + px(style.outlineOffset)),
         live,
         sealed,
         plain,
@@ -1639,11 +2141,46 @@ const readPage = (page, areas, glasses) => {
     return media || vector;
   };
 
-  const addPseudo = (name, node, state, stack) => {
+  const addGlyph = (name, node, look, state, flow) => {
+    const words = look.content.match(/^"([\s\S]+)"$/)?.[1] || '';
+    if (state.m !== UNIT || look.visibility === 'hidden' || !(words.trim() || paintsOf(look))) return;
+    const first = name === '::before';
+    range.selectNodeContents(node);
+    const near = [...range.getClientRects()].filter(rect => rect.width > 0);
+    const beside = near[first ? 0 : near.length - 1];
+    const home = node.getBoundingClientRect();
+    palette ??= newCanvas().getContext('2d', { willReadFrequently: true });
+    palette.font = faceName(look);
+    const w = px(look.width) || palette.measureText(words).width;
+    const left = home.left + px(state.style.paddingLeft) + px(state.style.borderLeftWidth);
+    const top = home.top + px(state.style.paddingTop) + px(state.style.borderTopWidth);
+    const tall = home.height - (top - home.top) - px(state.style.paddingBottom) - px(state.style.borderBottomWidth);
+    const h = px(look.height) || beside?.height || tall;
+    const gap = state.aligned ? px(state.style.columnGap) : 0;
+    const x = !beside
+      ? left
+      : first
+        ? beside.left - px(look.marginRight) - gap - w
+        : beside.right + px(look.marginLeft) + gap;
+    const y = beside ? beside.top + (beside.height - h) / 2 : top + (tall - h) / 2;
+    const rect = new DOMRect(x, y, w, h);
+    if (!w || !h || !isNear(rect)) return;
+    const box = place(rect, UNIT, w, h);
+    const own = { ...state, style: look };
+    if (paintsOf(look))
+      add(flow, node, own, box, (ctx, scale) => paintBox(ctx, look, w, h, scale), { pad: shadowReach(look) });
+    if (words.trim()) add(flow, node, own, box, ctx => paintText(ctx, words, look, 0, h), { plain: true });
+  };
+
+  const addPseudo = (name, node, state, flow, stack) => {
     const look = getComputedStyle(node, name);
     if (!look.content || /^(none|normal)$/.test(look.content) || look.display === 'none') return false;
     const fixed = look.position === 'fixed';
-    if (!(fixed || look.position === 'absolute') || look.opacity === '0') return true;
+    if (look.opacity === '0') return true;
+    if (!fixed && look.position !== 'absolute') {
+      addGlyph(name, node, look, state, flow);
+      return true;
+    }
     const outer = (size, sides) =>
       px(size) + (look.boxSizing === 'border-box' ? 0 : sides.reduce((sum, side) => sum + px(side), 0));
     const w = outer(look.width, [look.paddingLeft, look.paddingRight, look.borderLeftWidth, look.borderRightWidth]);
@@ -1770,7 +2307,7 @@ const readPage = (page, areas, glasses) => {
     const ink = style.visibility !== 'hidden';
     const pinned = state.pinned || /fixed|sticky/.test(style.position);
     const base = { ...state, m, style, ink, pinned };
-    const own = isolated ? dress(base, style, mask, box) : base;
+    const own = isolated ? dress(base, style, mask, box, shared && node === root) : base;
     const sheet = glasses.get(node);
     if (sheet) head.push({ sheet, effects: own.effects });
     if (solid && ink && addBox(node, own, box, head)) return;
@@ -1787,14 +2324,14 @@ const readPage = (page, areas, glasses) => {
         gradientFill(ctx, layer, { x: box.x - line.x, y: box.y - line.y, w: box.w, h: box.h }, dots)?.paint || null;
     }
     const bare = loose || bald.has(node);
-    const unled = bare || !addPseudo('::before', node, inner, stack);
+    const unled = bare || !addPseudo('::before', node, inner, flow, stack);
     if (node.shadowRoot) inner.owner = state.owner || node;
     for (const child of (node.shadowRoot || node).childNodes) {
       if (child instanceof HTMLSlotElement) {
         for (const slotted of child.assignedNodes()) visit(slotted, inner, flow, stack);
       } else visit(child, inner, flow, stack);
     }
-    if (!bare && !addPseudo('::after', node, inner, stack) && unled) bald.add(node);
+    if (!bare && !addPseudo('::after', node, inner, flow, stack) && unled) bald.add(node);
   };
 
   const entries = [];
@@ -1890,7 +2427,7 @@ const PLAIN = {
   isolates: false
 };
 
-const paintItems = (base, items, area, scale, backing, shared = []) => {
+const paintItems = (base, items, area, scale, backing, shared = [], back = UNIT, shift = area) => {
   const surfaces = [{ ctx: base, area, scale, effect: null }];
   const top = () => surfaces[surfaces.length - 1];
   const spans = new Map();
@@ -1941,9 +2478,12 @@ const paintItems = (base, items, area, scale, backing, shared = []) => {
     resizeCanvas(ctx.canvas, 0, 0);
   };
 
-  base.setTransform(scale, 0, 0, scale, -area.x * scale, -area.y * scale);
-  base.fillStyle = backing;
-  base.fillRect(area.x, area.y, area.w, area.h);
+  const [a, b, c, d] = back.map(value => value * scale);
+  base.setTransform(a, b, c, d, -shift.x * scale, -shift.y * scale);
+  if (backing) {
+    base.fillStyle = backing;
+    base.fillRect(area.x, area.y, area.w, area.h);
+  }
   items.forEach((item, i) => {
     const isLone = effect =>
       item.plain && !(effect.tone || effect.mask || effect.isolates) && spans.get(effect).count === 1;
@@ -2160,9 +2700,13 @@ const createStage = () => {
   const toner = build(TONE);
   const blender = build(BLEND);
   const glass = build(GLASS);
+  const loupe = build(LENS);
 
-  const ready = () => {
-    for (const item of [frost, probe, seen, toner, blender, glass]) {
+  const warmed = new Set();
+  let warming = null;
+
+  const ready = lensed => {
+    for (const item of [frost, probe, seen, toner, blender, glass, loupe]) {
       if (item.ready) continue;
       const { program, slots } = item;
       if (parallel && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) return false;
@@ -2174,7 +2718,17 @@ const createStage = () => {
       }
       item.ready = true;
     }
-    return true;
+    if (warming && gl.getSyncParameter(warming, gl.SYNC_STATUS) !== gl.SIGNALED) return false;
+    if (warming) gl.deleteSync(warming);
+    warming = null;
+    const next = [glass, ...(lensed ? [loupe] : [])].find(item => !warmed.has(item));
+    if (!next) return true;
+    use(next, { uSize: [1, 1] });
+    paint(null, 0, 0, 1, 1);
+    warmed.add(next);
+    warming = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl.flush();
+    return false;
   };
 
   const use = ({ program, slots }, values) => {
@@ -2194,19 +2748,24 @@ const createStage = () => {
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   gl.disable(gl.BLEND);
 
-  const newTexture = (filter = gl.LINEAR) => {
+  const newTexture = (filter = gl.LINEAR, wrap = gl.CLAMP_TO_EDGE) => {
     const texture = gl.createTexture();
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
     if (sharpen && filter !== gl.LINEAR) gl.texParameterf(gl.TEXTURE_2D, sharpen.TEXTURE_MAX_ANISOTROPY_EXT, 8);
     return texture;
   };
 
-  const newTarget = () => ({ texture: newTexture(), frame: gl.createFramebuffer(), w: 0, h: 0 });
+  const newTarget = wrap => ({
+    texture: newTexture(gl.LINEAR, wrap),
+    frame: gl.createFramebuffer(),
+    w: 0,
+    h: 0
+  });
 
   const resize = (target, w, h) => {
     if (target.w === w && target.h === h) return;
@@ -2220,8 +2779,7 @@ const createStage = () => {
 
   const blank = newTexture();
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
-  const scratch = newTarget();
-  const faint = newTarget();
+  const easels = { half: newTarget(), soft: newTarget(), fill: newTarget() };
   const swatch = newTarget();
   const glimpse = newTexture();
   const pixels = gl.createBuffer();
@@ -2240,7 +2798,7 @@ const createStage = () => {
   };
 
   const upload = (plate, source) => {
-    plate.sharp ??= newTexture(gl.LINEAR_MIPMAP_LINEAR);
+    plate.sharp ??= newTexture(gl.LINEAR_MIPMAP_LINEAR, gl.MIRRORED_REPEAT);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, plate.sharp);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
@@ -2258,7 +2816,7 @@ const createStage = () => {
   const blend = (plate, { low, high }, alpha) => {
     const { width, height } = plate.canvas;
     if (!plate.sharp) {
-      plate.sharp = newTexture(gl.LINEAR_MIPMAP_LINEAR);
+      plate.sharp = newTexture(gl.LINEAR_MIPMAP_LINEAR, gl.MIRRORED_REPEAT);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, easel);
@@ -2286,30 +2844,36 @@ const createStage = () => {
     return texture;
   };
 
-  const soften = (plate, sigma, wide = false) => {
-    const half = wide ? faint : scratch;
+  const soften = (plate, sigma, name) => {
+    const between = easels[name];
     const { width, height } = plate.canvas;
     const level = Math.max(0, Math.floor(Math.log2(Math.max(sigma, 1) / 1.9)));
     const lod = Math.max(0, level - 1);
     const w = Math.ceil(width / 2 ** level);
-    const full = (plate[wide ? 'wide' : 'soft'] ??= newTarget());
-    resize(half, w, Math.ceil(height / 2 ** lod));
+    const full = (plate[name] ??= newTarget(gl.MIRRORED_REPEAT));
+    resize(between, w, Math.ceil(height / 2 ** lod));
     resize(full, w, Math.ceil(height / 2 ** level));
     const sweep = (from, to, axis, detail) => {
       use(frost, { uSize: [1, 1], uSigma: sigma / 2 ** lod, uAxis: axis, uLod: detail });
       bind(frost, 'uSource', 0, from);
       paint(to.frame, 0, 0, to.w, to.h);
     };
-    sweep(plate.sharp, half, [1, 0], lod);
-    sweep(half.texture, full, [0, 1], 0);
+    sweep(plate.sharp, between, [1, 0], lod);
+    sweep(between.texture, full, [0, 1], 0);
   };
 
   const boxes = new Float32Array(MAX_PIECES * 4);
   const flexes = new Float32Array(MAX_PIECES * 4);
   const tints = new Float32Array(MAX_PIECES * 4);
+  const deeps = new Float32Array(MAX_PIECES * 4);
   const touches = new Float32Array(MAX_PIECES * 4);
+  const echoes = new Float32Array(MAX_PIECES * 4);
+  const moods = new Float32Array(MAX_PIECES * 4);
   const spots = new Float32Array(MAX_PIECES * 4);
   const forms = new Float32Array(MAX_PIECES * 4);
+
+  const lights = new Float32Array(MAX_PIECES * 4);
+  const parts = new Float32Array(MAX_ITEMS * 4);
 
   const atlas = { x: 0, y: 0, row: 0, wide: 0, jobs: [] };
   const copy = newCanvas().getContext('2d');
@@ -2325,9 +2889,15 @@ const createStage = () => {
       const { wide } = atlas;
       copy.drawImage(canvas, 0, 0, wide, tall, 0, 0, wide, tall);
     }
-    for (const { sheet, x, y, w, h } of jobs) {
+    for (const { sheet, x, y, w, h, at } of jobs) {
       const { canvas: own, ctx } = sheet;
       const view = sheet.view;
+      sheet.drawn++;
+      if (at) {
+        ctx.clearRect(at.x, at.y, w, h);
+        ctx.drawImage(from, x, y, w, h, at.x, at.y, w, h);
+        continue;
+      }
       if (!resizeCanvas(own, w, h)) ctx.clearRect(0, 0, w, h);
       ctx.drawImage(from, x, y, w, h, 0, 0, w, h);
       Object.assign(own.style, {
@@ -2335,12 +2905,11 @@ const createStage = () => {
         height: `${view.h}px`,
         transform: `translate(${view.x}px,${view.y}px)`
       });
-      sheet.drawn++;
     }
     Object.assign(atlas, { x: 0, y: 0, row: 0, wide: 0, jobs: [] });
   };
 
-  const work = { canvas: null, sharp: null, soft: null, wide: null };
+  const work = { canvas: null, sharp: null, half: null, soft: null, fill: null };
 
   const tone = (source, { matrix, shift, alpha }, sigma) => {
     const { width, height } = source;
@@ -2348,7 +2917,7 @@ const createStage = () => {
     resizeCanvas(canvas, Math.max(canvas.width, width), Math.max(canvas.height, height));
     work.canvas = source;
     upload(work, source);
-    if (sigma > 0.2) soften(work, sigma);
+    if (sigma > 0.2) soften(work, sigma, 'soft');
     use(toner, { uSize: [1, 1], uTone: matrix, uShift: shift, uAlpha: alpha });
     bind(toner, 'uSource', 0, sigma > 0.2 ? work.soft.texture : work.sharp);
     paint(null, 0, canvas.height - height, width, height);
@@ -2356,9 +2925,31 @@ const createStage = () => {
     return canvas;
   };
 
-  const isWaiting = sheets => atlas.jobs.some(job => sheets.includes(job.sheet));
+  const plan = sizes => {
+    const step = value => Math.ceil(value / 64) * 64;
+    const tallAt = wide => {
+      let [x, y, row] = [0, 0, 0];
+      for (const [w, h] of sizes) {
+        if (x + w > wide) [x, y, row] = [0, y + row, 0];
+        x += w;
+        row = Math.max(row, h);
+      }
+      return y + row;
+    };
+    const widest = step(Math.max(0, ...sizes.map(([w]) => w)));
+    if (widest <= canvas.width && tallAt(canvas.width) <= canvas.height) return;
+    let best = [Math.max(widest, canvas.width), Infinity];
+    for (let wide = widest; wide <= 4096; wide += 64) {
+      const tall = step(tallAt(wide));
+      if (tall <= 4096 && wide * tall < best[0] * best[1]) best = [wide, tall];
+    }
+    if (best[1] < Infinity) resizeCanvas(canvas, ...best);
+  };
 
-  const reserve = (sheet, w, h) => {
+  const isWaiting = sheets =>
+    atlas.jobs.some(({ sheet }) => sheets.some(other => other === sheet || lensesOf(other).includes(sheet)));
+
+  const reserve = (sheet, w, h, at = null) => {
     if (atlas.x + w > canvas.width) Object.assign(atlas, { x: 0, y: atlas.y + atlas.row, row: 0 });
     if (w > canvas.width || atlas.y + h > canvas.height) {
       const shared = atlas.jobs.length > 0;
@@ -2371,7 +2962,7 @@ const createStage = () => {
         Math.max(canvas.height, step(h), step(tall))
       );
     }
-    const job = { sheet, x: atlas.x, y: atlas.y, w, h };
+    const job = { sheet, x: atlas.x, y: atlas.y, w, h, at };
     atlas.jobs.push(job);
     atlas.x += w;
     atlas.wide = Math.max(atlas.wide, atlas.x);
@@ -2379,27 +2970,63 @@ const createStage = () => {
     return job;
   };
 
-  const draw = (sheet, scale) => {
-    const { look, plate, map, outline, bodies, light, span, haze } = sheet;
-    const view = sheet.view;
+  const cropTo = ({ canvas: own, view }, stale, w, h) => {
+    const { x, y, w: across, h: down } = view;
+    if (!stale || own.width !== w || own.height !== h) return null;
+    const [toX, toY] = [w / across, h / down];
+    const left = Math.max(0, Math.floor((stale.x - x) * toX));
+    const top = Math.max(0, Math.floor((stale.y - y) * toY));
+    const wide = Math.min(w, Math.ceil((stale.x + stale.w - x) * toX)) - left;
+    const tall = Math.min(h, Math.ceil((stale.y + stale.h - y) * toY)) - top;
+    if (wide < 1 || tall < 1 || wide * tall > w * h * 0.8) return null;
+    const near = { x: x + left / toX, y: y + top / toY, w: wide / toX, h: tall / toY };
+    return { at: { x: left, y: top }, wide, tall, near };
+  };
+
+  const draw = (sheet, scale, stale) => {
+    const { look, plate, map, outline, light, haze } = sheet;
+    const bodies = shownIn(sheet);
     const { area } = plate;
     const { m } = map;
-    const wide = Math.max(1, Math.round(view.w * scale));
-    const tall = Math.max(1, Math.round(view.h * scale));
-    const { x, y } = reserve(sheet, wide, tall);
+    const full = bodies.length
+      ? [sheet.view.w, sheet.view.h].map(size => Math.max(1, Math.round(size * scale)))
+      : [1, 1];
+    const crop = cropTo(sheet, stale, full[0], full[1]);
+    const { wide, tall, near: view } = crop || { wide: full[0], tall: full[1], near: sheet.view };
+    const print = lensesOf(sheet).length ? (sheet.print ??= newTarget()) : null;
+    if (print) resize(print, wide, tall);
+    if (!bodies.length) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, print?.frame || null);
+      if (print) gl.clear(gl.COLOR_BUFFER_BIT);
+      resizeCanvas(sheet.canvas, 1, 1);
+      sheet.printed = { ...view };
+      return;
+    }
+    const { x, y } = reserve(sheet, wide, tall, crop?.at);
     bodies.forEach((piece, i) => {
-      const { tint, touch, pull } = piece;
-      const clear = 1 - clamp(tint.a / 0.4);
+      const { coat, press, pull } = piece;
+      const { veil, shade, solid } = coat;
       const left = piece.x - view.x;
       const top = piece.y - view.y;
-      boxes.set([left + pull[0].value, top + pull[1].value, piece.w / 2, piece.h / 2], i * 4);
-      flexes.set(inverse(piece.flex), i * 4);
-      tints.set([tint.r, tint.g, tint.b, tint.a], i * 4);
-      touches.set([left + touch.x, top + touch.y, touch.size, touch.glow.value], i * 4);
+      const { own, flex } = piece;
+      const grow = gainOf(flex);
+      const [pullX, pullY] = [own[0] * pull.x + own[2] * pull.y, own[1] * pull.x + own[3] * pull.y];
+      boxes.set([left + pullX, top + pullY, piece.w / 2, piece.h / 2], i * 4);
+      flexes.set(inverse(flex), i * 4);
+      tints.set([coat.r, coat.g, coat.b, coat.a], i * 4);
+      deeps.set([coat.deepR, coat.deepG, coat.deepB, coat.even], i * 4);
+      [touches, echoes].forEach((list, k) => {
+        const spot = press.spots[k];
+        const values = spot && [spot.x.value - piece.w / 2, spot.y.value - piece.h / 2, spot.size.value / 2];
+        list.set(values ? [...values, spot.lamp.value * 0.393] : [0, 0, 1, 0], i * 4);
+      });
+      const lit = litOf(piece);
+      lights.set([press.wash.value, lit / 2, lit < piece.w ? 1 + 6 * (1 - press.wash.value) : 0, 0], i * 4);
       const short = outline ? outline.thick * piece.w * 2 : Math.min(piece.w, piece.h);
-      const bevel = Math.max(0.5, Math.min(look.depth, short * (outline ? 0.5 : mix(0.25, 0.36, clear))));
-      const bend = look.refraction * Math.min(short * mix(0.8, 1, clear), look.depth * 3);
-      forms.set([piece.radius, piece.presence, bevel, bend], i * 4);
+      const bevel = Math.max(0.5, Math.min(look.depth, short * (outline ? 0.5 : mix(0.36, 0.25, veil))));
+      const bend = look.refraction * Math.min(short * mix(0.65, 0.5, veil), look.depth * 3);
+      forms.set([piece.radius, piece.presence, bevel * grow, bend * grow], i * 4);
+      moods.set([veil, shade, short, solid], i * 4);
     });
     use(glass, {
       uSize: [view.w, view.h],
@@ -2411,14 +3038,18 @@ const createStage = () => {
       uBox: boxes,
       uFlex: flexes,
       uTint: tints,
+      uDeep: deeps,
       uTouch: touches,
+      uEcho: echoes,
+      uLamp: lights,
       uForm: forms,
+      uMood: moods,
       uMerge: bodies.length > 1 ? look.merge : 0,
-      uSpan: span,
       uDensity: plate.scale,
       uZoom: look.zoom,
       uDispersion: look.dispersion,
-      uFrost: haze,
+      uHaze: haze,
+      uFrost: [Math.min(look.frost / 10, 1), Math.max(look.frost - 10, 0)],
       uSaturation: look.saturation,
       uBrightness: look.brightness,
       uShine: look.shine,
@@ -2429,9 +3060,90 @@ const createStage = () => {
     gl.uniform1i(glass.slots.get('uCount') || null, bodies.length);
     bind(glass, 'uPlate', 0, plate.sharp);
     bind(glass, 'uFrosted', 1, plate.soft?.texture);
-    bind(glass, 'uShape', 2, outline?.texture);
-    bind(glass, 'uAmbient', 3, plate.wide?.texture);
+    bind(glass, 'uHalf', 2, plate.half?.texture);
+    bind(glass, 'uFill', 3, plate.fill?.texture);
+    bind(glass, 'uShape', 4, outline?.texture);
+    const bottom = canvas.height - y - tall;
+    paint(null, x, bottom, wide, tall);
+    if (!print) return;
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, print.frame);
+    gl.blitFramebuffer(x, bottom, x + wide, bottom + tall, 0, 0, wide, tall, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    sheet.printed = { ...view };
+  };
+
+  const drawLens = (sheet, piece, lens, scale) => {
+    const { look, plate, map, light } = sheet;
+    const { body, copy, full } = lens;
+    const rest = clamp(body.rest);
+    const lift = Math.max(1 - body.rest, 0);
+    const slant = mix(Math.PI / 2, -Math.PI / 12, clamp(lift));
+    const { w, h, pull, bend, own, coat } = piece;
+    const { tint, filled, vibrant } = lens.settings();
+    const view = lens.view;
+    const area = plate.area || view;
+    const wide = Math.max(1, Math.round(view.w * scale));
+    const tall = Math.max(1, Math.round(view.h * scale));
+    const { x, y } = reserve(lens, wide, tall);
+    const away = body.x - w / 2;
+    const form = times(bend, [body.sx, 0, 0, body.sy]);
+    const local = times(own, form);
+    const home = { x: bend[0] * away + pull.x, y: bend[1] * away + pull.y };
+    const { control } = lens.settings();
+    const small = control === 'slider' || control === 'switch';
+    const covers = small && !filled;
+    const pill = readColor(tint === 'auto' ? '#ffffff' : tint);
+    const { m } = map;
+    copy.items.forEach((item, i) => parts.set([item.x, item.y, item.w, item.h], i * 4));
+    use(loupe, {
+      uSize: [view.w, view.h],
+      uScale: scale,
+      uLive: plate.sharp ? 1 : 0,
+      uOrigin: [view.x, view.y],
+      uPlateRect: [area.x, area.y, area.w, area.h],
+      uPageOrigin: [map.x, map.y],
+      uPrintRect: Object.values(sheet.printed),
+      uInkRect: copy.area ? Object.values(copy.area) : [0, 0, 0.001, 0.001],
+      uHalf: [body.w / 2, body.h / 2],
+      uCenter: [w / 2 + home.x, h / 2 + home.y],
+      uBack: inverse(form),
+      uHome: [piece.x + own[0] * home.x + own[2] * home.y, piece.y + own[1] * home.x + own[3] * home.y],
+      uTurn: local,
+      uGrid: [body.x, h / 2, body.sx, body.sy],
+      uItems: parts,
+      uWarp: [body.out, 36, body.face, body.magnify],
+      uBody: [
+        full * (small ? 0.3 : 0.15) * look.refraction * lift,
+        Math.max(full * (small ? 0.18 : 0.1) * lift, 0.01),
+        small ? 0 : (full / 19) * lift,
+        lift
+      ],
+      uReach: [small ? 0 : full * 0.2 * lift, Math.max(full * 0.16 * lift, 0.01), full * 0.16, filled ? 1 : 0],
+      uSlant: [Math.cos(slant), Math.sin(slant)],
+      uShell: [small ? mix(0.15, 0.4, coat.shade) : 0.1, small ? 0.1 * lift : 0, covers ? 1 : 0, coat.shade],
+      uPill: [pill.r, pill.g, pill.b, pill.a],
+      uRest: [rest, tint === 'auto' && !small ? 1 : 0, 2.2, vibrant ? 1 : 0],
+      uDrop: control === 'slider' ? [0.14 * rest, 5, 1, 0] : [0, 1, 0, 0],
+      uInkRow: filled ? 0.5 : 1,
+      uFine: scale * gainOf(local),
+      uShine: look.shine,
+      uRim: [clamp(2 / engine.dpr, 2 / 3, 1), 0.7 * clamp(engine.dpr - 2, 0, 1)],
+      uLight: [Math.cos(light.value), Math.sin(light.value)]
+    });
+    gl.uniformMatrix2fv(loupe.slots.get('uPage') || null, false, m);
+    gl.uniform1i(loupe.slots.get('uCount') || null, copy.items.length);
+    bind(loupe, 'uPlate', 0, plate.sharp);
+    bind(loupe, 'uPrint', 1, sheet.print.texture);
+    bind(loupe, 'uInk', 2, copy.texture);
     paint(null, x, canvas.height - y - tall, wide, tall);
+  };
+
+  const stamp = copy => {
+    copy.texture ??= newTexture();
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, copy.texture);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, copy.canvas);
   };
 
   const sample = (plate, rects) => {
@@ -2484,13 +3196,16 @@ const createStage = () => {
 
   const release = plate => {
     endFade(plate);
+    plate.canvas?.remove();
     gl.deleteTexture(plate.sharp);
-    for (const target of [plate.soft, plate.wide]) {
-      if (!target) continue;
-      gl.deleteTexture(target.texture);
-      gl.deleteFramebuffer(target.frame);
-    }
-    Object.assign(plate, { sharp: null, soft: null, wide: null, canvas: null, list: null });
+    [plate.half, plate.soft, plate.fill].forEach(discard);
+    Object.assign(plate, { sharp: null, half: null, soft: null, fill: null, canvas: null, list: null });
+  };
+
+  const discard = target => {
+    if (!target) return;
+    gl.deleteTexture(target.texture);
+    gl.deleteFramebuffer(target.frame);
   };
 
   return {
@@ -2505,18 +3220,235 @@ const createStage = () => {
     soften,
     tone,
     draw,
+    drawLens,
+    stamp,
     flush,
+    plan,
     isWaiting,
     sample,
     develop,
-    release
+    release,
+    discard
   };
+};
+const FRAME = 1 / 60;
+const PLACES = ['x', 'y'];
+
+const chase = (s, target, [response, damping], dt) => {
+  const rate = (2 * Math.PI) / response;
+  const away = s.value - target;
+  const firm = Math.exp(-rate * damping * dt);
+  s.target = target;
+  if (damping >= 1) {
+    const push = s.speed + rate * away;
+    const left = firm * (away + push * dt);
+    s.value = target + left;
+    s.speed = firm * push - rate * left;
+    return;
+  }
+  const swing = rate * Math.sqrt(1 - damping * damping);
+  const push = (s.speed + damping * rate * away) / swing;
+  const cos = Math.cos(swing * dt);
+  const sin = Math.sin(swing * dt);
+  const left = firm * (away * cos + push * sin);
+  s.value = target + left;
+  s.speed = firm * swing * (push * cos - away * sin) - damping * rate * left;
+};
+
+const place = (s, value) => Object.assign(s, { value, target: value, speed: 0 });
+
+const land = (s, [response, damping], limit) => {
+  if (Math.hypot(s.value - s.target, (damping * s.speed * response) / Math.PI) < limit) place(s, s.target);
+};
+
+const isLanded = ({ value, target, speed }) => value === target && !speed;
+
+const shareOf = dt => 1 - 0.7 ** (dt / FRAME);
+
+const keepBeat = (since, dt, move, beat) => {
+  let left = dt;
+  while (left > 1e-6) {
+    const due = Math.max(FRAME - since, 0);
+    const lands = due < left + FRAME * 0.2;
+    const step = lands ? Math.min(due, left) : left;
+    move(step);
+    since += step;
+    left -= step;
+    if (!lands) break;
+    beat(since);
+    since = 0;
+  }
+  return since;
+};
+
+const lawOf = (w, h) => {
+  const long = Math.max(w, h, 1);
+  const short = Math.max(Math.min(w, h), 1);
+  const large = long >= 120;
+  const thick = large ? clamp((short - 44) / 116) : 0;
+  const wide = large ? clamp((long - 44) / 116) : 0;
+  const hold = [mix(0.262, 0.314, wide), 0.625];
+  const free = [mix(0.4, 0.36, wide), mix(0.375, 0.6, wide)];
+  return {
+    hold,
+    free,
+    swell: mix(16, 4, thick) / long,
+    give: large ? mix(6000, 24000, thick) : 2000,
+    wash: 1 - thick,
+    lamp: large ? mix(0.3, 0.2, thick) : 1,
+    size: Math.min(short * 1.5, 160)
+  };
+};
+
+const createSpot = (x = 0, y = 0, size = 0) => ({
+  held: false,
+  roams: false,
+  from: { x, y },
+  at: { x, y },
+  moved: 0,
+  lamp: spring(),
+  size: spring(size),
+  x: spring(x),
+  y: spring(y)
+});
+
+const createFlow = (at = 0) => ({ at, speed: 0, slow: 0, pace: 0, surge: 0 });
+
+const createPress = () => ({
+  since: 0,
+  size: null,
+  trip: { x: 0, y: 0 },
+  sx: spring(1),
+  sy: spring(1),
+  x: spring(),
+  y: spring(),
+  flows: [createFlow(), createFlow()],
+  wash: spring(),
+  spots: [createSpot()]
+});
+
+const offsetOf = ({ spots, x, y, sx, sy, trip }) =>
+  spots[0].held ? { x: x.value * sx.value + trip.x, y: y.value * sy.value + trip.y } : { ...trip };
+
+const pressDown = (press, x, y, w, h) => {
+  const spot = createSpot(clamp(x, 0, w), clamp(y, 0, h), lawOf(w, h).size);
+  const last = press.spots.find(({ lamp }) => lamp.value > 0);
+  if (last) last.held = false;
+  Object.assign(spot, { held: true, from: { x, y }, at: { x, y } });
+  press.spots = last ? [spot, last] : [spot];
+  press.size = { w, h };
+  press.since = 0;
+  const at = offsetOf(press);
+  press.flows = [createFlow(at.x), createFlow(at.y)];
+};
+
+const pressMove = ({ spots: [spot] }, x, y) => {
+  const { from, at } = spot;
+  if (Math.abs(x - at.x) + Math.abs(y - at.y) < 0.01) return;
+  spot.at = { x, y };
+  spot.moved = Math.max(spot.moved, 1e-6);
+  spot.roams ||= Math.hypot(x - from.x, y - from.y) > 50;
+};
+
+const pressUp = press => {
+  press.spots[0].held = false;
+  press.since = 0;
+  press.flows = [createFlow(press.trip.x), createFlow(press.trip.y)];
+};
+
+const pullAlong = (from, to, length, give) => {
+  const inside = clamp(to, 0, length) - clamp(from, 0, length);
+  const excess = Math.max(0, Math.abs(to - from) - 0.75 * Math.abs(inside));
+  return Math.sign(to - from) * Math.min(32 / length, excess / give);
+};
+
+const stepFlow = (flow, at, dt) => {
+  const share = shareOf(dt);
+  const before = Math.abs(flow.pace);
+  flow.slow = mix(flow.slow, flow.speed, share);
+  flow.pace = mix(flow.pace, flow.slow, share);
+  flow.surge = mix(flow.surge, (Math.abs(flow.pace) - before) / dt, share);
+  flow.speed = (at - flow.at) / dt;
+  flow.at = at;
+  const still = Math.max(Math.abs(flow.speed), Math.abs(flow.slow), Math.abs(flow.pace)) < 0.05;
+  if (still && Math.abs(flow.surge) < 0.1) Object.assign(flow, createFlow(at));
+};
+
+const aimPress = (press, w, h, soft) => {
+  const { flows, spots, sx, sy, x, y } = press;
+  const [{ held, from, at }] = spots;
+  const { swell, give } = lawOf(w, h);
+  const [across, down] = held ? [pullAlong(from.x, at.x, w, give), pullAlong(from.y, at.y, h, give)] : [0, 0];
+  const strain = Math.abs(across) - Math.abs(down);
+  const [ahead, along] = flows.map(({ surge }) => clamp(surge * 1e-5, -0.25, 0.25));
+  const [yieldX, yieldY] = [Math.min(1, 100 / w), Math.min(1, 100 / h)];
+  const base = held ? swell : 0;
+  sx.target = 1 + soft * (base + strain + (ahead - along) * yieldX);
+  sy.target = 1 + soft * (base - strain - (ahead - along) * yieldY);
+  x.target = soft * w * (across - (ahead * yieldX * Math.sign(flows[0].pace)) / 2);
+  y.target = soft * h * (down - (along * yieldY * Math.sign(flows[1].pace)) / 2);
+};
+
+const hasChanged = ({ size, spots }, w) => !spots[0].held && size !== null && Math.abs(w - size.w) > size.w * 0.005;
+
+const moveSpot = (spot, w, h, dt, fade) => {
+  const { held, roams, at, lamp, size } = spot;
+  const law = lawOf(w, h);
+  if (spot.moved) spot.moved += dt;
+  const late = 2 * Math.PI * spot.moved;
+  const trail = [mix(0.0015, 0.15, (1 + late) * Math.exp(-late)), 1];
+  const bright = held ? law.lamp * (roams ? 0.5 : 1) : 0;
+  chase(lamp, bright, [held && !roams ? 0.1 : fade, 1], dt);
+  chase(size, law.size * (held ? (roams ? 2 : 1) : 4), [0.5, 1], dt);
+  chase(spot.x, clamp(at.x, 0, w), trail, dt);
+  chase(spot.y, clamp(at.y, 0, h), trail, dt);
+  return () => {
+    land(lamp, [0.5, 1], 0.01);
+    land(size, [0.5, 1], law.size * (held ? 0.005 : 0.001));
+    land(spot.x, trail, 0.645);
+    land(spot.y, trail, 0.645);
+  };
+};
+
+const stepPress = (press, w, h, soft, dt) => {
+  const { sx, sy, x, y, wash, flows } = press;
+  const law = lawOf(w, h);
+  const { held } = press.spots[0];
+  const [free, fade] = hasChanged(press, w) ? [[0.3, 0.8], 0.18] : [law.free, 0.5];
+  const bounce = held ? law.hold : free;
+  const shine = [held ? 0.1 : fade, 1];
+  let settle = [];
+  aimPress(press, w, h, soft);
+  const step = Math.min(dt, 0.25);
+  press.since = keepBeat(
+    press.since,
+    step,
+    time => {
+      for (const s of [sx, sy, x, y]) chase(s, s.target, bounce, time);
+      chase(wash, held ? law.wash : 0, shine, time);
+      settle = press.spots.map(spot => moveSpot(spot, w, h, time, fade));
+    },
+    time => {
+      for (const s of [sx, sy, x, y]) land(s, bounce, 0.001);
+      land(wash, shine, 0.01);
+      settle.forEach(run => run());
+      const at = offsetOf(press);
+      PLACES.forEach((axis, i) => stepFlow(flows[i], at[axis], time));
+      aimPress(press, w, h, soft);
+    }
+  );
+  press.spots = press.spots.filter(({ lamp }, i) => !i || lamp.value > 0);
+  const [{ lamp, size, x: spotX, y: spotY }] = press.spots;
+  const lights = lamp.value > 0 || held ? [lamp, size, spotX, spotY] : [];
+  const flowing = flows.some(({ speed, slow, pace, surge }) => speed || slow || pace || surge);
+  return flowing || press.spots.length > 1 || ![sx, sy, x, y, wash, ...lights].every(isLanded);
 };
 const engine = {
   stage: null,
   sheets: new Map(),
   pages: new Map(),
   probe: null,
+  desk: null,
   pointer: null,
   frame: 0,
   turn: 0,
@@ -2534,8 +3466,6 @@ const engine = {
   resting: false,
   spent: 0,
   pace: { gaps: [], level: 0, start: 0, hold: 0, retry: 0, wait: 1500, stuck: 0, rising: false },
-  detail: 1,
-  moved: 0,
   steady: false,
   due: 0,
   turns: new Map()
@@ -2550,27 +3480,85 @@ const wake = (time = 260) => {
 };
 
 const colors = new Map();
+let palette = null;
 
 const readColor = value => {
   const known = colors.get(value);
   if (known) return known;
-  const ctx = newCanvas().getContext('2d', { willReadFrequently: true });
-  ctx.fillStyle = '#ffffff';
-  ctx.fillStyle = value;
-  ctx.fillRect(0, 0, 1, 1);
-  const [r, g, b, a] = [...ctx.getImageData(0, 0, 1, 1).data].map(channel => channel / 255);
-  colors.set(value, { r, g, b, a });
-  return { r, g, b, a };
+  palette ??= newCanvas().getContext('2d', { willReadFrequently: true });
+  palette.fillStyle = '#ffffff';
+  palette.fillStyle = value;
+  const named = /^#(..)(..)(..)$|^rgba\((.+)\)$/.exec(palette.fillStyle);
+  let channels = named?.[4]?.split(',').map(Number) ?? named?.slice(1, 4).map(part => parseInt(part, 16));
+  if (!channels) {
+    palette.clearRect(0, 0, 1, 1);
+    palette.fillRect(0, 0, 1, 1);
+    const [red, green, blue, alpha] = palette.getImageData(0, 0, 1, 1).data;
+    channels = [red, green, blue, alpha / 255];
+  }
+  const [red, green, blue, a = 1] = channels;
+  const color = { r: red / 255, g: green / 255, b: blue / 255, a };
+  colors.set(value, color);
+  return color;
 };
 
 const lumaOf = ({ r, g, b }) => 0.2126 * r ** 2.2 + 0.7152 * g ** 2.2 + 0.0722 * b ** 2.2;
 
-const isDarkSite = ({ host }) => lumaOf(readColor(getComputedStyle(host.parentElement).color)) > 0.4;
-
-const tintOf = (piece, tint) =>
-  tint === 'auto' ? SHADES[piece.ink || (isDarkSite(piece) ? 'light' : 'dark')] : readColor(tint);
-
 const parentOf = node => node.parentElement || node.getRootNode().host || null;
+
+const isDarkSite = ({ host }) => lumaOf(readColor(getComputedStyle(parentOf(host) || host).color)) > 0.4;
+
+const isDim = piece => (piece.ink && piece.settings().adaptive ? piece.ink === 'light' : isDarkSite(piece));
+
+const tintOf = piece => {
+  const { tint, tintOpacity } = piece.settings();
+  const least = engine.stark ? 0.96 : engine.solid ? 0.88 : 0;
+  const auto = tint === 'auto' || (least > 0 && tintOpacity < 0.3);
+  const dim = isDim(piece);
+  const color = readColor(auto ? (dim ? '#1a1a1b' : '#ffffff') : tint);
+  return { auto, dim, color, cover: Math.max(tintOpacity, least) * color.a };
+};
+
+const shownIn = ({ bodies }) => bodies.filter(({ settings }) => !settings().bare);
+
+const bulkOf = short => clamp((short - 64) / 96);
+
+const stainOf = ({ r, g, b }, dim) => {
+  const color = [r, g, b];
+  const most = Math.max(r, g, b);
+  const least = Math.min(r, g, b);
+  const light = (most + least) / 2;
+  if (most - least < 0.004) {
+    const ground = light * 1.1875 - 0.25;
+    return {
+      deepR: ground,
+      deepG: ground,
+      deepB: ground,
+      r: ground + 0.3125,
+      g: ground + 0.3125,
+      b: ground + 0.3125,
+      even: 1
+    };
+  }
+  const level = light * (dim ? 1.0877 : 0.6);
+  const rich = ((dim ? 0.955 : 1.2) * (1 - Math.abs(2 * level - 1))) / (1 - Math.abs(2 * light - 1));
+  const other = color.map(value => clamp(level + (value - light) * rich, 0, dim ? 1.2 : 1));
+  const [deepR, deepG, deepB] = color.map((value, i) => mix(value, other[i], dim ? -0.286 : 1.1765));
+  const [red, green, blue] = color.map((value, i) => mix(value, other[i], dim ? 1.597 : 0));
+  return { deepR, deepG, deepB, r: red, g: green, b: blue, even: 0 };
+};
+
+const coatOf = piece => {
+  const { auto, dim, color, cover } = tintOf(piece);
+  return {
+    ...piece.coat,
+    ...(!auto && stainOf(color, dim)),
+    a: auto ? 0 : cover,
+    veil: clamp(cover / 0.7),
+    shade: dim ? 1 : 0,
+    solid: auto ? clamp((cover - 0.7) / 0.3) : 0
+  };
+};
 
 const isGlassOnly = node =>
   node.hasAttribute('data-glass') || (node.childElementCount > 0 && [...node.children].every(isGlassOnly));
@@ -2608,6 +3596,29 @@ const isLight = ({ type, attributeName, addedNodes, removedNodes }) => {
   return type === 'characterData' || [...addedNodes, ...removedNodes].every(node => node instanceof Text);
 };
 
+const staleLenses = (sheets, isMoved = () => true, due = false) => {
+  for (const { pieces } of sheets) {
+    for (const piece of pieces) {
+      if (!piece.lenses.size || !isMoved(piece)) continue;
+      for (const lens of piece.lenses) {
+        lens.stale = true;
+        lens.copy.due ||= due;
+      }
+    }
+  }
+};
+
+const renewAll = (due = false) => {
+  if (due) rises.clear();
+  for (const page of engine.pages.values()) {
+    page.shifted = true;
+    page.bald.clear();
+    if (due) notice(page, [page.root]);
+  }
+  staleLenses(engine.sheets.values(), undefined, due);
+  wake();
+};
+
 const notice = (page, nodes, { hover = false, light = false } = {}) => {
   const elements = new Set();
   for (const node of nodes) {
@@ -2615,6 +3626,8 @@ const notice = (page, nodes, { hover = false, light = false } = {}) => {
     if (element && !inStage(element)) elements.add(element);
   }
   if (!elements.size) return;
+  const around = [...elements];
+  staleLenses(page.sheets, ({ host }) => around.some(node => node !== host && node.contains(host)));
   if (elements.size > 60) {
     page.shifted = true;
     page.bald.clear();
@@ -2672,15 +3685,10 @@ const openPage = root => {
       watcher.disconnect();
       sizes.disconnect();
       events.forEach(([name, run]) => root.removeEventListener(name, run, true));
-      document.fonts?.removeEventListener('loadingdone', onFonts);
       engine.pages.delete(root);
     }
   };
   const onRefresh = () => notice(page, [root]);
-  const onFonts = () => {
-    rises.clear();
-    onRefresh();
-  };
   const onChange = event => notice(page, [event.target]);
   const onMotion = () => {
     page.shifted = true;
@@ -2715,7 +3723,6 @@ const openPage = root => {
     ['pointerover', onHover]
   ];
   events.forEach(([name, run]) => root.addEventListener(name, run, { capture: true, passive: true }));
-  document.fonts?.addEventListener('loadingdone', onFonts);
   const watcher = new MutationObserver(records =>
     notice(page, new Set(records.map(record => record.target)), {
       light: records.every(isLight)
@@ -2752,7 +3759,7 @@ const reachOf = (sheet, page, near) => {
   return frame ? join(grow(near, 30), overlap(wide, frame)) : wide;
 };
 
-const isPaced = () => engine.turn % PACES[engine.pace.level].share > 0;
+const isPaced = () => engine.turn % PACES[engine.pace.level] > 0;
 
 const scan = (page, now) => {
   const { root } = page;
@@ -2795,6 +3802,11 @@ const scan = (page, now) => {
     moving: true,
     seen: now
   });
+  if (page.version % 50 === 0) {
+    for (const nodes of [page.reaches, page.bald]) {
+      for (const node of nodes.keys()) if (!node.isConnected) nodes.delete(node);
+    }
+  }
   page.linked = motionsOf(page).some(({ timeline }) => timeline !== document.timeline);
   page.pinned ||= page.linked;
   page.next = now + (performance.now() - began) * 4;
@@ -2828,64 +3840,45 @@ const frameOf = node => {
   };
 };
 
-const flexPiece = (piece, settings, shift, dt) => {
-  const { spot, speed, press, pull, stretch, touch } = piece;
-  const [wide, tall, skew] = stretch;
-  const soft = engine.calm ? 0 : settings.elasticity;
-  const held = settings.interactive ? piece.held : null;
+const paceOf = (piece, shift, dt) => {
+  const { spot, seen } = piece;
   const pace = axis => {
-    if (!piece.seen || dt < 0.001) return 0;
-    const seen = (spot[axis] - piece.seen[axis]) / dt;
-    const own = seen - shift[axis] / dt;
-    return Math.abs(seen) < Math.abs(own) ? seen : own;
+    if (!seen || dt < 0.001) return 0;
+    const moved = (spot[axis] - seen[axis]) / dt;
+    const own = moved - shift[axis] / dt;
+    return Math.abs(moved) < Math.abs(own) ? moved : own;
   };
-  const follow = 1 - Math.exp(-dt * 26);
-  speed.x = mix(speed.x, pace('x'), follow);
-  speed.y = mix(speed.y, pace('y'), follow);
+  const next = { x: pace('x'), y: pace('y') };
   piece.seen = { ...spot };
+  return next;
+};
 
-  const rx = piece.w / 2;
-  const ry = piece.h / 2;
-  const thin = Math.min(rx, ry);
-  const wideSide = Math.max(piece.w, piece.h);
-  const bulk = clamp((thin - 22) / 58);
-  const loose = clamp((134 - wideSide) / 40);
-  const aheadX = held ? held.by.x + held.from.x - spot.x : 0;
-  const aheadY = held ? held.by.y + held.from.y - spot.y : 0;
-  const far = aheadX ** 2 + aheadY ** 2;
-  const give = soft / (1 + Math.sqrt(far) / 70);
-  const mx = speed.x * 0.008 * soft + aheadX * give * 0.2;
-  const my = speed.y * 0.008 * soft + aheadY * give * 0.2;
-  const push = Math.hypot(mx, my);
-  const most = 4 + 10 * soft * mix(1, 0.6, bulk);
-  const amount = push ? (most * (1 - Math.exp(-push / most))) / push : 0;
-  const across = Math.abs(mx) * amount;
-  const down = Math.abs(my) * amount;
-  wide.target = across / Math.max(rx, thin * 1.4) - (down / rx) * 0.55;
-  tall.target = down / Math.max(ry, thin * 1.4) - (across / Math.max(ry, thin * 1.6)) * 0.55;
-  skew.target = push ? ((mx * my) / push) * amount * (0.7 / (rx + ry)) : 0;
-  pull[0].target = aheadX * give * 0.14;
-  pull[1].target = aheadY * give * 0.14;
-  press.target = held ? 1 / (1 + far / mix(mix(6000, 2000, loose), 24000, bulk)) : 0;
-  touch.glow.target = held ? 1 : 0;
-  if (held) touch.size = mix(touch.size, 50 + thin * 0.4, 1 - Math.exp(-dt * 9));
+const localOf = ({ spot, turn, w, h }, { x, y }) => {
+  const back = inverse(turn);
+  const [dx, dy] = [x - spot.x, y - spot.y];
+  return [back[0] * dx + back[2] * dy + w / 2, back[1] * dx + back[3] * dy + h / 2];
+};
 
-  const stiffness = held ? mix(400, 575, loose) : mix(305, 247, loose);
-  const damping = held ? mix(25, 30, loose) : mix(21, 11.8, loose);
-  let busy = Math.abs(speed.x) + Math.abs(speed.y) > 2;
-  for (const s of [press, ...stretch, ...pull]) busy = settle(s, stiffness, damping, dt) || busy;
-  busy = settle(touch.glow, held ? 160 : 70, held ? 25 : 17, dt) || busy;
+const flexPiece = (piece, settings, shift, dt) => {
+  const { w, h, press } = piece;
+  const soft = engine.calm || settings.bare ? 0 : settings.elasticity;
+  const pace = paceOf(piece, shift, dt);
+  press.trip = { x: press.trip.x + pace.x * dt, y: press.trip.y + pace.y * dt };
+  if (piece.held) pressMove(press, ...localOf(piece, piece.held));
+  const busy = stepPress(press, w, h, soft, dt);
 
-  const swell = (press.value * soft * mix(16, 4, bulk)) / Math.max(wideSide, 40);
-  const sx = clamp(1 + wide.value + swell, 0.6, 1.8);
-  const sy = clamp(1 + tall.value + swell, 0.6, 1.8);
-  const m = [sx, skew.value, skew.value, sy];
-  const moved = [sx - 1, sy - 1, skew.value, pull[0].value, pull[1].value];
-  const still = moved.reduce((sum, value) => sum + Math.abs(value), 0) < 0.0008;
-  const css = still ? '' : `matrix(${[...m, pull[0].value, pull[1].value].map(value => value.toFixed(4)).join()})`;
-  if (css !== piece.css) piece.content.style.transform = css;
-  piece.css = css;
-  piece.flex = times(piece.own, m);
+  const [sx, sy] = [press.sx.value, press.sy.value];
+  const pull = { x: press.x.value * sx, y: press.y.value * sy };
+  const flat = Math.max(Math.abs(sx - 1), Math.abs(sy - 1)) < 0.001 && Math.hypot(pull.x, pull.y) < 0.05;
+  piece.bend = flat ? UNIT : [sx, 0, 0, sy];
+  piece.pull = flat ? { x: 0, y: 0 } : pull;
+  const { x, y } = piece.pull;
+  const css = flat ? '' : `matrix(${sx.toFixed(6)},0,0,${sy.toFixed(6)},${x.toFixed(4)},${y.toFixed(4)})`;
+  if (css !== piece.css) Object.assign(piece.content.style, { transform: css, willChange: css && 'transform' });
+  const glow = Math.round(press.wash.value * (1 - piece.coat.shade) * 100) / 100;
+  if (glow !== piece.glow) piece.content.style.setProperty('--glass-press', `${glow}`);
+  Object.assign(piece, { css, glow });
+  piece.flex = flat ? piece.own : times(piece.own, piece.bend);
   return busy;
 };
 
@@ -2894,7 +3887,7 @@ const revealPiece = (piece, shown, dt) => {
   if (shown) piece.age += dt;
   const t = clamp((piece.age - piece.delay) / 0.8);
   piece.presence = 1 - (1 - t) ** 3;
-  if (!piece.bare) piece.content.style.opacity = t === 1 ? '' : clamp(t * 1.9 - 0.35).toFixed(3);
+  piece.content.style.opacity = t === 1 ? '' : clamp(t * 1.9 - 0.35).toFixed(3);
   return true;
 };
 
@@ -2911,7 +3904,7 @@ const placeSheet = (sheet, { x, y, w, h, m }) => {
   };
   sheet.corner = { x: left, y: top };
   sheet.map = { m, x: x - (m[0] * w + m[2] * h) / 2 - left, y: y - (m[1] * w + m[3] * h) / 2 - top };
-  sheet.gain = Math.sqrt(Math.abs(m[0] * m[3] - m[1] * m[2])) || 1;
+  sheet.gain = gainOf(m);
   return shift;
 };
 
@@ -2934,7 +3927,7 @@ const placePieces = (sheet, host, shift, dt) => {
     const frame = piece.host === sheet.host ? host : frameOf(piece.host);
     const { w, h } = frame;
     const extra = sheet.bodies.length === MAX_PIECES;
-    if (extra || piece.plain) dressPlain(piece, extra ? sheet.look : null);
+    if (extra || piece.plain) dressPlain(piece, extra && !piece.settings().bare ? sheet.look : null);
     if (!w || !h || extra) continue;
     sheet.bodies.push(piece);
     const settings = piece.settings();
@@ -2945,28 +3938,30 @@ const placePieces = (sheet, host, shift, dt) => {
     piece.w = w;
     piece.h = h;
     piece.spot = { x: frame.x, y: frame.y };
+    piece.turn = frame.m;
     piece.own = frame === host ? UNIT : times(back, frame.m);
     piece.radius = clamp(settings.borderRadius - frame.edge, 0, Math.min(w, h) / 2);
-    const { a, ...hue } = tintOf(piece, settings.tint);
-    const cover = Math.max(settings.tintOpacity, engine.stark ? 0.96 : engine.solid ? 0.88 : 0);
-    busy = glide(piece.tint, { ...hue, a: a * cover }, dt) || busy;
+    busy = glide(piece.coat, coatOf(piece), dt) || busy;
     busy = flexPiece(piece, settings, shift, dt) || busy;
+    for (const lens of piece.lenses) busy = moveLens(piece, lens, dt) || busy;
     busy = revealPiece(piece, sheet.shown, dt) || busy;
     const { flex, pull } = piece;
     const wide = (Math.abs(flex[0]) * w + Math.abs(flex[2]) * h) / 2;
     const tall = (Math.abs(flex[1]) * w + Math.abs(flex[3]) * h) / 2;
-    left = Math.min(left, piece.x + pull[0].value - wide);
-    top = Math.min(top, piece.y + pull[1].value - tall);
-    right = Math.max(right, piece.x + pull[0].value + wide);
-    bottom = Math.max(bottom, piece.y + pull[1].value + tall);
+    left = Math.min(left, piece.x + pull.x - wide);
+    top = Math.min(top, piece.y + pull.y - tall);
+    right = Math.max(right, piece.x + pull.x + wide);
+    bottom = Math.max(bottom, piece.y + pull.y + tall);
   }
   sheet.body = sheet.bodies.length ? { x: left, y: top, w: right - left, h: bottom - top } : null;
   return busy;
 };
 
+const dropOf = ({ shadow }, bulk) => (shadow > 0.5 ? mix(44, 64, bulk) : shadow > 0 ? mix(17, 54, bulk) : 3);
+
 const frameSheet = (sheet, body) => {
-  const { look, map, corner } = sheet;
-  const snug = grow(body, look.shadow > 0 ? 34 : 4);
+  const { look, map, corner, bulk } = sheet;
+  const snug = grow(body, dropOf(look, bulk));
   const known = sheet.frame;
   if (!known || !holds(known, snug) || known.w > snug.w + 90 || known.h > snug.h + 90) {
     const { x, y, w, h } = grow(snug, known ? 16 : 2);
@@ -2997,9 +3992,16 @@ const aimLight = (sheet, material, host, dt) => {
 };
 
 const weighSheet = sheet => {
-  const { bodies, outline, look } = sheet;
-  sheet.span = Math.max(...bodies.map(({ w, h }) => (outline ? outline.thick * w * 2 : Math.min(w, h))));
-  sheet.haze = Math.round(look.frost * mix(0.29, 1, clamp((sheet.span - 44) / 136) ** 1.3) * 8) / 8;
+  const { outline, look } = sheet;
+  const even = Math.min(look.frost / 10, 1);
+  sheet.bulk = 0;
+  sheet.haze = 0;
+  for (const { w, h, coat } of shownIn(sheet)) {
+    const bulk = bulkOf(outline ? outline.thick * w * 2 : Math.min(w, h));
+    sheet.bulk = Math.max(sheet.bulk, bulk);
+    sheet.haze = Math.max(sheet.haze, mix(1.43, 7.6 * bulk, coat.veil) * even);
+  }
+  sheet.haze = Math.round(Math.hypot(sheet.haze, Math.max(look.frost - 10, 0)) * 8) / 8;
 };
 
 const measureSheet = (sheet, dt) => {
@@ -3007,6 +4009,7 @@ const measureSheet = (sheet, dt) => {
   const frost = engine.solid ? Math.max(material.frost, 14) : material.frost;
   const host = frameOf(sheet.host);
   const shift = placeSheet(sheet, host);
+  sheet.look.merge = material.merge;
   let busy = glide(sheet.look, { ...material, frost }, dt);
   busy = placePieces(sheet, host, shift, dt) || busy;
   if (!sheet.body) return busy;
@@ -3017,6 +4020,8 @@ const measureSheet = (sheet, dt) => {
 
 const releaseSheet = sheet => {
   engine.stage?.release(sheet.plate);
+  engine.stage?.discard(sheet.print);
+  Object.assign(sheet, { print: null, printed: null });
   if (engine.probe?.sheet === sheet) engine.probe = null;
   sheet.panes.splice(0).forEach(pane => pane.remove());
 };
@@ -3024,7 +4029,7 @@ const releaseSheet = sheet => {
 const clearSheet = sheet => {
   releaseSheet(sheet);
   resizeCanvas(sheet.canvas, 1, 1);
-  Object.assign(sheet, { sign: '', frame: null });
+  Object.assign(sheet, { sign: [], frame: null });
 };
 
 const isSame = ({ changed }, before, after, except) =>
@@ -3045,7 +4050,7 @@ const sharedOf = sheet => {
 
 const paintPlate = (sheet, list, area, scale) => {
   const { plate, page } = sheet;
-  plate.canvas ??= newCanvas();
+  plate.canvas ??= tuckCanvas(sheet.canvas.parentElement);
   resizeCanvas(plate.canvas, Math.max(1, Math.round(area.w * scale)), Math.max(1, Math.round(area.h * scale)));
   const ctx = plate.canvas.getContext('2d', { alpha: false });
   plate.live = paintItems(ctx, list, area, scale, page.backing, sharedOf(sheet));
@@ -3132,29 +4137,33 @@ const fadePlate = (sheet, stage, list) => {
   }
   const item = list.find(({ node }) => node === plate.fade.node);
   stage.blend(plate, plate.fade, item ? Number(item.state.style.opacity) : 0);
-  Object.assign(plate, { list, version: page.version, frost: -1, misty: false });
+  Object.assign(plate, { list, version: page.version, haze: -1, misty: false });
   blurPlate(sheet, stage);
   return true;
 };
 
-const blurPlate = ({ plate, haze, bodies }, stage) => {
-  const misty = plate.misty || bodies.some(({ tint }) => tint.a > 0);
-  if (plate.frost === haze && plate.misty === misty) return false;
-  if (haze > 0 && plate.frost !== haze) stage.soften(plate, haze * plate.scale);
-  if (misty && !plate.misty) stage.soften(plate, 80 * plate.scale, true);
-  Object.assign(plate, { frost: haze, misty });
+const blurPlate = ({ plate, haze, bodies, look }, stage) => {
+  const misty = plate.misty || (look.frost > 0 && shownIn({ bodies }).some(({ coat }) => coat.veil > 0));
+  if (plate.haze === haze && plate.misty === misty) return false;
+  if (haze > 0 && plate.haze !== haze) {
+    stage.soften(plate, haze * plate.scale, 'soft');
+    stage.soften(plate, haze * plate.scale * 0.5, 'half');
+  }
+  if (misty && !plate.misty) stage.soften(plate, 15.5 * plate.scale, 'fill');
+  Object.assign(plate, { haze, misty });
   return true;
 };
 
 const tunePace = (now, gap) => {
   const { pace } = engine;
-  if (gap <= 0 || gap > 250) {
+  if (gap <= 0 || gap > 1000) {
     pace.gaps = [];
     return;
   }
   pace.gaps.push(gap);
-  if (pace.gaps.length < 10) return;
-  const mean = pace.gaps.reduce((sum, value) => sum + value, 0) / pace.gaps.length;
+  const sum = pace.gaps.reduce((total, value) => total + value, 0);
+  if (pace.gaps.length < (sum > 400 ? 4 : 10)) return;
+  const mean = sum / pace.gaps.length;
   const late = pace.gaps.filter(value => value > 20).length > 1;
   const last = PACES.length - 1;
   pace.gaps = [];
@@ -3182,38 +4191,50 @@ const tunePace = (now, gap) => {
 
 const isResting = () => engine.resting || isPaced();
 
+const faded = (item, alpha) => {
+  const { state } = item;
+  const effect = { ...PLAIN, alpha, active: true };
+  return { ...item, state: { ...state, alpha: state.alpha * alpha, effects: [effect, ...state.effects] } };
+};
+
 const refreshPlate = (sheet, stage) => {
   const { page, plate } = sheet;
   const corner = sheet.corner;
   const body = regionOf(sheet);
-  const { haze, bodies } = sheet;
-  const reach = bodies.some(({ tint }) => tint.a > 0) || haze > 8 ? 88 : 64;
+  const wide = Math.max(1 / Math.min(sheet.look.zoom, sheet.material().zoom, 1) - 1, 0) * Math.max(body.w, body.h);
+  const reach = Math.max(mix(44, 68, sheet.bulk), sheet.haze * 2.5 + 8) + wide / 2;
   const wanted = overlap(grow(body, reach), sheet.root);
-  if (wanted.w < 1 || wanted.h < 1) return false;
+  if (!(wanted.w >= 1 && wanted.h >= 1)) return false;
   const end = page.marks.get(sheet) ?? page.entries.length;
   const { cutout } = sheet.look;
   const under = page.order.filter(other => other !== sheet && !(cutout && other.host.contains(sheet.host)));
   const skipped = new Set(cutout ? page.order.filter(other => !under.includes(other)).map(({ canvas }) => canvas) : []);
-  const itemsIn = area =>
-    page.entries.slice(0, end).filter(entry => 'node' in entry && !skipped.has(entry.node) && meets(entry.reach, area));
   const lower = under.filter(other => other.body && (page.marks.get(other) ?? Infinity) < end);
   const beneath = lower.filter(other => meets(regionOf(other), body));
+  const hints = lower.map(other => {
+    const both = overlap(regionOf(other), body);
+    return { host: other.host, alpha: clamp(Math.min(both.w, both.h) / 18) };
+  });
+  const itemsIn = area =>
+    page.entries.slice(0, end).flatMap(entry => {
+      if (!('node' in entry) || skipped.has(entry.node) || !meets(entry.reach, area)) return [];
+      const hint = hints.find(({ host, alpha }) => alpha < 1 && host.contains(entry.node));
+      if (!hint) return [entry];
+      return hint.alpha ? [faded(entry, hint.alpha)] : [];
+    });
   if (stage.isWaiting(beneath)) stage.flush();
   const zoom = clamp(sheet.material().zoom, 1, 1.6);
   const settled = beneath.every(other => plate.lower.get(other) === other.drawn);
   const same = plate.zoom === zoom && plate.dpr === engine.dpr && plate.cut === cutout;
-  const { detail } = engine;
   const usable = plate.sharp && same && (!plate.live || isResting()) && plate.area && holds(plate.area, wanted);
   if (usable && (plate.version === page.version || isSame(page, plate.list, itemsIn(plate.area)))) {
     plate.version = page.version;
-    if (settled && plate.detail >= detail) {
+    if (settled) {
       plate.churn = 0;
       return blurPlate(sheet, stage);
     }
-  } else engine.moved = engine.time;
-  if (usable && settled && plate.list && plate.detail >= detail && fadePlate(sheet, stage, itemsIn(plate.area))) {
-    return true;
   }
+  if (usable && settled && plate.list && fadePlate(sheet, stage, itemsIn(plate.area))) return true;
   plate.churn++;
   const snap = value => Math.floor(value * engine.dpr) / engine.dpr;
   const areaAround = margin => {
@@ -3226,7 +4247,7 @@ const refreshPlate = (sheet, stage) => {
   const roomy = areaAround(120);
   const area = moved && plate.churn < 3 && !itemsIn(roomy).some(item => item.sealed) ? roomy : areaAround(8);
   const list = itemsIn(area);
-  const scale = Math.min(engine.dpr * zoom * detail, Math.sqrt(MAX_PIXELS / (area.w * area.h)));
+  const scale = Math.min(engine.dpr * zoom, Math.sqrt(MAX_PIXELS / (area.w * area.h)));
   const began = performance.now();
   sheet.blind = list.some(item => item.sealed) || !copyPage(sheet, list, area, scale);
   if (plate.live) engine.spent += performance.now() - began;
@@ -3242,25 +4263,50 @@ const refreshPlate = (sheet, stage) => {
     scale,
     list,
     zoom,
-    detail,
     cut: cutout,
     lower: drawn,
     dpr: engine.dpr,
-    frost: -1,
+    haze: -1,
     misty: false
   });
   blurPlate(sheet, stage);
   return true;
 };
 
+const litOf = ({ w, h, press: { size } }) => (size && w > size.w * 1.02 ? Math.min(w, (size.w * h) / size.h) : w);
+
+const glowOf = ({ wash, spots }) => [
+  wash.value,
+  ...spots.flatMap(({ lamp, x, y, size }) =>
+    lamp.value ? [lamp, x, y, size].map(({ value }, i) => (i ? value / 50 : value)) : 0
+  )
+];
+
 const signatureOf = ({ view, map, look, light, gain, outline, bodies, haze }) => {
-  const values = [...Object.values(view), map.x, map.y, ...map.m, light.value * 0.05, gain, haze, outline?.id || 0];
-  values.push(...Object.values(look).map(Number));
-  for (const { x, y, w, h, radius, presence, flex, tint, pull, touch } of bodies) {
-    values.push(x, y, w, h, radius, presence, ...flex, ...Object.values(tint), pull[0].value, pull[1].value);
-    values.push(touch.x, touch.y, touch.size, touch.glow.value);
-  }
-  return values.map(value => Math.round(value * 2000)).join();
+  const whole = [...Object.values(view), map.x, map.y, ...map.m, light.value * 0.05, gain, haze, outline?.id || 0];
+  whole.push(
+    ...Object.values(look).map(Number),
+    bodies.reduce((sum, { lenses }) => sum + lenses.size, 0)
+  );
+  const parts = bodies.map(({ x, y, w, h, radius, presence, flex, coat, pull, press, settings }) => [
+    ...[x, y, w, h, radius, presence, Number(settings().bare), ...flex, ...Object.values(coat), pull.x, pull.y],
+    ...glowOf(press)
+  ]);
+  return [whole, ...parts].map(values => values.map(value => Math.round(value * 2000)).join());
+};
+
+const coverOf = ({ x, y, w, h, flex, pull }, look) => {
+  const wide = Math.abs(flex[0]) * w + Math.abs(flex[2]) * h;
+  const tall = Math.abs(flex[1]) * w + Math.abs(flex[3]) * h;
+  const box = { x: x + pull.x - wide / 2, y: y + pull.y - tall / 2, w: wide, h: tall };
+  return grow(box, Math.max(dropOf(look, bulkOf(Math.min(w, h))), look.merge * 6, 16));
+};
+
+const staleOf = (sheet, sign, covers) => {
+  const old = sheet.sign;
+  if (lensesOf(sheet).length || old.length !== sign.length || old[0] !== sign[0]) return null;
+  const moved = covers.flatMap((cover, i) => (old[i + 1] === sign[i + 1] ? [] : [cover, sheet.covers[i]]));
+  return moved.length ? overlap(moved.reduce(join), sheet.view) : null;
 };
 
 const readInk = (sheet, stage, now) => {
@@ -3277,17 +4323,20 @@ const readInk = (sheet, stage, now) => {
       return clamp((sum / total / 255) * look.brightness);
     });
     for (const piece of probe.bodies) {
-      const { r, g, b, a } = piece.tint;
-      const auto = piece.settings().tint === 'auto';
+      const { a, veil } = piece.coat;
+      const { tint, adaptive } = piece.settings();
+      if (!adaptive) continue;
+      const auto = tint === 'auto';
+      const { r, g, b } = readColor(auto ? '#ffffff' : tint);
       const [red, green, blue] = auto ? behind : [r, g, b].map((value, channel) => mix(behind[channel], value, a));
-      const limit = auto ? mix(0.4, isDarkSite(piece) ? 0.42 : 0.12, clamp(a / 0.6)) : 0.3;
+      const limit = auto ? mix(0.4, isDarkSite(piece) ? 0.42 : 0.12, veil) : 0.3;
       const light = lumaOf({ r: red, g: green, b: blue });
       const ink = light > limit * (piece.ink === 'dark' ? 0.8 : 1.2) ? 'dark' : 'light';
       if (ink !== piece.ink) piece.onInk(ink);
       piece.ink = ink;
     }
   }
-  if (!sheet.inkDue || !plate.sharp || !bodies.some(piece => piece.settings().adaptive)) return false;
+  if (!sheet.inkDue || !plate.sharp || !bodies.some(piece => piece.settings().adaptive) || !canRead()) return false;
   if (engine.probe || now < sheet.inkAt) return true;
   sheet.inkDue = false;
   sheet.inkAt = now + 140;
@@ -3311,13 +4360,13 @@ const cutTo = shape => {
 };
 
 const frostStyle = (look, piece, shape) => {
-  const { borderRadius, tint, tintOpacity } = piece.settings();
-  const { r, g, b, a } = tintOf(piece, tint);
-  const filter = frostFilter(look, Math.max(look.frost, 6), a * tintOpacity);
+  const { color, cover } = tintOf(piece);
+  const [red, green, blue] = [color.r, color.g, color.b].map(value => value * 255);
+  const filter = frostFilter(look, Math.max(look.frost, 6), cover);
   const rim = (x, alpha) => `inset ${x}px ${x}px 0 0.5px rgb(255 255 255 / ${alpha * look.shine})`;
   return {
-    borderRadius: shape ? '' : `${borderRadius}px`,
-    background: `rgb(${r * 255} ${g * 255} ${b * 255} / ${a * Math.max(tintOpacity, 0.16)})`,
+    borderRadius: shape ? '' : `${piece.settings().borderRadius}px`,
+    background: `rgb(${red} ${green} ${blue} / ${Math.max(cover, color.a * 0.16)})`,
     boxShadow: `${rim(0.5, 0.4)}, ${rim(-0.5, 0.25)}, 0 8px 28px rgb(0 0 0 / ${0.26 * look.shadow})`,
     backdropFilter: filter,
     webkitBackdropFilter: filter,
@@ -3325,17 +4374,19 @@ const frostStyle = (look, piece, shape) => {
   };
 };
 
-const updatePanes = ({ look, canvas, bodies, outline, panes, blind, haze }) => {
+const updatePanes = sheet => {
+  const { look, canvas, outline, panes, blind, haze } = sheet;
+  const bodies = shownIn(sheet);
   while (panes.length > (blind ? bodies.length : 0)) panes.pop().remove();
   if (!blind) return;
-  bodies.forEach(({ x, y, w, h, radius, pull, flex, presence, tint }, i) => {
-    const filter = frostFilter(look, Math.max(haze, 3), tint.a);
+  bodies.forEach(({ x, y, w, h, radius, pull, flex, presence, coat }, i) => {
+    const filter = frostFilter(look, Math.max(haze, 3), coat.veil * 0.7);
     if (!panes[i]) {
       panes[i] = document.createElement('div');
       canvas.before(panes[i]);
     }
-    const left = x + pull[0].value - w / 2;
-    const top = y + pull[1].value - h / 2;
+    const left = x + pull.x - w / 2;
+    const top = y + pull.y - h / 2;
     Object.assign(panes[i].style, {
       position: 'absolute',
       left: '0',
@@ -3360,32 +4411,64 @@ const isVeiled = ({ host, page }) => {
   return false;
 };
 
+const isCalm = sheet =>
+  !shownIn(sheet).length &&
+  lensesOf(sheet).every(({ body, settings }) => body.rest === 1 && readColor(knobOf(settings())).a === 1);
+
+const isDrawn = ({ visible, view, body, shaped, outline, flat }) =>
+  visible && view && body && !flat && (!shaped || outline);
+
+const scaleOf = ({ view, gain }) => {
+  const { w, h } = view;
+  return Math.min(engine.dpr * Math.max(gain, 0.5), Math.sqrt(MAX_PIXELS / (w * h)), 4032 / Math.max(w, h));
+};
+
+const sizesOf = sheet => {
+  if (!isDrawn(sheet)) return [];
+  const boxes = shownIn(sheet).length ? [grow(sheet.view, 16)] : [];
+  for (const piece of sheet.bodies) {
+    for (const lens of piece.lenses) {
+      placeLens(piece, lens);
+      boxes.push(lens.view);
+    }
+  }
+  const scale = scaleOf(sheet);
+  return boxes.map(({ w, h }) => [Math.round(w * scale), Math.round(h * scale)]);
+};
+
 const drawSheet = (sheet, stage, now) => {
-  if (!sheet.visible || !sheet.view || !sheet.body || (sheet.shaped && !sheet.outline)) {
-    if (sheet.sign) clearSheet(sheet);
+  if (!isDrawn(sheet)) {
+    if (sheet.sign.length) clearSheet(sheet);
     return false;
   }
   if (isVeiled(sheet)) {
-    if (sheet.sign) sheet.ctx.clearRect(0, 0, sheet.canvas.width, sheet.canvas.height);
-    sheet.sign = '';
+    if (sheet.sign.length) sheet.ctx.clearRect(0, 0, sheet.canvas.width, sheet.canvas.height);
+    sheet.sign = [];
     return false;
   }
-  const refreshed = refreshPlate(sheet, stage);
+  const calm = isCalm(sheet);
+  const refreshed = !calm && refreshPlate(sheet, stage);
+  const live = !calm && sheet.plate.live;
   const sign = signatureOf(sheet);
   let busy = false;
-  const { detail } = engine;
-  if (sign !== sheet.sign) engine.moved = now;
-  const changed = sign !== sheet.sign || sheet.detail < detail;
-  const paced = sheet.plate.live && PACES[engine.pace.level].share > 1;
+  let renewed = false;
+  const scale = scaleOf(sheet);
+  const changed = sign.join() !== sheet.sign.join() || sheet.scale !== scale;
+  const paced = live && PACES[engine.pace.level] > 1;
   if (refreshed && paced && !changed) sheet.owed = true;
   else if (refreshed || changed || sheet.owed) {
-    const { w, h } = sheet.view;
-    stage.draw(sheet, Math.min(engine.dpr * Math.max(sheet.gain, 0.5) * detail, Math.sqrt(MAX_PIXELS / (w * h))));
+    const covers = sheet.bodies.map(piece => coverOf(piece, sheet.look));
+    const kept = !refreshed && !sheet.owed && sheet.scale === scale;
+    stage.draw(sheet, scale, kept ? staleOf(sheet, sign, covers) : null);
     updatePanes(sheet);
     busy = !sheet.shown;
-    Object.assign(sheet, { sign, detail, owed: false, inkDue: true, shown: true });
+    renewed = true;
+    Object.assign(sheet, { sign, scale, covers, owed: false, inkDue: true, shown: true });
   }
-  return readInk(sheet, stage, now) || sheet.plate.live || busy;
+  for (const piece of sheet.bodies) {
+    for (const lens of piece.lenses) drawLens(sheet, piece, lens, stage, sheet.scale, renewed);
+  }
+  return readInk(sheet, stage, now) || live || busy;
 };
 
 const catchFrames = stage => {
@@ -3402,8 +4485,7 @@ const update = (stage, now) => {
   let busy = false;
   if (engine.steady) tunePace(now, now - engine.time);
   engine.time = now;
-  engine.detail = now - engine.moved > 160 ? 1 : PACES[engine.pace.level].detail;
-  engine.dpr = Math.min(window.devicePixelRatio || 1, 2);
+  engine.dpr = Math.min(window.devicePixelRatio || 1, 3);
   engine.turns.clear();
   engine.resting = performance.now() < engine.due;
   engine.spent = 0;
@@ -3412,23 +4494,41 @@ const update = (stage, now) => {
     sheet.watch();
     if (sheet.visible) busy = measureSheet(sheet, dt) || busy;
   }
-  for (const page of engine.pages.values()) {
-    scan(page, now);
-    for (const sheet of page.order) busy = drawSheet(sheet, stage, now) || busy;
-  }
+  const pages = [...engine.pages.values()];
+  pages.forEach(page => scan(page, now));
+  const sheets = pages.flatMap(({ order }) => order);
+  stage.plan(sheets.flatMap(sizesOf));
+  for (const sheet of sheets) busy = drawSheet(sheet, stage, now) || busy;
   stage.flush();
   if (engine.spent > 12) engine.due = performance.now() + Math.min(250, (engine.spent - 12) * 2);
-  engine.steady = busy || engine.detail < 1 || performance.now() < engine.awake;
+  engine.steady = busy || performance.now() < engine.awake;
   if (engine.steady && !engine.frame) engine.frame = requestAnimationFrame(tick);
+};
+
+const dressPiece = ({ host }, bared, dress) => {
+  const { style } = host;
+  const old = bared ?? Object.fromEntries(Object.keys(dress).map(name => [name, style[name] ?? '']));
+  Object.assign(style, dress);
+  return old;
+};
+
+const frostLate = ({ pieces, onPlain }) => {
+  for (const piece of pieces) if (piece.late && !piece.bared) onPlain(piece);
+};
+
+const thaw = ({ pieces }) => {
+  for (const piece of pieces) {
+    if (!piece.bared) continue;
+    Object.assign(piece.host.style, piece.bared);
+    Object.assign(piece, { presence: 1, bared: null });
+  }
 };
 
 const fail = () => {
   engine.stop?.();
-  engine.sheets.forEach(sheet => {
-    clearSheet(sheet);
-    sheet.onPlain();
-  });
+  engine.sheets.forEach(clearSheet);
   Object.assign(engine, { stage: null, failed: true });
+  engine.sheets.forEach(sheet => sheet.pieces.forEach(sheet.onPlain));
 };
 
 const refresh = now => {
@@ -3441,15 +4541,41 @@ const refresh = now => {
   }
 };
 
+const updatePlain = now => {
+  const dt = clamp((now - engine.time) / 1000, 0, 0.05);
+  let busy = false;
+  Object.assign(engine, { frame: 0, time: now });
+  engine.turns.clear();
+  for (const { pieces, visible } of engine.sheets.values()) {
+    for (const piece of pieces) {
+      if (!visible || !piece.lenses.size) continue;
+      const { x, y, w, h, m } = frameOf(piece.host);
+      if (!w || !h) continue;
+      Object.assign(piece, { w, h, turn: m, spot: { x, y } });
+      for (const lens of piece.lenses) {
+        busy = moveLens(piece, lens, dt) || busy;
+        dressLens(piece, lens);
+      }
+    }
+  }
+  if (busy && engine.failed) engine.frame = requestAnimationFrame(tick);
+};
+
 const tick = now => {
   engine.frame = 0;
-  const state = engine.failed ? 'failed' : engine.stage?.ready();
-  if (state === 'failed') fail();
-  else if (state) {
+  const lensed = [...engine.sheets.values()].some(({ pieces }) => [...pieces].some(({ lenses }) => lenses.size));
+  const state = engine.failed ? 'failed' : engine.stage?.ready(lensed);
+  if (state === 'failed') {
+    fail();
+    updatePlain(now);
+  } else if (state) {
+    if (!engine.running) engine.sheets.forEach(thaw);
     engine.running = true;
     engine.beforePaint?.(() => refresh(now));
   } else if (engine.stage) {
+    engine.sheets.forEach(frostLate);
     engine.beforePaint?.(() => catchFrames(null));
+    updatePlain(now);
     wake();
   }
 };
@@ -3467,6 +4593,7 @@ const watchLayout = () => {
   ticker.dataset.glassStage = '';
   document.body.append(ticker);
   observer.observe(ticker);
+  engine.desk = ticker;
   engine.beforePaint = run => {
     pending = run;
     ticker.style.width = ticker.style.width === '1px' ? '2px' : '1px';
@@ -3474,11 +4601,20 @@ const watchLayout = () => {
   return () => {
     observer.disconnect();
     ticker.remove();
+    engine.desk = null;
   };
 };
 
 const watchDrift = () => {
+  const stateOf = () =>
+    [window.devicePixelRatio, ...(document.fonts || [])].filter(
+      face => typeof face === 'number' || face.status === 'loaded'
+    );
+  let known = [stateOf().length, window.devicePixelRatio].join();
   const beat = setInterval(() => {
+    const state = [stateOf().length, window.devicePixelRatio].join();
+    if (state !== known) renewAll(true);
+    known = state;
     if (engine.frame || document.hidden) return;
     let due = false;
     for (const page of engine.pages.values()) {
@@ -3510,10 +4646,10 @@ const start = () => {
     Object.assign(engine, { calm: calm.matches, solid: solid.matches, stark: stark.matches });
     wake();
   };
-  const onPointer = ({ type, pointerType, clientX: x, clientY: y }) => {
-    const lifted = pointerType === 'touch' && type !== 'pointermove' && type !== 'pointerdown';
-    engine.pointer = lifted ? null : { x, y };
-    wake();
+  const onPointer = ({ pointerType, clientX: x, clientY: y }) => {
+    if (pointerType === 'touch') return;
+    engine.pointer = { x, y };
+    if ([...engine.sheets.values()].some(sheet => sheet.visible && sheet.material().followPointer)) wake();
   };
   const onScroll = ({ target }) => {
     const whole = target === document;
@@ -3525,18 +4661,10 @@ const start = () => {
     }
     wake();
   };
-  const onResize = () => {
-    engine.pages.forEach(page => {
-      page.shifted = true;
-      page.bald.clear();
-    });
-    wake();
-  };
+  const onResize = () => renewAll();
   const events = [
     [window, 'pointermove', onPointer],
     [window, 'pointerdown', onPointer],
-    [window, 'pointerup', onPointer],
-    [window, 'pointercancel', onPointer],
     [window, 'scroll', onScroll],
     [window, 'resize', onResize],
     [calm, 'change', onPreference],
@@ -3555,8 +4683,7 @@ const start = () => {
     Object.assign(engine, { frame: 0, stop: null });
     engine.turns.clear();
     engine.retire = setTimeout(() => {
-      photos.clear();
-      casts.clear();
+      [photos, casts, shelf].forEach(store => store.clear());
       engine.stage?.gl.getExtension('WEBGL_lose_context')?.loseContext();
     }, 4000);
   };
@@ -3572,9 +4699,11 @@ const openStage = () => {
       return;
     }
     for (const sheet of engine.sheets.values()) {
-      Object.assign(sheet.plate, { sharp: null, soft: null, wide: null, version: -1 });
+      Object.assign(sheet.plate, { sharp: null, half: null, soft: null, fill: null, version: -1 });
+      Object.assign(sheet, { print: null, printed: null });
+      for (const { copy } of lensesOf(sheet)) Object.assign(copy, { texture: null, due: true });
       if (sheet.outline) sheet.outline.texture = engine.stage.uploadShape(sheet.outline);
-      sheet.sign = '';
+      sheet.sign = [];
     }
     wake();
   };
@@ -3606,18 +4735,18 @@ const createSheet = ({ host, canvas, pieces, root, shaped, material, onPlain }) 
     plate: {
       canvas: null,
       sharp: null,
+      half: null,
       soft: null,
-      wide: null,
+      fill: null,
       area: null,
       list: null,
       lower: new Map(),
       live: false,
-      detail: 1,
       cut: false,
       scale: 1,
       zoom: 1,
       dpr: 1,
-      frost: -1,
+      haze: -1,
       misty: false,
       version: -1,
       fade: null,
@@ -3625,21 +4754,25 @@ const createSheet = ({ host, canvas, pieces, root, shaped, material, onPlain }) 
     },
     panes: [],
     outline: null,
+    print: null,
+    printed: null,
+    scale: 1,
     root: { x: 0, y: 0, w: 0, h: 0 },
     corner: null,
     map: { m: UNIT, x: 0, y: 0 },
     gain: 1,
-    span: 80,
+    bulk: 0,
     haze: 0,
     body: null,
     frame: null,
     view: null,
     place: '',
-    sign: '',
+    sign: [],
+    covers: [],
     visible: true,
+    flat: false,
     shown: false,
     blind: false,
-    detail: 1,
     owed: false,
     drawn: 0,
     inkAt: 0,
@@ -3651,12 +4784,14 @@ const createSheet = ({ host, canvas, pieces, root, shaped, material, onPlain }) 
         nearby.observe(node);
       }
     },
-    setOutline: outline => {
+    setOutline: (outline, flat = false) => {
       const { stage } = engine;
       if (sheet.outline) stage?.gl.deleteTexture(sheet.outline.texture);
       const id = performance.now();
       sheet.outline = outline && stage ? { ...outline, id, texture: stage.uploadShape(outline) } : null;
       sheet.shaped = Boolean(sheet.outline);
+      sheet.flat = flat;
+      if (flat) pieces.forEach(onPlain);
       wake();
     },
     destroy: () => {
@@ -3693,7 +4828,7 @@ const createSheet = ({ host, canvas, pieces, root, shaped, material, onPlain }) 
   return sheet;
 };
 
-const createPiece = ({ host, content, settings, delay, onInk }) => {
+const createPiece = ({ host, content, settings, lenses, delay, onInk }) => {
   const still = delay === null || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const piece = {
     host,
@@ -3704,7 +4839,8 @@ const createPiece = ({ host, content, settings, delay, onInk }) => {
     delay: delay || 0,
     age: 0,
     presence: still ? 1 : 0,
-    bare: false,
+    late: false,
+    bared: null,
     x: 0,
     y: 0,
     w: 0,
@@ -3713,64 +4849,974 @@ const createPiece = ({ host, content, settings, delay, onInk }) => {
     own: UNIT,
     flex: UNIT,
     css: '',
+    glow: 0,
     plain: '',
-    tint: {},
+    coat: { r: 1, g: 1, b: 1, deepR: 1, deepG: 1, deepB: 1, even: 0 },
     spot: { x: 0, y: 0 },
     seen: null,
-    speed: { x: 0, y: 0 },
     held: null,
-    press: spring(),
-    pull: [spring(), spring()],
-    stretch: [spring(), spring(), spring()],
-    touch: { x: 0, y: 0, size: 20, glow: spring() },
-    leave: () => clearTimeout(late)
+    turn: UNIT,
+    bend: UNIT,
+    pull: { x: 0, y: 0 },
+    press: createPress(),
+    lenses,
+    release: null,
+    leave: () => {
+      clearTimeout(late);
+      piece.release?.();
+      dressPlain(piece, null);
+      Object.assign(content.style, { transform: '', willChange: '' });
+      content.style.removeProperty('--glass-press');
+    }
   };
   const late = setTimeout(() => {
     if (engine.running) return;
-    piece.bare = true;
-    content.style.opacity = '';
+    piece.late = true;
+    wake();
   }, 1500);
   if (still) content.style.opacity = '';
   return piece;
 };
 
-const holdPiece = (piece, event) => {
-  const { clientX, clientY, pointerId } = event;
-  const { touch, spot } = piece;
-  const held = { from: { ...spot }, by: { x: 0, y: 0 } };
-  const aim = (x, y) => {
-    const { left, top, width, height } = piece.host.getBoundingClientRect();
-    touch.x = (clamp((x - left) / width) - 0.5) * piece.w;
-    touch.y = (clamp((y - top) / height) - 0.5) * piece.h;
+const skipClick = () => {
+  const skip = event => {
+    event.preventDefault();
+    event.stopPropagation();
   };
-  const move = next => {
-    if (next.pointerId !== pointerId) return;
-    held.by = { x: next.clientX - clientX, y: next.clientY - clientY };
-    aim(next.clientX, next.clientY);
-    wake();
-  };
+  window.addEventListener('click', skip, true);
+  setTimeout(() => window.removeEventListener('click', skip, true), 60);
+};
+
+const holdPointer = (event, move, drop, quiet = false) => {
+  const { pointerId, pointerType, isTrusted } = event;
   const ends = ['pointerup', 'pointercancel', 'contextmenu', 'blur'];
-  const drop = next => {
-    if (next.type.startsWith('pointer') && next.pointerId !== pointerId) return;
-    piece.held = null;
-    window.removeEventListener('pointermove', move);
-    ends.forEach(name => window.removeEventListener(name, drop));
-    wake();
+  const onMove = next => {
+    if (next.pointerId === pointerId) move(next.clientX, next.clientY, next.timeStamp / 1000);
   };
+  const onEnd = next => {
+    if (quiet && next.type === 'contextmenu' && pointerType === 'touch' && isTrusted) {
+      next.preventDefault();
+      return;
+    }
+    if (next.type.startsWith('pointer') && next.pointerId !== pointerId) return;
+    release();
+    drop(next.type !== 'pointerup', next.timeStamp / 1000);
+  };
+  const release = () => {
+    window.removeEventListener('pointermove', onMove);
+    ends.forEach(name => window.removeEventListener(name, onEnd));
+  };
+  window.addEventListener('pointermove', onMove);
+  ends.forEach(name => window.addEventListener(name, onEnd));
+  return release;
+};
+
+const holdPiece = (piece, event) => {
+  const held = { x: event.clientX, y: event.clientY };
+  if (piece.held || !piece.w) return;
   piece.held = held;
-  touch.size = 16;
-  aim(clientX, clientY);
-  window.addEventListener('pointermove', move);
-  ends.forEach(name => window.addEventListener(name, drop));
+  pressDown(piece.press, ...localOf(piece, held), piece.w, piece.h);
+  piece.release = holdPointer(
+    event,
+    (x, y) => {
+      Object.assign(held, { x, y });
+      wake();
+    },
+    () => {
+      piece.held = null;
+      pressUp(piece.press);
+      wake();
+    }
+  );
   wake();
 };
+const lensesOf = ({ bodies }) => bodies.flatMap(({ lenses }) => [...lenses]);
+
+const isSmall = ({ control }) => control === 'slider' || control === 'switch';
+
+const knobOf = settings => {
+  const { tint } = settings;
+  return tint !== 'auto' ? tint : isSmall(settings) ? '#ffffff' : 'transparent';
+};
+
+const fingerprint = root => {
+  let leaf = root;
+  while (leaf.firstElementChild) leaf = leaf.firstElementChild;
+  return [root, leaf].map(node => getComputedStyle(node).color).join('|');
+};
+
+const ENDS = 'a, button, label, [role="tab"], [role="radio"]';
+
+const itemsIn = root => {
+  const within = (node, name) => {
+    const found = node?.closest(name);
+    return Boolean(found && found !== root && root.contains(found));
+  };
+  const ends = [...root.querySelectorAll(ENDS)].filter(
+    node => !within(node.parentElement, ENDS) && !within(node, '[data-glass-stage]') && !within(node, '[inert]')
+  );
+  if (ends.length > 1) return ends;
+  const inner = node => [...node.children].filter(child => !child.matches('[data-glass-stage]'));
+  let all = inner(root);
+  while (all.length === 1 && all[0].childElementCount && !all[0].matches(ENDS)) all = inner(all[0]);
+  const isEmpty = node => !node.innerHTML.trim() && !node.matches(`${ENDS}, img, svg, canvas, video`);
+  return all.length === 1 && isEmpty(all[0]) ? [] : all;
+};
+
+const copyLens = (sheet, piece, lens, stage) => {
+  const { copy, box, face } = lens;
+  const { filled } = lens.settings();
+  const { w, h, spot, content } = piece;
+  const roots = filled ? [face, content] : [content];
+  const [root] = roots;
+  const scale = Math.max(engine.dpr, 2);
+  const flat = turnOf(root) === UNIT;
+  const [left, top] = [spot.x - w / 2, spot.y - h / 2];
+  const part = value => (flat ? value * scale - Math.floor(value * scale) : 0);
+  const [dx, dy] = [part(left) / scale, part(top) / scale];
+  const mark = [w, h, scale, dx.toFixed(2), dy.toFixed(2), filled, misses.loads, ...roots.map(fingerprint)].join();
+  if (!copy.due && copy.mark === mark) return false;
+  let live = roots.some(node => node.getAnimations({ subtree: true }).some(({ playState }) => playState === 'running'));
+  const [lost, late] = [misses.lost, misses.count];
+
+  const area = { x: -8 - dx, y: -8 - dy, w: Math.ceil(w) + 17, h: Math.ceil(h) + 17 };
+  const [wide, tall] = [Math.round(area.w * scale), Math.round(area.h * scale)];
+  copy.canvas ??= tuckCanvas(lens.box);
+  copy.area = area;
+  resizeCanvas(copy.canvas, wide, tall * roots.length);
+  const ctx = copy.canvas.getContext('2d');
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, copy.canvas.width, copy.canvas.height);
+  roots.forEach((node, row) => {
+    const rect = node.getBoundingClientRect();
+    const around = grow({ x: 0, y: 0, w: rect.width, h: rect.height }, 40);
+    const { entries } = readPage(
+      { root: node, reaches: new Map(), bald: new Set(), movers: new Set() },
+      new Map([[sheet, around]]),
+      engine.sheets
+    );
+    const items = entries.filter(entry => 'node' in entry && (node === face || !box.contains(entry.node)));
+    if (items.some(({ sealed }) => sealed)) misses.lost++;
+    live ||= items.some(item => item.live);
+    const turn = inverse(turnOf(node));
+    const [cx, cy] = [rect.width / 2, rect.height / 2];
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.beginPath();
+    ctx.rect(0, tall * row, wide, tall);
+    ctx.clip();
+    paintItems(ctx, items, around, scale, '', [], turn, {
+      x: area.x - w / 2 + turn[0] * cx + turn[2] * cy,
+      y: area.y - h / 2 + turn[1] * cx + turn[3] * cy - (tall * row) / scale
+    });
+    ctx.restore();
+  });
+  Object.assign(copy, { mark, due: live, lost: misses.lost > lost || misses.count > late });
+  if (live) wake();
+  try {
+    if (!copy.lost) stage.stamp(copy);
+  } catch {
+    copy.canvas.remove();
+    Object.assign(copy, { canvas: null, lost: true });
+  }
+  return true;
+};
+
+const pickItems = ({ settings, spots, body, copy }) => {
+  const near = item => Math.abs(item.x - body.x);
+  const all = settings().filled || !isSmall(settings()) ? spots : [];
+  copy.items = all.length > MAX_ITEMS ? [...all].sort((a, b) => near(a) - near(b)).slice(0, MAX_ITEMS) : all;
+};
+
+const isHidden = ({ box, settings, spots }) =>
+  getComputedStyle(box).visibility === 'hidden' || !(spots.length || isSmall(settings()));
+
+const placeLens = (piece, lens) => {
+  const { w, h, bend, pull, spot, turn } = piece;
+  const { body } = lens;
+  const [width, height] = sizeOf(lens, lens.motion.index, true);
+  const wide = (Math.max(body.w, width) * 1.25 * bend[0]) / 2 + 6;
+  const tall = (Math.max(body.h, height) * 1.15 * bend[3]) / 2 + 5;
+  const x = w / 2 + bend[0] * (body.x - w / 2) + pull.x;
+  const y = h / 2 + pull.y;
+  const snap = (value, start) =>
+    turn === UNIT ? Math.floor((value + start) * engine.dpr) / engine.dpr - start : value;
+  const size = value => Math.ceil(value / 8) * 8;
+  lens.view = {
+    x: snap(x - wide, spot.x - w / 2),
+    y: snap(y - tall, spot.y - h / 2),
+    w: size(wide * 2 + 1),
+    h: size(tall * 2 + 14)
+  };
+};
+
+const drawLens = (sheet, piece, lens, stage, scale, renewed) => {
+  if (isHidden(lens)) {
+    if (lens.sign) lens.ctx.clearRect(0, 0, lens.canvas.width, lens.canvas.height);
+    if (lens.plain) undressLens(piece, lens);
+    lens.sign = '';
+    return;
+  }
+  const fresh = sheet.printed && !sheet.blind && copyLens(sheet, piece, lens, stage);
+  if (!sheet.printed || sheet.blind || lens.copy.lost) {
+    dressLens(piece, lens);
+    return;
+  }
+  placeLens(piece, lens);
+  pickItems(lens);
+  const { body, view } = lens;
+  const { look, light } = sheet;
+  const { press, coat } = piece;
+  const values = [
+    ...Object.values(body),
+    ...Object.values(view),
+    ...piece.bend,
+    piece.pull.x,
+    piece.pull.y,
+    coat.shade
+  ];
+  values.push(...glowOf(press));
+  values.push(look.shine, look.refraction, light.value * 0.05, scale);
+  const { tint, vibrant } = lens.settings();
+  const sign = `${values.map(value => Math.round(value * 2000)).join()}|${tint}|${vibrant}`;
+  if (!renewed && !fresh && sign === lens.sign) return;
+  lens.sign = sign;
+  stage.drawLens(sheet, piece, lens, scale);
+  sheet.drawn++;
+  const back = inverse(piece.bend);
+  const away = piece.pull;
+  lens.box.style.transform =
+    piece.bend === UNIT
+      ? ''
+      : `matrix(${back[0].toFixed(6)},0,0,${back[3].toFixed(6)},${(-away.x * back[0]).toFixed(4)},${(-away.y * back[3]).toFixed(4)})`;
+  if (lens.plain) undressLens(piece, lens);
+};
+
+const punch = ({ content, w }, { box }, hole) => {
+  const home = content.getBoundingClientRect();
+  for (const node of content.children) {
+    if (!(node instanceof HTMLElement) || node.contains(box)) continue;
+    if (!hole) {
+      node.style.clipPath = '';
+      continue;
+    }
+    const { left, top } = node.getBoundingClientRect();
+    const scale = home.width / w || 1;
+    const [x, y] = [hole.x - (left - home.left) / scale, hole.y - (top - home.top) / scale];
+    const half = Math.min(hole.w, hole.h) / 2;
+    const [start, end, down] = [x + half, x + hole.w - half, y + hole.h].map(value => value.toFixed(2));
+    const curve = `A${half.toFixed(2)} ${half.toFixed(2)} 0 0 1`;
+    const pill = `M${start} ${y.toFixed(2)}H${end}${curve} ${end} ${down}H${start}${curve} ${start} ${y.toFixed(2)}Z`;
+    node.style.clipPath = `path(evenodd, "M-999 -999H9999V9999H-999Z${pill}")`;
+  }
+};
+
+const undressLens = (piece, lens) => {
+  lens.plain = '';
+  Object.assign(lens.canvas.style, { background: '', borderRadius: '', boxShadow: '' });
+  Object.assign(lens.face.parentElement.style, { opacity: '', clipPath: '' });
+  punch(piece, lens, null);
+};
+
+const dressLens = (piece, lens) => {
+  if (isHidden(lens)) {
+    if (lens.plain) undressLens(piece, lens);
+    return;
+  }
+  const { body, canvas, face } = lens;
+  const settings = lens.settings();
+  const [w, h] = [body.w * body.sx, body.h * body.sy];
+  const [left, top] = [body.x - w / 2, (piece.h - h) / 2];
+  const veil = isDim(piece) ? 'rgb(255 255 255 / 0.14)' : 'rgb(0 0 0 / 0.08)';
+  const edges = [top, piece.w - left - w, piece.h - top - h, left].map(edge => `${edge.toFixed(2)}px`);
+  const dress = {
+    width: `${w.toFixed(2)}px`,
+    height: `${h.toFixed(2)}px`,
+    transform: `translate(${left.toFixed(2)}px,${top.toFixed(2)}px)`,
+    background: settings.tint === 'auto' && !isSmall(settings) ? veil : knobOf(settings),
+    borderRadius: '999px',
+    boxShadow: isSmall(settings) ? '0 1px 8px rgb(0 0 0 / 0.16)' : ''
+  };
+  const cut = `inset(${edges.join(' ')} round 999px)`;
+  const plain = JSON.stringify(dress);
+  if (plain === lens.plain) return;
+  Object.assign(lens, { plain, sign: '' });
+  resizeCanvas(canvas, 1, 1);
+  Object.assign(canvas.style, dress);
+  Object.assign(
+    face.parentElement.style,
+    settings.filled ? { opacity: '1', clipPath: cut } : { opacity: '', clipPath: '' }
+  );
+  punch(piece, lens, settings.filled ? { x: left, y: top, w, h } : null);
+};
+
+const createLens = ({ box, face, canvas, settings }, content) => {
+  const copy = { canvas: null, texture: null, area: null, items: [], mark: '', due: true, lost: false };
+  const renew = () => {
+    copy.due = true;
+    lens.stale = true;
+    wake();
+  };
+  const watcher = new MutationObserver(records => {
+    const own = ({ target, attributeName }) =>
+      (target === content && attributeName === 'style') || (box.contains(target) && !face.contains(target));
+    if (!records.every(own)) renew();
+  });
+  const onFocus = ({ type, target }) => {
+    if (type === 'focusout' || target.matches(':focus-visible')) renew();
+  };
+  const names = ['transitionrun', 'transitionend', 'animationstart', 'animationend', 'load', 'scroll'];
+  const turns = ['focusin', 'focusout'];
+  const grip = {
+    touchAction: settings().control === 'tabs' ? 'none' : 'pan-y',
+    userSelect: 'none',
+    webkitUserSelect: 'none',
+    webkitTouchCallout: 'none',
+    webkitTapHighlightColor: 'transparent'
+  };
+  const stay = event => event.preventDefault();
+  Object.assign(content.style, grip);
+  content.addEventListener('dragstart', stay);
+  watcher.observe(content, { subtree: true, childList: true, characterData: true, attributes: true });
+  names.forEach(name => content.addEventListener(name, renew, { capture: true, passive: true }));
+  turns.forEach(name => content.addEventListener(name, onFocus));
+  const lens = {
+    box,
+    face,
+    canvas,
+    settings,
+    copy,
+    ctx: canvas.getContext('2d'),
+    view: null,
+    sign: '',
+    drawn: 0,
+    spots: [],
+    nodes: [],
+    sizes: new ResizeObserver(renew),
+    stale: true,
+    fit: '',
+    full: 0,
+    mark: '',
+    plain: '',
+    body: { x: 0, w: 0, h: 0, sx: 1, sy: 1, rest: 1, out: 0, face: 0, magnify: 1 },
+    motion: null,
+    release: null,
+    leave: last => {
+      watcher.disconnect();
+      lens.sizes.disconnect();
+      lens.release?.();
+      if (last) Object.assign(content.style, Object.fromEntries(Object.keys(grip).map(name => [name, ''])));
+      content.style.removeProperty('--glass-fill');
+      content.removeEventListener('dragstart', stay);
+      names.forEach(name => content.removeEventListener(name, renew, true));
+      turns.forEach(name => content.removeEventListener(name, onFocus));
+      if (lens.plain) undressLens({ content, w: 1 }, lens);
+      copy.canvas?.remove();
+      engine.stage?.gl.deleteTexture(copy.texture);
+    }
+  };
+  return lens;
+};
+const HANG = 0.22;
+const LEAD = 0.016;
+const SLOP = 10;
+const FLING = 110;
+const TINY = 1e-6;
+const FADE = [0.4, 1];
+const UNEVEN = [0.6, 0.85];
+
+const LARGE = {
+  size: [98, 54],
+  warp: [0, 9, 0],
+  rise: [0.25, 1],
+  fall: [0.25, 1],
+  kick: [0, 0],
+  settle: [0.4, 0.85],
+  follow: [0.2, 0.85],
+  wait: 0
+};
+
+const SMALL = {
+  size: [37, 24],
+  magnify: 1,
+  rise: [0.27, 0.625],
+  fall: [0.5, 0.7],
+  kick: [17.33, 2.527],
+  follow: [0.3, 1]
+};
+
+const HABITS = {
+  tabs: { ...LARGE, grow: [16, 16], magnify: 1.16, snap: edge => Math.floor(edge + TINY) },
+  segments: { ...LARGE, grow: [24, 16], magnify: 1 },
+  switch: {
+    ...SMALL,
+    grow: [21, 43 / 3],
+    warp: [50, 9, 50],
+    settle: [0.3, 1],
+    wait: FRAME,
+    snap: edge => Math.round(edge * 3) / 3
+  },
+  slider: { ...SMALL, grow: [20.35, 13.2], warp: [50, 0, 0], settle: [0.4, 1], wait: 0 }
+};
+
+const swing = (value = 0) => ({ ...spring(value), bounce: [1, 1] });
+
+const aim = (s, target, bounce, kick = 0) => {
+  s.speed += kick * (target - s.target);
+  Object.assign(s, { target, bounce });
+};
+
+const isStill = ({ value, target, speed }, near = 0.001) =>
+  Math.abs(value - target) < near && Math.abs(speed) < near * 10;
+
+const resist = excess => (excess * 6.6) / (12 + 0.55 * Math.abs(excess));
+
+const partsOf = ({ x, w, h, rest, out, face, magnify, sx, sy, drift }) => [
+  x,
+  w,
+  h,
+  rest,
+  out,
+  face,
+  magnify,
+  sx,
+  sy,
+  drift
+];
+
+const sizeOf = ({ spots, settings }, index, lifted) => {
+  const { control, width, height } = settings();
+  const { size, grow: by } = HABITS[control];
+  const spot = isSmall({ control }) ? null : spots[index];
+  const [wide, tall] = [width, height].map((own, i) =>
+    Number.isFinite(own) ? Number(own) : (spot && [spot.w, spot.h][i]) || size[i]
+  );
+  return lifted ? [wide + by[0], tall + by[1]] : [wide, tall];
+};
+
+const claim = ({ spots, settings, motion }, x, any = false) => {
+  const free = spots.map((_, i) => i).filter(i => any || !spots[i].off);
+  if (!free.length) return motion.index;
+  const first = free.find(i => Math.abs(x - spots[i].x) <= spots[i].w / 2 + TINY);
+  if (settings().control === 'tabs' && first !== undefined) return first;
+  return free.reduce((best, i) => (Math.abs(x - spots[i].x) < Math.abs(x - spots[best].x) ? i : best));
+};
+
+const endsOf = (lens, w) => {
+  const { control, inset } = lens.settings();
+  const half = sizeOf(lens, 0, false)[0] / 2;
+  if (control === 'tabs') return [half, w - half];
+  if (control === 'slider') return [inset + half, w - inset - half];
+  const all = lens.spots.map(({ x }) => x);
+  return [Math.min(...all), Math.max(...all)];
+};
+
+const thumbAt = (lens, w, x) => {
+  const [low, high] = endsOf(lens, w);
+  return low + (clamp(x, 0, w) / w) * (high - low) + resist(x - clamp(x, 0, w)) * 1.135;
+};
+
+const centerOf = (piece, lens) => {
+  const { x, sx, drift } = lens.motion;
+  const base = lens.settings().control === 'slider' ? thumbAt(lens, piece.w, x.value) : x.value;
+  return base + sx.value * drift.value;
+};
+
+const markSlider = ({ w, content }, lens) => {
+  const { value } = lens.motion.x;
+  const [low, high] = endsOf(lens, w);
+  const spot = low + (clamp(value, 0, w) / w) * (high - low);
+  const near = end => clamp(1 - Math.abs(end - spot) / 5.5);
+  const mark = `${(spot + (w - high) * near(high) - low * near(low)).toFixed(3)}px`;
+  if (mark === lens.mark) return;
+  lens.mark = mark;
+  lens.copy.due = true;
+  content.style.setProperty('--glass-fill', mark);
+};
+
+const liftLens = lens => {
+  const m = lens.motion;
+  const { rise, warp, magnify, kick } = HABITS[lens.settings().control];
+  const [w, h] = sizeOf(lens, m.index, true);
+  if (!m.lifted && isStill(m.rest)) place(m.out, warp[0]);
+  Object.assign(m, { lifted: true, liftAt: Infinity, liftedAt: m.clock });
+  aim(m.w, w, m.uneven ? UNEVEN : rise, kick[0]);
+  aim(m.h, h, m.uneven ? UNEVEN : rise, kick[0]);
+  aim(m.rest, 0, rise, kick[0]);
+  aim(m.out, warp[1], rise, kick[0]);
+  aim(m.face, 17.5, rise, kick[0]);
+  aim(m.magnify, magnify, rise, kick[0]);
+};
+
+const dropLens = lens => {
+  const m = lens.motion;
+  const { fall, warp, kick } = HABITS[lens.settings().control];
+  const [w, h] = sizeOf(lens, m.index, false);
+  Object.assign(m, { lifted: false, leaving: false });
+  aim(m.w, w, fall, kick[1]);
+  aim(m.h, h, fall, kick[1]);
+  aim(m.out, warp[2], fall, kick[1]);
+  aim(m.magnify, 1, fall, kick[1]);
+  aim(m.rest, 1, FADE);
+  aim(m.face, 0, FADE);
+};
+
+const isDue = ({ clock, leaving, close, liftAt, liftedAt }) =>
+  leaving && close && liftAt === Infinity && clock >= liftedAt + HANG - TINY;
+
+const isRested = m =>
+  !m.leaving &&
+  m.liftAt === Infinity &&
+  m.glideAt === Infinity &&
+  partsOf(m).every((part, i) => isStill(part, i < 3 ? 0.01 : 0.001));
+
+const raise = lens => {
+  const m = lens.motion;
+  const { wait } = HABITS[lens.settings().control];
+  if (wait) m.liftAt = m.clock + wait;
+  else liftLens(lens);
+};
+
+const glideTo = (lens, x, bounce) => {
+  const m = lens.motion;
+  if (Math.abs(x - m.x.target) > TINY) aim(m.x, x, bounce);
+};
+
+const settleLens = lens => {
+  const spot = lens.spots[lens.motion.index];
+  if (spot) glideTo(lens, spot.x, HABITS[lens.settings().control].settle);
+};
+
+const pressLens = (piece, lens, x, hit, time) => {
+  const m = lens.motion;
+  const { control } = lens.settings();
+  const { index } = m;
+  if (isRested(m)) m.beatAt = m.clock;
+  Object.assign(m, { held: true, grabbed: true, turned: false, uneven: false, first: index });
+  Object.assign(m, { finger: x, reach: 0, side: 0, movedAt: time, trail: [{ time, x }] });
+  if (control === 'slider') {
+    m.grabbed = Math.abs(x - centerOf(piece, lens)) <= sizeOf(lens, 0, false)[0] / 2 + 12;
+    if (!m.grabbed) return;
+    place(m.x, m.x.value);
+    Object.assign(m, { origin: m.x.value, glideAt: Infinity });
+  } else {
+    const asked = hit < 0 ? claim(lens, x) : hit;
+    if (control === 'segments') Object.assign(m, { asked, grabbed: asked === index });
+    else if (control === 'tabs') {
+      m.index = asked;
+      m.uneven = Math.abs(sizeOf(lens, asked, false)[0] - sizeOf(lens, index, false)[0]) > 0.01;
+      settleLens(lens);
+    }
+    m.origin = lens.spots[m.index]?.x ?? m.x.value;
+    if (!m.grabbed) return;
+  }
+  Object.assign(m, { leaving: false, close: false });
+  raise(lens);
+};
+
+const remember = (m, x, time) => {
+  const last = m.trail[m.trail.length - 1];
+  const later = time > last.time + TINY;
+  const kept = m.trail.filter(sample => (sample === last ? later : sample.time > time - 0.2));
+  if (x !== last.x) m.movedAt = time;
+  m.trail = [...kept, { time: later ? time : last.time, x }];
+};
+
+const dragLens = (piece, lens, x, time) => {
+  const m = lens.motion;
+  const { control } = lens.settings();
+  const { follow, snap } = HABITS[control];
+  const travel = x - m.finger;
+  m.reach = Math.max(m.reach, Math.abs(travel));
+  if (!m.grabbed) {
+    if (control === 'segments') m.asked = claim(lens, x);
+    return;
+  }
+  if (control === 'slider') {
+    remember(m, x, time);
+    if (m.side) place(m.x, m.origin + travel - m.side * SLOP);
+    else if (m.reach >= SLOP) m.side = Math.sign(travel);
+    return;
+  }
+  if (!m.reach || !lens.spots.length) return;
+  const [low, high] = endsOf(lens, piece.w);
+  const free = m.origin + travel;
+  const inside = clamp(free, low, high);
+  const wanted = control === 'tabs' ? inside : inside + resist(free - inside);
+  if (control === 'switch') {
+    const side = free < low - 5 - TINY ? 0 : free > high + 5 + TINY ? 1 : m.index;
+    if (side !== m.index) Object.assign(m, { index: side, turned: true });
+  } else {
+    const before = sizeOf(lens, m.index, false)[0];
+    m.index = claim(lens, wanted);
+    const wider = sizeOf(lens, m.index, false)[0] - before;
+    m.w.value += wider;
+    m.w.target += wider;
+  }
+  const half = sizeOf(lens, m.index, true)[0] / 2;
+  glideTo(lens, snap ? snap(wanted - half) + half : wanted, follow);
+};
+
+const sampleAt = (trail, time) => {
+  const next = trail.findIndex(sample => sample.time >= time);
+  if (next < 1) return trail[0];
+  const [from, to] = [trail[next - 1], trail[next]];
+  return { time, x: mix(from.x, to.x, (time - from.time) / (to.time - from.time)) };
+};
+
+const sampleBefore = (trail, { time }) => {
+  const last = trail.filter(sample => sample.time < time - TINY).pop();
+  return last && sampleAt(trail, Math.min(last.time, time - FRAME));
+};
+
+const paceOver = (from, to) => (to.x - from.x) / (to.time - from.time);
+
+const throwLens = (piece, m, time) => {
+  const now = m.trail[m.trail.length - 1];
+  const before = sampleBefore(m.trail, now);
+  const older = before && sampleBefore(m.trail, before);
+  let hurl = 0;
+  if (before && time - m.movedAt <= 0.04) {
+    hurl = paceOver(before, now);
+    if (older) hurl = mix(hurl, paceOver(older, before), 0.8);
+  }
+  const leap = Math.abs(hurl) > FLING ? sampleAt(m.trail, now.time - FRAME).x - now.x + 0.099 * hurl : 0;
+  Object.assign(m, { hurl, goal: clamp(m.x.value + leap, 0, piece.w), glideAt: m.clock + 0.0198 });
+};
+
+const seekLens = (piece, lens) => {
+  const m = lens.motion;
+  const [low, high] = endsOf(lens, piece.w);
+  m.goal = clamp((m.finger - low) / (high - low)) * piece.w;
+  aim(m.x, m.goal, HABITS.slider.settle);
+};
+
+const releaseLens = (piece, lens, time, lost) => {
+  const m = lens.motion;
+  const { control } = lens.settings();
+  let close = true;
+  m.held = false;
+  if (control === 'slider') {
+    m.goal = clamp(m.x.value, 0, piece.w);
+    if (m.side) throwLens(piece, m, lost ? Infinity : time);
+    else if (!m.grabbed && !lost && m.reach < SLOP) seekLens(piece, lens);
+    if (!m.grabbed) return;
+  } else {
+    if (lost && m.grabbed) m.index = m.first;
+    else if (control === 'segments' && !m.grabbed && !lost) {
+      m.index = m.asked;
+      raise(lens);
+    } else if (control === 'switch' && !m.turned) m.index = 1 - m.index;
+    if (control === 'tabs') close = Math.abs(centerOf(piece, lens) - m.x.target) < 8;
+    settleLens(lens);
+  }
+  Object.assign(m, { leaving: m.lifted || m.liftAt < Infinity, leftAt: m.clock, close, asked: m.index });
+  if (isDue(m)) dropLens(lens);
+};
+
+const flingLens = lens => {
+  const m = lens.motion;
+  m.glideAt = Infinity;
+  aim(m.x, m.goal, HABITS.slider.settle);
+  m.x.speed = m.hurl;
+};
+
+const tellLens = (piece, lens) => {
+  const m = lens.motion;
+  const { control, value, onChange } = lens.settings();
+  const share = clamp((m.held ? m.x.value : m.goal) / piece.w);
+  const next = control === 'slider' ? Math.round(share * 1e4) / 1e4 : m.index;
+  if (next === m.told && (m.held || value === undefined || value === next)) return;
+  m.told = next;
+  onChange?.(next);
+};
+
+const beatLens = (piece, lens, { x, y }) => {
+  const m = lens.motion;
+  if (isDue(m)) dropLens(lens);
+  const soft = engine.calm ? 0 : piece.settings().elasticity;
+  const [w, h] = sizeOf(lens, m.index, m.lifted);
+  const bulk = clamp((Math.min(w, h) - 37) / 33);
+  const [high, low] = [mix(0.1, 0.15, bulk), mix(0.1, 0.25, bulk)];
+  const bounce = [mix(0.444, 0.5, bulk), mix(0.56, 0.9, bulk)];
+  const amount = m.push / mix(2000, 2500, bulk);
+  const room = mix(10, 100, bulk);
+  const tail = (high + low) / 3;
+  const soften = value => {
+    const inside = clamp(value, -low, high);
+    return soft * (inside + tail * Math.tanh((0.55 * (value - inside)) / tail));
+  };
+  const wide = soften(amount * Math.min(high, room / w));
+  aim(m.sx, 1 + wide, bounce);
+  aim(m.sy, 1 + soften(-amount * Math.min(low, room / h)), bounce);
+  aim(m.drift, (-Math.sign(m.smooth) * wide * w) / 2, bounce);
+
+  const center = centerOf(piece, lens);
+  const goal = lens.settings().control === 'slider' ? thumbAt(lens, piece.w, m.x.target) : m.x.target;
+  const seen = x + center * y;
+  const before = Math.abs(m.smooth);
+  m.pace = mix(m.pace, m.seen === null ? 0 : (seen - m.seen) / FRAME, 0.3);
+  m.smooth = mix(m.smooth, m.pace, 0.3);
+  m.push = mix(m.push, (Math.abs(m.smooth) - before) / FRAME, 0.3);
+  m.seen = seen;
+  if (m.leaving && m.clock >= m.leftAt + FRAME - TINY && Math.abs(center - goal) < 16) m.close = true;
+};
+
+const runLens = (piece, lens, seat, dt) => {
+  const m = lens.motion;
+  const from = m.seat ?? seat;
+  const start = m.clock;
+  const end = start + dt;
+  while (m.clock < end) {
+    const beat = m.beatAt < end - TINY ? m.beatAt : end;
+    const next = Math.max(m.clock, Math.min(end, beat, m.liftAt, m.glideAt));
+    for (const part of partsOf(m)) chase(part, part.target, part.bounce, next - m.clock);
+    m.clock = next;
+    if (next >= m.liftAt - TINY) liftLens(lens);
+    if (next >= m.glideAt - TINY) flingLens(lens);
+    if (next >= end || next < m.beatAt - TINY) continue;
+    const share = (next - start) / dt;
+    m.beatAt += FRAME;
+    beatLens(piece, lens, { x: mix(from.x, seat.x, share), y: mix(from.y, seat.y, share) });
+  }
+  m.seat = seat;
+};
+
+const reachLens = (piece, lens, after) => {
+  const m = lens.motion;
+  const late = clamp(after - m.ahead, 0, 0.05);
+  if (!late || !m.seat) return;
+  runLens(piece, lens, m.seat, late);
+  m.ahead += late;
+};
+
+const openMotion = (piece, lens) => {
+  const { control, value = 0 } = lens.settings();
+  const index = control === 'slider' ? 0 : clamp(Math.round(value), 0, Math.max(lens.spots.length - 1, 0));
+  const [w, h] = sizeOf(lens, index, false);
+  return {
+    clock: 0,
+    beatAt: FRAME,
+    ahead: 0,
+    seat: null,
+    first: index,
+    index,
+    asked: index,
+    value,
+    told: value,
+    held: false,
+    grabbed: false,
+    turned: false,
+    uneven: false,
+    lifted: false,
+    leaving: false,
+    close: false,
+    finger: 0,
+    origin: 0,
+    reach: 0,
+    side: 0,
+    trail: [],
+    movedAt: 0,
+    hurl: 0,
+    goal: 0,
+    liftAt: Infinity,
+    glideAt: Infinity,
+    liftedAt: -Infinity,
+    leftAt: -Infinity,
+    x: swing(control === 'slider' ? clamp(value) * piece.w : lens.spots[index]?.x),
+    w: swing(w),
+    h: swing(h),
+    rest: swing(1),
+    out: swing(HABITS[control].warp[0]),
+    face: swing(),
+    magnify: swing(1),
+    sx: swing(1),
+    sy: swing(1),
+    drift: swing(),
+    seen: null,
+    pace: 0,
+    smooth: 0,
+    push: 0
+  };
+};
+
+const measureLens = (piece, lens) => {
+  const { w, h, turn, content } = piece;
+  const { control, inset, filled } = lens.settings();
+  const before = lens.spots;
+  lens.stale = false;
+  if (control === 'slider') return false;
+  if (control === 'switch') {
+    const [wide, tall] = sizeOf(lens, 0, false);
+    const from = inset + wide / 2;
+    lens.spots = [from, w - from].map(x => ({ x, y: h / 2, w: wide, h: tall, off: false }));
+    return false;
+  }
+  const root = filled ? lens.face : content;
+  const nodes = itemsIn(root);
+  if (nodes.length !== lens.nodes.length || nodes.some((node, i) => node !== lens.nodes[i])) {
+    lens.sizes.disconnect();
+    nodes.forEach(node => lens.sizes.observe(node));
+    lens.nodes = nodes;
+  }
+  const back = inverse(turn);
+  const whole = root.getBoundingClientRect();
+  const [wide, tall] = turn === UNIT ? [whole.width / w, whole.height / h] : [1, 1];
+  lens.spots = nodes.map(node => {
+    const box = node.getBoundingClientRect();
+    const dx = box.left - whole.left + (box.width - whole.width) / 2;
+    const dy = box.top - whole.top + (box.height - whole.height) / 2;
+    const [width, height] = turn === UNIT ? [box.width, box.height] : [node.offsetWidth, node.offsetHeight];
+    return {
+      x: (back[0] * dx + back[2] * dy) / wide + w / 2,
+      y: (back[1] * dx + back[3] * dy) / tall + h / 2,
+      w: width / wide,
+      h: height / tall,
+      off: !width || node.matches(':disabled, [aria-disabled="true"]')
+    };
+  });
+  const differs = (spot, old) =>
+    PLACES.some(axis => Math.abs(spot[axis] - old[axis]) > 0.3) || Math.abs(spot.w - old.w) > 0.3;
+  return (
+    before.length > 0 && (before.length !== lens.spots.length || lens.spots.some((spot, i) => differs(spot, before[i])))
+  );
+};
+
+const heedValue = (piece, lens) => {
+  const m = lens.motion;
+  const { control, value } = lens.settings();
+  const late = value !== m.told && m.clock > m.leftAt + 0.1;
+  if (value === undefined || m.held || (value === m.value && !late)) return;
+  m.value = value;
+  if (value === m.told) return;
+  m.told = value;
+  const { settle: bounce } = HABITS[control];
+  if (control === 'slider') {
+    m.goal = clamp(value) * piece.w;
+    if (m.glideAt === Infinity) glideTo(lens, m.goal, bounce);
+    return;
+  }
+  m.index = clamp(Math.round(value), 0, Math.max(lens.spots.length - 1, 0));
+  m.asked = m.index;
+  aim(m.w, sizeOf(lens, m.index, m.lifted)[0], bounce);
+  settleLens(lens);
+};
+
+const fitLens = (piece, lens) => {
+  const m = lens.motion;
+  if (m.held) return;
+  const { control, value = m.told } = lens.settings();
+  const calm = isRested(m);
+  if (control !== 'slider') m.index = clamp(Math.round(value), 0, Math.max(lens.spots.length - 1, 0));
+  const [w, h] = sizeOf(lens, m.index, m.lifted);
+  const x = control === 'slider' ? clamp(value) * piece.w : lens.spots[m.index]?.x;
+  const fit = (s, target) => {
+    if (Math.abs(target - s.target) < 0.01) return;
+    if (calm) place(s, target);
+    else aim(s, target, s.bounce);
+  };
+  if (x !== undefined) fit(m.x, x);
+  fit(m.w, w);
+  fit(m.h, h);
+};
+
+const moveLens = (piece, lens, dt) => {
+  const { control, width, height, inset } = lens.settings();
+  const fit = [piece.w, control, width, height, inset].join();
+  if (lens.stale || lens.fit !== fit) {
+    const moved = measureLens(piece, lens);
+    if (lens.motion && (moved || lens.fit !== fit)) fitLens(piece, lens);
+    if (moved) lens.copy.due = true;
+    lens.fit = fit;
+  }
+  const m = (lens.motion ??= openMotion(piece, lens));
+  const scale = piece.bend[0];
+  heedValue(piece, lens);
+  runLens(piece, lens, { x: (piece.w / 2) * (1 - scale) + piece.pull.x, y: scale }, Math.max(dt - m.ahead, 0));
+  m.ahead = Math.max(m.ahead - dt, 0);
+  const still = !m.held && isRested(m);
+  if (still) {
+    partsOf(m).forEach(part => place(part, part.target));
+    Object.assign(m, { clock: 0, beatAt: FRAME, ahead: 0, liftedAt: -Infinity, leftAt: -Infinity });
+    Object.assign(m, { seen: null, pace: 0, smooth: 0, push: 0 });
+  }
+  lens.full = sizeOf(lens, m.index, true)[1];
+  lens.body = {
+    x: centerOf(piece, lens),
+    w: Math.max(m.w.value, 1),
+    h: Math.max(m.h.value, 1),
+    sx: m.sx.value,
+    sy: m.sy.value,
+    rest: m.rest.value,
+    out: m.out.value,
+    face: m.face.value,
+    magnify: m.magnify.value
+  };
+  if (control === 'slider') markSlider(piece, lens);
+  return !still;
+};
+
+const alongPiece = ({ host, turn, w }, x, y) => {
+  const { left, top, width, height } = host.getBoundingClientRect();
+  const back = inverse(turn);
+  return back[0] * (x - left - width / 2) + back[2] * (y - top - height / 2) + w / 2;
+};
+
+const lensAt = (piece, event) => {
+  const x = alongPiece(piece, event.clientX, event.clientY);
+  const ready = [...piece.lenses].filter(lens => lens.motion && !isHidden(lens));
+  return ready.sort((a, b) => Math.abs(centerOf(piece, a) - x) - Math.abs(centerOf(piece, b) - x))[0];
+};
+
+const holdLens = (piece, event) => {
+  const { metaKey, ctrlKey, shiftKey, altKey } = event;
+  const lens = piece.w && !(metaKey || ctrlKey || shiftKey || altKey) ? lensAt(piece, event) : null;
+  if (!lens || lens.motion.held) return;
+  const m = lens.motion;
+  const { control } = lens.settings();
+  const slides = isSmall({ control });
+  const along = (x, y) => alongPiece(piece, x, y);
+  const meet = time => {
+    wake();
+    reachLens(piece, lens, time - LEAD - engine.time / 1000);
+  };
+  const items = itemsIn(piece.content);
+  const hit = items.length === lens.spots.length ? items.findIndex(node => node.contains(event.target)) : -1;
+  const start = event.timeStamp / 1000;
+  const from = along(event.clientX, event.clientY);
+  if (!slides && lens.spots[hit < 0 ? claim(lens, from, true) : hit].off) return;
+  meet(start);
+  pressLens(piece, lens, from, hit, start);
+  const first = m.index;
+  lens.release = holdPointer(
+    event,
+    (x, y, time) => {
+      meet(time);
+      dragLens(piece, lens, along(x, y), time);
+      if (slides && m.grabbed) tellLens(piece, lens);
+    },
+    (left, time) => {
+      const lost = left || isHidden(lens);
+      meet(time);
+      releaseLens(piece, lens, time, lost);
+      if (!lost || control === 'switch') tellLens(piece, lens);
+      if (!lost && (slides || (m.reach > SLOP && m.index !== first))) skipClick();
+    },
+    true
+  );
+};
 const Group = createContext(null);
+const Holder = createContext(null);
 
-const FpsCounter = () => {
-  const labelRef = useRef(null);
-
+const FpsCounter = ({ backdrop }) => {
   useEffect(() => {
-    const label = labelRef.current;
+    const host = backdrop?.current || document.body;
+    const label = document.createElement('span');
+    label.className =
+      'pointer-events-none top-3 left-3 z-1 rounded-[7px] bg-[#111113]/70 px-2 py-0.5 text-xs leading-[18px] font-medium whitespace-nowrap text-white tabular-nums empty:hidden';
+    label.style.position = host === document.body ? 'fixed' : 'absolute';
+    label.dataset.glassFps = '';
+    host.append(label);
     let [since, last, frames] = [0, 0, 0];
     const count = now => {
       frame = requestAnimationFrame(count);
@@ -3778,22 +5824,17 @@ const FpsCounter = () => {
       if (!last || now - last > 1000) [since, frames] = [now, 0];
       last = now;
       if (now - since < 500) return;
-      const above = label.parentElement.getBoundingClientRect().top > 36;
       label.textContent = `${Math.round((frames * 1000) / (now - since))} fps`;
-      Object.assign(label.style, above ? { top: '', bottom: '' } : { top: 'calc(100% + 10px)', bottom: 'auto' });
       [since, frames] = [now, 0];
     };
     let frame = requestAnimationFrame(count);
-    return () => cancelAnimationFrame(frame);
-  }, []);
+    return () => {
+      cancelAnimationFrame(frame);
+      label.remove();
+    };
+  }, [backdrop]);
 
-  return (
-    <span
-      ref={labelRef}
-      className="absolute bottom-[calc(100%+10px)] left-1/2 -translate-x-1/2 rounded-[7px] bg-[#111113]/70 px-2 py-0.5 text-xs leading-[18px] font-medium whitespace-nowrap text-white tabular-nums empty:hidden"
-      data-glass-fps=""
-    />
-  );
+  return null;
 };
 
 const GlassCanvas = ({ hostRef, pieces, look, backdrop, shape, showFps }) => {
@@ -3822,14 +5863,14 @@ const GlassCanvas = ({ hostRef, pieces, look, backdrop, shape, showFps }) => {
       root,
       shaped: Boolean(shape),
       material: () => lookRef.current,
-      onPlain: () => {
-        for (const piece of pieces) {
-          piece.content.style.opacity = '';
-          Object.assign(piece.host.style, frostStyle(lookRef.current, piece, shape));
-        }
+      onPlain: piece => {
+        const { content, bared, settings } = piece;
+        content.style.opacity = '';
+        piece.bared = settings().bare ? {} : dressPiece(piece, bared, frostStyle(lookRef.current, piece, shape));
       }
     });
-    if (shape && tracedRef.current?.url === shape) sheet.setOutline(tracedRef.current.outline);
+    const { url, outline = null, flat } = tracedRef.current || {};
+    if (shape && url === shape) sheet.setOutline(outline, flat);
     sheetRef.current = sheet;
   });
 
@@ -3840,16 +5881,17 @@ const GlassCanvas = ({ hostRef, pieces, look, backdrop, shape, showFps }) => {
     let loaded = false;
     let size = 0;
     let ratio = 0;
-    const finish = outline => {
-      tracedRef.current = { url: shape, outline };
-      sheetRef.current?.setOutline(outline);
+    const finish = (outline, flat = false) => {
+      tracedRef.current = { url: shape, outline, flat };
+      sheetRef.current?.setOutline(outline, flat);
     };
     const trace = () => {
       const { offsetWidth: w, offsetHeight: h } = host;
       if (!loaded || !w || !h || (Math.abs(ratio * h - w) < 1.5 && w < size * 1.3)) return;
       size = w;
       ratio = w / h;
-      finish(traceShape(image, w, h, shape));
+      if (canRead()) finish(traceShape(image, w, h, shape));
+      else finish(null, true);
     };
     if (!/^(data|blob):/.test(shape)) image.crossOrigin = 'anonymous';
     image.onload = () => {
@@ -3870,7 +5912,7 @@ const GlassCanvas = ({ hostRef, pieces, look, backdrop, shape, showFps }) => {
   return (
     <div className="pointer-events-none absolute inset-0 contain-layout" data-glass-stage="" aria-hidden="true">
       <canvas ref={canvasRef} className="absolute top-0 left-0 max-w-none" />
-      {showFps && <FpsCounter />}
+      {showFps && <FpsCounter backdrop={backdrop} />}
     </div>
   );
 };
@@ -3889,9 +5931,9 @@ export const GlassGroup = forwardRef(
       saturation = 1,
       brightness = 1,
       shine = 1,
-      lightAngle = 315,
+      lightAngle = 0,
       shadow = 0.5,
-      followPointer = true,
+      followPointer = false,
       showFps = false,
       className = '',
       ...rest
@@ -3936,14 +5978,15 @@ const GlassSurface = forwardRef(
       tint = 'auto',
       tintOpacity = 0.7,
       cutout = false,
+      bare = false,
       saturation = 1,
       brightness = 1,
       shine = 1,
-      lightAngle = 315,
+      lightAngle = 0,
       shadow = 0.5,
       elasticity = 1,
       interactive = true,
-      followPointer = true,
+      followPointer = false,
       adaptive = true,
       intro = true,
       introDelay = 0,
@@ -3957,12 +6000,14 @@ const GlassSurface = forwardRef(
   ) => {
     const group = useContext(Group);
     const own = useMemo(() => new Set(), []);
+    const lenses = useMemo(() => new Set(), []);
     const hostRef = useRef(null);
     const contentRef = useRef(null);
     const pieceRef = useRef(null);
-    const [delay] = useState(intro ? introDelay : null);
+    const holder = useMemo(() => ({ lenses, contentRef }), [lenses]);
+    const [delay] = useState(intro && !bare ? introDelay : null);
     const [ink, setInk] = useState(null);
-    const settings = { borderRadius, tint, tintOpacity, elasticity, interactive, adaptive };
+    const settings = { borderRadius, tint, tintOpacity, elasticity, interactive, bare, adaptive: adaptive && !bare };
     const settingsRef = useRef(settings);
     settingsRef.current = settings;
     const material = { refraction, depth, zoom, dispersion, frost, saturation, brightness, shine, lightAngle, shadow };
@@ -3974,6 +6019,7 @@ const GlassSurface = forwardRef(
         host: hostRef.current,
         content: contentRef.current,
         settings: () => settingsRef.current,
+        lenses,
         onInk: setInk,
         delay
       });
@@ -3984,24 +6030,28 @@ const GlassSurface = forwardRef(
         piece.leave();
         wake();
       };
-    }, [group, own, delay]);
+    }, [group, own, lenses, delay]);
 
     useEffect(() => wake());
 
     const onPress = event => {
       onPointerDown?.(event);
-      if (interactive && event.button === 0 && pieceRef.current) holdPiece(pieceRef.current, event);
+      const piece = pieceRef.current;
+      if (!piece || event.button || event.defaultPrevented) return;
+      if (!hostRef.current.contains(event.target)) return;
+      if (interactive && !bare) holdPiece(piece, event);
+      holdLens(piece, event);
     };
 
     return (
       <div
         ref={hostRef}
         {...rest}
-        className={`[:where(&)]:relative [:where(&[data-ink=dark])]:text-[#111113] [:where(&[data-ink=light])]:text-white ${className}`}
+        className={`[:where(&)]:relative [:where(&[data-ink=dark])]:text-black [:where(&[data-ink=light])]:text-white ${className}`}
         style={{ borderRadius: shape ? undefined : borderRadius, ...style, width, height }}
         onPointerDown={onPress}
         data-glass=""
-        data-ink={(adaptive && ink) || undefined}
+        data-ink={(adaptive && !bare && ink) || undefined}
       >
         {!group && (
           <GlassCanvas
@@ -4015,15 +6065,66 @@ const GlassSurface = forwardRef(
         )}
         <div
           ref={contentRef}
-          className="relative flex h-full w-full items-center justify-center transition-[color] duration-300"
+          className="relative isolate flex h-full w-full items-center justify-center [[data-ink]>&]:transition-[color] [[data-ink]>&]:duration-300"
           style={delay === null ? undefined : { opacity: 0 }}
         >
-          <Group.Provider value={null}>{children}</Group.Provider>
+          <Holder.Provider value={holder}>
+            <Group.Provider value={null}>{children}</Group.Provider>
+          </Holder.Provider>
         </div>
       </div>
     );
   }
 );
+
+export const GlassLens = ({
+  children,
+  control = 'tabs',
+  value,
+  width,
+  height,
+  inset = 0,
+  tint = 'auto',
+  vibrant = false,
+  onChange
+}) => {
+  const holder = useContext(Holder);
+  const boxRef = useRef(null);
+  const faceRef = useRef(null);
+  const canvasRef = useRef(null);
+  const filled = Children.toArray(children).length > 0;
+  const settings = { control, value, width, height, inset, tint, vibrant, filled, onChange };
+  const settingsRef = useRef(settings);
+  settingsRef.current = settings;
+
+  useEffect(() => {
+    if (!holder) return undefined;
+    const lens = createLens(
+      { box: boxRef.current, face: faceRef.current, canvas: canvasRef.current, settings: () => settingsRef.current },
+      holder.contentRef.current
+    );
+    holder.lenses.add(lens);
+    boxRef.current.inert = true;
+    return () => {
+      holder.lenses.delete(lens);
+      lens.leave(!holder.lenses.size);
+      wake();
+    };
+  }, [holder, filled]);
+
+  useEffect(() => wake());
+
+  return (
+    <div ref={boxRef} className="pointer-events-none absolute inset-0 z-[9999]" data-glass-stage="" aria-hidden="true">
+      <canvas ref={canvasRef} className="absolute top-0 left-0 max-w-none" />
+      <div className="absolute inset-0 opacity-0">
+        <div ref={faceRef} className="relative flex h-full w-full items-center justify-center">
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+};
 
 GlassGroup.displayName = 'GlassGroup';
 GlassSurface.displayName = 'GlassSurface';

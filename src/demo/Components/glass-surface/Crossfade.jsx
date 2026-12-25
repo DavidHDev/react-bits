@@ -5,7 +5,7 @@ import { loadPhoto } from './scene';
 const EASE = [0.4, 0, 0.2, 1];
 const HURRY = 0.14;
 
-const Layer = ({ src, position, first, rushed, duration, onShown }) => {
+const Layer = ({ src, first, rushed, duration, onShown }) => {
   const opacity = useMotionValue(first ? 1 : 0);
   const shown = useRef(onShown);
   shown.current = onShown;
@@ -16,10 +16,10 @@ const Layer = ({ src, position, first, rushed, duration, onShown }) => {
     return () => fade.stop();
   }, [opacity, duration, rushed]);
 
-  return <motion.img src={src} alt="" draggable={false} style={{ objectPosition: position, opacity }} />;
+  return <motion.img src={src} alt="" draggable={false} style={{ opacity }} />;
 };
 
-const Crossfade = ({ src, position = '50% 50%', duration = 0.6 }) => {
+const Crossfade = ({ src, duration = 0.6 }) => {
   const [{ layers, next }, setPhotos] = useState({ layers: [], next: null });
 
   useEffect(() => {
@@ -27,14 +27,14 @@ const Crossfade = ({ src, position = '50% 50%', duration = 0.6 }) => {
     loadPhoto(src).then(() => {
       if (late) return;
       setPhotos(({ layers: shown }) => {
-        const photo = { id: (shown.at(-1)?.id ?? 0) + 1, src, position };
+        const photo = { id: (shown.at(-1)?.id ?? 0) + 1, src };
         return shown.length > 1 ? { layers: shown, next: photo } : { layers: [...shown, photo], next: null };
       });
     });
     return () => {
       late = true;
     };
-  }, [src, position]);
+  }, [src]);
 
   const onShown = id =>
     setPhotos(photos => {

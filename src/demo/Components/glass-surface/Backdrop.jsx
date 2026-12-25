@@ -3,16 +3,17 @@ import { animate, motion, useMotionValue } from 'motion/react';
 import Crossfade from './Crossfade';
 import { loadPhoto, photoOf } from './scene';
 
-const Backdrop = ({ photo, light, dim, night, children }) => {
+const Backdrop = ({ photo, light, dim, night, warm, veiled, children }) => {
   const [shown, setShown] = useState(false);
   const opacity = useMotionValue(0);
   const day = photoOf(photo, light || Boolean(night));
   const dark = photoOf(photo, false);
+  const [first] = useState(night ? [day, dark] : [day]);
 
   useEffect(() => {
     let fade;
     let gone = false;
-    Promise.all((night ? [day, dark] : [day]).map(loadPhoto)).then(() => {
+    Promise.all(first.map(loadPhoto)).then(() => {
       if (!gone)
         fade = animate(opacity, 1, { duration: 0.35, ease: [0.4, 0, 0.2, 1], onComplete: () => setShown(true) });
     });
@@ -20,15 +21,18 @@ const Backdrop = ({ photo, light, dim, night, children }) => {
       gone = true;
       fade?.stop();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [first, opacity]);
 
   return (
     <>
       <motion.div className="glass-backdrop" aria-hidden="true" style={{ opacity }}>
-        <Crossfade src={day} />
-        {night && <motion.img src={dark} alt="" draggable={false} style={{ opacity: night }} />}
-        {dim && <motion.div style={{ opacity: dim }} />}
+        <div className="glass-backdrop__photo" data-veiled={veiled}>
+          <Crossfade src={day} />
+          {night && <motion.img src={dark} alt="" draggable={false} style={{ opacity: night }} />}
+        </div>
+        {warm !== undefined && <div className="glass-backdrop__warm" style={{ opacity: warm ? 1 : 0 }} />}
+        {dim && <motion.div className="glass-backdrop__dim" style={{ opacity: dim }} />}
+        {veiled && <div className="glass-backdrop__veil" />}
       </motion.div>
       {shown && children}
     </>

@@ -1532,20 +1532,8 @@ export const componentMetadata = {
         note: 'Turn any SVG logo into glass, and get real refraction in Safari and Firefox by passing in the image behind it. The new demo glass follows your cursor and can be dragged.'
       },
       {
-        date: '2026-12-06',
-        note: 'Safari and Firefox now bend anything behind the glass, text and layouts included, and match Chrome.'
-      },
-      {
-        date: '2026-12-22',
-        note: 'Rebuilt from scratch. The glass now stretches when you press it, melts into nearby pieces and looks the same in every browser. Most settings have new names.'
-      },
-      {
-        date: '2026-12-22',
-        note: 'The page stays smoother in Firefox when a canvas, like an animated background, runs behind the glass.'
-      },
-      {
-        date: '2026-12-24',
-        note: 'Scrolls and moves more smoothly, most of all in Firefox, on phones and on long pages. You can also show a live frame rate above the glass.'
+        date: '2026-12-25',
+        note: 'The glass looks and moves much closer to iOS, stays sharp while it moves, and runs faster in every browser.'
       }
     ]
   },

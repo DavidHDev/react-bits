@@ -3,7 +3,7 @@
 }
 
 :where(.glass-surface[data-ink='dark']) {
-  color: #111113;
+  color: #000000;
 }
 
 :where(.glass-surface[data-ink='light']) {
@@ -25,9 +25,9 @@
 }
 
 .glass-surface__fps {
-  position: absolute;
-  bottom: calc(100% + 10px);
-  left: 50%;
+  z-index: 1;
+  top: 12px;
+  left: 12px;
   padding: 2px 8px;
   border-radius: 7px;
   background: rgb(17 17 19 / 0.7);
@@ -37,7 +37,7 @@
   font-variant-numeric: tabular-nums;
   line-height: 18px;
   white-space: nowrap;
-  transform: translateX(-50%);
+  pointer-events: none;
 }
 
 .glass-surface__fps:empty {
@@ -47,9 +47,44 @@
 .glass-surface__content {
   position: relative;
   display: flex;
+  isolation: isolate;
   width: 100%;
   height: 100%;
   align-items: center;
   justify-content: center;
+}
+
+.glass-surface[data-ink] > .glass-surface__content {
   transition: color 0.3s ease;
+}
+
+.glass-surface__lens,
+.glass-surface__copy {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.glass-surface__lens {
+  z-index: 9999;
+}
+
+.glass-surface__copy {
+  opacity: 0;
+}
+
+.glass-surface__loupe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+}
+
+.glass-surface__face {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
 }

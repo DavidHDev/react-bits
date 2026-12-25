@@ -16,13 +16,12 @@ import { ComponentPropsProvider } from '../../components/context/ComponentPropsC
 import { useColorModeValue } from '../../components/setup/color-mode';
 
 import { glassSurface } from '../../constants/code/Components/glassSurfaceCode';
-import logo from '../../assets/logos/react-bits-logo-small.svg';
 
-import Clock from './glass-surface/Clock';
 import Controls from './glass-surface/Controls';
-import Logo from './glass-surface/Logo';
+import Display from './glass-surface/Display';
 import Picker from './glass-surface/Picker';
 import Player from './glass-surface/Player';
+import Select from './glass-surface/Select';
 import TabBar from './glass-surface/TabBar';
 import './glass-surface/scenes.css';
 
@@ -36,87 +35,89 @@ const LOOK = {
   zoom: 1,
   dispersion: 0,
   shine: 1,
-  lightAngle: 315,
+  lightAngle: 0,
   shadow: 0.5,
   saturation: 1,
   brightness: 1,
   elasticity: 1,
   merge: 0,
-  followPointer: true
-};
-
-const CRYSTAL = {
-  ...LOOK,
-  tint: '#ffffff',
-  tintOpacity: 0.06,
-  frost: 3,
-  refraction: 1.6,
-  dispersion: 0.8,
-  shine: 3,
-  shadow: 0.7,
-  brightness: 1.08
+  followPointer: false
 };
 
 const PRESETS = {
-  tabs: LOOK,
-  controls: { ...LOOK, tintOpacity: 0.2, frost: 5, shadow: 0.4, merge: 6 },
-  player: { ...LOOK, borderRadius: 42 },
+  tabs: { ...LOOK, merge: 3 },
+  controls: { ...LOOK, tint: '#ffffff', tintOpacity: 0.04, frost: 16, saturation: 1.45, brightness: 1.1 },
+  display: { ...LOOK, borderRadius: 34 },
+  player: { ...LOOK, borderRadius: 24, tintOpacity: 0, frost: 14, depth: 11, shine: 0.6 },
   picker: { ...LOOK, borderRadius: 44 },
-  clock: { ...CRYSTAL, depth: 30 },
-  logo: { ...CRYSTAL, depth: 34 }
+  select: { ...LOOK, merge: 20 }
 };
 
 const DEFAULT_PROPS = { preset: 'tabs', ...PRESETS.tabs, showFps: true };
 
-const SCENES = { tabs: TabBar, controls: Controls, player: Player, picker: Picker, clock: Clock, logo: Logo };
+const SCENES = {
+  tabs: TabBar,
+  controls: Controls,
+  display: Display,
+  player: Player,
+  picker: Picker,
+  select: Select
+};
 
 const PRESET_OPTIONS = [
   { value: 'tabs', label: 'Tab Bar' },
-  { value: 'controls', label: 'Controls' },
+  { value: 'controls', label: 'Control Center' },
+  { value: 'display', label: 'Display' },
   { value: 'player', label: 'Player' },
   { value: 'picker', label: 'Time Picker' },
-  { value: 'clock', label: 'Clock' },
-  { value: 'logo', label: 'Logo' }
+  { value: 'select', label: 'Select' }
 ];
 
 const SLIDERS = [
   { name: 'tintOpacity', title: 'Tint Opacity', min: 0, max: 1, step: 0.01 },
-  { name: 'frost', title: 'Frost', min: 0, max: 30, step: 0.5, valueUnit: 'px' },
+  { name: 'frost', title: 'Frost', min: 0, max: 30, step: 0.5 },
   { name: 'refraction', title: 'Refraction', min: 0, max: 2, step: 0.05 },
   { name: 'depth', title: 'Depth', min: 4, max: 60, step: 1, valueUnit: 'px' },
-  { name: 'zoom', title: 'Zoom', min: 0.6, max: 2, step: 0.05 },
-  { name: 'dispersion', title: 'Dispersion', min: 0, max: 1, step: 0.05 },
+  { name: 'zoom', title: 'Zoom', min: 0.8, max: 2, step: 0.05 },
+  { name: 'dispersion', title: 'Dispersion', min: 0, max: 1, step: 0.05, hidden: ['controls', 'player'] },
   { name: 'shine', title: 'Shine', min: 0, max: 4, step: 0.05 },
-  { name: 'lightAngle', title: 'Light Angle', min: 0, max: 360, step: 1, valueUnit: '°' },
+  { name: 'lightAngle', title: 'Light Angle', min: 0, max: 180, step: 1, valueUnit: '°' },
   { name: 'shadow', title: 'Shadow', min: 0, max: 1, step: 0.05 },
   { name: 'saturation', title: 'Saturation', min: 0, max: 2, step: 0.05 },
-  { name: 'elasticity', title: 'Elasticity', min: 0, max: 2, step: 0.05 },
-  { name: 'brightness', title: 'Brightness', min: 0.4, max: 1.6, step: 0.05, scenes: ['clock'] },
+  { name: 'elasticity', title: 'Elasticity', min: 0, max: 2, step: 0.05, hidden: ['picker'] },
+  { name: 'brightness', title: 'Brightness', min: 0.4, max: 1.6, step: 0.05, scenes: ['display', 'select'] },
   {
     name: 'borderRadius',
     title: 'Border Radius',
     min: 0,
-    max: 80,
+    max: 50,
     step: 1,
     valueUnit: 'px',
-    scenes: ['player', 'picker']
+    scenes: ['display', 'player', 'picker']
   },
-  { name: 'merge', title: 'Merge', min: 0, max: 40, step: 1, valueUnit: 'px', scenes: ['tabs', 'controls'] }
+  { name: 'merge', title: 'Merge', min: 0, max: 40, step: 1, valueUnit: 'px', scenes: ['tabs', 'controls', 'select'] }
 ];
 
 const propData = [
-  { name: 'children', type: 'ReactNode', default: '-', description: 'Content shown on the glass.' },
+  {
+    name: 'children',
+    type: 'ReactNode',
+    default: '-',
+    description:
+      'Content shown on the glass. In a GlassLens, a copy of the items in their selected look, which only shows inside the lens.'
+  },
   {
     name: 'width',
     type: 'number | string',
     default: '200',
-    description: "Width in px, or any CSS value like '100%'."
+    description:
+      "Width in px, or any CSS value like '100%'. On a GlassLens it is a number, and tabs and segments take the size of their items."
   },
   {
     name: 'height',
     type: 'number | string',
     default: '80',
-    description: "Height in px, or any CSS value like 'auto'."
+    description: "Height in px, or any CSS value like 'auto'. A number on a GlassLens."
   },
   { name: 'borderRadius', type: 'number', default: '28', description: 'Corner radius in px. Not used with a shape.' },
   {
@@ -136,7 +137,8 @@ const propData = [
     name: 'depth',
     type: 'number',
     default: '20',
-    description: 'How wide the curved edge can get, in px. Small pieces get a thinner edge.'
+    description:
+      'How wide the curved edge can get, in px. Small pieces get a thinner edge. Inside a GlassGroup, set it on the group.'
   },
   {
     name: 'zoom',
@@ -148,19 +150,22 @@ const propData = [
     name: 'dispersion',
     type: 'number',
     default: '0',
-    description: 'Splits the bent light into colored fringes, from 0 to 1.'
+    description:
+      'Splits the bent light into colored fringes, from 0 to 1. Strong frost hides them. Inside a GlassGroup, set it on the group.'
   },
   {
     name: 'frost',
     type: 'number',
     default: '10',
-    description: 'How much a large piece blurs what is behind it, in px. Small pieces stay clearer. 0 is clear.'
+    description:
+      'How strongly the glass blurs what is behind it. 0 is clear and 10 is the natural amount, which blurs large tinted pieces and leaves small or clear ones sharp. Above 10 everything blurs more.'
   },
   {
     name: 'tint',
     type: 'string',
     default: "'auto'",
-    description: "Color mixed into the glass. 'auto' picks light or dark glass to suit what is behind it."
+    description:
+      "Color mixed into the glass. 'auto' picks light or dark glass to suit what is behind it. With adaptive off it follows the text color around the glass instead. On a GlassLens, the color of the lens at rest."
   },
   {
     name: 'tintOpacity',
@@ -180,19 +185,21 @@ const propData = [
     name: 'shine',
     type: 'number',
     default: '1',
-    description: 'Brightness of the light along the rim. Above 1 it also lights the curved edge from inside.'
+    description: 'Brightness of the light along the rim and just inside it. Above 1 only the glow inside keeps growing.'
   },
   {
     name: 'lightAngle',
     type: 'number',
-    default: '315',
-    description: 'Where the light comes from, in degrees clockwise from the top.'
+    default: '0',
+    description:
+      'Direction of the light in degrees clockwise from the top. The opposite edge lights up too, so 0 and 180 look the same.'
   },
   {
     name: 'shadow',
     type: 'number',
     default: '0.5',
-    description: 'Strength of the shadow under the glass, from 0 to 1.'
+    description:
+      'Strength of the shadow under the glass, from 0 to 1. At 0.5 small and clear pieces have almost none, higher values give every piece one.'
   },
   {
     name: 'elasticity',
@@ -205,12 +212,13 @@ const propData = [
     name: 'interactive',
     type: 'boolean',
     default: 'true',
-    description: 'Lets the glass light up and stretch while it is pressed.'
+    description:
+      'Lets the glass light up and stretch while it is pressed. The content gets --glass-press, from 0 to 1, to react to it.'
   },
   {
     name: 'followPointer',
     type: 'boolean',
-    default: 'true',
+    default: 'false',
     description: 'Turns the light on the rim toward a nearby cursor.'
   },
   {
@@ -232,14 +240,20 @@ const propData = [
     type: 'RefObject<HTMLElement>',
     default: '-',
     description:
-      'Limits what the glass bends to one container. Without it, the glass sees the whole page. A WebGL canvas that draws only once needs preserveDrawingBuffer to show through.'
+      'Limits what the glass bends to one container. Without it, the glass sees the whole page. Inside a GlassGroup, set it on the group. A WebGL canvas that draws only once needs preserveDrawingBuffer to show through.'
   },
   {
     name: 'cutout',
     type: 'boolean',
     default: 'false',
     description:
-      'For glass inside other glass, like the pill in a tab bar. Looks straight through the outer glass to the page behind it.'
+      'For glass inside other glass, like the pill in a tab bar. Looks straight through the outer glass to the page behind it. Has no effect inside a GlassGroup.'
+  },
+  {
+    name: 'bare',
+    type: 'boolean',
+    default: 'false',
+    description: 'Draws no glass of its own. For a control that sits on another surface and only needs a GlassLens.'
   },
   {
     name: 'merge',
@@ -253,7 +267,39 @@ const propData = [
     type: 'boolean',
     default: 'false',
     description:
-      "Shows the page's live frame rate next to the glass. Inside a GlassGroup, set it on the group. Useful while you build, best left off on a live site."
+      "Shows the page's live frame rate in the top left corner of the backdrop, or of the page without one. Inside a GlassGroup, set it on the group. Useful while you build, best left off on a live site."
+  },
+  {
+    name: 'control',
+    type: "'tabs' | 'segments' | 'slider' | 'switch'",
+    default: "'tabs'",
+    description:
+      'For GlassLens, the selection that turns into clear glass while you hold or drag it. Place it inside a GlassSurface, after the items it moves over. Sets which iOS control it behaves like.'
+  },
+  {
+    name: 'value',
+    type: 'number',
+    default: '-',
+    description:
+      'For GlassLens. The selected item in tabs and segments, 0 or 1 in a switch, and anything from 0 to 1 in a slider. A slider also sets --glass-fill on its content, the length of the filled track.'
+  },
+  {
+    name: 'onChange',
+    type: '(value: number) => void',
+    default: '-',
+    description: 'For GlassLens. Called with the new value when an item is picked and while a slider moves.'
+  },
+  {
+    name: 'inset',
+    type: 'number',
+    default: '0',
+    description: 'For GlassLens. Space between a knob and the ends of its track, in px.'
+  },
+  {
+    name: 'vibrant',
+    type: 'boolean',
+    default: 'false',
+    description: 'For GlassLens. Blends its children with the glass behind them, like the tinted tab on iOS.'
   },
   { name: 'className', type: 'string', default: "''", description: 'Extra class names for the glass.' },
   { name: 'style', type: 'CSSProperties', default: '-', description: 'Inline styles for the glass.' }
@@ -264,11 +310,9 @@ const GlassSurfaceDemo = () => {
   const light = useColorModeValue(true, false);
   const still = useReducedMotion();
   const stageRef = useRef(null);
-  const inputRef = useRef(null);
   const [width, setWidth] = useState(0);
-  const [upload, setUpload] = useState(null);
 
-  const { preset: picked, showFps, ...glass } = props;
+  const { preset: picked, showFps, merge, ...glass } = props;
   const preset = SCENES[picked] ? picked : 'tabs';
   const Scene = SCENES[preset];
 
@@ -278,29 +322,13 @@ const GlassSurfaceDemo = () => {
     return () => sizes.disconnect();
   }, []);
 
-  useEffect(() => {
-    if (!upload) return undefined;
-    return () => URL.revokeObjectURL(upload.url);
-  }, [upload]);
-
-  const onFile = event => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (file) setUpload({ url: URL.createObjectURL(file), name: file.name });
-  };
-
-  const resetAll = () => {
-    resetProps();
-    setUpload(null);
-  };
-
   return (
     <ComponentPropsProvider
       props={props}
       defaultProps={DEFAULT_PROPS}
-      resetProps={resetAll}
+      resetProps={resetProps}
       hasChanges={hasChanges}
-      demoOnlyProps={glass.merge > 0 ? ['preset', 'showFps'] : ['preset', 'showFps', 'merge']}
+      demoOnlyProps={merge > 0 ? ['preset', 'showFps'] : ['preset', 'showFps', 'merge']}
     >
       <TabsLayout>
         <PreviewTab>
@@ -316,13 +344,12 @@ const GlassSurfaceDemo = () => {
             {width > 0 && (
               <Scene
                 key={preset}
-                glass={glass}
+                glass={{ ...glass, backdrop: stageRef }}
+                merge={merge}
                 width={width}
                 light={light}
-                stageRef={stageRef}
                 still={still}
                 showFps={showFps}
-                shape={upload?.url || logo}
               />
             )}
           </Box>
@@ -334,45 +361,25 @@ const GlassSurfaceDemo = () => {
               value={preset}
               onChange={value => updateProps({ ...PRESETS[value], preset: value })}
             />
-            {preset === 'logo' && (
-              <div className="scrubber">
-                <button
-                  type="button"
-                  className="scrubber-track scrubber-track--select"
-                  onClick={() => inputRef.current?.click()}
-                >
-                  <span className="scrubber-label">Upload</span>
-                  <span className="scrubber-select-right">
-                    <span
-                      className="scrubber-value"
-                      style={{ maxWidth: 160, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
-                    >
-                      {upload ? upload.name : 'SVG or PNG'}
-                    </span>
-                  </span>
-                </button>
-                <input
-                  ref={inputRef}
-                  type="file"
-                  accept="image/svg+xml,image/png,image/webp"
-                  hidden
-                  onChange={onFile}
-                />
-              </div>
-            )}
             <PreviewColorPickerCustom
               title="Tint"
               color={glass.tint === 'auto' ? (light ? '#ffffff' : '#1a1a1b') : glass.tint}
-              onChange={value => updateProp('tint', value)}
+              onChange={tint => updateProps({ tint, tintOpacity: Math.max(glass.tintOpacity, 0.4) })}
             />
-            {SLIDERS.filter(({ scenes }) => !scenes || scenes.includes(preset)).map(slider => (
-              <PreviewSlider
-                key={slider.name}
-                {...slider}
-                value={glass[slider.name]}
-                onChange={value => updateProp(slider.name, value)}
-              />
-            ))}
+            {SLIDERS.filter(({ scenes, hidden }) => (scenes ? scenes.includes(preset) : !hidden?.includes(preset))).map(
+              ({ name, title, min, max, step, valueUnit }) => (
+                <PreviewSlider
+                  key={name}
+                  title={title}
+                  min={min}
+                  max={max}
+                  step={step}
+                  valueUnit={valueUnit}
+                  value={props[name]}
+                  onChange={value => updateProp(name, value)}
+                />
+              )
+            )}
             <PreviewSwitch
               title="Follow Pointer"
               isChecked={glass.followPointer}

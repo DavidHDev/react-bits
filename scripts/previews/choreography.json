@@ -3891,8 +3891,8 @@
         "type": "click",
         "at": -1.5,
         "selector": ".glass-tabs__row",
-        "dx": -0.199,
-        "dy": 0.05,
+        "dx": -0.138,
+        "dy": 0,
         "hold": 0.1
       },
       {
@@ -3907,65 +3907,65 @@
         "points": [
           {
             "selector": ".glass-tabs__row",
-            "dx": -0.199,
-            "dy": 0.05
+            "dx": -0.138,
+            "dy": 0
           },
           {
             "selector": ".glass-tabs__row",
-            "dx": -0.199,
-            "dy": 0.05
+            "dx": -0.138,
+            "dy": 0
           },
           {
             "selector": ".glass-tabs__row",
-            "dx": -0.145,
-            "dy": 0.05
+            "dx": -0.113,
+            "dy": 0
           },
           {
             "selector": ".glass-tabs__row",
-            "dx": -0.14,
-            "dy": 0.05
+            "dx": -0.078,
+            "dy": 0
           },
           {
             "selector": ".glass-tabs__row",
-            "dx": -0.07,
-            "dy": 0.05
+            "dx": -0.046,
+            "dy": 0
           },
           {
             "selector": ".glass-tabs__row",
             "dx": 0,
-            "dy": 0.05
+            "dy": 0
           },
           {
             "selector": ".glass-tabs__row",
-            "dx": 0.066,
-            "dy": 0.05
+            "dx": 0.046,
+            "dy": 0
           },
           {
             "selector": ".glass-tabs__row",
-            "dx": 0.066,
-            "dy": 0.05
+            "dx": 0.046,
+            "dy": 0
           }
         ]
       },
       {
         "type": "click",
         "at": 4.25,
-        "selector": ".glass-tabs__icon",
+        "selector": ".glass-tabs__find",
         "hold": 0.12
       },
       {
         "type": "click",
         "at": 5.55,
-        "selector": ".glass-tabs__clear",
+        "selector": ".glass-tabs__close",
         "hold": 0.1
       },
       {
         "type": "click",
         "at": 6.45,
         "selector": ".glass-tabs__row",
-        "dx": -0.199,
-        "dy": 0.05,
-        "hold": 0.22
+        "dx": -0.138,
+        "dy": 0,
+        "hold": 0.1
       },
       {
         "type": "leave",

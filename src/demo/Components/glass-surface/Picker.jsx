@@ -1,105 +1,153 @@
-import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { animate, useMotionValue } from 'motion/react';
 import GlassSurface from '../../../content/Components/GlassSurface/GlassSurface';
 import Backdrop from './Backdrop';
-import { clamp, holdPointer, speedOf, useSteadySpring } from './scene';
+import { bounce, clamp, holdPointer, isGrab, keepsInk, speedOf, useSteadySpring } from './scene';
 
-const HEIGHT = 268;
-const ROW = 46;
-const LENS = 56;
-const RADIUS = 118;
-const REACH = 3;
-const SLOTS = Array.from({ length: REACH * 2 + 1 }, (_, i) => i - REACH);
-const SNAP = { type: 'spring', stiffness: 260, damping: 30 };
-const SPIN = { type: 'spring', stiffness: 60, damping: 16, restDelta: 0.001 };
+const CARD = 320;
+const HEIGHT = 216;
+const ROW = 32;
+const BAND = 34;
+const DRUM = 96.75;
+const VIEW = 950;
+const NIGHT = { stiffness: 60, damping: 18 };
+const STEP = { duration: 0.3, ease: 'easeInOut' };
+const SETTLE = { type: 'spring', restDelta: 0.001, ...bounce(0.25, 1) };
+const RETURN = { type: 'spring', restDelta: 0.001, ...bounce(0.55, 1) };
 
 const HOURS = Array.from({ length: 12 }, (_, i) => String(i || 12));
 const MINUTES = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
 const HALVES = ['AM', 'PM'];
 
+const EDGE = (HEIGHT - BAND) / 2;
+const LAYERS = [
+  {
+    reach: 4,
+    size: 21,
+    clip: `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 0 ${EDGE}px, 100% ${EDGE}px, 100% ${EDGE + BAND}px, 0 ${EDGE + BAND}px, 0 ${EDGE}px)`
+  },
+  { reach: 1, size: 23.5, clip: `inset(${EDGE}px 0)` }
+];
+const ROWS = LAYERS.map(({ reach }) => Array.from({ length: reach * 2 + 1 }, (_, i) => i - reach));
+
 const wrap = (value, count) => ((value % count) + count) % count;
 
-const nightAt = ({ hour, half }) => {
-  const time = hour + Math.round(half) * 12;
-  const fromMidnight = Math.min(time, 24 - time);
-  return clamp((7 - fromMidnight) / 2);
+const nightAt = (hour, half) => {
+  const time = wrap(hour, 12) + Math.round(clamp(half)) * 12;
+  return clamp((7 - Math.min(time, 24 - time)) / 2);
 };
 
-const Wheel = ({ name, label, start, faces, width, loop = true, onTurn }) => {
-  const rows = useRef([]);
+const coast = gap => {
+  const time = Math.log((Math.abs(gap) * ROW * 2 + 10) / 10) / 2;
+  const full = 1 - Math.exp(-2 * time);
+  return { duration: time, ease: t => (1 - Math.exp(-2 * time * t)) / full };
+};
+
+const Wheel = ({ label, offset, aim, faces, zone, edges, align, loop = true }) => {
+  const [start, end] = zone;
+  const own = useRef({ row: Math.round(offset.get()), held: false });
+  const goal = aim || own;
   const wheel = useRef(null);
-  const offset = useMotionValue(start);
+  const rows = useRef(ROWS.map(() => []));
   const last = faces.length - 1;
+  const lean = (edges[1] + (align === 'left' ? 15 : -15) - CARD / 2) / VIEW;
 
   useLayoutEffect(() => {
     const turn = value => {
       const near = Math.round(value);
-      SLOTS.forEach((slot, i) => {
-        const at = near + slot;
-        const angle = ((at - value) * ROW) / RADIUS;
-        const hidden = !loop && (at < 0 || at > last);
-        for (const row of [rows.current[i], rows.current[i + SLOTS.length]]) {
-          row.textContent = hidden ? '' : faces[wrap(at, faces.length)];
-          row.style.transform = `translateY(${(Math.sin(angle) * RADIUS).toFixed(2)}px) scaleY(${Math.max(0, Math.cos(angle)).toFixed(4)})`;
-          row.style.opacity = Math.max(0, Math.cos(angle * 1.25)).toFixed(3);
-        }
-      });
-      wheel.current.setAttribute('aria-valuenow', wrap(near, faces.length));
-      wheel.current.setAttribute('aria-valuetext', faces[wrap(near, faces.length)]);
-      onTurn(name, wrap(value, faces.length));
+      ROWS.forEach((slots, layer) =>
+        slots.forEach((slot, i) => {
+          const at = near + slot;
+          const row = rows.current[layer][i];
+          const angle = ((at - value) * ROW) / DRUM;
+          const [sin, cos] = [Math.sin(angle), Math.cos(angle)];
+          const shown = Math.abs(angle) < Math.PI / 2 && (loop || (at >= 0 && at <= last));
+          const face = shown ? faces[wrap(at, faces.length)] : '';
+          const far = VIEW / (VIEW + DRUM * (1 - cos));
+          const tall = far * cos - (far * far * DRUM * sin * sin) / VIEW;
+          if (row.textContent !== face) row.textContent = face;
+          row.style.transform = `matrix(${far.toFixed(5)},0,${(-lean * far * far * sin).toFixed(5)},${tall.toFixed(5)},0,${(DRUM * sin * far).toFixed(3)})`;
+          if (!layer) row.style.opacity = (0.4 * Math.min(1, Math.max(0, cos) / 0.79) ** 1.2).toFixed(3);
+        })
+      );
+      const now = loop ? wrap(near, faces.length) : Math.min(last, Math.max(0, near));
+      wheel.current.setAttribute('aria-valuenow', now);
+      wheel.current.setAttribute('aria-valuetext', faces[now]);
     };
     turn(offset.get());
     return offset.on('change', turn);
-  }, [offset, faces, last, loop, name, onTurn]);
-
-  useEffect(() => {
-    if (Math.round(offset.get()) === start) return undefined;
-    const spin = animate(offset, start, SPIN);
-    return () => spin.stop();
-  }, [offset, start]);
+  }, [offset, faces, last, lean, loop]);
 
   const bound = value => (loop ? value : Math.min(last, Math.max(0, value)));
 
+  const turnTo = (row, options) => {
+    goal.current.row = row;
+    animate(offset, row, options);
+  };
+
   const onPointerDown = event => {
-    if (event.button !== 0) return;
     event.stopPropagation();
+    if (!isGrab(event)) return;
     const box = event.currentTarget.getBoundingClientRect();
-    const from = offset.get();
-    const { clientY: y } = event;
-    let moved = 0;
+    const { clientY: from, pointerType } = event;
+    const slop = pointerType === 'mouse' ? 2 : 10;
+    const spun = offset.isAnimating();
+    const base = offset.get();
+    let origin = null;
     offset.stop();
+    goal.current.held = true;
     holdPointer(
       event,
-      next => {
-        moved = Math.max(moved, Math.abs(next.clientY - y));
-        const raw = from - (next.clientY - y) / ROW;
-        const past = raw - bound(raw);
-        offset.set(bound(raw) + past / (1 + Math.abs(past) * 2));
-      },
       ({ clientY }) => {
-        if (moved < 4) {
-          const angle = Math.asin(Math.min(1, Math.max(-1, (clientY - box.top - box.height / 2) / RADIUS)));
-          animate(offset, bound(Math.round(from + (angle * RADIUS) / ROW)), { ...SNAP, velocity: speedOf(offset) });
+        if (origin === null) {
+          if (Math.abs(clientY - from) < slop) return;
+          origin = from + Math.sign(clientY - from) * slop;
+        }
+        const raw = base - (clientY - origin) / ROW;
+        const past = Math.abs(raw - bound(raw)) * ROW;
+        const give = (HEIGHT * (1 - 1 / ((past * 0.55) / HEIGHT + 1))) / ROW;
+        goal.current.row = Math.round(bound(raw));
+        offset.set(bound(raw) + Math.sign(raw - bound(raw)) * give);
+      },
+      ({ clientY }, lost) => {
+        const at = offset.get();
+        goal.current.held = false;
+        if (origin === null) {
+          const angle = Math.asin(Math.min(1, Math.max(-1, (clientY - box.top - box.height / 2) / DRUM)));
+          const rests = spun || lost;
+          turnTo(bound(Math.round(at + (rests ? 0 : (angle * DRUM) / ROW))), rests ? SETTLE : STEP);
           return;
         }
-        const velocity = Math.min(40, Math.max(-40, speedOf(offset)));
-        animate(offset, bound(Math.round(offset.get() + velocity * 0.22)), { ...SPIN, velocity });
+        if (bound(at) !== at) {
+          turnTo(bound(at), RETURN);
+          return;
+        }
+        const velocity = lost ? 0 : Math.min(250, Math.max(-250, speedOf(offset)));
+        const row = bound(Math.round(at + velocity / 2));
+        const flies = Math.abs(velocity) > 1 && (row - at) * velocity > 0;
+        turnTo(row, flies ? coast(row - at) : { ...SETTLE, velocity });
       }
     );
   };
 
   const onKeyDown = event => {
-    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
-    if (!step) return;
+    const { row } = goal.current;
+    const page = Math.ceil(faces.length / 6);
+    const first = row - wrap(row, faces.length);
+    const next = {
+      ArrowUp: row + 1,
+      ArrowRight: row + 1,
+      ArrowDown: row - 1,
+      ArrowLeft: row - 1,
+      PageUp: row + page,
+      PageDown: row - page,
+      Home: first,
+      End: first + last
+    }[event.key];
+    if (next === undefined) return;
     event.preventDefault();
-    animate(offset, bound(Math.round(offset.get()) + step), { ...SNAP, velocity: speedOf(offset) });
+    if (!goal.current.held) turnTo(bound(next), SETTLE);
   };
-
-  const top = (HEIGHT - LENS) / 2;
-  const layers = [
-    { clip: `path(evenodd, "M0 0H${width}V${HEIGHT}H0ZM-40 ${top}H${width + 40}V${top + LENS}H-40Z")`, scale: 1 },
-    { clip: `inset(${top}px -40px)`, scale: 1.14 }
-  ];
 
   return (
     <div
@@ -110,23 +158,25 @@ const Wheel = ({ name, label, start, faces, width, loop = true, onTurn }) => {
       aria-label={label}
       aria-valuemin={0}
       aria-valuemax={last}
-      style={{ width }}
+      style={{ left: start, width: end - start }}
       onPointerDown={onPointerDown}
       onKeyDown={onKeyDown}
     >
-      {layers.map(({ clip, scale }, layer) => (
-        <div key={scale} className="glass-picker__layer" aria-hidden="true" style={{ clipPath: clip }}>
-          <div className="glass-picker__layer" style={{ scale }}>
-            {SLOTS.map((slot, i) => (
-              <span
-                key={slot}
-                ref={node => {
-                  rows.current[i + layer * SLOTS.length] = node;
-                }}
-                style={{ top: (HEIGHT - ROW) / 2, height: ROW, lineHeight: `${ROW}px` }}
-              />
-            ))}
-          </div>
+      {LAYERS.map(({ size, clip }, layer) => (
+        <div key={size} className="glass-picker__layer" aria-hidden="true" style={{ clipPath: clip, fontSize: size }}>
+          {ROWS[layer].map((slot, i) => (
+            <span
+              key={slot}
+              ref={node => {
+                rows.current[layer][i] = node;
+              }}
+              style={{
+                textAlign: align,
+                [align]: align === 'left' ? edges[layer] - start : end - edges[layer],
+                transformOrigin: `calc(${align === 'left' ? 0 : 100}% + ${CARD / 2 - edges[layer]}px) 50%`
+              }}
+            />
+          ))}
         </div>
       ))}
     </div>
@@ -134,53 +184,67 @@ const Wheel = ({ name, label, start, faces, width, loop = true, onTurn }) => {
 };
 
 const Picker = ({ glass, width, light, showFps }) => {
-  const half = light ? 0 : 1;
-  const time = useRef({ hour: 9, minute: 41, half });
-  const night = useSteadySpring(half, { stiffness: 60, damping: 18 });
-  const card = Math.min(348, width - 32);
+  const now = light ? 0 : 1;
+  const hour = useMotionValue(9);
+  const minute = useMotionValue(41);
+  const half = useMotionValue(now);
+  const night = useSteadySpring(now, NIGHT);
+  const aim = useRef({ row: now, held: false });
+  const card = Math.min(CARD, width - 24);
+  const trim = (CARD - card) / 2;
 
-  const onTurn = useCallback(
-    (name, value) => {
-      time.current[name] = value;
-      night.set(nightAt(time.current));
-    },
-    [night]
-  );
+  useEffect(() => {
+    let lap = Math.floor(Math.round(hour.get()) / 12);
+    const shade = () => night.set(nightAt(hour.get(), half.get()));
+    const stops = [
+      half.on('change', shade),
+      hour.on('change', value => {
+        const next = Math.floor(Math.round(value) / 12);
+        if ((next - lap) % 2) {
+          aim.current.row = 1 - aim.current.row;
+          if (!aim.current.held) animate(half, aim.current.row, STEP);
+        }
+        lap = next;
+        shade();
+      })
+    ];
+    return () => stops.forEach(stop => stop());
+  }, [hour, half, night]);
 
-  const wheel = { width: Math.floor((card - 48) / 3), onTurn };
+  useEffect(() => {
+    if (aim.current.row === now) return;
+    aim.current.row = now;
+    if (!aim.current.held) animate(half, now, STEP);
+  }, [half, now]);
 
   return (
     <Backdrop photo="mojave" night={night}>
-      <GlassSurface
-        {...glass}
-        showFps={showFps}
-        width={card}
-        height={HEIGHT}
-        borderRadius={glass.borderRadius}
-        elasticity={glass.elasticity * 0.6}
-      >
-        <div className="glass-picker">
-          <Wheel {...wheel} name="hour" label="Hour" start={9} faces={HOURS} />
-          <Wheel {...wheel} name="minute" label="Minute" start={41} faces={MINUTES} />
-          <Wheel {...wheel} name="half" label="AM or PM" start={half} faces={HALVES} loop={false} />
-        </div>
-        <div className="glass-picker__lens" style={{ height: LENS }}>
-          <GlassSurface
-            {...glass}
-            width="100%"
-            height="100%"
-            borderRadius={LENS / 2}
-            interactive={false}
-            zoom={1}
-            frost={0}
-            depth={12}
-            refraction={glass.refraction * 0.36}
-            tint="#ffffff"
-            tintOpacity={light ? 0.3 : 0.1}
-            shadow={glass.shadow * 0.5}
-          />
-        </div>
-      </GlassSurface>
+      <div className="glass-picker">
+        <GlassSurface {...glass} showFps={showFps} adaptive={!keepsInk(glass)} width={card} height={HEIGHT}>
+          <div className="glass-picker__drum">
+            <div className="glass-picker__band" style={{ inset: `${EDGE}px ${trim + 9}px` }} />
+            <Wheel label="Hour" offset={hour} faces={HOURS} zone={[trim, 117]} edges={[95.3, 98.8]} align="right" />
+            <Wheel
+              label="Minute"
+              offset={minute}
+              faces={MINUTES}
+              zone={[117, 184]}
+              edges={[167.3, 169.7]}
+              align="right"
+            />
+            <Wheel
+              label="AM or PM"
+              offset={half}
+              aim={aim}
+              faces={HALVES}
+              zone={[184, CARD - trim]}
+              edges={[202, 200]}
+              align="left"
+              loop={false}
+            />
+          </div>
+        </GlassSurface>
+      </div>
     </Backdrop>
   );
 };
