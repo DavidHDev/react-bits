@@ -1391,6 +1391,10 @@ export const componentMetadata = {
     added: '2024-08-20',
     updates: [
       {
+        date: '2026-12-26',
+        note: 'Always shows the latest image when the image prop changes before the previous one has loaded.'
+      },
+      {
         date: '2026-10-08',
         note: 'Rebuilt to run smoother. The decay now shows at normal speeds, spreads evenly and frays gently when idle.'
       }
