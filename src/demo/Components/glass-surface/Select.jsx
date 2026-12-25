@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { animate, motion, useMotionValue, useMotionValueEvent, useTransform } from 'motion/react';
+import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform } from 'motion/react';
 import GlassSurface, { GlassGroup } from '../../../content/Components/GlassSurface/GlassSurface';
 import Backdrop from './Backdrop';
 import { bounce, clamp, keepsInk, materialOf, mix, photoOf, useSteadySpring } from './scene';
@@ -23,10 +23,10 @@ const SEED = 24;
 const DOT = 12;
 const DROP = 47;
 const ROUND = 32;
-const OPEN = bounce(0.35, 0.75);
-const SHUT = bounce(0.49, 0.8);
-const NARROW = bounce(0.205, 0.96);
-const WIDEN = bounce(0.54, 0.74);
+const OPEN = [0.35, 0.75];
+const SHUT = [0.49, 0.8];
+const NARROW = [0.205, 0.96];
+const WIDEN = [0.54, 0.74];
 const SLIDE = bounce(0.22, 0.9);
 
 const trackOf = points => {
@@ -110,6 +110,12 @@ const HAZE = trackOf([
   [0.27, 0]
 ]);
 
+const loosen = ([response, ratio], soft) => bounce(response, 1 - (1 - ratio) * soft);
+const swing = ([values, options], soft) => {
+  const strength = soft > 1 ? 1 + (soft - 1) * 0.3 : soft;
+  return [values.map(value => value && value * strength), options];
+};
+
 const seedOf = grown => SEED * clamp(grown / 0.15);
 
 const mistOf = ([shown, fog, scale]) => {
@@ -158,6 +164,7 @@ const Check = () => (
 
 const Select = ({ glass, merge, light, showFps }) => {
   const id = useId();
+  const soft = useReducedMotion() ? 0 : glass.elasticity;
   const groupRef = useRef(null);
   const triggerRef = useRef(null);
   const listRef = useRef(null);
@@ -169,9 +176,10 @@ const Select = ({ glass, merge, light, showFps }) => {
   const [mounted, setMounted] = useState(false);
   const [active, setActive] = useState(-1);
   const [marked, setMarked] = useState(0);
+  const [covered, setCovered] = useState(false);
 
-  const grown = useSteadySpring(0, OPEN);
-  const girth = useSteadySpring(0, NARROW);
+  const grown = useSteadySpring(0, loosen(OPEN, 1));
+  const girth = useSteadySpring(0, loosen(NARROW, 1));
   const dip = useMotionValue(0);
   const hop = useMotionValue(0);
   const fog = useMotionValue(0);
@@ -197,6 +205,7 @@ const Select = ({ glass, merge, light, showFps }) => {
   const listScale = useTransform(menuWidth, w => w / MENU);
   const listMist = useTransform([listShown, fog, listScale], mistOf);
   const rowY = useTransform(row, v => v * ROW);
+  useMotionValueEvent(grown, 'change', v => setCovered(v > 0.9));
   const blend = useTransform(grown, v => merge * clamp(Math.min(v / 0.2, (1 - v) / 0.1)));
 
   useMotionValueEvent(grown, 'change', value => {
@@ -222,12 +231,12 @@ const Select = ({ glass, merge, light, showFps }) => {
     if (keyed) point(index);
     setMarked(index);
     opened.current = true;
-    grown.set(1, OPEN);
-    girth.set(1, NARROW);
+    grown.set(1, loosen(OPEN, soft));
+    girth.set(1, loosen(NARROW, soft));
     animate(fog, ...FOG);
     hop.stop();
     hop.set(0);
-    animate(dip, ...DIP);
+    animate(dip, ...swing(DIP, soft));
     radius.stop();
     if (grown.get() < 0.05) radius.set(DEEP / 2);
     animate(radius, ROUND, { delay: 0.17, duration: 0.14, ease: [0.3, 0, 0.4, 1] });
@@ -237,11 +246,11 @@ const Select = ({ glass, merge, light, showFps }) => {
     press.current = null;
     setOpen(false);
     setActive(-1);
-    grown.set(0, SHUT);
-    girth.set(0, WIDEN);
+    grown.set(0, loosen(SHUT, soft));
+    girth.set(0, loosen(WIDEN, soft));
     animate(fog, ...HAZE);
-    animate(dip, ...DUCK);
-    animate(hop, ...HOP);
+    animate(dip, ...swing(DUCK, Math.min(soft, 1)));
+    animate(hop, ...swing(HOP, soft));
     radius.stop();
     animate(radius, DEEP / 2, { duration: 0.2, ease: 'linear' });
     opened.current = false;
@@ -370,7 +379,7 @@ const Select = ({ glass, merge, light, showFps }) => {
           className="glass-select__piece"
           style={{ x: buttonX, y: buttonY, width: buttonWidth, height: buttonHeight }}
         >
-          <GlassSurface {...round} borderRadius={TALL / 2}>
+          <GlassSurface {...round} bare={covered} borderRadius={TALL / 2}>
             <button
               ref={triggerRef}
               type="button"

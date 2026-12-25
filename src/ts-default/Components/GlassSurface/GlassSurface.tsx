@@ -94,6 +94,10 @@ interface Box extends Point {
   h: number;
 }
 
+interface Patch extends Box {
+  mask: number;
+}
+
 interface Color {
   r: number;
   g: number;
@@ -582,6 +586,8 @@ const times = (m: Matrix, n: Matrix): Matrix => [
   m[1] * n[2] + m[3] * n[3]
 ];
 
+const isUnit = (m: Matrix) => m.every((value, i) => Math.abs(value - UNIT[i]) < 1e-5);
+
 const inverse = (m: Matrix): Matrix => {
   const det = m[0] * m[3] - m[1] * m[2] || 1;
   return [m[3] / det, -m[1] / det, -m[2] / det, m[0] / det];
@@ -688,16 +694,22 @@ void main() {
   float first = floor(at);
   float ease = -0.5 / (uSigma * uSigma);
   int reach = int(ceil(uSigma * 1.6));
+  float off = first - at - float(reach * 2);
+  float a = exp(ease * off * off);
+  float rise = exp(ease * (2.0 * off + 1.0));
+  float curve = exp(2.0 * ease);
   vec4 color = vec4(0.0);
   float total = 0.0;
   for (int i = -reach; i <= reach; i++) {
     float texel = first + float(i * 2);
-    float a = exp(ease * (texel - at) * (texel - at));
-    float b = exp(ease * (texel + 1.0 - at) * (texel + 1.0 - at));
+    float b = a * rise;
+    rise *= curve;
     float weight = a + b;
     float spot = (texel + b / weight + 0.5) / size;
     color += textureLod(uSource, mix(vPos, vec2(spot), uAxis), uLod) * weight;
     total += weight;
+    a = b * rise;
+    rise *= curve;
   }
   outColor = color / total;
 }`;
@@ -861,6 +873,8 @@ uniform mat2 uPage;
 uniform vec2 uPageOrigin;
 uniform vec4 uShapeRect;
 uniform int uCount;
+uniform int uNear[${MAX_PIECES}];
+uniform float uPlain;
 uniform vec4 uBox[${MAX_PIECES}];
 uniform vec4 uFlex[${MAX_PIECES}];
 uniform vec4 uForm[${MAX_PIECES}];
@@ -921,7 +935,8 @@ float outside(vec2 q, vec2 halfSize) {
 
 float fallAt(vec2 p) {
   float fall = 1e4;
-  for (int i = 0; i < uCount; i++) {
+  for (int n = 0; n < uCount; n++) {
+    int i = uNear[n];
     vec2 halfSize = uBox[i].zw;
     vec2 q = localAt(i, p);
     if (outside(q, halfSize) > 72.0) continue;
@@ -930,7 +945,7 @@ float fallAt(vec2 p) {
       gap = 0.0;
       for (int k = 0; k < 12; k++) {
         vec2 at = q + vec2(cos(float(k) * 2.4), sin(float(k) * 2.4)) * sqrt(float(k) + 0.5) * 3.2;
-        gap -= texture(uShape, at / (2.0 * halfSize * uShapeRect.xy) + 0.5).r * halfSize.x / 6.0;
+        gap -= textureLod(uShape, at / (2.0 * halfSize * uShapeRect.xy) + 0.5, 0.0).r * halfSize.x / 6.0;
       }
     }
     fall = min(fall, gap);
@@ -968,8 +983,9 @@ void main() {
   float mass = 0.0;
   float reach = max(uMerge * 3.0, 0.001);
   float beyond = 1e4;
-  int nearest = 0;
-  for (int i = 0; i < uCount; i++) {
+  int nearest = uNear[0];
+  for (int n = 0; n < uCount; n++) {
+    int i = uNear[n];
     float apart = outside(localAt(i, p), uBox[i].zw);
     if (apart > max(uMerge * 6.0, 16.0)) {
       if (apart < beyond) nearest = i;
@@ -1079,7 +1095,9 @@ void main() {
       float level = mix(1.43, 7.6 * bulk, veil) * uFrost.x * mix(0.5, 1.0, deep);
       haze = clamp((level * level + uFrost.y * uFrost.y) / (uHaze * uHaze), 0.0, 1.0) * presence;
     }
-    if (haze < 0.25) {
+    if (haze < 0.25 && uPlain > 0.5 && shifted == 0.0 && change == 0.0 && lip == 0.0) {
+      body = textureLod(uPlate, uv, 0.0).rgb;
+    } else if (haze < 0.25) {
       int taps = uDispersion > 0.0 ? 7 : 1;
       vec3 total = vec3(0.0);
       for (int i = 0; i < taps; i++) {
@@ -1092,8 +1110,9 @@ void main() {
     }
     if (haze > 0.0) {
       float split = 0.24 * uDispersion;
-      vec3 mild = spline(uHalf, uv + bend, 0.0).rgb;
-      if (split > 0.0) {
+      vec3 mild = vec3(0.0);
+      if (haze < 1.0) mild = spline(uHalf, uv + bend, 0.0).rgb;
+      if (split > 0.0 && haze < 1.0) {
         mild.r = spline(uHalf, uv + bend * (1.0 - split), 0.0).r;
         mild.b = spline(uHalf, uv + bend * (1.0 + split), 0.0).b;
       }
@@ -1133,13 +1152,14 @@ void main() {
   } else glass = vec4(glass.rgb, 1.0) * mix(0.16, 0.5, veil);
 
   float dip = inside + 8.0 * field.z;
-  float ring = 0.06 * veil * (below(dip / 5.0) - below((dip - 4.0) / 5.0));
-  glass.rgb *= 1.0 - ring;
+  if (dip < 30.0) glass.rgb *= 1.0 - 0.06 * veil * (below(dip / 5.0) - below((dip - 4.0) / 5.0));
   if (tint.a > 0.0) glass = mix(glass, vec4(stain(glass.rgb, tint.rgb, deep), 1.0), tint.a * presence);
   glass = mix(glass, vec4(mix(vec3(0.97), vec3(0.11), shade), 1.0), mood.w * presence);
-  float lit = gleam(inside, dot(field.yz, uLight), uScale) * uShine * presence;
   glass.rgb = min(glass.rgb, 1.0);
-  glass.rgb = clamp(glass.rgb + lit * (glint(glass.rgb, 1.0 - veil) - glass.rgb), 0.0, 1.0);
+  if (inside < 8.0) {
+    float lit = gleam(inside, dot(field.yz, uLight), uScale) * uShine * presence;
+    glass.rgb = clamp(glass.rgb + lit * (glint(glass.rgb, 1.0 - veil) - glass.rgb), 0.0, 1.0);
+  }
   if (wash + spot > 0.0) glass.rgb = clamp(lamp(glass.rgb, wash, spot), 0.0, 1.0);
   glass.rgb += (grain(gl_FragCoord.xy) - 0.5) / 255.0 * glass.a;
 
@@ -3594,9 +3614,11 @@ const createStage = () => {
     return job;
   };
 
-  const cropTo = ({ canvas: own, view }: Sheet, stale: Box | null, w: number, h: number) => {
-    const { x, y, w: across, h: down } = view!;
+  const cropTo = (sheet: Sheet, stale: Box | null, w: number, h: number) => {
+    const { canvas: own, print, printed } = sheet;
+    const { x, y, w: across, h: down } = sheet.view!;
     if (!stale || own.width !== w || own.height !== h) return null;
+    if (lensesOf(sheet).length && (!printed || print!.w !== w || print!.h !== h)) return null;
     const [toX, toY] = [w / across, h / down];
     const left = Math.max(0, Math.floor((stale.x - x) * toX));
     const top = Math.max(0, Math.floor((stale.y - y) * toY));
@@ -3618,7 +3640,7 @@ const createStage = () => {
     const crop = cropTo(sheet, stale, full[0], full[1]);
     const { wide, tall, near: view } = crop || { wide: full[0], tall: full[1], near: sheet.view! };
     const print = lensesOf(sheet).length ? (sheet.print ??= newTarget()) : null;
-    if (print) resize(print, wide, tall);
+    if (print) resize(print, full[0], full[1]);
     if (!bodies.length) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, print?.frame || null);
       if (print) gl.clear(gl.COLOR_BUFFER_BIT);
@@ -3669,6 +3691,7 @@ const createStage = () => {
       uForm: forms,
       uMood: moods,
       uMerge: bodies.length > 1 ? look.merge : 0,
+      uPlain: look.zoom === 1 && Math.abs(plate.scale / scale - 1) < 1e-4 && isUnit(m) ? 1 : 0,
       uDensity: plate.scale,
       uZoom: look.zoom,
       uDispersion: look.dispersion,
@@ -3681,19 +3704,74 @@ const createStage = () => {
       uLight: [Math.cos(light.value), Math.sin(light.value)]
     });
     gl.uniformMatrix2fv(glass.slots.get('uPage') || null, false, m);
-    gl.uniform1i(glass.slots.get('uCount') || null, bodies.length);
     bind(glass, 'uPlate', 0, plate.sharp);
     bind(glass, 'uFrosted', 1, plate.soft?.texture);
     bind(glass, 'uHalf', 2, plate.half?.texture);
     bind(glass, 'uFill', 3, plate.fill?.texture);
     bind(glass, 'uShape', 4, outline?.texture);
     const bottom = canvas.height - y - tall;
-    paint(null, x, bottom, wide, tall);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(x, bottom, wide, tall);
+    gl.enable(gl.SCISSOR_TEST);
+    gl.scissor(x, bottom, wide, tall);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    for (const patch of patchesOf(bodies, look, view, wide, tall)) {
+      const list = bodies.flatMap((_, i) => (patch.mask & (1 << i) ? [i] : []));
+      gl.uniform1i(glass.slots.get('uCount') || null, list.length);
+      gl.uniform1iv(glass.slots.get('uNear') || null, list);
+      gl.scissor(x + patch.x, canvas.height - y - patch.y - patch.h, patch.w, patch.h);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    gl.disable(gl.SCISSOR_TEST);
     if (!print) return;
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
     gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, print.frame);
-    gl.blitFramebuffer(x, bottom, x + wide, bottom + tall, 0, 0, wide, tall, gl.COLOR_BUFFER_BIT, gl.NEAREST);
-    sheet.printed = { ...view };
+    const [toX, toY] = crop ? [crop.at.x, full[1] - crop.at.y - tall] : [0, 0];
+    const target = [toX, toY, toX + wide, toY + tall] as const;
+    gl.blitFramebuffer(x, bottom, x + wide, bottom + tall, ...target, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    sheet.printed = { ...sheet.view! };
+  };
+
+  const patchesOf = (bodies: Piece[], look: Look, view: Box, wide: number, tall: number) => {
+    const reach = Math.max(look.merge * 6, 16, look.shadow > 0 ? 80 : 0);
+    const size = 48;
+    const [stepX, stepY] = [(size / wide) * view.w, (size / tall) * view.h];
+    const near = bodies.map(({ w, h, flex }, i) => {
+      const back = inverse(flex);
+      const spread = Math.max(1, Math.abs(back[0]) + Math.abs(back[2]), Math.abs(back[1]) + Math.abs(back[3]));
+      const outX = w / 2 + reach * spread + (Math.abs(back[0]) * stepX + Math.abs(back[2]) * stepY) / 2;
+      const outY = h / 2 + reach * spread + (Math.abs(back[1]) * stepX + Math.abs(back[3]) * stepY) / 2;
+      return { back, outX, outY, x: boxes[i * 4], y: boxes[i * 4 + 1] };
+    });
+    const done: Patch[] = [];
+    let above: Patch[] = [];
+    for (let y = 0; y < tall; y += size) {
+      const row: Patch[] = [];
+      for (let x = 0; x < wide; x += size) {
+        const atX = (x / size + 0.5) * stepX;
+        const atY = (y / size + 0.5) * stepY;
+        let mask = 0;
+        near.forEach(({ back, outX, outY, x: midX, y: midY }, i) => {
+          const [dx, dy] = [atX - midX, atY - midY];
+          if (Math.abs(back[0] * dx + back[2] * dy) < outX && Math.abs(back[1] * dx + back[3] * dy) < outY)
+            mask |= 1 << i;
+        });
+        const last = row[row.length - 1];
+        const w = Math.min(size, wide - x);
+        if (last?.mask === mask) last.w += w;
+        else row.push({ x, y, w, h: Math.min(size, tall - y), mask });
+      }
+      above = row.map(patch => {
+        const same = above.find(({ x, w, mask }) => x === patch.x && w === patch.w && mask === patch.mask);
+        if (!same) {
+          if (patch.mask) done.push(patch);
+          return patch;
+        }
+        same.h += patch.h;
+        return same;
+      });
+    }
+    return done;
   };
 
   const drawLens = (sheet: Sheet, piece: Piece, lens: Lens, scale: number) => {
@@ -4920,24 +4998,46 @@ const signatureOf = ({ view, map, look, light, gain, outline, bodies, haze }: Sh
     ...Object.values(look).map(Number),
     bodies.reduce((sum, { lenses }) => sum + lenses.size, 0)
   );
-  const parts = bodies.map(({ x, y, w, h, radius, presence, flex, coat, pull, press, settings }) => [
-    ...[x, y, w, h, radius, presence, Number(settings().bare), ...flex, ...Object.values(coat), pull.x, pull.y],
+  const moods = bodies.map(({ radius, presence, coat: { veil, shade, solid }, settings }) => [
+    radius,
+    presence,
+    Number(settings().bare),
+    veil,
+    shade,
+    solid
+  ]);
+  const faces = bodies.map(({ x, y, w, h, flex, coat, pull, press }) => [
+    ...[x, y, w, h, ...flex, pull.x, pull.y],
+    ...Object.values(coat),
     ...glowOf(press)
   ]);
-  return [whole, ...parts].map(values => values.map(value => Math.round(value * 2000)).join());
+  return [whole, ...moods, ...faces].map(values => values.map(value => Math.round(value * 2000)).join());
 };
 
-const coverOf = ({ x, y, w, h, flex, pull }: Piece, look: Look): Box => {
+const boundsOf = ({ x, y, w, h, flex, pull }: Piece): Box => {
   const wide = Math.abs(flex[0]) * w + Math.abs(flex[2]) * h;
   const tall = Math.abs(flex[1]) * w + Math.abs(flex[3]) * h;
-  const box = { x: x + pull.x - wide / 2, y: y + pull.y - tall / 2, w: wide, h: tall };
-  return grow(box, Math.max(dropOf(look, bulkOf(Math.min(w, h))), look.merge * 6, 16));
+  return { x: x + pull.x - wide / 2, y: y + pull.y - tall / 2, w: wide, h: tall };
 };
 
-const staleOf = (sheet: Sheet, sign: string[], covers: Box[]) => {
+const coverOf = (piece: Piece, look: Look): Box =>
+  grow(boundsOf(piece), Math.max(dropOf(look, bulkOf(Math.min(piece.w, piece.h))), look.merge * 6, 16));
+
+const strayed = (a: Box, b: Box) =>
+  Math.max(...[a.x - b.x, a.y - b.y, a.x + a.w - b.x - b.w, a.y + a.h - b.y - b.h].map(Math.abs)) > 0.2;
+
+const staleOf = (sheet: Sheet, sign: string[], covers: Box[], repainted: boolean) => {
   const old = sheet.sign;
-  if (lensesOf(sheet).length || old.length !== sign.length || old[0] !== sign[0]) return null;
-  const moved = covers.flatMap((cover, i) => (old[i + 1] === sign[i + 1] ? [] : [cover, sheet.covers[i]]));
+  if (sheet.outline || old.length !== sign.length || old[0] !== sign[0]) return null;
+  const { bodies, look } = sheet;
+  const moved = bodies.flatMap((piece, i) => {
+    const last = sheet.covers[i];
+    if (old[i + 1] !== sign[i + 1] || strayed(covers[i], last)) return [covers[i], last];
+    covers[i] = last;
+    const turned = old[i + 1 + bodies.length] !== sign[i + 1 + bodies.length];
+    if (!turned && (!repainted || piece.settings().bare)) return [];
+    return [grow(boundsOf(piece), look.merge * (turned ? 6 : 2) + 3)];
+  });
   return moved.length ? overlap(moved.reduce(join), sheet.view!) : null;
 };
 
@@ -5090,8 +5190,8 @@ const drawSheet = (sheet: Sheet, stage: Stage, now: number) => {
   if (refreshed && paced && !changed) sheet.owed = true;
   else if (refreshed || changed || sheet.owed) {
     const covers = sheet.bodies.map(piece => coverOf(piece, sheet.look));
-    const kept = !refreshed && !sheet.owed && sheet.scale === scale;
-    stage.draw(sheet, scale, kept ? staleOf(sheet, sign, covers) : null);
+    const repainted = refreshed || sheet.owed;
+    stage.draw(sheet, scale, sheet.scale === scale ? staleOf(sheet, sign, covers, repainted) : null);
     updatePanes(sheet);
     busy = !sheet.shown;
     renewed = true;

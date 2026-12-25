@@ -28,7 +28,9 @@ const measure = width => {
   const bar = full - TALL - GAP;
   const room = bar - PAD * 2;
   const tab = Math.round(76 - (282 - room) * 0.3);
-  return { full, bar, tab, step: (room - tab) / LAST };
+  const wide = width >= 640;
+  const place = { top: wide ? '29%' : 0, transform: wide ? 'scale(1.25)' : 'none' };
+  return { full, bar, tab, step: (room - tab) / LAST, place };
 };
 
 const ease = value => value * value * (3 - 2 * value);
@@ -53,7 +55,7 @@ const Magnifier = () => (
 );
 
 const TabBar = ({ glass, merge, width, light, still, showFps }) => {
-  const { full, bar, tab, step } = measure(width);
+  const { full, bar, tab, step, place } = measure(width);
   const calm = useReducedMotion();
   const rowRef = useRef(null);
   const findRef = useRef(null);
@@ -268,7 +270,7 @@ const TabBar = ({ glass, merge, width, light, still, showFps }) => {
         merge={moving ? 0 : merge}
         showFps={showFps}
         className="glass-tabs"
-        style={{ width: full, height: TALL, '--vivid': vivid[light ? 1 : 0] }}
+        style={{ ...place, width: full, height: TALL, '--vivid': vivid[light ? 1 : 0] }}
         onPointerDownCapture={onTouch}
         onKeyDown={onEscape}
       >
