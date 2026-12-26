@@ -692,8 +692,9 @@ void main() {
   float size = dot(vec2(textureSize(uSource, int(uLod))), uAxis);
   float at = dot(vPos, uAxis) * size - 0.5;
   float first = floor(at);
-  float ease = -0.5 / (uSigma * uSigma);
-  int reach = int(ceil(uSigma * 1.6));
+  float sigma = max(uSigma, 0.3);
+  float ease = -0.5 / (sigma * sigma);
+  int reach = int(ceil(sigma * 1.6));
   float off = first - at - float(reach * 2);
   float a = exp(ease * off * off);
   float rise = exp(ease * (2.0 * off + 1.0));

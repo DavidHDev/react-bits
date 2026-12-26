@@ -43,6 +43,8 @@ export const clamp = value => Math.min(1, Math.max(0, value));
 
 export const mix = (from, to, share) => from + (to - from) * share;
 
+export const growOf = width => (width >= 640 ? 1.25 : 1);
+
 export const keepsInk = ({ tint, tintOpacity }) => tint === 'auto' && tintOpacity >= 0.5;
 
 export const seek = (event, value, step, end = 1) => {
