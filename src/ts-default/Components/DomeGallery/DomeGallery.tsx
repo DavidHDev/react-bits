@@ -182,6 +182,7 @@ export default function DomeGallery({
   const inertiaRAF = useRef<number | null>(null);
 
   const openingRef = useRef(false);
+  const returnFocusRef = useRef(false);
   const openStartedAtRef = useRef(0);
   const lastDragEndAt = useRef(0);
 
@@ -401,9 +402,10 @@ export default function DomeGallery({
     { target: mainRef, eventOptions: { passive: true } }
   );
 
-  const openItemFromElement = (el: HTMLElement) => {
+  const openItemFromElement = (el: HTMLElement, fromKeyboard = false) => {
     if (openingRef.current) return;
     openingRef.current = true;
+    returnFocusRef.current = fromKeyboard;
     openStartedAtRef.current = performance.now();
     lockScroll();
 
@@ -651,6 +653,7 @@ export default function DomeGallery({
           el.style.opacity = '0';
           (el.style as any).zIndex = 0;
           focusedElRef.current = null;
+          if (returnFocusRef.current) el.focus({ preventScroll: true });
           rootRef.current?.removeAttribute('data-enlarging');
 
           requestAnimationFrame(() => {
@@ -688,6 +691,31 @@ export default function DomeGallery({
       window.removeEventListener('keydown', onKey);
     };
   }, [enlargeTransitionMs, unlockScroll]);
+
+  // Turn the dome so a tile reached with the keyboard is in view
+  const onTileFocus = (e: React.FocusEvent<HTMLDivElement>) => {
+    if (focusedElRef.current || !e.currentTarget.matches(':focus-visible')) return;
+    const parent = e.currentTarget.parentElement as HTMLElement;
+    const { rotateX, rotateY } = computeItemBaseRotation(
+      getDataNumber(parent, 'offsetX', 0),
+      getDataNumber(parent, 'offsetY', 0),
+      getDataNumber(parent, 'sizeX', 2),
+      getDataNumber(parent, 'sizeY', 2),
+      segments
+    );
+    const nextX = clamp(-rotateX, -maxVerticalRotationDeg, maxVerticalRotationDeg);
+    const nextY = wrapAngleSigned(-rotateY);
+    stopInertia();
+    rotationRef.current = { x: nextX, y: nextY };
+    applyTransform(nextX, nextY);
+  };
+
+  const onTileKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    if (e.repeat) return;
+    openItemFromElement(e.currentTarget, true);
+  };
 
   useEffect(() => {
     return () => {
@@ -736,6 +764,8 @@ export default function DomeGallery({
                   role="button"
                   tabIndex={0}
                   aria-label={it.alt || 'Open image'}
+                  onFocus={onTileFocus}
+                  onKeyDown={onTileKeyDown}
                   onClick={onTileClick}
                   onPointerUp={onTilePointerUp}
                 >

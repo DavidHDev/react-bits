@@ -147,6 +147,7 @@ export default function DomeGallery({
   const pointerTypeRef = useRef('mouse');
   const tapTargetRef = useRef(null);
   const openingRef = useRef(false);
+  const returnFocusRef = useRef(false);
   const openStartedAtRef = useRef(0);
   const lastDragEndAt = useRef(0);
 
@@ -491,6 +492,7 @@ export default function DomeGallery({
           el.style.opacity = '0';
           el.style.zIndex = 0;
           focusedElRef.current = null;
+          if (returnFocusRef.current) el.focus({ preventScroll: true });
           rootRef.current?.removeAttribute('data-enlarging');
 
           requestAnimationFrame(() => {
@@ -528,9 +530,10 @@ export default function DomeGallery({
     };
   }, [enlargeTransitionMs, openedImageBorderRadius, grayscale]);
 
-  const openItemFromElement = el => {
+  const openItemFromElement = (el, fromKeyboard = false) => {
     if (openingRef.current) return;
     openingRef.current = true;
+    returnFocusRef.current = fromKeyboard;
     openStartedAtRef.current = performance.now();
     lockScroll();
     const parent = el.parentElement;
@@ -662,6 +665,31 @@ export default function DomeGallery({
     }
   };
 
+  // Turn the dome so a tile reached with the keyboard is in view
+  const onTileFocus = e => {
+    if (focusedElRef.current || !e.currentTarget.matches(':focus-visible')) return;
+    const parent = e.currentTarget.parentElement;
+    const { rotateX, rotateY } = computeItemBaseRotation(
+      getDataNumber(parent, 'offsetX', 0),
+      getDataNumber(parent, 'offsetY', 0),
+      getDataNumber(parent, 'sizeX', 2),
+      getDataNumber(parent, 'sizeY', 2),
+      segments
+    );
+    const nextX = clamp(-rotateX, -maxVerticalRotationDeg, maxVerticalRotationDeg);
+    const nextY = wrapAngleSigned(-rotateY);
+    stopInertia();
+    rotationRef.current = { x: nextX, y: nextY };
+    applyTransform(nextX, nextY);
+  };
+
+  const onTileKeyDown = e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    if (e.repeat) return;
+    openItemFromElement(e.currentTarget, true);
+  };
+
   useEffect(() => {
     return () => {
       document.body.classList.remove('dg-scroll-lock');
@@ -754,6 +782,11 @@ export default function DomeGallery({
       -webkit-transform: translateZ(0);
       transform: translateZ(0);
     }
+    .item__image:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 2px;
+      box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.6);
+    }
     .item__image--reference {
       position: absolute;
       inset: 10px;
@@ -813,6 +846,8 @@ export default function DomeGallery({
                     role="button"
                     tabIndex={0}
                     aria-label={it.alt || 'Open image'}
+                    onFocus={onTileFocus}
+                    onKeyDown={onTileKeyDown}
                     onClick={e => {
                       if (draggingRef.current) return;
                       if (movedRef.current) return;
