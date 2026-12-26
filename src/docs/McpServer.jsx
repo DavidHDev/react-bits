@@ -10,6 +10,7 @@ import claude from '../assets/icons/claude.svg';
 import vscode from '../assets/icons/vscode.svg';
 import cursor from '../assets/icons/cursor.svg';
 import antigravity from '../assets/icons/antigravity.svg';
+import atomcode from '../assets/icons/atomcode.svg';
 
 const LOGO = { width: '15px', height: '15px' };
 
@@ -30,6 +31,18 @@ const CLIENTS = [
       <>
         Add this to <code>~/.gemini/config/mcp_config.json</code> or project <code>.agents/mcp_config.json</code>. Works
         across Antigravity CLI (<code>agy</code>), Antigravity IDE, and Antigravity 2.0.
+      </>
+    )
+  },
+  {
+    key: 'atomcode',
+    icon: <img src={atomcode} alt="" style={LOGO} />,
+    label: 'AtomCode',
+    command: 'atomcode mcp add shadcn -- npx shadcn@latest mcp',
+    note: (
+      <>
+        Run it in your project folder. It adds the server to <code>.mcp.json</code>. Then start AtomCode and run{' '}
+        <code>/mcp trust</code>.
       </>
     )
   },
