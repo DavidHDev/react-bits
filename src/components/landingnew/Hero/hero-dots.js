@@ -1,3 +1,7 @@
+export const MOBILE_WIDTH = 768;
+export const MOBILE_FADE_END = 238;
+const MOBILE_FADE_START_X = 0.37;
+
 const DRIFTS = [
   { center: 0.18, rate: 0.47, phase: 0 },
   { center: 0.82, rate: 0.39, phase: 3.2 },
@@ -14,7 +18,7 @@ function falloff(x, y, radius) {
   return d2 < radius * radius ? smooth(1 - Math.sqrt(d2) / radius) : 0;
 }
 
-export function createDots(canvas, hover) {
+export function createDots(canvas, hover, getBackground) {
   // Avoid queuing thousands of tiny 2D fills behind the WebGL preview.
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!ctx) return null;
@@ -23,7 +27,7 @@ export function createDots(canvas, hover) {
   let width, band, surface, radius, spots, mobile, span;
   const reveal = { x: 0, y: 0, opacity: 0 };
   let dots = [];
-  let flow, amplitude, color, target;
+  let flow, amplitude, color, target, background;
   let phase = 0;
   let intro = null;
   let offset = 0;
@@ -35,7 +39,7 @@ export function createDots(canvas, hover) {
   const layout = () => {
     if (!size?.width || !size.band || !size.surface) return;
     ({ width, band, surface } = size);
-    mobile = width <= 768;
+    mobile = width <= MOBILE_WIDTH;
     span = mobile ? 228 : band;
     const dpr = Math.min(size.dpr, lite ? 1 : 1.5, Math.sqrt(2700000 / (width * band)));
     canvas.width = Math.round(width * dpr);
@@ -64,7 +68,7 @@ export function createDots(canvas, hover) {
         // Ease out the fan without a kink at the last row of the wave.
         const perspective = depth + Math.log1p(v - depth);
         const x = width / 2 + offset * (1 + perspective * 0.049);
-        if (x < -40 || x > width + 40) continue;
+        if (x < -40 || x > width + 40 || (mobile && !hover && x <= width * MOBILE_FADE_START_X)) continue;
         const y = span * (center + 0.3 * v);
         dots.push({
           x,
@@ -138,7 +142,15 @@ export function createDots(canvas, hover) {
     while (waves.length && now - waves[0].start > 600) waves.shift();
 
     ctx.setTransform(canvas.width / width, 0, 0, canvas.height / surface, 0, 0);
-    ctx.clearRect(0, 0, width, surface);
+    if (getBackground) {
+      // Read the theme once on the next frame, after the provider updates the root.
+      background ??= getBackground();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = background;
+      ctx.fillRect(0, 0, width, surface);
+    } else {
+      ctx.clearRect(0, 0, width, surface);
+    }
     ctx.fillStyle = `rgb(${color.map(Math.round).join(' ')})`;
     for (const dot of dots) {
       const { x, depth } = dot;
@@ -195,7 +207,7 @@ export function createDots(canvas, hover) {
         energy = Math.max(energy, weight);
       }
       const mask = mobile
-        ? smooth((x - width * 0.37) / (width * 0.42)) * smooth((238 - y) / 106)
+        ? smooth((x - width * MOBILE_FADE_START_X) / (width * 0.42)) * smooth((MOBILE_FADE_END - y) / 106)
         : smooth((Math.abs(x - width / 2) - 135 + (y - band * 0.72) * 0.8) / Math.min(width * 0.235, 320));
       const fade = dot.fade * smooth((band - y) / 100) * smooth((y - 44) / 70);
       alpha = (alpha * mask + energy * (0.12 + mask * 0.22)) * fade;
@@ -212,6 +224,7 @@ export function createDots(canvas, hover) {
   return data => {
     if (data.style) {
       target = data.style;
+      background = null;
       if (!color) {
         color = [...target.color];
         flow = target.speed;

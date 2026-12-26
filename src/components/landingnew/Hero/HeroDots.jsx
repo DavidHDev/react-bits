@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import useInView from '../../../hooks/useInView';
-import { createDots } from './hero-dots';
+import { createDots, MOBILE_FADE_END, MOBILE_WIDTH } from './hero-dots';
 
 function waveStyle({ horizonColor, waveColor, lightMode, speed, amplitude }) {
   const horizon = parseInt(horizonColor.slice(1), 16);
@@ -24,7 +24,9 @@ export default function HeroDots({ values, hover, motion, lite }) {
     const canvas = document.createElement('canvas');
     canvas.style.cssText = 'display:block;width:100%;height:100%';
     let worker;
-    if (offscreen) {
+    // Keep the smaller touch field on a regular canvas. A failed offscreen
+    // composite can otherwise leave a white layer behind the entire intro.
+    if (hover && offscreen) {
       try {
         worker = new Worker(new URL('./dots.worker.js', import.meta.url), { type: 'module' });
         worker.onerror = worker.onmessage = () => setOffscreen(false);
@@ -36,7 +38,10 @@ export default function HeroDots({ values, hover, motion, lite }) {
         setOffscreen(false);
         return;
       }
-    } else send.current = createDots(canvas, hover);
+    } else {
+      const readBackground = () => getComputedStyle(canvas).getPropertyValue('--landing-bg').trim();
+      send.current = createDots(canvas, hover, hover ? null : readBackground);
+    }
 
     ref.current.appendChild(canvas);
     return () => {
@@ -65,9 +70,13 @@ export default function HeroDots({ values, hover, motion, lite }) {
       const rect = host.getBoundingClientRect();
       band = stage.offsetTop;
       top = rect.top + window.scrollY;
-      if (!hover) host.style.height = band + 'px';
+      let surface = rect.height;
+      if (!hover) {
+        surface = rect.width <= MOBILE_WIDTH ? Math.min(band, MOBILE_FADE_END) : band;
+        host.style.height = surface + 'px';
+      }
       update({
-        size: { width: rect.width, band, surface: hover ? rect.height : band, dpr: window.devicePixelRatio || 1 },
+        size: { width: rect.width, band, surface, dpr: window.devicePixelRatio || 1 },
         offset: -rect.top
       });
     });
