@@ -280,6 +280,8 @@ class MorphEngine {
   private dragDir = 0;
   private shownIndex: number;
   private tween: gsap.core.Tween | null = null;
+  private destroyed = false;
+  private images: HTMLImageElement[] = [];
 
   private renderer: Renderer;
   private gl: GL;
@@ -363,18 +365,26 @@ class MorphEngine {
     this.items.forEach((item, index) => {
       const img = new Image();
       img.crossOrigin = 'anonymous';
-      img.src = item.image;
       img.onload = () => {
+        if (this.destroyed) return;
+        const previous = this.textures[index];
         const texture = new Texture(this.gl, { generateMipmaps: false });
         texture.image = img;
         this.textures[index] = texture;
         this.sizes[index] = [img.naturalWidth || 1, img.naturalHeight || 1];
-        if (index === this.current) {
+        if (index === this.current || this.program.uniforms.tCurrent.value === previous) {
           this.program.uniforms.tCurrent.value = texture;
           this.program.uniforms.uCurrentSize.value = this.sizes[index];
         }
+        if (this.program.uniforms.tNext.value === previous) {
+          this.program.uniforms.tNext.value = texture;
+          this.program.uniforms.uNextSize.value = this.sizes[index];
+        }
+        if (previous && previous.texture) this.gl.deleteTexture(previous.texture);
       };
       img.onerror = () => {};
+      this.images.push(img);
+      img.src = item.image;
     });
   }
 
@@ -535,6 +545,12 @@ class MorphEngine {
   }
 
   destroy(): void {
+    this.destroyed = true;
+    this.images.forEach(img => {
+      img.onload = null;
+      img.onerror = null;
+    });
+    this.images = [];
     cancelAnimationFrame(this.raf);
     if (this.tween) this.tween.kill();
     this.resizeObserver.disconnect();

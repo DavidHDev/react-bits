@@ -1331,6 +1331,10 @@ export const componentMetadata = {
       {
         date: '2026-11-08',
         note: 'Prevents canvas flicker while resizing the container.'
+      },
+      {
+        date: '2026-12-27',
+        note: 'Cancels pending image loads on cleanup and deletes replaced fallback textures to prevent WebGL leaks.'
       }
     ]
   },
