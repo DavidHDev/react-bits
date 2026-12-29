@@ -297,6 +297,10 @@ const AdventCalendar = ({
 
   useLayoutEffect(() => {
     document.documentElement.classList.add('adv-locked');
+    return () => document.documentElement.classList.remove('adv-locked');
+  }, []);
+
+  useLayoutEffect(() => {
     const finishPlain = () => {
       setPlain(true);
       reveal(99, 0, 0);
@@ -397,13 +401,7 @@ const AdventCalendar = ({
       panel.style.setProperty('--adv-exit-y', `${y.toFixed(1)}px`);
     }
     if (backdropRef.current) backdropRef.current.style.opacity = '0';
-    window.setTimeout(
-      () => {
-        document.documentElement.classList.remove('adv-locked');
-        onClosed();
-      },
-      plain ? 240 : 300
-    );
+    window.setTimeout(onClosed, plain ? 240 : 300);
   }, [closing, onClosed, origin.rect, plain, releaseStage]);
 
   const skip = useCallback(() => {

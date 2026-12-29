@@ -42,8 +42,9 @@ const ToolsRoute = () => {
 function AppContent() {
   usePrefetchOnIntent(PREFETCH_RULES);
   const hydrated = useHydrated();
-  const { pathname, search } = useLocation();
+  const { pathname, search, hash } = useLocation();
   const previewAnnouncement = import.meta.env.DEV && new URLSearchParams(search).has('announcement');
+  const previewAdvent = import.meta.env.DEV && new URLSearchParams(search).has('advent');
   const routes = (
     <Routes>
       <Route exact path="/" element={<LandingPage />} />
@@ -78,9 +79,9 @@ function AppContent() {
             <AnnouncementModal preview />
           </Suspense>
         )}
-        {hydrated && !pathname.startsWith('/tools') && (
+        {hydrated && !pathname.startsWith('/tools') && (previewAdvent || hash === '#advent') && (
           <Suspense fallback={null}>
-            <AdventGift />
+            <AdventGift showLauncher={previewAdvent} />
           </Suspense>
         )}
       </Providers>

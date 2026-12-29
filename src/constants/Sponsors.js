@@ -26,13 +26,6 @@ export const silverSponsors = [
     url: 'https://shadcnuikit.com/'
   },
   {
-    id: 2,
-    name: 'Shadcn Studio',
-    imageUrl: '/assets/sponsors/shadcnstudio.svg',
-    lightImageUrl: '/assets/sponsors/shadcnstudio-lightmode.svg',
-    url: 'https://shadcnstudio.com/'
-  },
-  {
     id: 3,
     name: 'Beste',
     imageUrl: '/assets/sponsors/beste.svg',

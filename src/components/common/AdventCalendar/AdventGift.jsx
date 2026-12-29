@@ -43,7 +43,7 @@ const DISABLE_OPENING_KEY = 'rb-advent-disable-opening-animation';
 const readTheme = () => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
 const readGiftDay = () => currentDay({ previewAll: false });
 
-const AdventGift = () => {
+const AdventGift = ({ showLauncher }) => {
   const { pathname, search, hash, state } = useLocation();
   const navigate = useNavigate();
   const hostRef = useRef(null);
@@ -224,8 +224,7 @@ const AdventGift = () => {
     if (hash !== '#advent') return;
     returnFocusRef.current = document.activeElement;
     openInstantly();
-    navigate({ pathname, search }, { replace: true, state, preventScrollReset: true });
-  }, [hash, navigate, openInstantly, pathname, search, state]);
+  }, [hash, openInstantly]);
 
   const changeOpeningAnimation = disabled => {
     setOpeningAnimationDisabled(disabled);
@@ -239,6 +238,9 @@ const AdventGift = () => {
   const started = useCallback(() => setAway(true), []);
 
   const closed = useCallback(() => {
+    if (window.location.hash === '#advent') {
+      navigate({ pathname, search }, { replace: true, state, preventScrollReset: true });
+    }
     setOrigin(null);
     setVideo(false);
     setAway(false);
@@ -249,7 +251,22 @@ const AdventGift = () => {
       const target = trigger?.isConnected && trigger !== document.body ? trigger : buttonRef.current;
       target?.focus({ preventScroll: true });
     });
-  }, []);
+  }, [navigate, pathname, search, state]);
+
+  const calendar = origin && (
+    <Suspense fallback={null}>
+      <AdventCalendar
+        origin={origin}
+        stageModule={origin.stageModule}
+        openingAnimationDisabled={openingAnimationDisabled}
+        onOpeningAnimationChange={changeOpeningAnimation}
+        onStarted={started}
+        onClosed={closed}
+      />
+    </Suspense>
+  );
+
+  if (!showLauncher) return calendar;
 
   const poster = advAsset(`gift-${theme}.webp`);
   const showDay = day >= 1 && day <= DAYS;
@@ -302,18 +319,7 @@ const AdventGift = () => {
           {showDay && <span className="adv-gift-day">Day {day}</span>}
         </span>
       </button>
-      {origin && (
-        <Suspense fallback={null}>
-          <AdventCalendar
-            origin={origin}
-            stageModule={origin.stageModule}
-            openingAnimationDisabled={openingAnimationDisabled}
-            onOpeningAnimationChange={changeOpeningAnimation}
-            onStarted={started}
-            onClosed={closed}
-          />
-        </Suspense>
-      )}
+      {calendar}
     </div>
   );
 };
