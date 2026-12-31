@@ -1317,7 +1317,13 @@ export const componentMetadata = {
     name: 'AccordionGallery',
     docsUrl: 'https://reactbits.dev/components/accordion-gallery',
     tags: [],
-    added: '2026-08-04'
+    added: '2026-08-04',
+    updates: [
+      {
+        date: '2027-01-01',
+        note: 'The first tap or click on a collapsed panel now expands it, and the next one opens its link.'
+      }
+    ]
   },
   'Components/MorphSlider': {
     videoUrl: '/assets/video/morphslider.webm',

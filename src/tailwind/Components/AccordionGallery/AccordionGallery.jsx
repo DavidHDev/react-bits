@@ -40,6 +40,7 @@ const AccordionGallery = ({
   const tlRef = useRef(null);
   const firstRunRef = useRef(true);
   const mediaSizeRef = useRef(320);
+  const pressedRef = useRef(null);
 
   const vertical = orientation === 'vertical';
   const count = items.length;
@@ -160,8 +161,11 @@ const AccordionGallery = ({
     if (trigger === 'hover') setActive(i);
   };
 
+  // Hover and focus expand a panel before its click arrives, so compare with the panel that was open on press.
   const handleClick = (i, e) => {
-    if (i !== active) {
+    const opened = e.detail === 0 ? active : (pressedRef.current ?? active);
+    pressedRef.current = null;
+    if (i !== opened) {
       e.preventDefault();
       setActive(i);
     }
@@ -195,6 +199,9 @@ const AccordionGallery = ({
             className="group relative block min-w-0 min-h-0 flex-[1_1_0] cursor-pointer overflow-hidden bg-[#0a0713] no-underline outline-none [transform-style:preserve-3d] [transform-origin:center] [box-shadow:0_10px_30px_-18px_rgba(0,0,0,0.8)] focus-visible:[box-shadow:0_0_0_2px_var(--ag-accent),0_10px_30px_-18px_rgba(0,0,0,0.8)] max-[520px]:min-h-[84px] max-[520px]:!transform-none"
             style={{ borderRadius: `${radius}px`, '--ag-accent': accentColor, willChange: 'flex-grow, transform' }}
             href={item.link || undefined}
+            onPointerDown={() => {
+              pressedRef.current = active;
+            }}
             onClick={e => handleClick(i, e)}
             onMouseEnter={() => handleEnter(i)}
             onFocus={() => setActive(i)}
