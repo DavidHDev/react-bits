@@ -3507,6 +3507,10 @@ export const componentMetadata = {
     added: '2026-09-18',
     updates: [
       {
+        date: '2027-01-01',
+        note: 'Typing a decimal comma works: 1,5 is now read as 1.5 instead of 15.'
+      },
+      {
         date: '2026-12-13',
         note: 'A dotted grip and inset progress track make dragging clearer. Escape discards edits.'
       }

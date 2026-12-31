@@ -68,6 +68,13 @@ const decimalsOf = (n: number) => {
   const i = s.indexOf('.');
   return i < 0 ? 0 : s.length - i - 1;
 };
+const parseNumber = (text: string) => {
+  const raw = text.replace(/[^\d.,-]/g, '');
+  const commas = raw.split(',').length - 1;
+  const grouped = /^-?[1-9]\d{0,2},\d{3}$/.test(raw);
+  const decimalComma = commas === 1 && !grouped && raw.indexOf(',') > raw.lastIndexOf('.');
+  return parseFloat(decimalComma ? raw.replace(/\./g, '').replace(',', '.') : raw.replace(/,/g, ''));
+};
 const onColor = (hex: string) => {
   const raw = hex.replace('#', '');
   const full = raw.length === 3 ? [...raw].map(ch => ch + ch).join('') : raw.slice(0, 6);
@@ -271,7 +278,7 @@ const ScrubField: React.FC<ScrubFieldProps> = ({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    const typedNumber = draft !== null && draft.trim() !== '' ? Number(draft) : NaN;
+    const typedNumber = draft === null ? NaN : parseNumber(draft);
     const from = Number.isNaN(typedNumber) ? valueRef.current : typedNumber;
     const deltas: Record<string, number> = {
       ArrowUp: step * multiplierOf(e),
@@ -304,7 +311,7 @@ const ScrubField: React.FC<ScrubFieldProps> = ({
   };
 
   const handleBlur = () => {
-    const n = !typingRef.current || draft === null ? NaN : parseFloat(draft.replace(/[^\d.-]/g, ''));
+    const n = !typingRef.current || draft === null ? NaN : parseNumber(draft);
     if (!Number.isNaN(n)) {
       commit(n);
       onCommit?.(valueRef.current);
