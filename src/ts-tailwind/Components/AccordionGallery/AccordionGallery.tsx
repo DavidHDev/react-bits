@@ -69,6 +69,7 @@ const AccordionGallery = ({
   const tlRef = useRef<gsap.core.Timeline | null>(null);
   const firstRunRef = useRef(true);
   const mediaSizeRef = useRef(320);
+  const pressedRef = useRef<number | null>(null);
 
   const vertical = orientation === 'vertical';
   const count = items.length;
@@ -189,8 +190,11 @@ const AccordionGallery = ({
     if (trigger === 'hover') setActive(i);
   };
 
+  // Hover and focus expand a panel before its click arrives, so compare with the panel that was open on press.
   const handleClick = (i: number, e: MouseEvent) => {
-    if (i !== active) {
+    const opened = e.detail === 0 ? active : (pressedRef.current ?? active);
+    pressedRef.current = null;
+    if (i !== opened) {
       e.preventDefault();
       setActive(i);
     }
@@ -232,6 +236,9 @@ const AccordionGallery = ({
               } as CSSProperties
             }
             href={item.link || undefined}
+            onPointerDown={() => {
+              pressedRef.current = active;
+            }}
             onClick={e => handleClick(i, e)}
             onMouseEnter={() => handleEnter(i)}
             onFocus={() => setActive(i)}

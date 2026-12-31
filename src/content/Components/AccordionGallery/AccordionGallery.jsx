@@ -42,6 +42,7 @@ const AccordionGallery = ({
   const tlRef = useRef(null);
   const firstRunRef = useRef(true);
   const mediaSizeRef = useRef(320);
+  const pressedRef = useRef(null);
 
   const vertical = orientation === 'vertical';
   const count = items.length;
@@ -160,8 +161,11 @@ const AccordionGallery = ({
     if (trigger === 'hover') setActive(i);
   };
 
+  // Hover and focus expand a panel before its click arrives, so compare with the panel that was open on press.
   const handleClick = (i, e) => {
-    if (i !== active) {
+    const opened = e.detail === 0 ? active : (pressedRef.current ?? active);
+    pressedRef.current = null;
+    if (i !== opened) {
       e.preventDefault();
       setActive(i);
     }
@@ -202,6 +206,9 @@ const AccordionGallery = ({
             className={`ag-panel${isActive ? ' ag-panel--active' : ''}`}
             style={{ borderRadius: `${radius}px` }}
             href={item.link || undefined}
+            onPointerDown={() => {
+              pressedRef.current = active;
+            }}
             onClick={e => handleClick(i, e)}
             onMouseEnter={() => handleEnter(i)}
             onFocus={() => setActive(i)}
