@@ -223,6 +223,7 @@ export default function EvilEye({
     let resizePending = false;
     const onResize = () => {
       resizePending = true;
+      wake();
     };
     const resizeObserver = new ResizeObserver(onResize);
     resizeObserver.observe(container);
@@ -255,24 +256,86 @@ export default function EvilEye({
     const mesh = new Mesh(gl, { geometry, program });
     container.appendChild(gl.canvas);
 
-    let animationFrameId;
+    let animationFrameId = 0;
+    let visible = false;
+    let elapsed = 0;
+    let lastTime = 0;
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-    function update(time) {
+    function renderFrame() {
       if (resizePending) {
         resizePending = false;
         resize();
       }
-      animationFrameId = requestAnimationFrame(update);
-      mouse.x += (mouse.tx - mouse.x) * 0.05;
-      mouse.y += (mouse.ty - mouse.y) * 0.05;
+      if (motionQuery.matches) {
+        mouse.x = 0;
+        mouse.y = 0;
+      } else {
+        mouse.x += (mouse.tx - mouse.x) * 0.05;
+        mouse.y += (mouse.ty - mouse.y) * 0.05;
+      }
       program.uniforms.uMouse.value = [mouse.x, mouse.y];
-      program.uniforms.uTime.value = time * 0.001;
+      program.uniforms.uTime.value = elapsed;
       renderer.render({ scene: mesh });
     }
-    animationFrameId = requestAnimationFrame(update);
+
+    function update(time) {
+      animationFrameId = 0;
+      if (!visible || document.hidden || motionQuery.matches) {
+        lastTime = 0;
+        return;
+      }
+      if (lastTime) elapsed += (time - lastTime) * 0.001;
+      lastTime = time;
+      renderFrame();
+      animationFrameId = requestAnimationFrame(update);
+    }
+
+    function wake() {
+      if (motionQuery.matches) {
+        lastTime = 0;
+        renderFrame();
+        return;
+      }
+      if (!animationFrameId && visible && !document.hidden) {
+        animationFrameId = requestAnimationFrame(update);
+      }
+    }
+
+    function onVisibilityChange() {
+      lastTime = 0;
+      wake();
+    }
+
+    function onMotionChange() {
+      lastTime = 0;
+      if (motionQuery.matches && animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = 0;
+      }
+      wake();
+    }
+
+    const intersectionObserver = new IntersectionObserver(entries => {
+      visible = entries.some(entry => entry.isIntersecting);
+      lastTime = 0;
+      if (visible) {
+        wake();
+      } else if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = 0;
+      }
+    });
+    intersectionObserver.observe(container);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    motionQuery.addEventListener?.('change', onMotionChange);
+    wake();
 
     return () => {
       cancelAnimationFrame(animationFrameId);
+      intersectionObserver.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      motionQuery.removeEventListener?.('change', onMotionChange);
       window.removeEventListener('resize', onResize);
       resizeObserver.disconnect();
       container.removeEventListener('mousemove', onMouseMove);
