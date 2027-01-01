@@ -394,15 +394,18 @@ const DecayCard = ({
       draw();
     };
 
+    let latest = null;
     loadRef.current = src => {
+      latest = null;
       state.ready = false;
       draw();
       if (!src) return;
       const img = new Image();
+      latest = img;
       img.crossOrigin = 'anonymous';
       img.decoding = 'async';
       img.onload = () => {
-        if (!alive) return;
+        if (!alive || img !== latest) return;
         if (!gl || !program) {
           setFallback(true);
           return;
@@ -423,7 +426,7 @@ const DecayCard = ({
         }
       };
       img.onerror = () => {
-        if (alive) setFallback(true);
+        if (alive && img === latest) setFallback(true);
       };
       img.src = src;
     };
