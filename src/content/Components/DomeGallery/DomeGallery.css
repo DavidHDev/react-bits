@@ -105,6 +105,12 @@ main.sphere-main {
   outline: none;
 }
 
+.item__image:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.6);
+}
+
 .item__image img {
   width: 100%;
   height: 100%;
