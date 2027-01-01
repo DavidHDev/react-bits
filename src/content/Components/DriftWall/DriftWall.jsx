@@ -57,6 +57,7 @@ const DriftWall = ({
   const pointerRef = useRef({ x: 0, y: 0 });
   const pointerDampedRef = useRef({ x: 0, y: 0 });
   const lastTsRef = useRef(null);
+  const layoutRef = useRef(null);
 
   const [containerHeight, setContainerHeight] = useState(600);
   const [activeId, setActiveId] = useState(null);
@@ -103,10 +104,25 @@ const DriftWall = ({
     });
   }, [columnItems, speed, direction, variance]);
 
-  useEffect(() => {
-    offsetsRef.current = columnMeta.map((meta, c) => meta.copyHeight * ((c * 0.37) % 1));
-    velocitiesRef.current = columnItems.map(() => 0);
-  }, [columnMeta, columnItems]);
+  useLayoutEffect(() => {
+    const copyHeights = columnMeta.map(meta => meta.copyHeight);
+    const planeHeight = Math.max(...columnMeta.map(meta => meta.copyHeight * meta.copies));
+    const previous = layoutRef.current;
+    layoutRef.current = { copyHeights, planeHeight };
+
+    if (previous && previous.copyHeights.join() === copyHeights.join()) {
+      // The plane is centered, so a change in copies moves every column by half the difference.
+      const shift = (planeHeight - previous.planeHeight) / 2;
+      offsetsRef.current = offsetsRef.current.map((offset, c) => {
+        const height = copyHeights[c];
+        return (((offset - shift) % height) + height) % height;
+      });
+      return;
+    }
+
+    offsetsRef.current = copyHeights.map((height, c) => height * ((c * 0.37) % 1));
+    velocitiesRef.current = copyHeights.map(() => 0);
+  }, [columnMeta]);
 
   const applyPlaneTransform = useCallback(
     (px, py) => {
@@ -166,7 +182,6 @@ const DriftWall = ({
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
-      lastTsRef.current = null;
     };
   }, [baseVelocities, columnMeta, pauseOnHover, parallax, reduced, applyPlaneTransform]);
 
