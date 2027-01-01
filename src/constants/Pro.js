@@ -10,11 +10,11 @@ export const PRO_PLAN_ACCESS = proSummary.plans;
 export const PRO_SHOWCASE_ITEMS = proSummary.showcase;
 
 export const PRO_PROMO = {
-  code: 'JOY40',
-  label: '40% off',
-  dates: 'until 31 Dec',
-  start: new Date('2026-12-01T00:00:00+14:00'),
-  end: new Date('2027-01-01T00:00:00-12:00')
+  code: 'RBP2027',
+  label: '20% off',
+  dates: 'until 14 Jan',
+  start: new Date('2027-01-01T00:00:00+02:00'),
+  end: new Date('2027-01-15T00:00:00-12:00')
 };
 
 export const isProPromoActive = () => {
