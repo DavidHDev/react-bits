@@ -23,6 +23,7 @@ export function parseValue(raw, definition) {
     case 'color':
       return HEX.test(raw) ? withHash(raw) : undefined;
     case 'colorArray': {
+      if (raw === '' && definition.minItems === 0) return [];
       const colors = raw.split(',').filter(item => HEX.test(item));
       return colors.length ? colors.map(withHash) : undefined;
     }
@@ -65,7 +66,7 @@ function acceptValue(value, definition) {
     case 'color':
       return isHex(value);
     case 'colorArray':
-      return Array.isArray(value) && value.length > 0 && value.every(isHex);
+      return Array.isArray(value) && (value.length > 0 || definition.minItems === 0) && value.every(isHex);
     case 'rgbArray':
       return Array.isArray(value) && value.length === 3 && value.every(Number.isFinite);
     case 'select':
