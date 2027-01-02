@@ -6,6 +6,29 @@
   overflow-x: hidden;
 }
 
+.ln-email-warning {
+  max-width: 960px;
+  margin: 0 auto 24px;
+  padding: 10px 14px;
+  border: 1px solid #7d5527;
+  border-radius: 10px;
+  background: #2b2115;
+  color: #ffdda8;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.ln-email-warning p {
+  margin: 0;
+}
+
+:root[data-theme='light'] .ln-email-warning {
+  border-color: #dca95c;
+  background: #fff4df;
+  color: #653907;
+}
+
 .ln-anim-paused,
 .ln-anim-paused *,
 .ln-anim-paused *::before,
