@@ -11,13 +11,13 @@ const splitGraphemes = text => {
   return Array.from(text);
 };
 
-const sweepDistance = (grid, offset, stride, length, f, v, z) => {
+const sweepRow = (grid, offset, length, f, v, z) => {
   v[0] = 0;
   z[0] = -1e20;
   z[1] = 1e20;
   f[0] = grid[offset];
   for (let q = 1, k = 0, s = 0; q < length; q++) {
-    f[q] = grid[offset + q * stride];
+    f[q] = grid[offset + q];
     const q2 = q * q;
     do {
       const r = v[k];
@@ -31,7 +31,7 @@ const sweepDistance = (grid, offset, stride, length, f, v, z) => {
   for (let q = 0, k = 0; q < length; q++) {
     while (z[k + 1] < q) k++;
     const r = v[k];
-    grid[offset + q * stride] = f[r] + (q - r) * (q - r);
+    grid[offset + q] = f[r] + (q - r) * (q - r);
   }
 };
 
@@ -53,13 +53,25 @@ const signedDistance = (alpha, width, height) => {
       inner[i] = d < 0 ? d * d : 0;
     }
   }
-  const longest = Math.max(width, height);
-  const f = new Float64Array(longest);
-  const v = new Uint16Array(longest);
-  const z = new Float64Array(longest + 1);
+  const f = new Float64Array(width);
+  const v = new Uint16Array(width);
+  const z = new Float64Array(width + 1);
   for (const grid of [outer, inner]) {
-    for (let x = 0; x < width; x++) sweepDistance(grid, x, width, height, f, v, z);
-    for (let y = 0; y < height; y++) sweepDistance(grid, y * width, 1, width, f, v, z);
+    // Initial finite costs are below 1, so only the nearest site in each
+    // direction can win in a column. Keep the fractional cost at that site.
+    for (let x = 0; x < width; x++) {
+      let site = -1;
+      for (let y = 0, i = x; y < height; y++, i += width) {
+        if (grid[i] < 1) site = y;
+        else if (site >= 0) grid[i] = grid[site * width + x] + (y - site) * (y - site);
+      }
+      site = -1;
+      for (let y = height - 1, i = y * width + x; y >= 0; y--, i -= width) {
+        if (grid[i] < 1) site = y;
+        else if (site >= 0) grid[i] = Math.min(grid[i], grid[site * width + x] + (y - site) * (y - site));
+      }
+    }
+    for (let y = 0; y < height; y++) sweepRow(grid, y * width, width, f, v, z);
   }
   const field = new Float32Array(size);
   for (let i = 0; i < size; i++) field[i] = Math.sqrt(inner[i]) - Math.sqrt(outer[i]);
