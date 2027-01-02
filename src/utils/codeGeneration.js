@@ -4,7 +4,7 @@
 
 /**
  * Formats a prop value for JSX display.
- * - Strings: "value"
+ * - Strings: "value" or a JS string expression when JSX would change or break the value
  * - Numbers: {123}
  * - Booleans: {true}
  * - Arrays/Objects: {JSON.stringify(value)}
@@ -18,7 +18,7 @@ export function formatPropValue(value, propName) {
   const type = typeof value;
 
   if (type === 'string') {
-    return `"${value}"`;
+    return /["&\r\n]/.test(value) ? `{${JSON.stringify(value)}}` : `"${value}"`;
   }
 
   if (type === 'number') {
